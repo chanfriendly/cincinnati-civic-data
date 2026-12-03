@@ -1222,19 +1222,6 @@
     "neighborhood": "avondale"
   },
   {
-    "name": "Bethany House",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "4769 Reading Rd, Cincinnati, OH 45237",
-    "phone": "513-961-0600",
-    "website": null,
-    "lat": 39.172476,
-    "lon": -84.468529,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "bondhill"
-  },
-  {
     "name": "Bobbie Sterne Health Center (formerly Elm Street)",
     "type": "fqhc",
     "category": "Community health center (sliding fee)",
@@ -1274,51 +1261,12 @@
     "neighborhood": "northside"
   },
   {
-    "name": "CENTER FOR RESPITE CARE",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "1615 Republic St, Cincinnati, OH 45202",
-    "phone": "513-621-1868",
-    "website": null,
-    "lat": 39.113405,
-    "lon": -84.516694,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "overtherhine"
-  },
-  {
-    "name": "CINCINNATI MOBILE HEALTH CARE",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "1525 Elm St, Cincinnati, OH 45202",
-    "phone": "513-386-7899",
-    "website": "N/A",
-    "lat": 39.11216,
-    "lon": -84.519469,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "overtherhine"
-  },
-  {
     "name": "Cincinnati Health Network, Inc.",
     "type": "fqhc",
     "category": "Community health center (sliding fee)",
     "address": "40 E McMicken Ave, Cincinnati, OH 45202",
     "phone": "513-386-7899",
     "website": "www.neighborhubhealth.org",
-    "lat": 39.115989,
-    "lon": -84.51559,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "overtherhine"
-  },
-  {
-    "name": "Cincinnati Mobile Dental Care",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "40 E McMicken Ave, Cincinnati, OH 45202",
-    "phone": "513-961-0600",
-    "website": "www.cincinnatihealthnetwork.org",
     "lat": 39.115989,
     "lon": -84.51559,
     "source": "hrsa",
@@ -1365,19 +1313,6 @@
     "neighborhood": null
   },
   {
-    "name": "Enabling Servies Program- Freestore Foodbank",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "112 E Liberty St, Cincinnati, OH 45202",
-    "phone": "513-357-4817",
-    "website": "www.freestorefoodbank.org",
-    "lat": 39.112964,
-    "lon": -84.513677,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "overtherhine"
-  },
-  {
     "name": "Equitas Health Cincinnati",
     "type": "fqhc",
     "category": "Community health center (sliding fee)",
@@ -1386,32 +1321,6 @@
     "website": "www.equitashealth.com",
     "lat": 39.130065,
     "lon": -84.488812,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "walnuthills"
-  },
-  {
-    "name": "Gloria's Place",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "2000 Dunlap St, Cincinnati, OH 45214",
-    "phone": "513-386-7899",
-    "website": null,
-    "lat": 39.11744,
-    "lon": -84.521264,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "overtherhine"
-  },
-  {
-    "name": "HealthPoint - First Step Home",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "2203 Fulton Ave, Cincinnati, OH 45206",
-    "phone": "513-961-4663",
-    "website": null,
-    "lat": 39.120858,
-    "lon": -84.491997,
     "source": "hrsa",
     "fqhc": true,
     "neighborhood": "walnuthills"
@@ -1571,19 +1480,6 @@
     "source": "hrsa",
     "fqhc": true,
     "neighborhood": "bondhill"
-  },
-  {
-    "name": "YWCA Cincinnati",
-    "type": "fqhc",
-    "category": "Community health center (sliding fee)",
-    "address": "3565 Van Antwerp Pl, Cincinnati, OH 45229",
-    "phone": "513-286-7899",
-    "website": null,
-    "lat": 39.147103,
-    "lon": -84.493949,
-    "source": "hrsa",
-    "fqhc": true,
-    "neighborhood": "avondale"
   },
   {
     "name": "Anderson Hospital",
