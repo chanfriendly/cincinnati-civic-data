@@ -10,7 +10,7 @@
     "weekdayTrips": 7483,
     "pctNearStop": 90.2,
     "pctNearFrequent": 79.6,
-    "medianIncome": null,
+    "medianIncome": 26200,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -25,7 +25,7 @@
     "weekdayTrips": 2647,
     "pctNearStop": 94.0,
     "pctNearFrequent": 30.3,
-    "medianIncome": null,
+    "medianIncome": 43700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -40,7 +40,7 @@
     "weekdayTrips": 4,
     "pctNearStop": 2.1,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 200000,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -55,7 +55,7 @@
     "weekdayTrips": 1817,
     "pctNearStop": 100.0,
     "pctNearFrequent": 64.7,
-    "medianIncome": null,
+    "medianIncome": 46600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -70,7 +70,7 @@
     "weekdayTrips": 901,
     "pctNearStop": 97.2,
     "pctNearFrequent": 10.3,
-    "medianIncome": null,
+    "medianIncome": 43100,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -85,7 +85,7 @@
     "weekdayTrips": 4598,
     "pctNearStop": 76.3,
     "pctNearFrequent": 60.6,
-    "medianIncome": null,
+    "medianIncome": 61800,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -100,7 +100,7 @@
     "weekdayTrips": 3429,
     "pctNearStop": 74.8,
     "pctNearFrequent": 30.6,
-    "medianIncome": null,
+    "medianIncome": 49600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -115,7 +115,7 @@
     "weekdayTrips": 47,
     "pctNearStop": 68.6,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 106700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -130,7 +130,7 @@
     "weekdayTrips": 2961,
     "pctNearStop": 100.0,
     "pctNearFrequent": 94.7,
-    "medianIncome": null,
+    "medianIncome": 26600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -145,7 +145,7 @@
     "weekdayTrips": 7111,
     "pctNearStop": 99.5,
     "pctNearFrequent": 82.7,
-    "medianIncome": null,
+    "medianIncome": 39000,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -160,7 +160,7 @@
     "weekdayTrips": 10083,
     "pctNearStop": 100.0,
     "pctNearFrequent": 92.0,
-    "medianIncome": null,
+    "medianIncome": 88700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -175,7 +175,7 @@
     "weekdayTrips": 999,
     "pctNearStop": 100.0,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 88300,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -190,7 +190,7 @@
     "weekdayTrips": 3649,
     "pctNearStop": 75.0,
     "pctNearFrequent": 39.4,
-    "medianIncome": null,
+    "medianIncome": 35900,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -205,7 +205,7 @@
     "weekdayTrips": 2015,
     "pctNearStop": 100.0,
     "pctNearFrequent": 64.3,
-    "medianIncome": null,
+    "medianIncome": 86800,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -220,7 +220,7 @@
     "weekdayTrips": 1064,
     "pctNearStop": 95.8,
     "pctNearFrequent": 3.0,
-    "medianIncome": null,
+    "medianIncome": 31100,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -235,7 +235,7 @@
     "weekdayTrips": 594,
     "pctNearStop": 100.0,
     "pctNearFrequent": 100.0,
-    "medianIncome": null,
+    "medianIncome": 25000,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -250,7 +250,7 @@
     "weekdayTrips": 4122,
     "pctNearStop": 95.6,
     "pctNearFrequent": 84.7,
-    "medianIncome": null,
+    "medianIncome": 57700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -265,7 +265,7 @@
     "weekdayTrips": 969,
     "pctNearStop": 88.6,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 40300,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -280,7 +280,7 @@
     "weekdayTrips": 3702,
     "pctNearStop": 74.2,
     "pctNearFrequent": 41.9,
-    "medianIncome": null,
+    "medianIncome": 118300,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -295,7 +295,7 @@
     "weekdayTrips": 1130,
     "pctNearStop": 59.5,
     "pctNearFrequent": 32.3,
-    "medianIncome": null,
+    "medianIncome": 67500,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -310,7 +310,7 @@
     "weekdayTrips": 585,
     "pctNearStop": 96.6,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 106700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -325,7 +325,7 @@
     "weekdayTrips": 4499,
     "pctNearStop": 99.3,
     "pctNearFrequent": 84.7,
-    "medianIncome": null,
+    "medianIncome": 17500,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -340,7 +340,7 @@
     "weekdayTrips": 3073,
     "pctNearStop": 95.3,
     "pctNearFrequent": 27.1,
-    "medianIncome": null,
+    "medianIncome": 68400,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -355,7 +355,7 @@
     "weekdayTrips": 664,
     "pctNearStop": 18.9,
     "pctNearFrequent": 6.3,
-    "medianIncome": null,
+    "medianIncome": 8600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -370,7 +370,7 @@
     "weekdayTrips": 187,
     "pctNearStop": 100.0,
     "pctNearFrequent": 8.8,
-    "medianIncome": null,
+    "medianIncome": 109900,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -385,7 +385,7 @@
     "weekdayTrips": 2229,
     "pctNearStop": 54.6,
     "pctNearFrequent": 27.9,
-    "medianIncome": null,
+    "medianIncome": 46200,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -400,7 +400,7 @@
     "weekdayTrips": 2669,
     "pctNearStop": 100.0,
     "pctNearFrequent": 76.5,
-    "medianIncome": null,
+    "medianIncome": 51400,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -415,7 +415,7 @@
     "weekdayTrips": 418,
     "pctNearStop": 65.0,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 172900,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -430,7 +430,7 @@
     "weekdayTrips": 1414,
     "pctNearStop": 57.4,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 73300,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -445,7 +445,7 @@
     "weekdayTrips": 1001,
     "pctNearStop": 98.2,
     "pctNearFrequent": 23.5,
-    "medianIncome": null,
+    "medianIncome": 107800,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -460,7 +460,7 @@
     "weekdayTrips": 1290,
     "pctNearStop": 100.0,
     "pctNearFrequent": 23.3,
-    "medianIncome": null,
+    "medianIncome": 25000,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -475,7 +475,7 @@
     "weekdayTrips": 5353,
     "pctNearStop": 87.8,
     "pctNearFrequent": 76.3,
-    "medianIncome": null,
+    "medianIncome": 69800,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -490,7 +490,7 @@
     "weekdayTrips": 4773,
     "pctNearStop": 91.3,
     "pctNearFrequent": 21.4,
-    "medianIncome": null,
+    "medianIncome": 92500,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -505,7 +505,7 @@
     "weekdayTrips": 6043,
     "pctNearStop": 100.0,
     "pctNearFrequent": 100.0,
-    "medianIncome": null,
+    "medianIncome": 89600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -520,7 +520,7 @@
     "weekdayTrips": 880,
     "pctNearStop": 100.0,
     "pctNearFrequent": 7.1,
-    "medianIncome": null,
+    "medianIncome": 90600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -535,7 +535,7 @@
     "weekdayTrips": 1096,
     "pctNearStop": 100.0,
     "pctNearFrequent": 100.0,
-    "medianIncome": null,
+    "medianIncome": 93100,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -550,7 +550,7 @@
     "weekdayTrips": 2067,
     "pctNearStop": 93.4,
     "pctNearFrequent": 27.8,
-    "medianIncome": null,
+    "medianIncome": 82700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -565,7 +565,7 @@
     "weekdayTrips": 280,
     "pctNearStop": 79.3,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 44300,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -580,7 +580,7 @@
     "weekdayTrips": 627,
     "pctNearStop": 100.0,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 57700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -595,7 +595,7 @@
     "weekdayTrips": 1122,
     "pctNearStop": 100.0,
     "pctNearFrequent": 97.8,
-    "medianIncome": null,
+    "medianIncome": 14200,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -610,7 +610,7 @@
     "weekdayTrips": 2266,
     "pctNearStop": 74.1,
     "pctNearFrequent": 67.9,
-    "medianIncome": null,
+    "medianIncome": 32400,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -625,7 +625,7 @@
     "weekdayTrips": 582,
     "pctNearStop": 73.6,
     "pctNearFrequent": 0.0,
-    "medianIncome": null,
+    "medianIncome": 58300,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -640,7 +640,7 @@
     "weekdayTrips": 553,
     "pctNearStop": 95.3,
     "pctNearFrequent": 18.5,
-    "medianIncome": null,
+    "medianIncome": 8600,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -655,7 +655,7 @@
     "weekdayTrips": 1725,
     "pctNearStop": 100.0,
     "pctNearFrequent": 11.9,
-    "medianIncome": null,
+    "medianIncome": 33400,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -670,7 +670,7 @@
     "weekdayTrips": 2503,
     "pctNearStop": 100.0,
     "pctNearFrequent": 69.6,
-    "medianIncome": null,
+    "medianIncome": 50400,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -685,7 +685,7 @@
     "weekdayTrips": 5487,
     "pctNearStop": 100.0,
     "pctNearFrequent": 93.7,
-    "medianIncome": null,
+    "medianIncome": 48900,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -700,7 +700,7 @@
     "weekdayTrips": 4130,
     "pctNearStop": 100.0,
     "pctNearFrequent": 56.5,
-    "medianIncome": null,
+    "medianIncome": 27000,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -715,7 +715,7 @@
     "weekdayTrips": 4998,
     "pctNearStop": 83.9,
     "pctNearFrequent": 36.6,
-    "medianIncome": null,
+    "medianIncome": 55900,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -730,7 +730,7 @@
     "weekdayTrips": 15537,
     "pctNearStop": 89.7,
     "pctNearFrequent": 54.9,
-    "medianIncome": null,
+    "medianIncome": 45700,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   },
@@ -745,7 +745,7 @@
     "weekdayTrips": 2219,
     "pctNearStop": 95.3,
     "pctNearFrequent": 70.4,
-    "medianIncome": null,
+    "medianIncome": 25200,
     "feedPeriod": "20261206-20270307",
     "asOf": "2026-12-03"
   }
