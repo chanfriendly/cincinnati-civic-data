@@ -6,7 +6,8 @@ Output: public/data/healthcare_facilities.json — a list of
   { name, type, category, address, phone, website, lat, lon, source, fqhc,
     neighborhood (key of the City neighborhood it sits in, or null) }
 
-Types: hospital, urgent_care, fqhc, clinic, dentist, pharmacy, mental_health
+Types: hospital, urgent_care, fqhc, school_health, clinic, dentist, pharmacy,
+       mental_health
 
 Sources
 -------
@@ -14,7 +15,11 @@ Sources
    updated by HRSA daily). These are community health centers: they see
    patients regardless of insurance and charge on a sliding fee scale, which
    is why the site marks them separately. Active, non-mobile, non-
-   administrative sites only.
+   administrative sites only. Sites in a school become `school_health`
+   (they mainly serve students); sites inside shelters, jails or other
+   programs that serve only their own residents are left out, because
+   listing them as "nearest health center" would send people to a door
+   they cannot use.
      https://data.hrsa.gov/data/download → "Health Center Service Delivery
      and Look-Alike Sites"
 2. OpenStreetMap (Overpass API) — hospitals, clinics, doctors, dentists,
@@ -61,6 +66,7 @@ CATEGORY_LABELS = {
     'hospital':      'Hospital',
     'urgent_care':   'Urgent care',
     'fqhc':          'Community health center (sliding fee)',
+    'school_health': 'School-based health center (mainly for students)',
     'clinic':        "Clinic or doctor's office",
     'dentist':       'Dental',
     'pharmacy':      'Pharmacy',
@@ -80,6 +86,13 @@ def _col(header: list[str], *needles: str) -> str:
         if all(n in low for n in needles):
             return name
     raise RuntimeError(f'HRSA CSV has no column matching {needles}; columns: {header}')
+
+
+# HRSA "location setting" values for sites that see the general public
+GENERAL_SETTINGS = ('all other clinic', 'hospital')
+SCHOOL_NAME = re.compile(
+    r'\b(elementary|middle school|high school|school|academy|learning center|'
+    r'sbhc|sbh|ece center|paideia|school district)\b', re.IGNORECASE)
 
 
 def in_bbox(lat: float, lon: float) -> bool:
@@ -105,12 +118,15 @@ def fetch_hrsa() -> list[dict]:
     c_y = _col(header, 'y coordinate')
 
     out: list[dict] = []
+    settings: dict[str, int] = {}
+    skipped: dict[str, int] = {}
     for row in reader:
         if row.get(c_state) not in ('OH', 'KY'):
             continue
         if (row.get(c_status) or '').strip().lower() != 'active':
             continue
-        setting = (row.get(c_setting) or '').lower()
+        setting_raw = (row.get(c_setting) or '').strip()
+        setting = setting_raw.lower()
         loc_type = (row.get(c_loc_type) or '').lower()
         if 'mobile' in setting or loc_type.strip() == 'administrative':
             continue
@@ -120,13 +136,19 @@ def fetch_hrsa() -> list[dict]:
             continue
         if not in_bbox(lat, lon):
             continue
-        category = CATEGORY_LABELS['fqhc']
-        if 'school' in setting:
-            category += ' — school-based, may serve students only'
+        name = (row.get(c_name) or '').strip()
+        settings[setting_raw or '(blank)'] = settings.get(setting_raw or '(blank)', 0) + 1
+        if 'school' in setting or SCHOOL_NAME.search(name):
+            kind = 'school_health'
+        elif not setting or any(g in setting for g in GENERAL_SETTINGS):
+            kind = 'fqhc'
+        else:
+            skipped[setting_raw] = skipped.get(setting_raw, 0) + 1
+            continue
         out.append({
-            'name': (row.get(c_name) or '').strip(),
-            'type': 'fqhc',
-            'category': category,
+            'name': name,
+            'type': kind,
+            'category': CATEGORY_LABELS[kind],
             'address': ', '.join(p for p in (
                 (row.get(c_addr) or '').strip(), (row.get(c_city) or '').strip(),
                 f"{row.get(c_state) or ''} {(row.get(c_zip) or '')[:5]}".strip(),
@@ -136,9 +158,13 @@ def fetch_hrsa() -> list[dict]:
             'lat': round(lat, 6),
             'lon': round(lon, 6),
             'source': 'hrsa',
-            'fqhc': True,
+            'fqhc': kind == 'fqhc',
         })
-    log(f'  {len(out)} active health center sites in the area')
+    log(f'  settings in the area: {settings}')
+    log(f'  left out (serve only their own residents): {skipped}')
+    log(f'  {len(out)} active health center sites kept '
+        f'({sum(1 for f in out if f["fqhc"])} open to the public, '
+        f'{sum(1 for f in out if f["type"] == "school_health")} school-based)')
     return out
 
 
