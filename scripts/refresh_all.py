@@ -40,6 +40,7 @@ PIPELINE = [
     ('build_parks', 'CAGIS Parks and Green Spaces'),
     ('build_lead', 'GCWW lead line replacements (City open data)'),
     ('build_transit', 'Metro (SORTA) GTFS'),
+    ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),
 ]
 TIMEOUT_SECONDS = 20 * 60
 

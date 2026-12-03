@@ -175,6 +175,16 @@ def main() -> int:
             check_range('neighborhood_transit_equity.json', {r['key']: r for r in transit},
                         ['pctNearStop', 'pctNearFrequent'], 0, 100)
 
+    fac = load('healthcare_facilities.json')
+    if fac is not None:
+        if not isinstance(fac, list) or len(fac) < 100:
+            problems.append('healthcare_facilities.json: fewer than 100 facilities')
+        else:
+            types = {f.get('type') for f in fac}
+            for needed in ('hospital', 'fqhc', 'pharmacy'):
+                if needed not in types:
+                    problems.append(f'healthcare_facilities.json: no {needed} entries')
+
     stops = load('sorta_stops.json')
     if stops is not None and (not isinstance(stops, list) or len(stops) < 1_000):
         problems.append('sorta_stops.json: fewer than 1,000 stops')
