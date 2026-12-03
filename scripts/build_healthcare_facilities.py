@@ -102,8 +102,15 @@ def _text_col(header: list[str], *needles: str) -> str:
         return _col(header, *needles, avoid=('identification', 'number', ' code', ' id'))
 
 
-# HRSA "location setting" values for sites that see the general public
-GENERAL_SETTINGS = ('all other clinic', 'hospital')
+# HRSA "location setting" values for sites that see the general public. In
+# this file the setting says where a site sits ("Freestanding", "Co-located
+# with School", "Unknown"); school sites are classified separately below.
+GENERAL_SETTINGS = ('freestanding', 'unknown', 'hospital', 'all other clinic')
+# Sites inside a shelter, jail or residential program serve only the people
+# who live there, so they are not listed as places anyone can walk in.
+RESIDENTS_ONLY_NAME = re.compile(
+    r'\b(shelter|shelterhouse|drop inn|jail|detention|justice center|juvenile|'
+    r'corrections?|correctional|residential|halfway)\b', re.IGNORECASE)
 SCHOOL_NAME = re.compile(
     r'\b(elementary|middle school|high school|school|academy|learning center|'
     r'sbhc|sbh|ece center|paideia|school district)\b', re.IGNORECASE)
@@ -155,6 +162,9 @@ def fetch_hrsa() -> list[dict]:
         settings[setting_raw or '(blank)'] = settings.get(setting_raw or '(blank)', 0) + 1
         if 'school' in setting or SCHOOL_NAME.search(name):
             kind = 'school_health'
+        elif RESIDENTS_ONLY_NAME.search(name):
+            skipped[f'residents-only site: {name}'] = 1
+            continue
         elif not setting or any(g in setting for g in GENERAL_SETTINGS):
             kind = 'fqhc'
         else:
@@ -182,6 +192,8 @@ def fetch_hrsa() -> list[dict]:
                            f'columns with "setting" or "type": '
                            f'{[h for h in header if "setting" in h.lower() or "type" in h.lower()]}')
     log(f'  left out (serve only their own residents): {skipped}')
+    for f in sorted(out, key=lambda f: (f['type'], f['name'])):
+        log(f"    {f['type']:13s} {f['name']} — {f['address']}")
     log(f'  {len(out)} active health center sites kept '
         f'({sum(1 for f in out if f["fqhc"])} open to the public, '
         f'{sum(1 for f in out if f["type"] == "school_health")} school-based)')
