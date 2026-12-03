@@ -24,27 +24,6 @@
     "tax": "Impuestos e Ingresos",
     "about": "Metodología y Límites"
   },
-  "address": {
-    "title": "Búsqueda de Dirección",
-    "description": "Obtén un registro público completo para cualquier dirección de Cincinnati.",
-    "placeholder": "Ingresa una dirección de Cincinnati…",
-    "search": "Buscar",
-    "permits": "Permisos de Construcción",
-    "inspections": "Inspecciones y Violaciones",
-    "abatements": "Condonaciones de Impuestos",
-    "crime": "Delitos Cercanos",
-    "blight": "Condonación de Lote (PLAP)",
-    "transit": "Acceso al Transporte",
-    "crimeDisclaimer": "Las direcciones en los datos de delitos son aproximadas (últimos dos dígitos reemplazados). Las ubicaciones se sesgaron dentro de la misma manzana por privacidad.",
-    "noPermits": "No se encontraron permisos de construcción para esta dirección.",
-    "noInspections": "No se encontraron inspecciones para esta dirección.",
-    "noAbatements": "No se encontraron condonaciones de impuestos para esta dirección.",
-    "noCrime": "No se encontraron incidentes delictivos dentro de 400 metros.",
-    "noBlight": "No se encontraron registros de PLAP para esta dirección.",
-    "noTransit": "No se encontraron paradas de autobús SORTA dentro de 0.5 millas.",
-    "nearbyStops": "{{count}} parada(s) de autobús dentro de 0.5 millas",
-    "routes": "Rutas: {{routes}}"
-  },
   "neighborhood": {
     "title": "Perfiles de Barrio",
     "description": "Un perfil de datos imprimible para cualquier barrio de Cincinnati.",

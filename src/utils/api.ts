@@ -1,4 +1,5 @@
 import { resolveNeighborhoodKey } from '../data/neighborhoods';
+import { addressKey, soqlAddress, matchesAddress } from './address';
 import type { SODAQueryParams, OHGOIncident, OHGOCamera, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodEJStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -187,8 +188,11 @@ export interface CAGISFeature {
  * Query an ArcGIS MapServer or FeatureServer layer with a single point
  * (point-in-polygon). Returns an array of matching features' attributes.
  *
+ * The federal and County map servers occasionally drop a request, so a
+ * failed request is tried once more before giving up.
+ *
  * @param serviceUrl  Full URL to the layer, e.g.
- *   https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/OpenData/FeatureServer/37
+ *   https://cagisonline.hamilton-co.org/arcgis/rest/services/Countywide_Layers/IdentifyLayers/MapServer/13
  * @param lat / lng   WGS-84 coordinates of the point to test
  */
 export async function queryCAGISPoint(
@@ -206,99 +210,128 @@ export async function queryCAGISPoint(
     f: 'json',
   });
   const url = `${serviceUrl}/query?${params.toString()}`;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const resp = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (!resp.ok) throw new Error(`CAGIS HTTP ${resp.status}`);
-    const data = await resp.json();
-    if (data.error) throw new Error(data.error.message ?? 'CAGIS error');
-    return (data.features ?? []).map((f: CAGISFeature) => f.attributes ?? {});
-  } catch {
-    clearTimeout(timeout);
-    throw new Error(`CAGIS query failed for ${serviceUrl}`);
+  for (let attempt = 1; ; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const resp = await fetch(url, { signal: controller.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (data.error) throw new Error(data.error.message ?? 'ArcGIS error');
+      return (data.features ?? []).map((f: CAGISFeature) => f.attributes ?? {});
+    } catch {
+      if (attempt >= 2) throw new Error(`Map service query failed: ${serviceUrl}`);
+      await new Promise((r) => setTimeout(r, 700));
+    } finally {
+      clearTimeout(timeout);
+    }
   }
-}
-
-/**
- * Look up an ArcGIS item's hosted service URL via the public ArcGIS Portal
- * REST API, then run a point-in-polygon query.
- *
- * @param itemId    ArcGIS item GUID (from the CAGIS open data URL)
- * @param layerIdx  Layer index within that service (default 0)
- */
-const _itemUrlCache = new Map<string, string>();
-
-export async function queryCAGISItem(
-  itemId: string,
-  layerIdx: number,
-  lat: number,
-  lng: number
-): Promise<Record<string, unknown>[]> {
-  let serviceUrl = _itemUrlCache.get(itemId);
-  if (!serviceUrl) {
-    const resp = await fetch(
-      `https://www.arcgis.com/sharing/rest/content/items/${itemId}?f=json`
-    );
-    if (!resp.ok) throw new Error(`ArcGIS item lookup failed for ${itemId}`);
-    const meta = await resp.json();
-    serviceUrl = (meta.url as string)?.replace(/\/?$/, '') + `/${layerIdx}`;
-    if (!serviceUrl) throw new Error(`No service URL for item ${itemId}`);
-    _itemUrlCache.set(itemId, serviceUrl);
-  }
-  return queryCAGISPoint(serviceUrl, lat, lng);
 }
 
 // ─── Known CAGIS layer endpoints ─────────────────────────────────────────────
-// All endpoints below use CAGIS Open Data hosted on ArcGIS Online (org: JyZag7oO4NteHGiq).
-// These return Access-Control-Allow-Origin: * and are safe for browser requests.
-// The cagisonline.hamilton-co.org on-premises server lacks CORS headers and cannot
-// be queried directly from a browser.
+// Hamilton County CAGIS publishes layers both on ArcGIS Online (org
+// JyZag7oO4NteHGiq) and on its own server, cagisonline.hamilton-co.org. Both
+// send CORS headers (checked Dec 2026), so browsers can query them directly.
+
+const CAGIS = 'https://cagisonline.hamilton-co.org/arcgis/rest/services';
 
 /**
- * Cincinnati zoning designation for a given point.
- * Source: CAGIS "cincizone_dissolved_labeled" FeatureServer layer 0.
- *   https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/cincizone_dissolved_labeled/FeatureServer/0
- * Fields: code (int 1-9), category (e.g. "Single Family", "Commercial")
- * NOTE: OpenData/FeatureServer/37 (previous source) became inaccessible in 2026.
+ * Cincinnati zoning district at a point, e.g. "SF-4" or "CN-P".
+ * Source: CAGIS "Cincinnati Zoning", IdentifyLayers MapServer layer 13.
+ * Fields: ZONING (district code), ZONE_ORD / ORD_NUMBER (ordinance), DIS_NAME
+ * (the area named in the ordinance, not a description of the district).
+ *
+ * The dissolved layer used before (cincizone_dissolved_labeled) gave only a
+ * broad category such as "Single Family", not the district.
  */
 export async function fetchZoning(lat: number, lng: number) {
-  const results = await queryCAGISPoint(
-    'https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/cincizone_dissolved_labeled/FeatureServer/0',
-    lat, lng
-  );
-  // Normalize to field names the UI already expects
-  return results.map(r => ({ ...r, ZONING: r.category, NAME: r.category }));
+  return queryCAGISPoint(`${CAGIS}/Countywide_Layers/IdentifyLayers/MapServer/13`, lat, lng);
+}
+
+/** Plain-language family for a Cincinnati zoning district code (Zoning Code, Title XIV). */
+export function zoningFamily(code: string): string | null {
+  const c = code.toUpperCase();
+  const families: [RegExp, string][] = [
+    [/^SF/, 'Single-family residential'],
+    [/^RM/, 'Multi-family residential'],
+    [/^(CN|CC|CG)/, 'Commercial'],
+    [/^DD/, 'Downtown development'],
+    [/^O[LG]/, 'Office'],
+    [/^M[LGE]/, 'Manufacturing'],
+    [/^RF/, 'Riverfront'],
+    [/^IR/, 'Institutional–residential'],
+    [/^PR/, 'Parks and recreation'],
+    [/^PD/, 'Planned development'],
+    [/^UM/, 'Urban mix'],
+  ];
+  return families.find(([re]) => re.test(c))?.[1] ?? null;
 }
 
 /**
- * FEMA Special Flood Hazard Area for a given point.
- * Source: FEMA National Flood Hazard Layer (always current, federal public service).
- * Key attributes: FLD_ZONE (e.g. "AE", "X", "AO"), ZONE_SUBTY, SFHA_TF
- * AE/A = Special Flood Hazard Area (100-year), X = minimal flood hazard
+ * FEMA flood zone at a point.
+ * Source: FEMA National Flood Hazard Layer (NFHL), MapServer layer 28.
+ * Key attributes: FLD_ZONE (e.g. "AE", "X", "AO"), ZONE_SUBTY, SFHA_TF.
+ * A/AE/AH/AO (and V zones) = Special Flood Hazard Area (1% annual chance);
+ * X shaded ("0.2 PCT ANNUAL CHANCE") = moderate; X = minimal.
+ *
+ * FEMA's service drops a share of requests. When it fails, the same flood
+ * map is read from CAGIS's copy of FEMA's Hamilton County flood zones
+ * (DFIRM 39061C), and each row is marked with VIA_CAGIS = true.
  */
 export async function fetchFloodZone(lat: number, lng: number) {
-  return queryCAGISPoint(
-    'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28',
-    lat, lng
-  );
+  try {
+    return await queryCAGISPoint('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28', lat, lng);
+  } catch {
+    const rows = await queryCAGISPoint(`${CAGIS}/Countywide_Layers/QueryLayers/MapServer/7`, lat, lng);
+    return rows.map((r) => ({ ...r, VIA_CAGIS: true }));
+  }
 }
 
 /**
  * Cincinnati historic district membership for a given point.
  * Source: Hamilton County CAGIS "Cincinnati Historic Districts" MapServer layer 3.
- *   https://cagisonline.hamilton-co.org/arcgis/rest/services/Cincinnati/Cincinnati_Other_Districts/MapServer/3
  * Key attributes: HD_NAME, TYPE, HD_ORD, ACRES
  *
  * NOTE: The previous CAGIS FeatureServer source (OpenData/FeatureServer/50) was removed
  * and now returns 400. This MapServer endpoint is the current authoritative source.
  */
 export async function fetchHistoricDistrict(lat: number, lng: number) {
-  return queryCAGISPoint(
-    'https://cagisonline.hamilton-co.org/arcgis/rest/services/Cincinnati/Cincinnati_Other_Districts/MapServer/3',
-    lat, lng
-  );
+  return queryCAGISPoint(`${CAGIS}/Cincinnati/Cincinnati_Other_Districts/MapServer/3`, lat, lng);
+}
+
+export interface VotingPrecinct {
+  /** e.g. "CINCINNATI 4-F" */
+  name: string;
+  /** Board of Elections precinct code, e.g. "0406" */
+  code: string;
+  /** Polling place name, address and entrance */
+  location: string;
+  address: string;
+  city: string;
+  zip: string;
+  entrance: string;
+}
+
+/**
+ * Hamilton County voting precinct and its polling place at a point.
+ * Source: CAGIS "Hamilton County Voter Precincts", Other_Districts MapServer
+ * layer 12. The ArcGIS Online layer used before (Open_Data FeatureServer 44)
+ * no longer exists, so every address showed "no precinct found".
+ */
+export async function fetchVotingPrecinct(lat: number, lng: number): Promise<VotingPrecinct | null> {
+  const rows = await queryCAGISPoint(`${CAGIS}/Countywide_Layers/Other_Districts/MapServer/12`, lat, lng);
+  const a = rows[0];
+  if (!a) return null;
+  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v));
+  return {
+    name: str(a.PRC_NAME),
+    code: str(a.PRECINCT),
+    location: str(a.LOCATION),
+    address: str(a.ADDRESS),
+    city: str(a.CITY),
+    zip: str(a.ZIP),
+    entrance: str(a.ENTRANCE),
+  };
 }
 
 /**
@@ -311,9 +344,12 @@ export async function fetchHistoricDistrict(lat: number, lng: number) {
  * Public-access filter: exclude Schools, Cemeteries, and private facilities.
  * Results are normalized to the field names the UI expects (PARK_NAME, PARK_DESIGNATION, PARK_SIZE_ACRES).
  */
-export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0.5) {
-  const delta = radiusMiles / 69; // ~degrees per mile at Cincinnati's latitude
-  const envelope = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`;
+export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0.5, maxResults = 25) {
+  // A degree of longitude is shorter than a degree of latitude (about 54 vs
+  // 69 miles here); using 69 for both made the box too narrow east–west.
+  const dLat = radiusMiles / 69;
+  const dLng = radiusMiles / (69 * Math.cos((lat * Math.PI) / 180));
+  const envelope = `${lng - dLng},${lat - dLat},${lng + dLng},${lat + dLat}`;
   const params = new URLSearchParams({
     geometry: envelope,
     geometryType: 'esriGeometryEnvelope',
@@ -321,11 +357,12 @@ export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0
     inSR: '4326',
     outFields: 'SHORT_NAME,PARKTYPE,Shape__Area',
     returnGeometry: 'false',
-    resultRecordCount: '8',
+    resultRecordCount: String(maxResults),
     where: "PARKTYPE NOT IN ('Schools-Private', 'Schools-Public', 'Cemetery', 'Other Private', 'Clubs-Members Only')",
     f: 'json',
   });
-  try {
+  // Errors are thrown, not swallowed: an empty list would read as "no parks nearby".
+  {
     const qResp = await fetch(
       `https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/Parks_and_Green_Spaces/FeatureServer/0/query?${params.toString()}`
     );
@@ -346,8 +383,6 @@ export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0
         PARK_SIZE_ACRES: sqFeet > 0 ? (sqFeet / 43560).toFixed(1) : null,
       } as Record<string, unknown>;
     });
-  } catch {
-    return [];
   }
 }
 
@@ -698,24 +733,38 @@ export interface LeadReplacementRecord {
 }
 
 /**
- * Search GCWW lead program records by street address (case-insensitive
- * substring match). Returns up to 10 records.
+ * Search GCWW lead program records by street address. Returns up to 10
+ * records.
+ *
+ * GCWW writes the same street several ways ("2355  AUBURN AVENUE",
+ * "2687 SHAFFER AV"), so an address with a house number is matched on the
+ * number, direction and main street word ("1600 Vine Street" finds
+ * "1600 VINE ST"). Anything else is a plain substring match.
+ * `cincinnatiOnly` drops records from the suburbs GCWW also serves.
+ * Throws if the City's portal cannot be reached, so callers can tell a failed
+ * search from an address with no records.
  */
-export async function searchLeadByAddress(query: string): Promise<LeadReplacementRecord[]> {
+export async function searchLeadByAddress(
+  query: string,
+  { cincinnatiOnly = false }: { cincinnatiOnly?: boolean } = {},
+): Promise<LeadReplacementRecord[]> {
+  const key = addressKey(query);
   // Escape quotes for SoQL and LIKE wildcards so "%" in the input is literal.
   const term = query.trim().toUpperCase().replace(/'/g, "''").replace(/[%_]/g, '');
-  if (term.length < 3) return [];
-  try {
-    const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
-      $where: `upper(address) LIKE '%${term}%'`,
-      $select: 'address,adminarea,privatematerialtype,publicmaterialtype,status,replacement,replacement_date,privatereplacedate,publicreplacedate',
-      $limit: 10,
-      $order: 'address ASC',
-    });
-    return resp.data;
-  } catch {
-    return [];
-  }
+  if (!key && term.length < 3) return [];
+  const where = [
+    key ? soqlAddress('address', key) : `upper(address) LIKE '%${term}%'`,
+    cincinnatiOnly ? "municipality = 'Cincinnati'" : null,
+  ].filter(Boolean).join(' AND ');
+  const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
+    $where: where,
+    $select: 'address,adminarea,privatematerialtype,publicmaterialtype,status,replacement,replacement_date,privatereplacedate,publicreplacedate',
+    $limit: key ? 50 : 10,
+    $order: 'address ASC',
+  });
+  // LIKE is a substring match ("1600 %VINE%" also finds "1600 VINEYARD"): keep exact matches.
+  const rows = key ? resp.data.filter((r) => matchesAddress(r.address, key)) : resp.data;
+  return rows.slice(0, 10);
 }
 
 // ─── EPA EJScreen ─────────────────────────────────────────────────────────────

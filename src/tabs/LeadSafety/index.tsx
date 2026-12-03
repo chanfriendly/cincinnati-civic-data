@@ -30,12 +30,12 @@ import type { NeighborhoodLeadStats } from '../../types';
 import { DataCard } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 import { NEIGHBORHOODS, getNeighborhood } from '../../data/neighborhoods';
+import {
+  GCWW_MAP_URL, GCWW_CONTACT_URL, GCWW_PHONE, materialLabel, statusLabel, recordTone, scopeLabel,
+} from '../../utils/lead';
 
 const CHD_REPORT_URL = 'https://www.cincinnati-oh.gov/sites/health/assets/2024-LEAD-ANNUAL-REPORT.pdf';
 const GCWW_MILESTONE_URL = 'https://www.cincinnati-oh.gov/water/news/gcww-marks-major-milestones-in-lead-replacement/';
-const GCWW_MAP_URL = 'https://gcww.maps.arcgis.com/apps/webappviewer/index.html?id=0a170c268c694e46a8a4e394630df0bd';
-const GCWW_CONTACT_URL = 'https://www.cincinnati-oh.gov/water/contact-us/';
-const GCWW_PHONE = '513-591-7700';
 const DATASET_URL = 'https://data.cincinnati-oh.gov/d/b4xq-u3su';
 
 const link = { color: C.river } as const;
@@ -290,56 +290,23 @@ function CityWideComparisonCard({ map, loading }: { map: Map<string, Neighborhoo
 
 // ── Address search ────────────────────────────────────────────────────────────
 
-function materialLabel(code: string | undefined): string {
-  const c = (code ?? '').toUpperCase();
-  if (c === 'PB') return 'Lead';
-  if (c === 'LDNR') return 'Lead (marked do not replace)';
-  if (c === 'CU') return 'Copper';
-  if (c === 'BR') return 'Brass';
-  if (c === 'GS' || c === 'GI') return 'Galvanized steel';
-  if (c === 'DI') return 'Ductile iron';
-  if (c === 'CI') return 'Cast iron';
-  if (!c || c === 'NULL' || c === 'UN' || c === 'UNK') return 'Unknown';
-  return code ?? 'Unknown';
-}
-
-function statusLabel(r: LeadReplacementRecord): string {
-  const s = (r.status ?? '').toLowerCase();
-  const date = (r.replacement_date ?? r.privatereplacedate ?? '').slice(0, 10);
-  if (s === 'complete') return date && Number(date.slice(0, 4)) >= 2018 ? `Replaced (${date})` : 'Replaced';
-  if (s === 'notice to proceed sent') return 'Scheduled — contractor notified';
-  if (s === 'owner accepted') return 'Owner accepted — awaiting work';
-  if (s === 'pending quote') return 'Waiting on a contractor quote';
-  if (s === 'pending owner acceptance') return "Waiting on the owner's answer";
-  if (s === 'do not replace') {
-    const m = (r.privatematerialtype ?? '').toUpperCase();
-    return m === 'PB' || m === 'LDNR' ? 'Not replaced — still recorded as lead' : 'No replacement needed';
-  }
-  return r.status ?? 'Unknown';
-}
-
-function recordTone(r: LeadReplacementRecord): { bg: string; fg: string } {
-  const s = (r.status ?? '').toLowerCase();
-  const m = (r.privatematerialtype ?? '').toUpperCase();
-  if (s === 'complete') return { bg: C.hillLight, fg: C.hill };
-  if (m === 'PB' || m === 'LDNR') return { bg: C.brickLight, fg: C.brick };
-  return { bg: C.limestone, fg: C.muted };
-}
-
 function AddressSearchCard() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LeadReplacementRecord[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState('');
+  const [failed, setFailed] = useState(false);
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     if (query.trim().length < 3) return;
     setLoading(true);
+    setFailed(false);
     try {
       setResults(await searchLeadByAddress(query));
     } catch {
-      setResults([]);
+      setResults(null);
+      setFailed(true);
     } finally {
       setLoading(false);
       setSearched(query.trim());
@@ -374,6 +341,12 @@ function AddressSearchCard() {
           {loading ? 'Searching…' : 'Search'}
         </button>
       </form>
+
+      {failed && (
+        <p className="text-[13px] mb-3" role="alert" style={{ color: C.brick }}>
+          The search could not reach the City's open data portal. Please try again in a moment.
+        </p>
+      )}
 
       {searched && results !== null && (
         results.length === 0 ? (
@@ -420,9 +393,7 @@ function AddressSearchCard() {
                     {r.replacement && (
                       <div>
                         <span style={{ color: C.muted }}>Scope: </span>
-                        <span className="font-medium" style={{ color: C.ink }}>
-                          {r.replacement === 'Full' ? 'Both sides' : r.replacement === 'Public Only' ? 'Public side only' : 'Private side'}
-                        </span>
+                        <span className="font-medium" style={{ color: C.ink }}>{scopeLabel(r.replacement)}</span>
                       </div>
                     )}
                     {r.publicreplacedate && (

@@ -1,6 +1,8 @@
 // ─── App-level ───────────────────────────────────────────────────────────────
 
 export type TabId = 'address' | 'neighborhoods' | 'displacement' | 'lead' | 'police' | 'accessibility' | 'tax' | 'about';
+/** Switch tabs; on the Neighborhoods tab, optionally open one neighborhood (its key). */
+export type TabChange = (tab: TabId, opts?: { neighborhood?: string | null }) => void;
 export type Language = 'en' | 'es';
 
 // ─── SODA API ────────────────────────────────────────────────────────────────

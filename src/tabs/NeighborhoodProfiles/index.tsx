@@ -20,6 +20,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { fetchSODA, fetchNeighborhoodAcs } from '../../utils/api';
 import type { NeighborhoodAcsData } from '../../utils/api';
 import { NEIGHBORHOODS, soqlIn, type Neighborhood } from '../../data/neighborhoods';
+import { readRoute, writeRoute } from '../../utils/route';
 import { isoDay, soqlDateRange, fmtDay } from '../../utils/soql';
 import demographicsData from '../../../public/data/neighborhood_demographics.json';
 import lifeExpData from '../../../public/data/neighborhood_life_expectancy.json';
@@ -89,7 +90,12 @@ function csvCell(v: string | number | null | undefined): string {
 }
 
 export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfilesProps = {}) {
-  const [key, setKey] = useState<string>(NEIGHBORHOODS[0].key);
+  // Opened from a link such as #neighborhoods/overtherhine (utils/route.ts)?
+  const [key, setKeyState] = useState<string>(() => readRoute().neighborhood ?? NEIGHBORHOODS[0].key);
+  const setKey = (k: string) => {
+    setKeyState(k);
+    writeRoute('neighborhoods', k);
+  };
   const nb: Neighborhood = NEIGHBORHOODS.find((n) => n.key === key) ?? NEIGHBORHOODS[0];
 
   const [startInput, setStartInput] = useState(() => defaultRange().start);

@@ -2,6 +2,12 @@
  * Small helpers for building Socrata (SoQL) queries safely.
  */
 
+/** A date as YYYY-MM-DD in the visitor's time zone. */
+export function localDay(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 /** The string if it is a calendar day in YYYY-MM-DD form, otherwise null. */
 export function isoDay(s: string | null | undefined): string | null {
   return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) ? s : null;

@@ -24,27 +24,6 @@
     "tax": "Tax & Revenue",
     "about": "Methodology & Limits"
   },
-  "address": {
-    "title": "Address Lookup",
-    "description": "Get a full public record for any Cincinnati address.",
-    "placeholder": "Enter a Cincinnati address…",
-    "search": "Search",
-    "permits": "Building Permits",
-    "inspections": "Inspections & Violations",
-    "abatements": "Tax Abatements",
-    "crime": "Nearby Crime",
-    "blight": "Lot Abatement (PLAP)",
-    "transit": "Transit Access",
-    "crimeDisclaimer": "Addresses in crime data are approximate (last two digits replaced). Locations are skewed within the same block for privacy.",
-    "noPermits": "No building permits found for this address.",
-    "noInspections": "No inspections found for this address.",
-    "noAbatements": "No tax abatements found for this address.",
-    "noCrime": "No crime incidents found within 400 meters.",
-    "noBlight": "No PLAP records found for this address.",
-    "noTransit": "No SORTA bus stops found within 0.5 miles.",
-    "nearbyStops": "{{count}} bus stop(s) within 0.5 miles",
-    "routes": "Routes: {{routes}}"
-  },
   "neighborhood": {
     "title": "Neighborhood Profiles",
     "description": "A printable data profile for any Cincinnati neighborhood.",

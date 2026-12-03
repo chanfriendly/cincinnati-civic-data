@@ -6,12 +6,7 @@
 import { useEffect, useState } from 'react';
 import { C } from '../../components/ui/DesignAtoms';
 import { fetchNeighborhoodRacialEquityStats } from '../../utils/api';
-import { soqlDateRange } from '../../utils/soql';
-
-function localDay(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
+import { soqlDateRange, localDay } from '../../utils/soql';
 
 /** Today, YYYY-MM-DD, in the visitor's time zone. */
 export const TODAY = localDay(new Date());
