@@ -295,22 +295,25 @@ export interface NeighborhoodScore {
  * these are the civic urgency metric.
  */
 export interface NeighborhoodLeadStats {
-  /** Neighborhood name (matches SNA list) */
+  /** Neighborhood display name */
   name: string;
-  /** Total service lines in inventory for this neighborhood */
+  /** GCWW lead program records in this neighborhood */
   total: number;
-  /** Lines confirmed as lead material */
-  lead: number;
-  /** Lines with unknown material (assumed risky until confirmed) */
-  unknown: number;
-  /** Lines confirmed galvanized (corrosion concern, often paired with lead) */
-  galvanized: number;
-  /** Lines confirmed as copper or other non-lead material */
-  copper: number;
-  /** Lines already replaced (private-side) */
+  /** Replacement finished (status "Complete") */
   replaced: number;
-  /** Last time this data was pulled from GCWW */
-  asOf?: string;
+  /** Notice to proceed sent, owner accepted, or awaiting quote/acceptance */
+  inProgress: number;
+  /** Marked "Do Not Replace" while the private side is still recorded as lead */
+  leadRemaining: number;
+  /** Marked "Do Not Replace" because the private side is not lead */
+  notLead: number;
+  /** Missing status or material */
+  unknown: number;
+  /** Completed replacements by year of the replacement date (2018 onward) */
+  replacedByYear: Record<string, number>;
+  /** Completed replacements with no usable date */
+  replacedUndated: number;
+  asOf: string;
 }
 
 // ─── AIR TOXICS / ENVIRONMENTAL JUSTICE ──────────────────────────────────────
@@ -370,6 +373,8 @@ export interface NeighborhoodRacialEquityStats {
   name: string;
   tractCount: number;
   asOf: string;
+  /** Last year of the ACS 5-year period, e.g. "2024" for 2020–2024 */
+  dataYear?: string;
   // Population by race/ethnicity
   totalPop: number | null;
   popWhiteNH: number | null;

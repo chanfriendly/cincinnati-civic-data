@@ -185,6 +185,13 @@ def main() -> int:
                 if needed not in types:
                     problems.append(f'healthcare_facilities.json: no {needed} entries')
 
+    rec = load('recreation_centers.json')
+    if rec is not None:
+        if not isinstance(rec, list) or len(rec) < 15:
+            problems.append('recreation_centers.json: fewer than 15 centers')
+        elif any(r.get('lat') is None or r.get('lon') is None or not r.get('url') for r in rec):
+            problems.append('recreation_centers.json: a center is missing coordinates or its CRC page')
+
     stops = load('sorta_stops.json')
     if stops is not None and (not isinstance(stops, list) or len(stops) < 1_000):
         problems.append('sorta_stops.json: fewer than 1,000 stops')

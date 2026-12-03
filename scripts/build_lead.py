@@ -5,7 +5,7 @@ build_lead.py — GCWW lead service line replacement program, by neighborhood.
 Output: public/data/lead_service_lines.json
   { "<neighborhood key>": {
         "name", "total", "replaced", "inProgress", "leadRemaining", "notLead",
-        "unknown", "replacedByYear": {"2018": n, …}, "asOf" } }
+        "unknown", "replacedByYear": {"2018": n, …}, "replacedUndated", "asOf" } }
 
 Source: Cincinnati Open Data b4xq-u3su
   "GCWW Private-Side One-off Lead Service Line Replacement"
@@ -91,10 +91,19 @@ def classify(row: dict) -> str:
     return 'unknown'
 
 
+FIRST_PROGRAM_YEAR = 2018  # GCWW's first replacement was in February 2018
+
+
 def replacement_year(row: dict) -> str | None:
-    for field in ('replacement_date', 'privatereplacedate', 'publicreplacedate'):
+    """Year the private-side replacement was done, if the record has a usable date.
+
+    publicreplacedate is not used: it often records city-side work done decades
+    earlier. Dates before the program began (some rows say 1800) are typos.
+    """
+    this_year = int(today()[:4])
+    for field in ('replacement_date', 'privatereplacedate'):
         value = (row.get(field) or '')[:4]
-        if value.isdigit():
+        if value.isdigit() and FIRST_PROGRAM_YEAR <= int(value) <= this_year:
             return value
     return None
 
@@ -121,6 +130,7 @@ def main() -> None:
         rec = out.setdefault(key, {
             'name': table[key]['name'], 'total': 0, 'replaced': 0, 'inProgress': 0,
             'leadRemaining': 0, 'notLead': 0, 'unknown': 0, 'replacedByYear': {},
+            'replacedUndated': 0,
         })
         bucket = classify(row)
         rec['total'] += 1
@@ -130,6 +140,8 @@ def main() -> None:
             year = replacement_year(row)
             if year:
                 rec['replacedByYear'][year] = rec['replacedByYear'].get(year, 0) + 1
+            else:
+                rec['replacedUndated'] += 1
 
     stamp = today()
     for rec in out.values():

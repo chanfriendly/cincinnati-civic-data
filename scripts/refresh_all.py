@@ -41,6 +41,7 @@ PIPELINE = [
     ('build_lead', 'GCWW lead line replacements (City open data)'),
     ('build_transit', 'Metro (SORTA) GTFS'),
     ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),
+    ('build_recreation_centers', 'Cincinnati Recreation Commission website + City permit locations'),
 ]
 TIMEOUT_SECONDS = 20 * 60
 

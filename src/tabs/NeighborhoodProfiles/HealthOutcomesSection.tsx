@@ -1,9 +1,13 @@
 /**
  * HealthOutcomesSection — CDC PLACES health outcome data by neighborhood.
  *
- * Displays 10 health measures from CDC PLACES (census-tract level, aggregated
- * to Cincinnati SNA neighborhoods) for the selected neighborhood, with city-
- * wide averages for comparison.
+ * Displays 10 health measures from CDC PLACES (census-tract model estimates,
+ * apportioned to the City's statistical neighborhoods with 2020 census-block
+ * population weights) for the selected neighborhood, compared with the city.
+ *
+ * Comparisons are worded "higher / lower than the city", not "better /
+ * worse": these are model estimates with wide uncertainty, and red/green
+ * grading invites ranking neighborhoods on them.
  *
  * Data source: /data/neighborhood_health_outcomes.json
  *   — pre-built by scripts/build_health_outcomes.py
@@ -13,11 +17,14 @@
  *   Chronic conditions: diabetes, obesity, high blood pressure
  *   Mental health:      depression, mental health distress (≥14 bad days/mo)
  *   Behaviors:          smoking, physical inactivity
- *   Access/prevention:  dental visit, health insurance, annual checkup
+ *   Access/prevention:  dental visit (share who went), no insurance, annual checkup
  */
 
 import { useState, useEffect, useMemo } from 'react';
 import { stripNeighborhoodName } from '../../utils/api';
+import { NEIGHBORHOODS } from '../../data/neighborhoods';
+
+const POPULATION = new Map(NEIGHBORHOODS.map((n) => [n.key, n.population2020]));
 import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 
@@ -34,7 +41,7 @@ interface HealthOutcomeRecord {
   mentalHealthDistress?: number;
   smoking?: number;
   physicalInactivity?: number;
-  noDentalVisit?: number;
+  dentalVisit?: number;
   noHealthInsurance?: number;
   annualCheckup?: number;
   tractCount: number;
@@ -66,8 +73,8 @@ const METRICS: MetricConfig[] = [
   { key: 'smoking',            label: 'Current Smoking',          description: 'Adults who currently smoke cigarettes',             lowerIsBetter: true,  unit: '%' },
   { key: 'physicalInactivity', label: 'Physical Inactivity',      description: 'Adults with no leisure-time physical activity',     lowerIsBetter: true,  unit: '%' },
   // Access / prevention
-  { key: 'noDentalVisit',      label: 'No Dental Visit',          description: 'Adults without a dental visit in the past year. Note: higher-income neighborhoods sometimes show elevated rates — residents there tend to space visits further apart and self-report good dental health. This metric does not straightforwardly rank neighborhoods from "worst" to "best."',    lowerIsBetter: true,  unit: '%' },
-  { key: 'noHealthInsurance',  label: 'No Health Insurance',      description: 'Adults without any health insurance coverage',      lowerIsBetter: true,  unit: '%' },
+  { key: 'dentalVisit',        label: 'Dental Visit',             description: 'Adults who saw a dentist in the past year',        lowerIsBetter: false, unit: '%' },
+  { key: 'noHealthInsurance',  label: 'No Health Insurance',      description: 'Adults age 18–64 without health insurance',          lowerIsBetter: true,  unit: '%' },
   { key: 'annualCheckup',      label: 'Annual Checkup',           description: 'Adults who had a routine checkup in the past year', lowerIsBetter: false, unit: '%' },
 ];
 
@@ -75,33 +82,33 @@ const METRIC_GROUPS = [
   { label: 'Chronic Conditions', keys: ['diabetes', 'obesity', 'highBloodPressure'] },
   { label: 'Mental Health',      keys: ['depression', 'mentalHealthDistress'] },
   { label: 'Health Behaviors',   keys: ['smoking', 'physicalInactivity'] },
-  { label: 'Access & Prevention', keys: ['noDentalVisit', 'noHealthInsurance', 'annualCheckup'] },
+  { label: 'Access & Prevention', keys: ['dentalVisit', 'noHealthInsurance', 'annualCheckup'] },
 ] as const;
 
-// Compute city-wide average across all neighborhoods for a given metric
-function cityAverage(data: HealthOutcomeRecord[], key: MetricConfig['key']): number | null {
-  const vals = data.map((d) => d[key]).filter((v): v is number => typeof v === 'number');
-  if (!vals.length) return null;
-  return vals.reduce((a, b) => a + b, 0) / vals.length;
+// City-wide figure for a metric: neighborhood estimates weighted by 2020 population
+function cityAverage(data: Record<string, HealthOutcomeRecord>, key: MetricConfig['key']): number | null {
+  let num = 0;
+  let den = 0;
+  for (const [k, rec] of Object.entries(data)) {
+    const v = rec[key];
+    const w = POPULATION.get(k) ?? 0;
+    if (typeof v === 'number' && w > 0) {
+      num += v * w;
+      den += w;
+    }
+  }
+  return den > 0 ? num / den : null;
 }
 
-// Color-code a value vs. city average
-function ratingColor(
-  value: number,
-  cityAvg: number,
-  lowerIsBetter: boolean
-): { bg: string; text: string; label: string } {
-  const diff = lowerIsBetter
-    ? cityAvg - value  // positive means neighborhood is better
-    : value - cityAvg; // positive means neighborhood is better
-
-  if (diff > 3)  return { bg: C.hillLight,  text: C.hill,  label: 'Better than avg' };
-  if (diff < -3) return { bg: C.brickLight, text: C.brick, label: 'Worse than avg'  };
-  return           { bg: C.limestone,    text: C.ink,   label: 'Near city average'  };
+// Neutral comparison with the city figure (±3 points counts as "about the same")
+function comparison(value: number, cityAvg: number): string {
+  if (value > cityAvg + 3) return 'Higher than city';
+  if (value < cityAvg - 3) return 'Lower than city';
+  return 'About the same as city';
 }
 
 // Horizontal mini-bar component
-function MiniBar({ value, cityAvg, lowerIsBetter }: { value: number; cityAvg: number | null; lowerIsBetter: boolean }) {
+function MiniBar({ value, cityAvg }: { value: number; cityAvg: number | null }) {
   // Bar represents the value as a share of 0–100%
   const barWidth = Math.min(value, 100);
   const avgWidth = cityAvg !== null ? Math.min(cityAvg, 100) : null;
@@ -111,11 +118,7 @@ function MiniBar({ value, cityAvg, lowerIsBetter }: { value: number; cityAvg: nu
         className="absolute left-0 top-0 h-2 rounded-full"
         style={{
           width: `${barWidth}%`,
-          backgroundColor: cityAvg !== null
-            ? (lowerIsBetter
-                ? (value > cityAvg + 3 ? C.brick : value < cityAvg - 3 ? C.hill : C.river)
-                : (value < cityAvg - 3 ? C.brick : value > cityAvg + 3 ? C.hill : C.river))
-            : C.river,
+          backgroundColor: C.river,
         }}
       />
       {avgWidth !== null && (
@@ -152,14 +155,12 @@ export default function HealthOutcomesSection({ neighborhood }: Props) {
     [rawData, key]
   );
 
-  const allRecords = useMemo(() => Object.values(rawData), [rawData]);
-
-  // City-wide averages for each metric
+  // City-wide figures for each metric
   const cityAvgs = useMemo(() => {
     return Object.fromEntries(
-      METRICS.map((m) => [m.key, cityAverage(allRecords, m.key)])
+      METRICS.map((m) => [m.key, cityAverage(rawData, m.key)])
     ) as Record<string, number | null>;
-  }, [allRecords]);
+  }, [rawData]);
 
   const metricLookup = useMemo(
     () => Object.fromEntries(METRICS.map((m) => [m.key, m])),
@@ -188,8 +189,8 @@ export default function HealthOutcomesSection({ neighborhood }: Props) {
               <div className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: C.river }}>Census Tracts</div>
             </div>
             <div className="text-xs" style={{ color: C.muted }}>
-              <p>Data from <span className="font-medium" style={{ color: C.ink }}>{selected.dataYear}</span>. Values are percentages of adults in each category.</p>
-              <p className="mt-0.5">The vertical bar (|) on each row marks the Cincinnati-wide average.</p>
+              <p>Model estimates for <span className="font-medium" style={{ color: C.ink }}>{(selected as { dataYears?: string[] }).dataYears?.join('–') ?? selected.dataYear}</span>. Values are percentages of adults.</p>
+              <p className="mt-0.5">The vertical bar (|) on each row marks the city-wide figure.</p>
             </div>
           </div>
 
@@ -207,7 +208,7 @@ export default function HealthOutcomesSection({ neighborhood }: Props) {
                   const avg = cityAvgs[metricKey];
                   if (val === undefined) return null;
 
-                  const rating = avg !== null ? ratingColor(val, avg, cfg.lowerIsBetter) : null;
+                  const rating = avg !== null ? comparison(val, avg) : null;
 
                   return (
                     <div key={metricKey}>
@@ -220,18 +221,18 @@ export default function HealthOutcomesSection({ neighborhood }: Props) {
                           <span className="text-sm font-bold" style={{ color: C.ink }}>{val.toFixed(1)}{cfg.unit}</span>
                           {rating && (
                             <span
-                              className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full"
-                              style={{ backgroundColor: rating.bg, color: rating.text }}
+                              className="text-[9px] font-medium px-1.5 py-0.5 rounded-full"
+                              style={{ backgroundColor: C.limestone, color: C.muted, border: `1px solid ${C.rule}` }}
                             >
-                              {rating.label}
+                              {rating}
                             </span>
                           )}
                         </div>
                       </div>
-                      <MiniBar value={val} cityAvg={avg} lowerIsBetter={cfg.lowerIsBetter} />
+                      <MiniBar value={val} cityAvg={avg} />
                       {avg !== null && (
                         <div className="text-[9px] mt-0.5" style={{ color: C.muted }}>
-                          City avg: {avg.toFixed(1)}%
+                          City: {avg.toFixed(1)}%
                         </div>
                       )}
                     </div>
@@ -242,12 +243,13 @@ export default function HealthOutcomesSection({ neighborhood }: Props) {
           ))}
 
           {/* Disclosure */}
-          <div className="rounded-md p-3 mt-2 text-[11px]" style={{ background: C.brickLight, border: `1px solid ${C.brick}`, color: C.brick }}>
-            <p className="font-semibold mb-0.5">Methodology note</p>
+          <div className="rounded-md p-3 mt-2 text-[11px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
+            <p className="font-semibold mb-0.5">How these numbers are made</p>
             <p>
-              CDC PLACES data is collected at the census tract level and aggregated here to Cincinnati SNA neighborhoods
-              using a nearest-centroid method. Neighborhoods with fewer census tracts may show more variability.
-              Data reflects model-based estimates from survey data — not direct measurement.
+              CDC PLACES estimates each census tract's rates with a statistical model built on a national
+              phone survey (BRFSS) and the tract's age, sex, race and income mix. They are not counts of
+              diagnosed residents, and differences of a few points are within their uncertainty. Tract
+              estimates are combined into neighborhoods by where people live.
             </p>
           </div>
         </>

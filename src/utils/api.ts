@@ -1,3 +1,4 @@
+import { resolveNeighborhoodKey } from '../data/neighborhoods';
 import type { SODAQueryParams, OHGOIncident, OHGOCamera, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodEJStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -304,7 +305,7 @@ export async function fetchHistoricDistrict(lat: number, lng: number) {
  * Cincinnati parks within a given radius (miles) of a point.
  * Source: CAGIS "Parks_and_Green_Spaces" FeatureServer layer 0.
  *   https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/Parks_and_Green_Spaces/FeatureServer/0
- * Fields: SHORT_NAME, PARKTYPE, Shape__Area (sq meters)
+ * Fields: SHORT_NAME, PARKTYPE, Shape__Area (square feet — Ohio State Plane South)
  *
  * NOTE: OpenData/FeatureServer/46 (previous source) became inaccessible in 2026.
  * Public-access filter: exclude Schools, Cemeteries, and private facilities.
@@ -331,15 +332,18 @@ export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0
     if (!qResp.ok) throw new Error(`Parks HTTP ${qResp.status}`);
     const data = await qResp.json();
     if (data.error) throw new Error(data.error.message ?? 'Parks error');
-    // Normalize to field names the UI already expects
+    // Normalize to field names the UI already expects.
+    // Shape__Area is in SQUARE FEET: the layer is stored in Ohio State Plane
+    // South (feet). It used to be divided by square meters per acre, which made
+    // every park look 10.8x larger (Ault Park: 2,432 acres instead of ~226).
     return ((data.features ?? []) as CAGISFeature[]).map(f => {
       const a = f.attributes ?? {};
-      const sqMeters = typeof a.Shape__Area === 'number' ? a.Shape__Area : 0;
+      const sqFeet = typeof a.Shape__Area === 'number' ? a.Shape__Area : 0;
       return {
         ...a,
         PARK_NAME: a.SHORT_NAME,
         PARK_DESIGNATION: a.PARKTYPE,
-        PARK_SIZE_ACRES: sqMeters > 0 ? (sqMeters / 4046.86).toFixed(1) : null,
+        PARK_SIZE_ACRES: sqFeet > 0 ? (sqFeet / 43560).toFixed(1) : null,
       } as Record<string, unknown>;
     });
   } catch {
@@ -523,128 +527,95 @@ export async function fetchOHGOConstruction(lat: number, lng: number, radiusMile
 /** True if VITE_OHGO_API_KEY is configured. Used to show setup instructions. */
 export const ohgoEnabled = !!OHGO_KEY;
 
-// ─── Neighborhood Census Stats ────────────────────────────────────────────────
+// ─── Neighborhood Census (ACS) Stats ──────────────────────────────────────────
 
+/**
+ * One neighborhood's American Community Survey figures, built by
+ * scripts/build_acs.py: tract estimates apportioned to the City's 50
+ * neighborhoods with census-block population weights; medians recomputed
+ * from the apportioned distributions.
+ */
 export interface NeighborhoodCensusStats {
+  name: string;
+  population: number;
+  households: number | null;
   medianHouseholdIncome: number | null;
   medianGrossRent: number | null;
-  /** Percentage (0–100) of renters paying >30% of income on rent */
+  renterHouseholds: number | null;
+  /** % of occupied homes that are rented */
+  renterShare: number | null;
+  /** % of renter households paying 30% or more of income on rent */
   rentBurdenRate: number | null;
+  /** % of renter households paying 50% or more */
+  severeRentBurdenRate: number | null;
+  povertyRate: number | null;
+  vacancyRate: number | null;
+  tractCount: number;
+}
+
+/** The same figures for Cincinnati as a whole, straight from the Census "place" geography. */
+export interface CityCensusStats {
   population: number;
+  medianHouseholdIncome: number | null;
+  medianGrossRent: number | null;
+  medianAge: number | null;
+  povertyRate: number | null;
+  renterShare: number | null;
+  rentBurdenRate: number | null;
+  severeRentBurdenRate: number | null;
+}
+
+export interface AcsMeta {
+  source: string;
+  year: number;
+  /** e.g. "ACS 5-year 2020–2024" */
+  vintageLabel: string;
+  method: string;
+  asOf: string;
+}
+
+export interface NeighborhoodAcsData {
+  meta: AcsMeta | null;
+  city: CityCensusStats | null;
+  /** Keyed by neighborhood key (src/data/neighborhoods.ts) */
+  neighborhoods: Map<string, NeighborhoodCensusStats>;
 }
 
 /**
- * Strip a neighborhood name to lowercase alphanumeric only.
- * Used as a fuzzy key when matching names across datasets that use
- * different conventions (hyphens, spaces, punctuation, case).
- *
- * Examples:
- *   "Columbia-Tusculum" → "columbiatusculum"
- *   "Mt. Lookout"       → "mtlookout"
- *   "Over-the-Rhine"    → "overtherhine"
+ * Key for any spelling of a Cincinnati neighborhood ("Mt. Adams",
+ * "MOUNT ADAMS", "Lower Price Hill", "OTR"…) — the key every file in
+ * public/data uses. Falls back to lowercase letters/digits for anything that
+ * is not one of the 50 neighborhoods.
  */
 export function stripNeighborhoodName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return resolveNeighborhoodKey(name);
 }
 
-// Module-level cache — GeoJSON + ACS file are loaded once per page load.
-let _censusCachePromise: Promise<Map<string, NeighborhoodCensusStats>> | null = null;
+let _acsPromise: Promise<NeighborhoodAcsData> | null = null;
 
-// Primary SNA GeoJSON URL (Cincinnati Neighborhood Statistical Areas).
-const SNA_GEOJSON_URL =
-  'https://opendata.arcgis.com/datasets/572561553c9e4d618d2d7939c5261d46_0.geojson';
-
-/**
- * Load ACS 2022 census stats for every Cincinnati SNA neighborhood.
- * Returns a Map keyed by stripNeighborhoodName() output so callers can do
- * fuzzy lookups regardless of how the name is cased/punctuated.
- *
- * Data sources:
- *   - /data/neighborhood_acs.json  (pre-built static ACS 5-year tract file)
- *   - Cincinnati SNA GeoJSON        (neighborhood boundary centroids)
- *
- * Results are cached after the first call — subsequent calls return the
- * same promise, so the GeoJSON and ACS file are only fetched once.
- */
-async function _buildCensusMap(): Promise<Map<string, NeighborhoodCensusStats>> {
-  const [geoResp, acsResp] = await Promise.all([
-    fetch(SNA_GEOJSON_URL),
-    fetch('/data/neighborhood_acs.json'),
-  ]);
-  if (!geoResp.ok) throw new Error(`SNA GeoJSON ${geoResp.status}`);
-  if (!acsResp.ok) throw new Error(`ACS static file ${acsResp.status}`);
-
-  const geo: { features: any[] } = await geoResp.json();
-  const tracts: any[] = await acsResp.json();
-
-  // Build neighborhood centroid map (raw name → [lat, lon])
-  const neighCentroids = new Map<string, [number, number]>();
-  for (const f of geo.features) {
-    const p = f.properties ?? {};
-    const rawName: string = p.NEIGH || p.SNA_NAME || p.NAME || p.LABEL || '';
-    if (!rawName || /^\d+$/.test(rawName)) continue;
-    // Support both Polygon and MultiPolygon geometries.
-    // 5 Cincinnati neighborhoods (California, Kennedy Heights, Mt. Washington,
-    // Pleasant Ridge, West Price Hill) are MultiPolygon — use the first ring of
-    // the first polygon for the centroid approximation.
-    let ring: number[][] | null = null;
-    if (f.geometry?.type === 'Polygon') {
-      ring = f.geometry.coordinates[0];
-    } else if (f.geometry?.type === 'MultiPolygon') {
-      ring = f.geometry.coordinates[0][0];
+/** Load /data/neighborhood_acs.json once per page load. */
+export function fetchNeighborhoodAcs(): Promise<NeighborhoodAcsData> {
+  if (_acsPromise) return _acsPromise;
+  _acsPromise = (async () => {
+    const resp = await fetch('/data/neighborhood_acs.json');
+    if (!resp.ok) throw new Error(`ACS data file: HTTP ${resp.status}`);
+    const raw = await resp.json();
+    if (!raw || Array.isArray(raw) || !raw.neighborhoods) {
+      // Pre-2026 tract-level format: no neighborhood figures until build_acs.py runs.
+      return { meta: null, city: null, neighborhoods: new Map() };
     }
-    if (!ring || ring.length === 0) continue;
-    let sumLat = 0, sumLon = 0;
-    for (const [lon, lat] of ring) { sumLon += lon; sumLat += lat; }
-    neighCentroids.set(rawName, [sumLat / ring.length, sumLon / ring.length]);
-  }
-
-  // Accumulate ACS tract metrics → closest neighborhood
-  const accMap = new Map<string, { pop: number; incomeW: number; rentW: number; renting: number; burdened: number }>();
-
-  for (const tract of tracts) {
-    let closestNeigh = '';
-    let minDist = Infinity;
-    for (const [neigh, [nLat, nLon]] of neighCentroids) {
-      const dLat = ((tract.lat - nLat) * Math.PI) / 180;
-      const dLon = ((tract.lon - nLon) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((nLat * Math.PI) / 180) * Math.cos((tract.lat * Math.PI) / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const d = 3959 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      if (d < minDist) { minDist = d; closestNeigh = neigh; }
-    }
-    if (!closestNeigh || minDist > 5) continue;
-
-    const totalRenting  = (tract.rb as number[]).slice(1).reduce((a: number, b: number) => a + b, 0);
-    const totalBurdened = (tract.rb as number[]).slice(5).reduce((a: number, b: number) => a + b, 0);
-    const acc = accMap.get(closestNeigh) ?? { pop: 0, incomeW: 0, rentW: 0, renting: 0, burdened: 0 };
-    acc.pop += tract.pop;
-    if (tract.income && tract.income > 0 && tract.income < 999998) acc.incomeW += tract.income * tract.pop;
-    if (tract.rent && tract.rent > 0 && tract.rent < 9999) acc.rentW += tract.rent * tract.pop;
-    acc.renting  += totalRenting;
-    acc.burdened += totalBurdened;
-    accMap.set(closestNeigh, acc);
-  }
-
-  // Build result map keyed by stripped name
-  const result = new Map<string, NeighborhoodCensusStats>();
-  for (const [rawName, acc] of accMap) {
-    result.set(stripNeighborhoodName(rawName), {
-      medianHouseholdIncome: acc.pop > 0 && acc.incomeW > 0 ? Math.round(acc.incomeW / acc.pop) : null,
-      medianGrossRent:       acc.pop > 0 && acc.rentW > 0   ? Math.round(acc.rentW / acc.pop)   : null,
-      rentBurdenRate:        acc.renting > 0 ? (acc.burdened / acc.renting) * 100 : null,
-      population:            acc.pop,
-    });
-  }
-  return result;
+    return {
+      meta: raw.meta ?? null,
+      city: raw.city ?? null,
+      neighborhoods: new Map(Object.entries(raw.neighborhoods as Record<string, NeighborhoodCensusStats>)),
+    };
+  })();
+  return _acsPromise;
 }
 
-export function fetchNeighborhoodCensusStats(): Promise<Map<string, NeighborhoodCensusStats>> {
-  if (_censusCachePromise) return _censusCachePromise;
-  _censusCachePromise = _buildCensusMap();
-  return _censusCachePromise;
+/** Neighborhood ACS figures keyed by neighborhood key. */
+export async function fetchNeighborhoodCensusStats(): Promise<Map<string, NeighborhoodCensusStats>> {
+  return (await fetchNeighborhoodAcs()).neighborhoods;
 }
 
 // ─── Neighborhood Disability Stats ────────────────────────────────────────────
@@ -685,15 +656,9 @@ export async function fetchNeighborhoodDisabilityStats(): Promise<Map<string, Ne
 let _leadCachePromise: Promise<Map<string, NeighborhoodLeadStats>> | null = null;
 
 /**
- * Load pre-computed GCWW lead service line inventory for every Cincinnati neighborhood.
- * Returns a Map keyed by stripNeighborhoodName() output (lowercase alphanumeric).
- *
- * Data source: /data/lead_service_lines.json
- * Generated by: scripts/build_lead.py (run locally — GCWW API may be blocked from
- * the Cowork sandbox due to network restrictions).
- *
- * If the file is empty ({}) the returned Map will be empty. The Lead Safety tab
- * handles this gracefully with a "run build script" notice.
+ * GCWW lead line replacement program records summarized by neighborhood
+ * (scripts/build_lead.py → /data/lead_service_lines.json). Keyed by
+ * neighborhood key. Suburban records are excluded by the build.
  */
 export async function fetchNeighborhoodLeadStats(): Promise<Map<string, NeighborhoodLeadStats>> {
   if (_leadCachePromise) return _leadCachePromise;
@@ -702,90 +667,48 @@ export async function fetchNeighborhoodLeadStats(): Promise<Map<string, Neighbor
     const resp = await fetch('/data/lead_service_lines.json');
     if (!resp.ok) throw new Error(`Lead data file not found: HTTP ${resp.status}`);
     const raw: Record<string, NeighborhoodLeadStats> = await resp.json();
-    const result = new Map<string, NeighborhoodLeadStats>();
-    for (const [key, value] of Object.entries(raw)) {
-      result.set(key, value);
-    }
-    return result;
+    return new Map(Object.entries(raw));
   })();
 
   return _leadCachePromise;
 }
 
 /**
- * A single GCWW lead service line inventory record.
- * Source: Cincinnati Open Data `b4xq-u3su`
- * "GCWW Private-Side One-off Lead Service Line Replacement"
+ * One record from Cincinnati Open Data `b4xq-u3su`, "GCWW Private-Side
+ * One-off Lead Service Line Replacement".
  *
- * Field names confirmed from live API on 2026-03-28:
- *   address, status, emergency, replacement, adminarea, municipality,
- *   privatematerialtype, publicmaterialtype, publicreplacedate, gis_branchnumber
- *
- * Note: ntfu-vnkd returns 403 (requires auth). b4xq-u3su is the correct UID.
+ * Material fields describe the pipe as it is NOW: once a replacement is
+ * finished (status "Complete") they read copper, not lead.
  */
 export interface LeadReplacementRecord {
-  /** Street address */
   address?: string;
-  /** Neighborhood/SNA area (confirmed field name: adminarea) */
+  /** Neighborhood or suburb name as GCWW spells it */
   adminarea?: string;
-  /** Municipality (usually "Cincinnati") */
   municipality?: string;
-  /** Private-side pipe material (Lead, Copper, Unknown, Galvanized, etc.) */
+  /** PB lead, LDNR lead (do not replace), CU copper, BR brass, GS galvanized… */
   privatematerialtype?: string;
-  /** Public-side pipe material */
   publicmaterialtype?: string;
-  /** Date the public-side was replaced — ISO 8601 string */
-  publicreplacedate?: string;
-  /** Current line status */
+  /** Complete, Do Not Replace, Notice To Proceed Sent, Owner Accepted, Pending Quote, Pending Owner Acceptance */
   status?: string;
+  /** Private, Full (both sides) or Public Only */
+  replacement?: string;
+  replacement_date?: string;
+  privatereplacedate?: string;
+  publicreplacedate?: string;
 }
 
 /**
- * Fetch lead service line records from the GCWW open dataset.
- * Filters to records with a publicreplacedate so the tab can show
- * replacement program activity by year.
- *
- * Dataset: `b4xq-u3su` — GCWW Lead Service Line inventory.
- * The `adminarea` field contains the neighborhood name in the source data.
- * Exact case is unknown until live-tested; query uses upper() for safety.
- */
-export async function fetchLeadReplacements(
-  neighborhood?: string,
-  limit = 1000
-): Promise<LeadReplacementRecord[]> {
-  const whereClause = neighborhood
-    ? `publicreplacedate IS NOT NULL AND upper(adminarea)='${neighborhood.toUpperCase()}'`
-    : `publicreplacedate IS NOT NULL`;
-  try {
-    const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
-      $where: whereClause,
-      $select: 'adminarea,privatematerialtype,publicreplacedate,status',
-      $limit: limit,
-      $order: 'publicreplacedate DESC',
-    });
-    return resp.data;
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Search GCWW lead service line records by street address.
- *
- * Queries b4xq-u3su with a case-insensitive LIKE match on the address field.
- * Returns up to 10 matching records so residents can check if their specific
- * address is enrolled in the replacement program and what its current status is.
- *
- * The query normalises the search term to upper-case to match the dataset's
- * capitalisation, and escapes single quotes to prevent SODA injection.
+ * Search GCWW lead program records by street address (case-insensitive
+ * substring match). Returns up to 10 records.
  */
 export async function searchLeadByAddress(query: string): Promise<LeadReplacementRecord[]> {
-  const term = query.trim().toUpperCase().replace(/'/g, "''");
+  // Escape quotes for SoQL and LIKE wildcards so "%" in the input is literal.
+  const term = query.trim().toUpperCase().replace(/'/g, "''").replace(/[%_]/g, '');
   if (term.length < 3) return [];
   try {
     const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
       $where: `upper(address) LIKE '%${term}%'`,
-      $select: 'address,adminarea,privatematerialtype,publicmaterialtype,status,publicreplacedate',
+      $select: 'address,adminarea,privatematerialtype,publicmaterialtype,status,replacement,replacement_date,privatereplacedate,publicreplacedate',
       $limit: 10,
       $order: 'address ASC',
     });

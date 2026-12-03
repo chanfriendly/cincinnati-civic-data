@@ -1,15 +1,19 @@
 /**
- * RecreationCentersSection — Shows nearby Cincinnati Recreation Commission (CRC)
- * centers for the selected neighborhood, matched by SNA neighborhood name.
+ * RecreationCentersSection — Cincinnati Recreation Commission (CRC) centers
+ * in and near the selected neighborhood.
  *
- * Source: /data/recreation_centers.json (pre-built from Socrata vset-45gc,
- * geocoded via OSM Nominatim, neighborhood assigned by nearest SNA centroid).
+ * Source: /data/recreation_centers.json (scripts/build_recreation_centers.py,
+ * from CRC's own website; coordinates from City permit records; neighborhood
+ * by point-in-polygon). Shows centers inside the neighborhood first, then the
+ * nearest others, because many residents use a center just across a
+ * neighborhood line.
  */
 
 import { useState, useEffect, useMemo } from 'react';
 import { stripNeighborhoodName } from '../../utils/api';
 import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
+import transitData from '../../../public/data/neighborhood_transit_equity.json';
 
 interface Props {
   neighborhood: string;
@@ -18,11 +22,26 @@ interface Props {
 interface RecCenter {
   name: string;
   address: string;
-  zip: string;
-  phone: string;
-  neighborhood: string;
+  phone: string | null;
+  url: string;
   lat: number;
   lon: number;
+  neighborhood: string | null;
+  neighborhoodName: string | null;
+}
+
+// Neighborhood centers (population-weighted ring average) from the transit file
+const CENTERS = new Map(
+  (transitData as unknown as { key: string; lat: number; lon: number }[]).map((t) => [t.key, t]),
+);
+
+function miles(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 3958.8;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export default function RecreationCentersSection({ neighborhood }: Props) {
@@ -32,7 +51,7 @@ export default function RecreationCentersSection({ neighborhood }: Props) {
 
   useEffect(() => {
     fetch('/data/recreation_centers.json')
-      .then(r => r.json())
+      .then((r) => r.json())
       .then(setCenters)
       .catch(() => setError('Failed to load recreation center data'))
       .finally(() => setLoading(false));
@@ -40,66 +59,45 @@ export default function RecreationCentersSection({ neighborhood }: Props) {
 
   const key = stripNeighborhoodName(neighborhood);
 
-  const local = useMemo(
-    () => centers.filter(c => stripNeighborhoodName(c.neighborhood) === key),
-    [centers, key]
-  );
+  const list = useMemo(() => {
+    const here = CENTERS.get(key);
+    return centers
+      .map((c) => ({ ...c, dist: here ? miles(here.lat, here.lon, c.lat, c.lon) : null, inside: c.neighborhood === key }))
+      .sort((a, b) => Number(b.inside) - Number(a.inside) || (a.dist ?? 0) - (b.dist ?? 0))
+      .filter((c, i) => c.inside || i < 3)
+      .slice(0, 4);
+  }, [centers, key]);
 
   return (
-    <DataCard
-      title="Recreation Centers (CRC)"
-      loading={loading}
-      error={error}
-      empty={!loading && !error && centers.length === 0}
-    >
-      {local.length > 0 ? (
-        <div className="space-y-3">
-          {local.map((c, i) => (
-            <div key={i} className="flex items-start gap-3">
-              <span className="text-2xl shrink-0">🏋️</span>
-              <div>
-                <div className="text-sm font-semibold" style={{ color: C.ink }}>{c.name}</div>
-                <div className="text-xs" style={{ color: C.muted }}>{c.address}, Cincinnati OH {c.zip}</div>
-                {c.phone && (
-                  <a href={`tel:${c.phone}`} className="text-xs hover:underline" style={{ color: C.river }}>
-                    {c.phone}
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div>
-          <p className="text-sm italic mb-4" style={{ color: C.muted }}>
-            No CRC recreation center is assigned to {neighborhood}. The nearest centers are listed below.
+    <DataCard title="Recreation centers" loading={loading} error={error} empty={!loading && !error && list.length === 0}>
+      <div className="space-y-3">
+        {!list.some((c) => c.inside) && list.length > 0 && (
+          <p className="text-[12px]" style={{ color: C.muted }}>
+            No CRC recreation center in {neighborhood}. Nearest:
           </p>
-          <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>All CRC Recreation Centers</div>
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-            {centers.filter(c => !['Leonard Shore Senior Center'].includes(c.name)).slice(0, 12).map((c, i) => (
-              <div key={i} className="flex items-start gap-2">
-                <span className="text-sm shrink-0">🏋️</span>
-                <div>
-                  <div className="text-xs font-medium" style={{ color: C.ink }}>{c.name}</div>
-                  <div className="text-[10px]" style={{ color: C.muted }}>{c.neighborhood} · {c.phone}</div>
-                </div>
+        )}
+        {list.map((c) => (
+          <div key={c.url} className="flex items-start justify-between gap-3 pb-2" style={{ borderBottom: `1px solid ${C.rule}` }}>
+            <div className="min-w-0">
+              <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium hover:underline" style={{ color: C.ink }}>
+                {c.name}
+              </a>
+              <div className="text-[11px]" style={{ color: C.muted }}>
+                {c.address}{!c.inside && c.neighborhoodName ? ` · ${c.neighborhoodName}` : ''}
               </div>
-            ))}
+              {c.phone && (
+                <a href={`tel:${c.phone}`} className="text-[11px] hover:underline" style={{ color: C.river }}>{c.phone}</a>
+              )}
+            </div>
+            {c.dist != null && !c.inside && (
+              <span className="text-[11px] tnum shrink-0" style={{ color: C.muted }}>{c.dist.toFixed(1)} mi</span>
+            )}
           </div>
-        </div>
-      )}
-
-      <div className="mt-4 pt-3 flex items-center gap-3" style={{ borderTop: `1px solid ${C.rule}` }}>
-        <a
-          href="https://www.cincinnati-oh.gov/crc/find-a-facility/recreation-center/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs hover:underline"
-          style={{ color: C.river }}
-        >
-          All CRC facilities & programs →
-        </a>
-        <DataAttribution source="Cincinnati Recreation Commission · data.cincinnati-oh.gov" uid="vset-45gc" />
+        ))}
+        <p className="text-[11px]" style={{ color: C.muted }}>
+          Hours and programs change by season; check the center's page or call before going.
+        </p>
+        <DataAttribution source="Cincinnati Recreation Commission" url="https://www.cincinnati-oh.gov/crc/find-a-facility/recreation-center/" />
       </div>
     </DataCard>
   );

@@ -144,7 +144,7 @@ const METRICS: MetricDef[] = [
     gap: (g, w) => (g.mortgageApproval != null && w.mortgageApproval != null)
       ? +(g.mortgageApproval - w.mortgageApproval).toFixed(1) : null,
     fmtGap: v => `${fmtGap(v, 'pp')}`,
-    fmtRef: w => `${fmtPct(w.mortgageApproval)} (White NH) · HMDA 2022`,
+    fmtRef: w => `${fmtPct(w.mortgageApproval)} (White applicants)`,
     domain: [-35, 10],
     betterPositive: true,
   },
@@ -214,14 +214,14 @@ function GapView({ groups }: { groups: GroupData[] }) {
 // 4×4 matrix: groups (columns) × metrics (rows).
 // Cell shading = relative performance within each metric's range.
 
-function ProfileGrid({ groups, hmdaSource }: { groups: GroupData[]; hmdaSource: string | null }) {
+function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: GroupData[]; hmdaSource: string | null; acsYears: string; hmdaYear: string }) {
   const white = groups.find(g => g.key === 'white')!;
 
   const rows: { label: string; note: string; getValue: (g: GroupData) => number | null; fmt: (v: number | null) => string; max: number; higherBetter: boolean; gapFmt: (gap: number) => string }[] = [
-    { label: 'Median Income',      note: 'ACS 2022', getValue: g => g.income,         fmt: fmtIncome, max: 120000, higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${(v/1000).toFixed(0)}k` },
-    { label: 'Poverty Rate',       note: 'ACS 2022', getValue: g => g.poverty,         fmt: fmtPct,    max: 60,     higherBetter: false, gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
-    { label: 'Homeownership',      note: 'ACS 2022', getValue: g => g.homeownership,   fmt: fmtPct,    max: 90,     higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
-    { label: 'Mortgage Approval',  note: 'HMDA 2022', getValue: g => g.mortgageApproval, fmt: fmtPct,  max: 100,    higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
+    { label: 'Median Income',      note: `ACS ${acsYears}`, getValue: g => g.income,         fmt: fmtIncome, max: 120000, higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${(v/1000).toFixed(0)}k` },
+    { label: 'Poverty Rate',       note: `ACS ${acsYears}`, getValue: g => g.poverty,         fmt: fmtPct,    max: 60,     higherBetter: false, gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
+    { label: 'Homeownership',      note: `ACS ${acsYears}`, getValue: g => g.homeownership,   fmt: fmtPct,    max: 90,     higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
+    { label: 'Mortgage Approval',  note: `HMDA ${hmdaYear}`, getValue: g => g.mortgageApproval, fmt: fmtPct,  max: 100,    higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
   ];
 
   return (
@@ -293,7 +293,7 @@ function ProfileGrid({ groups, hmdaSource }: { groups: GroupData[]; hmdaSource: 
 
       {hmdaSource === 'county_fallback' && (
         <p className="text-xs rounded-md p-2 mt-3" style={{ color: C.ochre, background: C.brickLight, border: '1px solid #e6c5b2' }}>
-          ⚠ Mortgage data shows Hamilton County averages — insufficient tract-level data for this neighborhood.
+          Mortgage figures here are Hamilton County averages: too few applications in this neighborhood.
         </p>
       )}
     </div>
@@ -329,7 +329,7 @@ function ChainBar({ groups, getValue, fmt, max }: {
   );
 }
 
-function OpportunityChain({ groups }: { groups: GroupData[] }) {
+function OpportunityChain({ groups, hmdaYear }: { groups: GroupData[]; hmdaYear: string }) {
   const white = groups.find(g => g.key === 'white')!;
   const black = groups.find(g => g.key === 'black')!;
 
@@ -344,16 +344,17 @@ function OpportunityChain({ groups }: { groups: GroupData[] }) {
     <div>
       {/* Headline */}
       <div className="rounded-md p-4 mb-5" style={{ background: C.ink, color: C.paper }}>
-        <div className="text-xs uppercase tracking-wide mb-1" style={{ color: C.muted }}>Key finding</div>
+        <div className="text-xs uppercase tracking-wide mb-1" style={{ color: C.muted }}>In this neighborhood</div>
         <p className="text-sm font-medium leading-snug">
           {incomeGap != null
-            ? <>Black residents earn <span className="text-yellow-300 font-bold">{incomeGap}¢ per $1</span> earned by {WHITE_NH_FULL} residents</>
-            : <>Income data unavailable</>
+            ? <>The median income of Black households is <span className="text-yellow-300 font-bold">{incomeGap}¢ for every $1</span> of the median for {WHITE_NH_FULL} households.</>
+            : <>Too few households in one or both groups to compare incomes.</>
           }
-          {mortGap != null
-            ? <> — and face a <span className="text-yellow-300 font-bold">{mortGap.toFixed(1)}pp gap</span> in mortgage approval. Poverty and homeownership disparities connect these two outcomes.</>
-            : <>.</>
-          }
+          {mortGap != null && (
+            <> Mortgage applications from Black applicants were approved at a rate{' '}
+              <span className="text-yellow-300 font-bold">{Math.abs(mortGap).toFixed(1)} points {mortGap >= 0 ? 'lower' : 'higher'}</span>{' '}
+              than applications from White applicants ({hmdaYear}).</>
+          )}
         </p>
       </div>
 
@@ -362,7 +363,6 @@ function OpportunityChain({ groups }: { groups: GroupData[] }) {
 
         {/* Stage 1: Income */}
         <div className="rounded-l-md p-4" style={{ border: `1px solid ${C.rule}` }}>
-          <div className="text-xs uppercase tracking-wide mb-1" style={{ color: C.muted }}>Stage 1</div>
           <div className="text-sm font-bold mb-3" style={{ color: C.ink }}>Income</div>
           <ChainBar groups={groups} getValue={g => g.income} fmt={fmtIncome} max={130000} />
           <div className="mt-3 pt-3" style={{ borderTop: `1px solid ${C.rule}` }}>
@@ -374,30 +374,28 @@ function OpportunityChain({ groups }: { groups: GroupData[] }) {
         {/* Arrow + Stage 2 label */}
         <div className="flex items-stretch">
           <div className="flex items-center justify-center w-4 flex-shrink-0">
-            <div className="text-xs" style={{ color: C.rule }}>▶</div>
+
           </div>
           <div className="flex-1 p-4" style={{ borderTop: `1px solid ${C.rule}`, borderBottom: `1px solid ${C.rule}` }}>
-            <div className="text-xs uppercase tracking-wide mb-1" style={{ color: C.muted }}>Stage 2</div>
-            <div className="text-sm font-bold mb-3" style={{ color: C.ink }}>Home Equity</div>
+            <div className="text-sm font-bold mb-3" style={{ color: C.ink }}>Homeownership</div>
             <ChainBar groups={groups} getValue={g => g.homeownership} fmt={fmtPct} max={90} />
             <p className="text-xs mt-3" style={{ color: C.muted }}>
-              Homeownership is the primary wealth-building vehicle for most families.
+              Home equity is the largest source of wealth for most U.S. families.
             </p>
           </div>
           <div className="flex items-center justify-center w-4 flex-shrink-0">
-            <div className="text-xs" style={{ color: C.rule }}>▶</div>
+
           </div>
         </div>
 
         {/* Stage 3: Mortgage */}
         <div className="rounded-r-md p-4" style={{ border: `1px solid ${C.rule}` }}>
-          <div className="text-xs uppercase tracking-wide mb-1" style={{ color: C.muted }}>Stage 3</div>
-          <div className="text-sm font-bold mb-3" style={{ color: C.ink }}>Credit Access</div>
+          <div className="text-sm font-bold mb-3" style={{ color: C.ink }}>Mortgage approval</div>
           {black.mortgageApproval != null
             ? <ChainBar groups={groups} getValue={g => g.mortgageApproval} fmt={fmtPct} max={100} />
-            : <p className="text-xs italic" style={{ color: C.muted }}>Run build_hmda.py to populate mortgage data.</p>
+            : <p className="text-xs italic" style={{ color: C.muted }}>Too few applications here to show approval rates.</p>
           }
-          <p className="text-xs mt-3" style={{ color: C.muted }}>Approval rates from CFPB HMDA 2022, all loan types.</p>
+          <p className="text-xs mt-3" style={{ color: C.muted }}>HMDA {hmdaYear}, all loan purposes.</p>
         </div>
 
       </div>
@@ -405,9 +403,9 @@ function OpportunityChain({ groups }: { groups: GroupData[] }) {
       {/* Gap summary stats */}
       <div className="grid grid-cols-3 gap-1.5 mt-3">
         {[
-          { label: 'Income gap', value: incomeGap != null ? `${incomeGap}¢ per $1` : '—', note: 'Black vs. White NH' },
+          { label: 'Median household income', value: incomeGap != null ? `${incomeGap}¢ per $1` : '—', note: 'Black vs. White NH households' },
           { label: 'Homeownership gap', value: hoGap != null ? `${hoGap > 0 ? '+' : ''}${hoGap}pp` : '—', note: 'White NH minus Black' },
-          { label: 'Mortgage gap', value: mortGap != null ? `${mortGap.toFixed(1)}pp` : '—', note: 'White NH approval lead' },
+          { label: 'Mortgage approval gap', value: mortGap != null ? `${mortGap.toFixed(1)}pp` : '—', note: 'White minus Black applicants' },
         ].map(stat => (
           <div key={stat.label} className="rounded-md p-3 text-center" style={{ background: C.brickLight, border: '1px solid #e6c5b2' }}>
             <div className="text-lg font-bold" style={{ color: C.river }}>{stat.value}</div>
@@ -429,9 +427,9 @@ interface UnifiedEquitySectionProps {
 type ViewMode = 'gap' | 'grid' | 'chain';
 
 const VIEWS: { id: ViewMode; label: string; desc: string }[] = [
-  { id: 'gap',   label: 'Compare gaps',   desc: 'Bars showing how each racial group\'s income, poverty, homeownership, and mortgage approval compare to the White non-Hispanic average in this neighborhood.' },
+  { id: 'gap',   label: 'Compare gaps',   desc: 'Bars showing how each racial group\'s income, poverty, homeownership, and mortgage approval compare with White non-Hispanic residents of this neighborhood.' },
   { id: 'grid',  label: 'Full breakdown', desc: 'Side-by-side grid of all four metrics across all racial groups — scan across a row to compare groups, or down a column to see one group\'s full profile.' },
-  { id: 'chain', label: 'Wealth pathway', desc: 'Traces how income leads to homeownership, which leads to mortgage access — three linked stages of economic mobility shown as connected steps.' },
+  { id: 'chain', label: 'Side by side', desc: 'Income, poverty, homeownership and mortgage approval for each group in one view. These are separate measures; the data does not show how one leads to another.' },
 ];
 
 export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySectionProps) {
@@ -471,17 +469,14 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
   );
 
   const activeView = VIEWS.find(v => v.id === view)!;
+  const acsYears = acsData?.dataYear ? `${Number(acsData.dataYear) - 4}–${acsData.dataYear}` : 'latest';
+  const hmdaYear = hmdaData?.year != null ? String(hmdaData.year) : 'latest year';
 
   // ── Not built ──────────────────────────────────────────────────────────────
   if (acsNotBuilt) {
     return (
       <DataCard title="Racial Equity & Mortgage Lending" loading={false} error={null}>
-        <div className="rounded-md p-4 text-sm space-y-2" style={{ background: C.brickLight, border: `1px solid #e6c5b2`, color: C.ink }}>
-          <p className="font-semibold">⚙️ Equity data not yet generated</p>
-          <pre className="rounded-md p-2 text-xs font-mono overflow-x-auto" style={{ background: C.limestone }}>python3 scripts/build_racial_equity.py</pre>
-          <p>Then optionally generate mortgage lending data:</p>
-          <pre className="rounded-md p-2 text-xs font-mono overflow-x-auto" style={{ background: C.limestone }}>python3 scripts/build_hmda.py</pre>
-        </div>
+        <p className="text-sm" style={{ color: C.muted }}>Equity figures aren't available right now.</p>
       </DataCard>
     );
   }
@@ -500,7 +495,7 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
       loading={loading}
       error={error}
       attribution={{
-        datasetName: 'U.S. Census ACS 5-Year 2022 (B03002, B19013, B17001, B25003) · CFPB HMDA LAR 2022',
+        datasetName: `U.S. Census ACS 5-year ${acsYears} (B03002, B19001, B17001, B25003) · CFPB HMDA ${hmdaYear}`,
         lastUpdated: acsData?.asOf ?? null,
       }}
     >
@@ -548,8 +543,8 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
 
           {/* Active view */}
           {view === 'gap'   && <GapView groups={groups} />}
-          {view === 'grid'  && <ProfileGrid groups={groups} hmdaSource={hmdaData?.source ?? null} />}
-          {view === 'chain' && <OpportunityChain groups={groups} />}
+          {view === 'grid'  && <ProfileGrid groups={groups} hmdaSource={hmdaData?.source ?? null} acsYears={acsYears} hmdaYear={hmdaYear} />}
+          {view === 'chain' && <OpportunityChain groups={groups} hmdaYear={hmdaYear} />}
 
           {/* Shared methodology note */}
           <div className="mt-5 pt-4 text-xs space-y-1" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
@@ -561,15 +556,21 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
                  className="underline" style={{ color: C.river }}>State of Black Cincinnati (2024)</a> framing.
             </p>
             <p>
-              Income is a population-weighted average of tract-level medians (an approximation).
-              Poverty and homeownership rates are computed from raw counts and are exact.
-              "—" indicates suppressed data (fewer than 15 sample households in this neighborhood's tracts).
+              Black, Asian and Hispanic follow the Census definitions (Black alone, Asian alone, Hispanic or
+              Latino of any race). Median incomes are recomputed from each group's household income
+              distribution in the neighborhood's census tracts, apportioned by 2020 block population. All of
+              these are survey estimates with margins of error, which are wide for small groups. "—" means
+              fewer than 100 households (income, homeownership) or 250 people (poverty) of that group live
+              here, too few for a usable estimate.
             </p>
             {hmdaData && (
               <p>
-                Mortgage data: CFPB HMDA LAR 2022, all loan types (purchase, refinance, home improvement).
-                Rates suppressed when fewer than 10 applications. Source:{' '}
-                {hmdaData.source === 'tract_level' ? 'tract-level aggregation.' : 'Hamilton County averages (insufficient local sample).'}
+                Mortgage approval = loans made ÷ (loans made + applications denied), all loan purposes
+                (purchase, refinance, home improvement), HMDA {hmdaYear}, from the neighborhood's census tracts.
+                HMDA counts race and ethnicity separately, so its "White" includes Hispanic White applicants.
+                A rate is shown only with at least 20 applications. HMDA's public data does not include credit
+                scores, and these rates are not adjusted for income or debt, so a gap shows a difference in
+                outcomes, not its cause.
               </p>
             )}
           </div>

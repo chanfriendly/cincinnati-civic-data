@@ -45,7 +45,7 @@ MEASURE_MAP = {
     'MHLTH':      'mentalHealthDistress',
     'CSMOKING':   'smoking',
     'LPA':        'physicalInactivity',
-    'DENTAL':     'noDentalVisit',
+    'DENTAL':     'dentalVisit',      # share of adults WHO VISITED a dentist (not "no visit")
     'ACCESS2':    'noHealthInsurance',
     'CHECKUP':    'annualCheckup',
     'SLEEP':      'shortSleep',

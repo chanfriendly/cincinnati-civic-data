@@ -4,11 +4,13 @@
  *
  * Source: /data/neighborhood_life_expectancy.json
  * Built by: scripts/build_life_expectancy.py
- * Data: CDC NCHS/NVSS USALEEP — census tracts mapped to nearest SNA centroid
+ * Data: CDC NCHS/NVSS USALEEP — tract estimates combined into the City's
+ * statistical neighborhoods with 2020 census-block population weights.
+ * The city figure (`cityLifeExpectancy`) is the same population-weighted
+ * calculation over every city tract with an estimate.
  *
- * Key equity fact surfaced: Cincinnati's wealthiest and lowest-income neighborhoods
- * show a ~23-year gap in life expectancy (63–87 years), rivaling some of the
- * largest urban life-expectancy disparities in the United States.
+ * 2010–2015 is the newest small-area life expectancy NCHS has published;
+ * the card says so wherever the number appears.
  */
 
 import { useState, useEffect, useMemo } from 'react';
@@ -25,6 +27,7 @@ interface LifeExpRecord {
   lifeExpectancy: number;
   tractCount: number;
   tractSuppressed: number;
+  cityLifeExpectancy: number;
   dataYears: string;
   asOf: string;
 }
@@ -32,10 +35,16 @@ interface LifeExpRecord {
 type LifeExpData = Record<string, LifeExpRecord>;
 
 function cityStats(data: LifeExpData) {
-  const vals = Object.values(data).map(r => r.lifeExpectancy);
-  if (vals.length === 0) return { avg: null, min: null, max: null };
+  const records = Object.values(data);
+  const vals = records.map(r => r.lifeExpectancy);
+  if (vals.length === 0) return { avg: null, min: null, max: null, minName: '', maxName: '' };
+  const lo = records.reduce((a, b) => (b.lifeExpectancy < a.lifeExpectancy ? b : a));
+  const hi = records.reduce((a, b) => (b.lifeExpectancy > a.lifeExpectancy ? b : a));
   return {
-    avg: Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10,
+    // Population-weighted city figure from the build, not the plain average of neighborhoods
+    avg: records[0].cityLifeExpectancy ?? null,
+    minName: lo.name,
+    maxName: hi.name,
     min: Math.min(...vals),
     max: Math.max(...vals),
   };
@@ -80,8 +89,8 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
     >
       {noData && (
         <p className="text-sm italic" style={{ color: C.muted }}>
-          No life expectancy estimate available for {neighborhood}. Census tracts with
-          fewer than 5,000 residents or insufficient death records are suppressed in USALEEP data.
+          No life expectancy estimate for {neighborhood}: USALEEP did not publish estimates for
+          census tracts with too few residents or deaths for a reliable figure.
         </p>
       )}
 
@@ -109,7 +118,7 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
                       : { background: C.limestone, color: C.muted, borderColor: C.rule }
                   }
                 >
-                  {diffFromAvg > 0 ? '+' : ''}{diffFromAvg} vs city avg ({stats.avg})
+                  {diffFromAvg > 0 ? '+' : ''}{diffFromAvg} yrs vs city ({stats.avg})
                 </span>
               )}
             </div>
@@ -158,7 +167,7 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
                 />
               </div>
               <div className="text-[10px] mt-1 text-center" style={{ color: C.muted }}>
-                Muted line = city average · Colored bar = {record.name}
+                Gray line = city · colored mark = {record.name} · range = Cincinnati neighborhoods, 2010–2015
               </div>
             </div>
           )}
@@ -166,13 +175,12 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
           {/* Equity callout — the 23-year gap */}
           <div className="rounded-md p-3" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
             <div className="smallcaps mb-1" style={{ color: C.brick }}>
-              Cincinnati's Life Expectancy Gap
+              A {Math.round(stats.max - stats.min)}-year gap inside one city
             </div>
-            <div className="text-xs leading-relaxed" style={{ color: C.brick }}>
-              As of 2010–2015, the {Math.round(stats.max - stats.min)}-year gap between Cincinnati's highest and
-              lowest-expectancy neighborhoods ({stats.min}–{stats.max} yrs) ranked among the
-              largest within-city disparities in the U.S. — comparable in magnitude to the
-              difference between the U.S. and a low-income country.
+            <div className="text-xs leading-relaxed" style={{ color: C.ink }}>
+              In 2010–2015, life expectancy at birth ranged from {stats.min} years in {stats.minName} to{' '}
+              {stats.max} in {stats.maxName}. Gaps like this track differences in income, housing,
+              environment and access to care more than anything about individual choices.
             </div>
           </div>
 
@@ -187,7 +195,7 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
                 <span> {record.tractSuppressed} additional tract{record.tractSuppressed !== 1 ? 's' : ''} suppressed due to small population.</span>
               )}
             </p>
-            <p>Data period: {record.dataYears}. Tract-to-neighborhood mapping via nearest SNA centroid.</p>
+            <p>Data period: {record.dataYears}. Tract estimates combined into the neighborhood by where people live.</p>
           </div>
         </div>
       )}

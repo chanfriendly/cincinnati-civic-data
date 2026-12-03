@@ -67,7 +67,7 @@ interface NearbySchool extends SchoolRecord {
 // Healthcare facility record (from public/data/healthcare_facilities.json)
 interface HealthcareFacilityRecord {
   name: string;
-  type: string;   // 'hospital' | 'urgent_care' | 'clinic' | 'mental_health' | 'substance_use' | 'dentist' | 'pharmacy'
+  type: string;   // 'fqhc' | 'hospital' | 'urgent_care' | 'clinic' | 'mental_health' | 'dentist' | 'pharmacy' | 'school_health'
   category: string;
   address: string;
   phone?: string;
@@ -1518,8 +1518,10 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             {/* Healthcare tab */}
             {amenitiesTab === 'healthcare' && (() => {
               // Type labels and ordering
-              const TYPE_ORDER = ['hospital', 'urgent_care', 'mental_health', 'substance_use', 'clinic', 'dentist', 'pharmacy'];
+              const TYPE_ORDER = ['fqhc', 'hospital', 'urgent_care', 'clinic', 'mental_health', 'dentist', 'pharmacy', 'school_health'];
               const TYPE_LABELS: Record<string, string> = {
+                fqhc:          'Community health center (sliding fee)',
+                school_health: 'School-based health center (mainly for students)',
                 hospital:      'Hospital',
                 urgent_care:   'Urgent Care',
                 clinic:        'Clinic / Health Center',
@@ -1529,6 +1531,8 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                 pharmacy:      'Pharmacy',
               };
               const TYPE_ICONS: Record<string, string> = {
+                fqhc:          '🩺',
+                school_health: '🏫',
                 hospital:      '🏥',
                 urgent_care:   '🚑',
                 clinic:        '🏨',
@@ -1545,7 +1549,6 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                 }))
                 .filter((g) => g.facilities.length > 0);
 
-              const fqhcs = nearbyHealthcare.filter((f) => f.fqhc);
 
               return (
                 <>
@@ -1553,28 +1556,16 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                     <p className="text-sm" style={{ color: C.muted }}>Loading healthcare facilities…</p>
                   ) : nearbyHealthcare.length > 0 ? (
                     <div className="space-y-4">
-                      {/* FQHC highlight banner */}
-                      {fqhcs.length > 0 && (
-                        <div className="rounded-md p-3" style={{ background: C.hillLight, border: `1px solid ${C.hill}` }}>
-                          <p className="text-xs font-semibold mb-1" style={{ color: C.hill }}>
-                            Federally Qualified Health Centers nearby ({fqhcs.length})
-                          </p>
-                          <p className="text-[10px]" style={{ color: C.hill }}>
-                            FQHCs provide sliding-scale care regardless of ability to pay or insurance status.
-                          </p>
-                          {fqhcs.slice(0, 3).map((f, i) => (
-                            <div key={i} className="mt-1.5 text-xs font-medium" style={{ color: C.river }}>
-                              {f.name} · {f.distance.toFixed(2)} mi
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
                       {grouped.map(({ type, facilities }) => (
                         <div key={type}>
                           <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: C.muted }}>
                             {TYPE_ICONS[type]} {TYPE_LABELS[type] ?? type} ({facilities.length})
                           </div>
+                          {type === 'fqhc' && (
+                            <p className="text-[11px] mb-1.5" style={{ color: C.hill }}>
+                              Federally qualified health centers see patients regardless of insurance, with fees on a sliding scale by income.
+                            </p>
+                          )}
                           <div className="space-y-2">
                             {facilities.slice(0, 6).map((f, idx) => (
                               <div key={idx} className="pb-2 last:border-b-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
@@ -1582,9 +1573,6 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                                   <div className="flex-1 min-w-0">
                                     <div className="text-sm font-medium flex items-center gap-1" style={{ color: C.ink }}>
                                       {f.name}
-                                      {f.fqhc && (
-                                        <span className="text-[9px] font-bold px-1 py-0.5 rounded-md" style={{ background: C.hillLight, color: C.hill }}>FQHC</span>
-                                      )}
                                     </div>
                                     {f.address && (
                                       <div className="text-[11px] truncate" style={{ color: C.muted }}>{f.address}</div>
@@ -1611,7 +1599,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                   ) : (
                     <EmptyState message="No healthcare facilities found within 1 mile" />
                   )}
-                  <DataAttribution source="OpenStreetMap / Overpass API · HRSA Health Center Finder" url="https://www.openstreetmap.org/" />
+                  <DataAttribution source="HRSA health center sites · OpenStreetMap contributors" url="https://data.hrsa.gov/data/download" />
                 </>
               );
             })()}
