@@ -30,9 +30,11 @@ Key fields queried:
 
 ── Neighborhood matching ─────────────────────────────────────────────────────
 
-Properties are matched to Cincinnati neighborhoods using nearest-centroid to the
-SNA (Statistical Neighborhood Approximations) list. The same centroid file used
-by build_parks.py and build_racial_equity.py.
+Properties are matched to Cincinnati neighborhoods by point-in-polygon against
+the official SNA boundaries (public/data/sna_boundaries.geojson, built by
+build_crosswalk.py). Properties outside every neighborhood are outside the city
+and are dropped. (This replaced a nearest-centroid shortcut that could assign
+suburban properties to city neighborhoods.)
 
 ── Output format ─────────────────────────────────────────────────────────────
 
@@ -106,90 +108,9 @@ FIELDS = ','.join([
 # ── SNA neighborhood centroids ────────────────────────────────────────────────
 # Same list used by build_parks.py and build_racial_equity.py
 
-SNA_CENTROIDS = {
-    'Avondale':          (39.1417, -84.4920),
-    'Bond Hill':         (39.1730, -84.4770),
-    'California':        (39.0843, -84.4580),
-    'Camp Washington':   (39.1188, -84.5434),
-    'Carthage':          (39.1870, -84.4770),
-    'CBD / Riverfront':  (39.1031, -84.5120),
-    'Clifton':           (39.1449, -84.5198),
-    'Clifton Heights':   (39.1310, -84.5300),
-    'College Hill':      (39.1955, -84.5185),
-    'Columbia-Tusculum': (39.1005, -84.4470),
-    'Corryville':        (39.1330, -84.5120),
-    'East End':          (39.0937, -84.4190),
-    'East Price Hill':   (39.1133, -84.5480),
-    'East Walnut Hills': (39.1285, -84.4700),
-    'East Westwood':     (39.1417, -84.5600),
-    'English Woods':     (39.1800, -84.5680),
-    'Evanston':          (39.1480, -84.4820),
-    'Fairview':          (39.1310, -84.5300),
-    'Fay Apartments':    (39.1127, -84.5380),
-    'Hartwell':          (39.2080, -84.5050),
-    'Hyde Park':         (39.1333, -84.4410),
-    'Kennedy Heights':   (39.1750, -84.4600),
-    'Linwood':           (39.1035, -84.4600),
-    'Lower Price Hill':  (39.1056, -84.5550),
-    'Madisonville':      (39.1460, -84.4290),
-    'Millvale':          (39.1290, -84.5340),
-    'Mount Adams':       (39.1089, -84.4967),
-    'Mount Airy':        (39.1883, -84.5580),
-    'Mount Auburn':      (39.1231, -84.5010),
-    'Mt. Lookout':       (39.1108, -84.4206),
-    'Mt. Washington':    (39.0913, -84.4300),
-    'North Avondale':    (39.1620, -84.4905),
-    'North Fairmount':   (39.1530, -84.5500),
-    'Northside':         (39.1650, -84.5380),
-    'Oakley':            (39.1490, -84.4400),
-    "O'Bryonville":      (39.1268, -84.4447),
-    'Over-the-Rhine':    (39.1123, -84.5153),
-    'Paddock Hills':     (39.1828, -84.4822),
-    'Pendleton':         (39.1082, -84.5053),
-    'Pleasant Ridge':    (39.1650, -84.4480),
-    'Queensgate':        (39.1000, -84.5340),
-    'Riverside':         (39.0857, -84.6100),
-    'Roselawn':          (39.1810, -84.4660),
-    'Sayler Park':       (39.0967, -84.6440),
-    'Sedamsville':       (39.0952, -84.6200),
-    'South Cumminsville':(39.1433, -84.5530),
-    'South Fairmount':   (39.1260, -84.5520),
-    'Spring Grove Village':(39.1700, -84.5270),
-    'Walnut Hills':      (39.1290, -84.4780),
-    'West End':          (39.1127, -84.5380),
-    'West Price Hill':   (39.1263, -84.5760),
-    'Westwood':          (39.1497, -84.5810),
-    'Winton Hills':      (39.1967, -84.5060),
-}
+from sna_common import find_sna, load_snas  # noqa: E402
 
-
-# ── Helpers ───────────────────────────────────────────────────────────────────
-
-def strip_name(name: str) -> str:
-    """Lower-case and strip non-alphanumeric — same as TypeScript stripNeighborhoodName()."""
-    return re.sub(r'[^a-z0-9]', '', name.lower())
-
-
-def haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Great-circle distance in km."""
-    R = 6371.0
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlam = math.radians(lon2 - lon1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
-    return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-
-def nearest_neighborhood(lat: float, lon: float) -> str:
-    """Return the SNA neighborhood name whose centroid is closest to (lat, lon)."""
-    best_name = None
-    best_dist = float('inf')
-    for name, (clat, clon) in SNA_CENTROIDS.items():
-        d = haversine(lat, lon, clat, clon)
-        if d < best_dist:
-            best_dist = d
-            best_name = name
-    return best_name  # type: ignore[return-value]
+SNAS = load_snas()
 
 
 def get_field(attrs: dict, *keys: str, default=None):
@@ -268,6 +189,7 @@ def main():
     nbh_map: dict[str, dict] = {}
 
     skipped = 0
+    outside = 0
     for feat in features:
         attrs = feat.get('attributes', {})
         geom  = feat.get('geometry', {})
@@ -280,13 +202,14 @@ def main():
             continue
         lat, lon = float(lat), float(lon)
 
-        # Only keep properties within a tighter Cincinnati city boundary
-        if not (39.05 <= lat <= 39.22 and -84.62 <= lon <= -84.38):
+        # Point-in-polygon against the official SNA boundaries. Properties
+        # outside every neighborhood are outside the city and are skipped.
+        sna = find_sna(SNAS, lon, lat)
+        if sna is None:
+            outside += 1
             continue
-
-        # Resolve nearest neighborhood
-        nbh_name = nearest_neighborhood(lat, lon)
-        key = strip_name(nbh_name)
+        nbh_name = sna.name
+        key = sna.key
 
         # Extract fields
         assisted_units = int(get_field(attrs, 'TOTAL_ASSISTED_UNIT_COUNT', default=0) or 0)
@@ -326,6 +249,7 @@ def main():
 
     if skipped:
         print(f'  ({skipped} features skipped — no geometry)')
+    print(f'  ({outside} properties outside Cincinnati skipped)')
 
     # Sort expiring properties by date ascending
     for entry in nbh_map.values():

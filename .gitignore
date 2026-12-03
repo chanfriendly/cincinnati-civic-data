@@ -19,3 +19,7 @@ vite.config.ts.timestamp-*.mjs
 
 # Intermediate script outputs (downloaded CSVs, cached API responses)
 scripts/data/
+
+# Python
+__pycache__/
+*.pyc

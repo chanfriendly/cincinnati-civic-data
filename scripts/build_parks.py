@@ -1,285 +1,164 @@
 #!/usr/bin/env python3
 """
-build_parks.py — Pre-compute park acreage per Cincinnati neighborhood from CAGIS.
+build_parks.py — Public park land per Cincinnati neighborhood.
 
 Output: public/data/cagis_neighborhood_parks.json
+  { "<neighborhood key>": { "name", "parkCount", "acres", "asOf", "source" } }
 
-This eliminates the 52 sequential CAGIS API calls that the Neighborhood Explorer
-currently makes at runtime (one per neighborhood), which causes a 30–60 second
-delay before park scores appear. Instead, this script runs once and writes a
-static JSON file that the browser reads instantly.
+Source: CAGIS "Parks and Green Spaces" feature layer (Hamilton County)
+  https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/Parks_and_Green_Spaces/FeatureServer/0
 
-Usage:
+Method
+------
+* Keep publicly owned or publicly accessible green space; drop cemeteries,
+  churches, schools, members-only clubs and other private land.
+* Measure park area *inside each neighborhood* by sampling every park polygon
+  on a 20 m grid and testing each sample point against the official SNA
+  boundaries. A large park that straddles two neighborhoods is split between
+  them, and overlapping park polygons are only counted once.
+* Areas are computed in meters on a local equirectangular projection, so they
+  do not depend on the layer's own Shape__Area field (which is in square feet
+  of the Ohio South State Plane and was previously misread as square meters).
+* parkCount = parks whose largest share of area lies in the neighborhood.
+
+Run:
     python3 scripts/build_parks.py
-
-The script:
-1. Fetches the Cincinnati SNA GeoJSON to get neighborhood polygons and centroids
-2. Queries CAGIS FeatureServer/34 for all Hamilton County parks (excluding schools,
-   cemeteries, and private/commercial facilities)
-3. For each park, finds which SNA neighborhood its centroid falls within using
-   a point-in-polygon test against the SNA boundaries
-4. Aggregates park count and total SHAPE__Area per neighborhood
-5. Writes results to public/data/cagis_neighborhood_parks.json
-
-The output format matches what NeighborhoodExplorer/index.tsx expects:
-  {
-    "overtherine": { "parkCount": 12, "totalArea": 45000.0 },
-    "hydeparkobryonville": { ... },
-    ...
-  }
-
-Keys are normalized neighborhood names (lowercase, alphanumeric only) matching
-the stripNeighborhoodName() function in src/utils/api.ts.
-
-CAGIS layer 34 fields confirmed:
-    OBJECTID, NAME, SHORT_NAME, PARKTYPE, COUNTY, SHOW, GLOBALID, SHAPE__Area, SHAPE__Length
-    (No ACREAGE field — use SHAPE__Area for relative park access scoring)
-
-PARKTYPE values excluded (non-public, non-recreational):
-    'Schools-Private', 'Schools-Public', 'Cemetery', 'Private Commercial',
-    'Clubs-Members Only', 'Other Private'
-
-Network note: This script makes external HTTPS requests to CAGIS (arcgis.com)
-and opendata.arcgis.com. Run locally — these endpoints are accessible from most
-networks but may be rate-limited if called too rapidly.
 """
 
-import json
+from __future__ import annotations
+
 import math
-import os
 import sys
-import time
-import urllib.request
-import urllib.error
-from typing import Optional
+from collections import defaultdict
 
-# ── Config ─────────────────────────────────────────────────────────────────────
-
-OUTPUT_PATH = os.path.join(os.path.dirname(__file__), "../public/data/cagis_neighborhood_parks.json")
-SNA_GEOJSON_URL = "https://opendata.arcgis.com/datasets/572561553c9e4d618d2d7939c5261d46_0.geojson"
-
-# CAGIS Hamilton County Parks & Greenspace — FeatureServer/34
-# Request all features in a single call (there are ~754 features in this layer).
-PARKS_URL = (
-    "https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/OpenData/FeatureServer/34/query"
-    "?where=PARKTYPE+NOT+IN+('Schools-Private','Schools-Public','Cemetery','Private+Commercial',"
-    "'Clubs-Members+Only','Other+Private')"
-    "&outFields=NAME,PARKTYPE,SHAPE__Area"
-    "&geometryType=esriGeometryPoint"
-    "&returnGeometry=true"
-    "&outSR=4326"
-    "&f=geojson"
-    "&resultRecordCount=2000"
+from sna_common import (
+    DATA_DIR, http_get_json, load_snas, log, today, write_json, _ring_contains,
 )
 
-# ── Helpers ─────────────────────────────────────────────────────────────────────
+PARKS_URL = ('https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services'
+             '/Parks_and_Green_Spaces/FeatureServer/0/query')
+OUT_FILE = DATA_DIR / 'cagis_neighborhood_parks.json'
 
-def strip_name(name: str) -> str:
-    """Normalize a neighborhood name to lowercase alphanumeric — matches
-    stripNeighborhoodName() in src/utils/api.ts."""
-    return ''.join(c.lower() for c in name if c.isalnum())
-
-
-def fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "cincinnati-civic-data/build-parks"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read())
+EXCLUDED_TYPES = {
+    'Cemetery', 'Church', 'Clubs-Members Only', 'Other Private',
+    'Private Commercial', 'Schools-Private', 'Schools-Public',
+}
+CELL_M = 20.0
+SQM_PER_ACRE = 4046.8564224
 
 
-def point_in_polygon(px: float, py: float, polygon: list) -> bool:
-    """Ray-casting point-in-polygon test.
-    polygon is a list of [lng, lat] coordinate pairs forming a closed ring.
-    """
-    n = len(polygon)
-    inside = False
-    j = n - 1
-    for i in range(n):
-        xi, yi = polygon[i][0], polygon[i][1]
-        xj, yj = polygon[j][0], polygon[j][1]
-        if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / (yj - yi + 1e-12) + xi):
-            inside = not inside
-        j = i
-    return inside
+def fetch_parks() -> list[dict]:
+    feats: list[dict] = []
+    offset = 0
+    while True:
+        gj = http_get_json(PARKS_URL, {
+            'where': '1=1', 'outFields': 'SHORT_NAME,PARKTYPE', 'outSR': 4326,
+            'f': 'geojson', 'resultOffset': offset, 'resultRecordCount': 1000,
+        }, timeout=180)
+        batch = gj.get('features', [])
+        feats.extend(batch)
+        if len(batch) < 1000:
+            return feats
+        offset += len(batch)
 
 
-def get_park_centroid(geometry: dict) -> Optional[tuple]:
-    """Extract centroid (lng, lat) from a GeoJSON geometry."""
-    gtype = geometry.get("type", "")
-    coords = geometry.get("coordinates")
-    if not coords:
-        return None
-    if gtype == "Point":
-        return (coords[0], coords[1])
-    if gtype == "Polygon":
-        ring = coords[0]
-        if not ring:
-            return None
-        lng = sum(c[0] for c in ring) / len(ring)
-        lat = sum(c[1] for c in ring) / len(ring)
-        return (lng, lat)
-    if gtype == "MultiPolygon":
-        # Use centroid of first polygon
-        ring = coords[0][0]
-        if not ring:
-            return None
-        lng = sum(c[0] for c in ring) / len(ring)
-        lat = sum(c[1] for c in ring) / len(ring)
-        return (lng, lat)
-    return None
+def polygons_of(geom: dict):
+    if not geom:
+        return []
+    if geom['type'] == 'Polygon':
+        return [geom['coordinates']]
+    if geom['type'] == 'MultiPolygon':
+        return geom['coordinates']
+    return []
 
 
-def find_neighborhood_for_point(lng: float, lat: float, sna_features: list) -> Optional[str]:
-    """Return the normalized SNA neighborhood name containing (lng, lat),
-    or None if no polygon contains the point."""
-    for feature in sna_features:
-        geom = feature.get("geometry", {})
-        props = feature.get("properties", {})
-        name = props.get("SNA_NAME") or props.get("NBRHD_NAME") or props.get("NAME") or ""
-        if not name:
+def main() -> None:
+    snas = load_snas()
+    city_bbox = (
+        min(s.bbox[0] for s in snas), min(s.bbox[1] for s in snas),
+        max(s.bbox[2] for s in snas), max(s.bbox[3] for s in snas),
+    )
+    lat0 = (city_bbox[1] + city_bbox[3]) / 2
+    m_per_deg_lat = 111_320.0
+    m_per_deg_lon = 111_320.0 * math.cos(math.radians(lat0))
+    dlat = CELL_M / m_per_deg_lat
+    dlon = CELL_M / m_per_deg_lon
+    cell_acres = (CELL_M * CELL_M) / SQM_PER_ACRE
+
+    log('→ Fetching CAGIS parks and green spaces…')
+    feats = fetch_parks()
+    log(f'  {len(feats)} features')
+
+    seen_cells: set[tuple[int, int]] = set()
+    acres: dict[str, float] = defaultdict(float)
+    counts: dict[str, int] = defaultdict(int)
+    kept = 0
+
+    for f in feats:
+        ptype = ((f.get('properties') or {}).get('PARKTYPE') or '').strip()
+        if not ptype or ptype in EXCLUDED_TYPES:
             continue
-        gtype = geom.get("type", "")
-        coords = geom.get("coordinates", [])
-        if gtype == "Polygon":
-            for ring in coords:
-                if point_in_polygon(lng, lat, ring):
-                    return strip_name(name)
-        elif gtype == "MultiPolygon":
-            for poly in coords:
-                for ring in poly:
-                    if point_in_polygon(lng, lat, ring):
-                        return strip_name(name)
-    return None
+        polys = polygons_of(f.get('geometry'))
+        if not polys:
+            continue
+        xs = [p[0] for poly in polys for p in poly[0]]
+        ys = [p[1] for poly in polys for p in poly[0]]
+        bx0, by0, bx1, by1 = min(xs), min(ys), max(xs), max(ys)
+        if bx1 < city_bbox[0] or bx0 > city_bbox[2] or by1 < city_bbox[1] or by0 > city_bbox[3]:
+            continue
+        per_sna: dict[str, float] = defaultdict(float)
+        i0 = math.floor((bx0 - city_bbox[0]) / dlon)
+        i1 = math.ceil((bx1 - city_bbox[0]) / dlon)
+        j0 = math.floor((by0 - city_bbox[1]) / dlat)
+        j1 = math.ceil((by1 - city_bbox[1]) / dlat)
+        for i in range(i0, i1 + 1):
+            x = city_bbox[0] + (i + 0.5) * dlon
+            if x < bx0 or x > bx1:
+                continue
+            for j in range(j0, j1 + 1):
+                y = city_bbox[1] + (j + 0.5) * dlat
+                if y < by0 or y > by1:
+                    continue
+                inside = False
+                for poly in polys:
+                    if _ring_contains(poly[0], x, y) and not any(
+                        _ring_contains(h, x, y) for h in poly[1:]
+                    ):
+                        inside = True
+                        break
+                if not inside:
+                    continue
+                sna = next((s for s in snas if s.contains(x, y)), None)
+                if sna is None:
+                    continue
+                if (i, j) not in seen_cells:
+                    seen_cells.add((i, j))
+                    acres[sna.key] += cell_acres
+                per_sna[sna.key] += cell_acres
+        if per_sna:
+            kept += 1
+            counts[max(per_sna, key=per_sna.get)] += 1
+
+    stamp = today()
+    out = {}
+    for s in sorted(snas, key=lambda s: s.key):
+        out[s.key] = {
+            'name': s.name,
+            'parkCount': counts.get(s.key, 0),
+            'acres': round(acres.get(s.key, 0.0), 1),
+            'asOf': stamp,
+            'source': 'CAGIS Parks and Green Spaces',
+        }
+    write_json(OUT_FILE, out)
+    total = sum(r['acres'] for r in out.values())
+    top = sorted(out.values(), key=lambda r: -r['acres'])[:5]
+    log(f'✓ {kept} parks inside the city, {total:,.0f} acres of park land')
+    log('  Largest: ' + ', '.join(f"{r['name']} {r['acres']:.0f} ac" for r in top))
 
 
-def haversine_miles(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
-    R = 3958.8  # Earth radius in miles
-    dlat = math.radians(lat2 - lat1)
-    dlng = math.radians(lng2 - lng1)
-    a = math.sin(dlat / 2) ** 2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlng / 2) ** 2
-    return R * 2 * math.asin(math.sqrt(a))
-
-
-def get_sna_centroid(feature: dict) -> Optional[tuple]:
-    """Get (lat, lng) centroid for an SNA GeoJSON feature."""
-    geom = feature.get("geometry", {})
-    gtype = geom.get("type", "")
-    coords = geom.get("coordinates", [])
-    if gtype == "Polygon":
-        ring = coords[0]
-        lng = sum(c[0] for c in ring) / len(ring)
-        lat = sum(c[1] for c in ring) / len(ring)
-        return (lat, lng)
-    elif gtype == "MultiPolygon":
-        ring = coords[0][0]
-        lng = sum(c[0] for c in ring) / len(ring)
-        lat = sum(c[1] for c in ring) / len(ring)
-        return (lat, lng)
-    return None
-
-
-# ── Main ──────────────────────────────────────────────────────────────────────
-
-def main():
-    print("→ Fetching Cincinnati SNA neighborhood boundaries…")
+if __name__ == '__main__':
     try:
-        sna_data = fetch_json(SNA_GEOJSON_URL)
-    except Exception as e:
-        print(f"  ERROR: Could not fetch SNA GeoJSON: {e}", file=sys.stderr)
+        main()
+    except Exception as e:  # noqa: BLE001
+        log(f'ERROR: {e}')
         sys.exit(1)
-
-    sna_features = sna_data.get("features", [])
-    print(f"  ✓ Loaded {len(sna_features)} neighborhood polygons")
-
-    # Build a lookup of normalized name → centroid for the nearest-centroid fallback
-    sna_centroids: dict[str, tuple] = {}
-    for feat in sna_features:
-        props = feat.get("properties", {})
-        name = props.get("SNA_NAME") or props.get("NBRHD_NAME") or props.get("NAME") or ""
-        if name:
-            centroid = get_sna_centroid(feat)
-            if centroid:
-                sna_centroids[strip_name(name)] = centroid
-
-    print(f"\n→ Fetching parks from CAGIS FeatureServer/34…")
-    try:
-        parks_data = fetch_json(PARKS_URL)
-    except Exception as e:
-        print(f"  ERROR: Could not fetch parks data: {e}", file=sys.stderr)
-        sys.exit(1)
-
-    park_features = parks_data.get("features", [])
-    print(f"  ✓ Loaded {len(park_features)} park features")
-
-    # ── Aggregate parks per neighborhood ────────────────────────────────────────
-    print(f"\n→ Assigning parks to neighborhoods (point-in-polygon)…")
-
-    results: dict[str, dict] = {}
-    unmatched = 0
-    fallback_count = 0
-
-    for i, feat in enumerate(park_features):
-        props = feat.get("properties", {})
-        geom = feat.get("geometry", {})
-        area = float(props.get("SHAPE__Area") or 0)
-
-        # Get the park centroid
-        centroid = get_park_centroid(geom)
-        if centroid is None:
-            unmatched += 1
-            continue
-
-        lng, lat = centroid
-
-        # Try point-in-polygon first
-        nbhd_key = find_neighborhood_for_point(lng, lat, sna_features)
-
-        # Fall back to nearest SNA centroid if PiP fails (park on boundary)
-        if nbhd_key is None and sna_centroids:
-            nearest_key = min(
-                sna_centroids.keys(),
-                key=lambda k: haversine_miles(lat, lng, sna_centroids[k][0], sna_centroids[k][1])
-            )
-            dist = haversine_miles(lat, lng, sna_centroids[nearest_key][0], sna_centroids[nearest_key][1])
-            # Only use the fallback if the park is within 2 miles of a neighborhood centroid
-            if dist < 2.0:
-                nbhd_key = nearest_key
-                fallback_count += 1
-
-        if nbhd_key is None:
-            unmatched += 1
-            continue
-
-        if nbhd_key not in results:
-            results[nbhd_key] = {"parkCount": 0, "totalArea": 0.0}
-        results[nbhd_key]["parkCount"] += 1
-        results[nbhd_key]["totalArea"] += area
-
-        if (i + 1) % 100 == 0:
-            print(f"  … processed {i + 1}/{len(park_features)}")
-
-    # Round totalArea to 2 decimal places for cleaner JSON
-    for key in results:
-        results[key]["totalArea"] = round(results[key]["totalArea"], 2)
-
-    # ── Write output ────────────────────────────────────────────────────────────
-    out_path = os.path.abspath(OUTPUT_PATH)
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2)
-
-    print(f"\n✓ Done.")
-    print(f"  Neighborhoods with park data: {len(results)}")
-    print(f"  Parks assigned via PiP:       {len(park_features) - unmatched - fallback_count}")
-    print(f"  Parks assigned via fallback:  {fallback_count}")
-    print(f"  Parks unmatched:              {unmatched}")
-    print(f"  Output written to:            {out_path}")
-
-    # Print a sample of results
-    print("\n  Sample output (top 5 by park count):")
-    top = sorted(results.items(), key=lambda x: x[1]["parkCount"], reverse=True)[:5]
-    for key, val in top:
-        print(f"    {key}: {val['parkCount']} parks, area={val['totalArea']:.0f}")
-
-
-if __name__ == "__main__":
-    main()

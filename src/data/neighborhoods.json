@@ -1,0 +1,551 @@
+{
+  "_about": "Canonical list of Cincinnati's 50 Statistical Neighborhood Approximations (SNAs, 2020). key = lowercase letters/digits of the SNA name and is the key used by every file in public/data. labels = upper-case spellings City datasets use for the same place (311, permits, fire, code enforcement, police snaneighborhood, GCWW adminarea, tax abatement ccd_neigh). A label listed under two neighborhoods (NORTH AVONDALE - PADDOCK HILLS) is a combined area in the source data. population2020 = 2020 census count of the blocks inside the SNA (scripts/build_crosswalk.py). Read by src/data/neighborhoods.ts and scripts/sna_common.py.",
+  "neighborhoods": [
+    {
+      "key": "avondale",
+      "name": "Avondale",
+      "sna": "Avondale",
+      "snaNumber": 1,
+      "population2020": 11345,
+      "labels": [
+        "AVONDALE"
+      ]
+    },
+    {
+      "key": "bondhill",
+      "name": "Bond Hill",
+      "sna": "Bond Hill",
+      "snaNumber": 2,
+      "population2020": 7002,
+      "labels": [
+        "BOND HILL",
+        "BONDHILL"
+      ]
+    },
+    {
+      "key": "california",
+      "name": "California",
+      "sna": "California",
+      "snaNumber": 3,
+      "population2020": 389,
+      "labels": [
+        "CALIFORNIA"
+      ]
+    },
+    {
+      "key": "campwashington",
+      "name": "Camp Washington",
+      "sna": "Camp Washington",
+      "snaNumber": 4,
+      "population2020": 1234,
+      "labels": [
+        "CAMP WASHINGTON"
+      ]
+    },
+    {
+      "key": "carthage",
+      "name": "Carthage",
+      "sna": "Carthage",
+      "snaNumber": 5,
+      "population2020": 2781,
+      "labels": [
+        "CARTHAGE"
+      ]
+    },
+    {
+      "key": "clifton",
+      "name": "Clifton",
+      "sna": "Clifton",
+      "snaNumber": 6,
+      "population2020": 8408,
+      "labels": [
+        "CLIFTON"
+      ]
+    },
+    {
+      "key": "collegehill",
+      "name": "College Hill",
+      "sna": "College Hill",
+      "snaNumber": 7,
+      "population2020": 15005,
+      "labels": [
+        "COLLEGE HILL",
+        "COLLEGE HILLL"
+      ]
+    },
+    {
+      "key": "columbiatusculum",
+      "name": "Columbia-Tusculum",
+      "sna": "Columbia Tusculum",
+      "snaNumber": 8,
+      "population2020": 1523,
+      "labels": [
+        "COLUMBIA TUSCULUM",
+        "COLUMBIA-TUSCULUM",
+        "COLUMBIA / TUSCULUM"
+      ]
+    },
+    {
+      "key": "corryville",
+      "name": "Corryville",
+      "sna": "Corryville",
+      "snaNumber": 9,
+      "population2020": 4373,
+      "labels": [
+        "CORRYVILLE"
+      ]
+    },
+    {
+      "key": "cuf",
+      "name": "CUF",
+      "sna": "CUF",
+      "snaNumber": 10,
+      "population2020": 20385,
+      "labels": [
+        "CUF",
+        "CLIFTON HEIGHTS",
+        "UNIVERSITY HEIGHTS",
+        "FAIRVIEW",
+        "CLIFTON/UNIVERSITY HEIGHTS",
+        "CLIFTON HEIGHTS-UNIVERSITY HEIGHTS-FAIRVIEW"
+      ],
+      "note": "CUF stands for Clifton Heights, University Heights and Fairview."
+    },
+    {
+      "key": "downtown",
+      "name": "Downtown",
+      "sna": "Downtown",
+      "snaNumber": 11,
+      "population2020": 5835,
+      "labels": [
+        "DOWNTOWN",
+        "CBD",
+        "CBD / RIVERFRONT",
+        "C. B. D. / RIVERFRONT",
+        "CENTRAL BUSINESS DISTRICT"
+      ],
+      "note": "Includes the Central Business District and the riverfront."
+    },
+    {
+      "key": "eastend",
+      "name": "East End",
+      "sna": "East End",
+      "snaNumber": 12,
+      "population2020": 1476,
+      "labels": [
+        "EAST END"
+      ]
+    },
+    {
+      "key": "eastpricehill",
+      "name": "East Price Hill",
+      "sna": "East Price Hill",
+      "snaNumber": 13,
+      "population2020": 15241,
+      "labels": [
+        "EAST PRICE HILL"
+      ]
+    },
+    {
+      "key": "eastwalnuthills",
+      "name": "East Walnut Hills",
+      "sna": "East Walnut Hills",
+      "snaNumber": 14,
+      "population2020": 4103,
+      "labels": [
+        "EAST WALNUT HILLS"
+      ]
+    },
+    {
+      "key": "eastwestwood",
+      "name": "East Westwood",
+      "sna": "East Westwood",
+      "snaNumber": 15,
+      "population2020": 2458,
+      "labels": [
+        "EAST WESTWOOD"
+      ]
+    },
+    {
+      "key": "englishwoodsnorthfairmount",
+      "name": "English Woods",
+      "sna": "English Woods_North Fairmount",
+      "snaNumber": 16,
+      "population2020": 361,
+      "labels": [
+        "ENGLISH WOODS_NORTH FAIRMOUNT",
+        "ENGLISH WOODS"
+      ],
+      "note": "The City's statistical area for English Woods also includes part of North Fairmount."
+    },
+    {
+      "key": "evanston",
+      "name": "Evanston",
+      "sna": "Evanston",
+      "snaNumber": 17,
+      "population2020": 8838,
+      "labels": [
+        "EVANSTON"
+      ]
+    },
+    {
+      "key": "hartwell",
+      "name": "Hartwell",
+      "sna": "Hartwell",
+      "snaNumber": 18,
+      "population2020": 5162,
+      "labels": [
+        "HARTWELL"
+      ]
+    },
+    {
+      "key": "hydepark",
+      "name": "Hyde Park",
+      "sna": "Hyde Park",
+      "snaNumber": 19,
+      "population2020": 14193,
+      "labels": [
+        "HYDE PARK"
+      ]
+    },
+    {
+      "key": "kennedyheights",
+      "name": "Kennedy Heights",
+      "sna": "Kennedy Heights",
+      "snaNumber": 20,
+      "population2020": 4855,
+      "labels": [
+        "KENNEDY HEIGHTS"
+      ]
+    },
+    {
+      "key": "linwood",
+      "name": "Linwood",
+      "sna": "Linwood",
+      "snaNumber": 21,
+      "population2020": 705,
+      "labels": [
+        "LINWOOD"
+      ]
+    },
+    {
+      "key": "lowerpricehillqueensgate",
+      "name": "Lower Price Hill & Queensgate",
+      "sna": "Lower Price Hill_Queensgate",
+      "snaNumber": 22,
+      "population2020": 1070,
+      "labels": [
+        "LOWER PRICE HILL_QUEENSGATE",
+        "LOWER PRICE HILL & QUEENSGATE",
+        "LOWER PRICE HILL",
+        "QUEENSGATE"
+      ],
+      "note": "The City publishes Lower Price Hill and Queensgate as one statistical area."
+    },
+    {
+      "key": "madisonville",
+      "name": "Madisonville",
+      "sna": "Madisonville",
+      "snaNumber": 23,
+      "population2020": 9941,
+      "labels": [
+        "MADISONVILLE"
+      ]
+    },
+    {
+      "key": "millvale",
+      "name": "Millvale",
+      "sna": "Millvale",
+      "snaNumber": 24,
+      "population2020": 1965,
+      "labels": [
+        "MILLVALE"
+      ]
+    },
+    {
+      "key": "mtadams",
+      "name": "Mt. Adams",
+      "sna": "Mt. Adams",
+      "snaNumber": 25,
+      "population2020": 1578,
+      "labels": [
+        "MT. ADAMS",
+        "MOUNT ADAMS",
+        "MT ADAMS"
+      ]
+    },
+    {
+      "key": "mtairy",
+      "name": "Mt. Airy",
+      "sna": "Mt. Airy",
+      "snaNumber": 26,
+      "population2020": 8666,
+      "labels": [
+        "MT. AIRY",
+        "MOUNT AIRY",
+        "MT AIRY"
+      ]
+    },
+    {
+      "key": "mtauburn",
+      "name": "Mt. Auburn",
+      "sna": "Mt. Auburn",
+      "snaNumber": 27,
+      "population2020": 5070,
+      "labels": [
+        "MT. AUBURN",
+        "MOUNT AUBURN",
+        "MT AUBURN"
+      ]
+    },
+    {
+      "key": "mtlookout",
+      "name": "Mt. Lookout",
+      "sna": "Mt. Lookout",
+      "snaNumber": 28,
+      "population2020": 5173,
+      "labels": [
+        "MT. LOOKOUT",
+        "MOUNT LOOKOUT",
+        "MT LOOKOUT"
+      ]
+    },
+    {
+      "key": "mtwashington",
+      "name": "Mt. Washington",
+      "sna": "Mt. Washington",
+      "snaNumber": 29,
+      "population2020": 12026,
+      "labels": [
+        "MT. WASHINGTON",
+        "MOUNT WASHINGTON",
+        "MT WASHINGTON"
+      ]
+    },
+    {
+      "key": "northavondale",
+      "name": "North Avondale",
+      "sna": "North Avondale",
+      "snaNumber": 30,
+      "population2020": 3405,
+      "labels": [
+        "NORTH AVONDALE",
+        "NORTH AVONDALE - PADDOCK HILLS"
+      ],
+      "note": "City department records (311, permits, fire, code enforcement, food safety) list North Avondale and Paddock Hills together, so figures from those sources cover both neighborhoods.",
+      "sharedDeptLabel": "NORTH AVONDALE - PADDOCK HILLS"
+    },
+    {
+      "key": "northfairmount",
+      "name": "North Fairmount",
+      "sna": "North Fairmount",
+      "snaNumber": 31,
+      "population2020": 1590,
+      "labels": [
+        "NORTH FAIRMOUNT"
+      ]
+    },
+    {
+      "key": "northside",
+      "name": "Northside",
+      "sna": "Northside",
+      "snaNumber": 32,
+      "population2020": 8096,
+      "labels": [
+        "NORTHSIDE"
+      ]
+    },
+    {
+      "key": "oakley",
+      "name": "Oakley",
+      "sna": "Oakley",
+      "snaNumber": 33,
+      "population2020": 11761,
+      "labels": [
+        "OAKLEY"
+      ]
+    },
+    {
+      "key": "overtherhine",
+      "name": "Over-the-Rhine",
+      "sna": "Over-the-Rhine",
+      "snaNumber": 34,
+      "population2020": 5622,
+      "labels": [
+        "OVER-THE-RHINE",
+        "OVER THE RHINE",
+        "OTR"
+      ]
+    },
+    {
+      "key": "paddockhills",
+      "name": "Paddock Hills",
+      "sna": "Paddock Hills",
+      "snaNumber": 35,
+      "population2020": 1038,
+      "labels": [
+        "PADDOCK HILLS",
+        "NORTH AVONDALE - PADDOCK HILLS"
+      ],
+      "note": "City department records (311, permits, fire, code enforcement, food safety) list North Avondale and Paddock Hills together, so figures from those sources cover both neighborhoods.",
+      "sharedDeptLabel": "NORTH AVONDALE - PADDOCK HILLS"
+    },
+    {
+      "key": "pendleton",
+      "name": "Pendleton",
+      "sna": "Pendleton",
+      "snaNumber": 36,
+      "population2020": 1088,
+      "labels": [
+        "PENDLETON"
+      ]
+    },
+    {
+      "key": "pleasantridge",
+      "name": "Pleasant Ridge",
+      "sna": "Pleasant Ridge",
+      "snaNumber": 37,
+      "population2020": 8472,
+      "labels": [
+        "PLEASANT RIDGE"
+      ]
+    },
+    {
+      "key": "riverside",
+      "name": "Riverside",
+      "sna": "Riverside",
+      "snaNumber": 38,
+      "population2020": 1257,
+      "labels": [
+        "RIVERSIDE"
+      ]
+    },
+    {
+      "key": "rollhill",
+      "name": "Roll Hill",
+      "sna": "Roll Hill",
+      "snaNumber": 40,
+      "population2020": 1918,
+      "labels": [
+        "ROLL HILL",
+        "VILLAGES AT ROLL HILL",
+        "FAY APARTMENTS"
+      ],
+      "note": "Formerly Fay Apartments, later the Villages at Roll Hill."
+    },
+    {
+      "key": "roselawn",
+      "name": "Roselawn",
+      "sna": "Roselawn",
+      "snaNumber": 41,
+      "population2020": 6638,
+      "labels": [
+        "ROSELAWN"
+      ]
+    },
+    {
+      "key": "saylerpark",
+      "name": "Sayler Park",
+      "sna": "Sayler Park",
+      "snaNumber": 42,
+      "population2020": 2825,
+      "labels": [
+        "SAYLER PARK"
+      ]
+    },
+    {
+      "key": "riversidesedamsville",
+      "name": "Sedamsville",
+      "sna": "Riverside_Sedamsville",
+      "snaNumber": 39,
+      "population2020": 1256,
+      "labels": [
+        "RIVERSIDE_SEDAMSVILLE",
+        "SEDAMSVILLE",
+        "SEDAMSVILLE-RIVERSIDE"
+      ],
+      "note": "The City's statistical area for Sedamsville also includes part of Riverside."
+    },
+    {
+      "key": "southcumminsville",
+      "name": "South Cumminsville",
+      "sna": "South Cumminsville",
+      "snaNumber": 43,
+      "population2020": 702,
+      "labels": [
+        "SOUTH CUMMINSVILLE",
+        "S. CUMMINSVILLE"
+      ]
+    },
+    {
+      "key": "southfairmount",
+      "name": "South Fairmount",
+      "sna": "South Fairmount",
+      "snaNumber": 44,
+      "population2020": 2181,
+      "labels": [
+        "SOUTH FAIRMOUNT"
+      ]
+    },
+    {
+      "key": "springgrovevillage",
+      "name": "Spring Grove Village",
+      "sna": "Spring Grove Village",
+      "snaNumber": 45,
+      "population2020": 1916,
+      "labels": [
+        "SPRING GROVE VILLAGE"
+      ]
+    },
+    {
+      "key": "walnuthills",
+      "name": "Walnut Hills",
+      "sna": "Walnut Hills",
+      "snaNumber": 46,
+      "population2020": 6344,
+      "labels": [
+        "WALNUT HILLS"
+      ]
+    },
+    {
+      "key": "westend",
+      "name": "West End",
+      "sna": "West End",
+      "snaNumber": 47,
+      "population2020": 6824,
+      "labels": [
+        "WEST END"
+      ]
+    },
+    {
+      "key": "westpricehill",
+      "name": "West Price Hill",
+      "sna": "West Price Hill",
+      "snaNumber": 48,
+      "population2020": 17385,
+      "labels": [
+        "WEST PRICE HILL"
+      ]
+    },
+    {
+      "key": "westwood",
+      "name": "Westwood",
+      "sna": "Westwood",
+      "snaNumber": 49,
+      "population2020": 32080,
+      "labels": [
+        "WESTWOOD"
+      ]
+    },
+    {
+      "key": "wintonhills",
+      "name": "Winton Hills",
+      "sna": "Winton Hills",
+      "snaNumber": 50,
+      "population2020": 5684,
+      "labels": [
+        "WINTON HILLS"
+      ]
+    }
+  ]
+}

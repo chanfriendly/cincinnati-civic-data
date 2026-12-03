@@ -1,0 +1,45 @@
+name: One-time branch data build (temporary)
+
+# TEMPORARY — added during the 2026-12 launch audit and deleted right after it
+# runs. The Census API key only exists in this repository's secrets, so the
+# rebuilt Census (ACS) and mortgage (HMDA) files have to be built here and
+# committed back to the audit branch. Runs only when this file itself changes.
+
+on:
+  push:
+    branches: ['claude/stoic-lovelace-q1srm6']
+    paths: ['.github/workflows/branch-data-build.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install requests
+
+      - name: Build Census, mortgage and transit files
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: python scripts/refresh_all.py --only build_acs build_income_percentiles build_hmda build_transit
+
+      - name: Validate data
+        run: python scripts/validate_data.py
+
+      - name: Commit the files to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "data: build Census ACS, HMDA and transit files in CI"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

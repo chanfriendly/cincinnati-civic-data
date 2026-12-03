@@ -26,10 +26,10 @@ B19080 variables (5 values per year):
   B19080_004E  Fourth Quintile upper limit (80th percentile)
   B19080_005E  Lower Limit of Top 5 Percent (95th percentile threshold)
 
-ACS 5-year estimates are centered on the middle year of the 5-year window
-(e.g. "2022" means the 2018–2022 survey waves). They suppress margin-of-error
-for small places less often than 1-year estimates — preferred for neighborhood
-and city-level use.
+An ACS 5-year release is labeled by its last year: "2022" means estimates
+pooled from surveys taken 2018–2022. They describe that whole period, not its
+middle year. Five-year releases have smaller margins of error than 1-year
+releases, so they are preferred for city and neighborhood figures.
 
 ── Output format ─────────────────────────────────────────────────────────────
 
@@ -60,6 +60,9 @@ from typing import Optional
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sna_common import acs_latest_year  # noqa: E402
+
 # ── Configuration ─────────────────────────────────────────────────────────────
 
 STATE_FIPS = "39"          # Ohio
@@ -73,9 +76,9 @@ VARIABLES = [
 ]
 
 # ACS 5-year releases. Earliest reliable year for B19080 at place level is 2012.
-# We step through each release year from 2012 to the most recent one. When this
-# script is re-run in a later year, add the new release to the end of the list.
-YEARS = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+# The newest release is detected at run time (see acs_latest_year), so the
+# series extends itself each December when the Census Bureau publishes.
+FIRST_YEAR = 2012
 
 OUT_PATH = Path(__file__).resolve().parent.parent / "public" / "data" / "cincinnati_income_percentiles.json"
 
@@ -141,8 +144,11 @@ def fetch_year(year: int, api_key: Optional[str]) -> Optional[dict]:
 def main() -> int:
     api_key = os.environ.get("CENSUS_API_KEY") or None
     if not api_key:
-        print("Note: CENSUS_API_KEY not set. Public requests work at low volume.", file=sys.stderr)
+        print("ERROR: CENSUS_API_KEY is not set. The Census API has required a key since 2025.",
+              file=sys.stderr)
+        return 1
 
+    YEARS = list(range(FIRST_YEAR, acs_latest_year() + 1))
     print(f"Fetching Cincinnati income percentiles ({len(YEARS)} ACS 5-year releases)...")
     records: list[dict] = []
     for y in YEARS:
@@ -164,6 +170,12 @@ def main() -> int:
     if not records:
         print("No data fetched. Aborting — not overwriting existing file.", file=sys.stderr)
         return 1
+    if OUT_PATH.exists():
+        previous = json.loads(OUT_PATH.read_text()).get("years", [])
+        if len(records) < len(previous):
+            print(f"Only {len(records)} years fetched (file has {len(previous)}). "
+                  "Aborting — not overwriting existing file.", file=sys.stderr)
+            return 1
 
     out = {
         "source": {
@@ -171,7 +183,7 @@ def main() -> int:
             "place": "Cincinnati city, Ohio (state:39 place:15000)",
             "api": "https://api.census.gov/data/<year>/acs/acs5",
             "built_at": time.strftime("%Y-%m-%d"),
-            "note": "ACS 5-year estimates center on the middle year of the survey window. A 'year' value of 2022 represents 2018-2022 survey waves combined."
+            "note": "Each 'year' is the last year of an ACS 5-year release: 2022 means estimates pooled from 2018-2022 surveys. Dollar values are nominal (not adjusted for inflation)."
         },
         "fields": {
             "p20": "20th percentile of household income (upper limit of lowest quintile)",
