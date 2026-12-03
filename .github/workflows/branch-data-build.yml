@@ -1,7 +1,7 @@
 name: One-time branch data build (temporary)
 
 # TEMPORARY — added during the 2026-12 launch audit and deleted right after it
-# runs. (Re-used for the HRSA site-type fix.) The Census API key only exists in this repository's secrets, so the
+# runs. (Re-used for the HRSA site-type fix; run 3 reads the setting description column.) The Census API key only exists in this repository's secrets, so the
 # rebuilt Census (ACS) and mortgage (HMDA) files have to be built here and
 # committed back to the audit branch. Runs only when this file itself changes.
 

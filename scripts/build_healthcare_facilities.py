@@ -79,13 +79,27 @@ HRSA_CSV = ('https://data.hrsa.gov/DataDownload/DD_Files/'
             'Health_Center_Service_Delivery_and_LookAlike_Sites.csv')
 
 
-def _col(header: list[str], *needles: str) -> str:
-    """The first column whose name contains every needle (case-insensitive)."""
+def _col(header: list[str], *needles: str, avoid: tuple[str, ...] = ()) -> str:
+    """The first column whose name contains every needle and none of `avoid` (case-insensitive)."""
     for name in header:
         low = name.lower()
-        if all(n in low for n in needles):
+        if all(n in low for n in needles) and not any(a in low for a in avoid):
             return name
     raise RuntimeError(f'HRSA CSV has no column matching {needles}; columns: {header}')
+
+
+def _text_col(header: list[str], *needles: str) -> str:
+    """The text column for a coded field.
+
+    HRSA publishes several fields twice: '… Identification Number' (a code)
+    and '… Description' (the words). Reading the code column by mistake
+    silently misclassifies every site, so prefer the description and never
+    take an identifier.
+    """
+    try:
+        return _col(header, *needles, 'desc')
+    except RuntimeError:
+        return _col(header, *needles, avoid=('identification', 'number', ' code', ' id'))
 
 
 # HRSA "location setting" values for sites that see the general public
@@ -112,8 +126,9 @@ def fetch_hrsa() -> list[dict]:
     c_phone = _col(header, 'site telephone')
     c_web = _col(header, 'site web')
     c_status = _col(header, 'site status')
-    c_setting = _col(header, 'location setting')
-    c_loc_type = _col(header, 'location type')
+    c_setting = _text_col(header, 'location setting')
+    c_loc_type = _text_col(header, 'location type')
+    log(f'  columns used: setting = {c_setting!r}; location type = {c_loc_type!r}')
     c_x = _col(header, 'x coordinate')
     c_y = _col(header, 'y coordinate')
 
@@ -161,6 +176,11 @@ def fetch_hrsa() -> list[dict]:
             'fqhc': kind == 'fqhc',
         })
     log(f'  settings in the area: {settings}')
+    coded = [k for k in settings if k != '(blank)']
+    if coded and all(k.isdigit() for k in coded):
+        raise RuntimeError(f'HRSA column {c_setting!r} holds numeric codes, not setting names; '
+                           f'columns with "setting" or "type": '
+                           f'{[h for h in header if "setting" in h.lower() or "type" in h.lower()]}')
     log(f'  left out (serve only their own residents): {skipped}')
     log(f'  {len(out)} active health center sites kept '
         f'({sum(1 for f in out if f["fqhc"])} open to the public, '
