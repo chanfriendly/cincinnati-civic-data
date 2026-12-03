@@ -110,7 +110,11 @@ GENERAL_SETTINGS = ('freestanding', 'unknown', 'hospital', 'all other clinic')
 # who live there, so they are not listed as places anyone can walk in.
 RESIDENTS_ONLY_NAME = re.compile(
     r'\b(shelter|shelterhouse|drop inn|jail|detention|justice center|juvenile|'
-    r'corrections?|correctional|residential|halfway)\b', re.IGNORECASE)
+    r'corrections?|correctional|residential|halfway|bethany house|gloria\'s place|'
+    r'first step home|respite|ywca)\b', re.IGNORECASE)
+# HRSA also lists programs that are not a clinic someone can visit: mobile
+# vans (their listed address is the program's base) and enrollment desks.
+NOT_A_CLINIC_NAME = re.compile(r'\b(mobile|enabling serv\w*)\b', re.IGNORECASE)
 SCHOOL_NAME = re.compile(
     r'\b(elementary|middle school|high school|school|academy|learning center|'
     r'sbhc|sbh|ece center|paideia|school district)\b', re.IGNORECASE)
@@ -150,7 +154,7 @@ def fetch_hrsa() -> list[dict]:
         setting_raw = (row.get(c_setting) or '').strip()
         setting = setting_raw.lower()
         loc_type = (row.get(c_loc_type) or '').lower()
-        if 'mobile' in setting or loc_type.strip() == 'administrative':
+        if 'mobile' in setting or 'mobile' in loc_type or loc_type.strip() == 'administrative':
             continue
         try:
             lon, lat = float(row[c_x]), float(row[c_y])
@@ -164,6 +168,9 @@ def fetch_hrsa() -> list[dict]:
             kind = 'school_health'
         elif RESIDENTS_ONLY_NAME.search(name):
             skipped[f'residents-only site: {name}'] = 1
+            continue
+        elif NOT_A_CLINIC_NAME.search(name):
+            skipped[f'not a clinic: {name}'] = 1
             continue
         elif not setting or any(g in setting for g in GENERAL_SETTINGS):
             kind = 'fqhc'
