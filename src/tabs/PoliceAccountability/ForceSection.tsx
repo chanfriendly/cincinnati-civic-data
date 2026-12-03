@@ -1,0 +1,240 @@
+/**
+ * ForceSection — when Cincinnati police use force, what kind, and where.
+ *
+ * Source: CPD Use of Force Incidents (Cincinnati Open Data 7mnm-yh6m), which
+ * replaced the City's earlier use-of-force, force-subject and firearm-discharge
+ * datasets in mid-2026 (those now return "authentication required").
+ *
+ * Counting: incidents are distinct report numbers, as the City's methodology
+ * directs. The public table currently has one row per incident and the most
+ * severe force used; it does not include the race, sex or age of the people
+ * force was used on, although the City's methodology document describes those
+ * fields. Records begin in late August 2019, so the yearly view starts in 2020.
+ * A few records carry impossible future dates; every query stops at today.
+ */
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { useSODA } from '../../hooks/useSODA';
+import { DataCard, DataAttribution } from '../../components/ui';
+import { C } from '../../components/ui/DesignAtoms';
+import { fetchSODA } from '../../utils/api';
+import { getNeighborhood } from '../../data/neighborhoods';
+import { num } from '../../utils/soql';
+import {
+  CURRENT_YEAR, yearsSince, yearWhere, throughToday, fmtTimestamp, pct, fmtPct,
+  YearSelect, Tile, HBars, YearColumns, Notes,
+} from './shared';
+
+const UID = '7mnm-yh6m';
+const FIRST_YEAR = 2020;
+const OUTSIDE = 'Unknown or Outside of City Limits';
+
+/** Plain-language glosses for the City's force categories. */
+const FORCE_GLOSS: Record<string, string> = {
+  'Taser': 'electric stun weapon',
+  'Hard Hands': 'physical control without strikes',
+  'Chemical Irritant': 'such as pepper spray',
+  'Physical Strikes': 'such as punches or kicks',
+  'Other Projectile Weapon': 'such as beanbag or foam rounds',
+  'Impact Weapon': 'such as a baton',
+};
+
+interface CountRow { t?: string; n?: string }
+interface YearRow { y?: string; n?: string }
+interface Point { lat_x?: string; lon_x?: string }
+
+/**
+ * Map of approximate incident locations. It lives outside DataCard because
+ * DataCard unmounts its children while loading, which would leave Leaflet
+ * attached to a discarded element (the map then shows blank).
+ */
+function IncidentMap({ year }: { year: number }) {
+  const where = yearWhere('eventdate', year);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [mapCount, setMapCount] = useState<number | null>(null);
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    let live = true;
+    const map = L.map(el, { zoomControl: true, scrollWheelZoom: false }).setView([39.135, -84.51], 11);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }).addTo(map);
+    const layer = L.layerGroup().addTo(map);
+    setMapCount(null);
+    fetchSODA<Point>(UID, {
+      $select: 'lat_x, lon_x',
+      $where: `${where} AND lat_x IS NOT NULL AND lon_x IS NOT NULL`,
+      $limit: 5000,
+    })
+      .then(({ data }) => {
+        if (!live) return;
+        let n = 0;
+        for (const p of data) {
+          const lat = Number(p.lat_x);
+          const lon = Number(p.lon_x);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat === 0 || lon === 0) continue;
+          L.circleMarker([lat, lon], {
+            radius: 4, fillColor: C.brick, color: '#fff', weight: 0.5, fillOpacity: 0.6,
+          }).addTo(layer);
+          n++;
+        }
+        setMapCount(n);
+      })
+      .catch(() => { if (live) setMapCount(0); });
+    // Leaflet measures its container on creation; re-measure after layout settles.
+    const raf = requestAnimationFrame(() => map.invalidateSize());
+    return () => {
+      live = false;
+      cancelAnimationFrame(raf);
+      map.remove();
+    };
+  }, [where]);
+
+  return (
+    <div className="page-paper rounded-md p-6 space-y-3">
+      <h3 className="smallcaps" style={{ color: C.muted }}>Map of incidents, {year}{year === CURRENT_YEAR ? ' so far' : ''}</h3>
+      <div
+        ref={mapRef}
+        role="region"
+        aria-label={`Map of approximate locations of use-of-force incidents in ${year}. The list above gives the same information by neighborhood.`}
+        style={{ height: 380, width: '100%', position: 'relative', borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.rule}` }}
+      />
+      <Notes>
+        <li>
+          Each dot is one incident at an approximate location: the City moves points to the block level
+          and shifts them to protect privacy.{mapCount != null && ` ${mapCount.toLocaleString()} incidents have a location.`}
+        </li>
+      </Notes>
+      <DataAttribution source="CPD Use of Force Incidents" uid={UID} />
+    </div>
+  );
+}
+
+export default function ForceSection() {
+  const [year, setYear] = useState(CURRENT_YEAR - 1);
+  const where = yearWhere('eventdate', year);
+
+  const trend = useSODA<YearRow>(UID, {
+    $select: 'date_extract_y(eventdate) as y, count(distinct reportnumber) as n',
+    $where: throughToday('eventdate', `${FIRST_YEAR}-01-01`),
+    $group: 'y',
+    $order: 'y',
+    $limit: 30,
+  });
+  const latest = useSODA<{ mx?: string }>(UID, {
+    $select: 'max(eventdate) as mx',
+    $where: throughToday('eventdate', '2019-01-01'),
+  });
+  const severity = useSODA<CountRow>(UID, {
+    $select: 'highestseverityforcetypeused as t, count(distinct reportnumber) as n',
+    $where: where,
+    $group: 't',
+    $order: 'n DESC',
+    $limit: 30,
+  });
+  const places = useSODA<CountRow>(UID, {
+    $select: 'snaneighborhood as t, count(distinct reportnumber) as n',
+    $where: where,
+    $group: 't',
+    $order: 'n DESC',
+    $limit: 100,
+  });
+
+  const years = useMemo(
+    () => trend.data.map((r) => ({ year: num(r.y), value: num(r.n) })).filter((r) => r.year >= FIRST_YEAR),
+    [trend.data],
+  );
+  const total = severity.data.reduce((s, r) => s + num(r.n), 0);
+  const firearm = num(severity.data.find((r) => r.t === 'Firearm')?.n);
+  const severityItems = severity.data.map((r) => ({
+    label: r.t || 'Not recorded',
+    value: num(r.n),
+    note: FORCE_GLOSS[r.t ?? ''],
+  }));
+  const outside = num(places.data.find((r) => r.t === OUTSIDE || !r.t)?.n);
+  const topPlaces = places.data
+    .filter((r) => r.t && r.t !== OUTSIDE)
+    .slice(0, 10)
+    .map((r) => ({ label: getNeighborhood(r.t)?.name ?? r.t!, value: num(r.n) }));
+  const latestDay = fmtTimestamp(latest.data[0]?.mx);
+  const latestMs = latest.data[0]?.mx ? Date.parse(latest.data[0].mx.slice(0, 10)) : NaN;
+  const staleDays = Number.isFinite(latestMs) ? Math.floor((Date.now() - latestMs) / 86400000) : 0;
+
+  return (
+    <div className="space-y-5">
+      <YearSelect id="force-year" label="Year" years={yearsSince(FIRST_YEAR)} value={year} onChange={setYear} />
+
+      {staleDays > 45 && latestDay && (
+        <div className="rounded-md p-3 text-[12px]" style={{ background: C.brickLight, border: `1px solid ${C.brickBorder}`, color: C.ink }}>
+          The City's use-of-force data has not been updated since its latest record on {latestDay}, although
+          the City describes it as updated daily. Recent months may be missing.
+        </div>
+      )}
+
+      <DataCard title="Use of force" loading={severity.loading || trend.loading} error={severity.error || trend.error}>
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Tile label="Incidents" value={total.toLocaleString()}
+              note={year === CURRENT_YEAR && latestDay ? `through ${latestDay}` : `in ${year}`} />
+            <Tile label="Most often" value={severityItems[0]?.label ?? '—'}
+              note={severityItems[0] ? `most severe force in ${fmtPct(pct(severityItems[0].value, total))} of incidents` : undefined} />
+            <Tile label="Incidents involving a firearm" value={firearm.toLocaleString()}
+              note="as the most severe force recorded" />
+          </div>
+
+          <div>
+            <div className="smallcaps mb-2" style={{ color: C.muted }}>Most severe force used in each incident</div>
+            <HBars items={severityItems} color={C.brick} />
+          </div>
+
+          <div>
+            <div className="smallcaps mb-2" style={{ color: C.muted }}>Incidents per year</div>
+            <YearColumns rows={years} color={C.brick} selected={year} unit="incidents" />
+          </div>
+
+          <Notes>
+            <li>
+              An incident is one police report. When officers use more than one kind of force, the City records
+              the most severe; force used on several people in one incident counts once.
+            </li>
+            <li>
+              The City's current data does not include the race, sex or age of the people force was used on.
+              The earlier dataset that did (2021–2024) is no longer public, so this page cannot show who
+              force is used on.
+            </li>
+            <li>
+              The City's records do not say whether force was within policy. Police shootings and deaths in
+              custody are reviewed by the Citizen Complaint Authority (see Complaints).
+            </li>
+          </Notes>
+        </div>
+      </DataCard>
+
+      <DataCard title="Where force was used" loading={places.loading} error={places.error}>
+        <div className="space-y-4">
+          <p className="text-[12px]" style={{ color: C.muted }}>
+            Neighborhoods with the most incidents, {year}{year === CURRENT_YEAR ? ' so far' : ''}. Counts are not
+            adjusted for population.
+          </p>
+          <HBars items={topPlaces} color={C.brick} />
+          <Notes>
+            <li>
+              Where force is used reflects where officers work and where encounters happen, including
+              downtown and nightlife areas that draw people from across the region. It is a record of police
+              actions, not a measure of the people who live in a neighborhood.
+            </li>
+            {outside > 0 && <li>{outside} incidents have no neighborhood or were outside city limits.</li>}
+          </Notes>
+          <DataAttribution source="CPD Use of Force Incidents" uid={UID} />
+        </div>
+      </DataCard>
+
+      <IncidentMap year={year} />
+    </div>
+  );
+}
