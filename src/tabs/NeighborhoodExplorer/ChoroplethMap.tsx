@@ -10,6 +10,7 @@
 
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import { addBasemap } from '../../config/basemap';
 import 'leaflet/dist/leaflet.css';
 import type { NeighborhoodScore } from '../../types';
 import { C } from '../../components/ui/DesignAtoms';
@@ -46,11 +47,7 @@ export default function ChoroplethMap({ boundaries, scores, selectedKey, onSelec
   useEffect(() => {
     if (!container.current || map.current) return;
     map.current = L.map(container.current, { scrollWheelZoom: false }).setView([39.135, -84.51], 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19,
-    }).addTo(map.current);
+    addBasemap(map.current);
     return () => {
       map.current?.remove();
       map.current = null;

@@ -22,6 +22,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import L from 'leaflet';
+import { addBasemap } from '../../config/basemap';
 import 'leaflet/dist/leaflet.css';
 import {
   distanceMiles,
@@ -128,9 +129,6 @@ function floodSummary(zone: string, subtype: string): { label: string; text: str
   return { label: `Zone ${zone}`, high: false, text: 'Minimal flood hazard on FEMA\'s flood map.' };
 }
 
-const CARTO_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const CARTO_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -377,7 +375,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
     const center = L.latLng(selectedAddress.lat, selectedAddress.lng);
     if (!map.current) {
       map.current = L.map(mapContainer.current, { scrollWheelZoom: false });
-      L.tileLayer(CARTO_TILES, { attribution: CARTO_ATTRIBUTION, subdomains: 'abcd', maxZoom: 19 }).addTo(map.current);
+      addBasemap(map.current);
       mapLayer.current = L.layerGroup().addTo(map.current);
     }
     const m = map.current;

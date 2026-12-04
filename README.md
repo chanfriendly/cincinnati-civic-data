@@ -60,6 +60,7 @@ All settings are build-time variables. Every `VITE_` value is compiled into the 
 | Variable | Needed? | What it does |
 |----------|---------|--------------|
 | `VITE_GEOCODING_API_KEY` | Recommended | Mapbox public token (`pk.…`) for the address searches. Add a URL restriction for the site's domain at [account.mapbox.com](https://account.mapbox.com/access-tokens). |
+| `VITE_CARTO_BASEMAPS_KEY` | Recommended | Free CARTO key for the light background map ([carto.com/basemaps](https://carto.com/basemaps)). Without it the maps fall back to OpenStreetMap's standard tiles. |
 | `VITE_SITE_URL` | Only if the address changes | The site's public address, used in the citation, share links and the Clerk of Council email. Defaults to `https://www.cincycivicdata.org`. |
 | `VITE_OHGO_API_KEY` | Optional | OHGO key for live traffic incidents and work zones near an address. OHGO covers interstates and state routes only. |
 | `VITE_SOCRATA_APP_TOKEN` | Optional | Raises rate limits on data.cincinnati-oh.gov. Every dataset the site uses is public and works without one. |
@@ -158,7 +159,7 @@ Census and CDC figures are published for census tracts, which don't line up with
 | FEMA National Flood Hazard Layer | Address Lookup |
 | Mapbox geocoding | Address Lookup, Owner Search |
 | OHGO (Ohio Department of Transportation), optional | Address Lookup |
-| CARTO basemap tiles (OpenStreetMap data) | All maps |
+| CARTO basemap tiles, or OpenStreetMap tiles when no CARTO key is set | All maps |
 
 ---
 

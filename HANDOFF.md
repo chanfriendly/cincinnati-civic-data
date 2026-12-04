@@ -55,6 +55,7 @@ Every external dependency, who holds it today, and what happens if it lapses:
 | Vercel project (hosting + `*.vercel.app` domain + env vars) | Personal Vercel account | Free tier | Site goes down. Transfer the project or redeploy from repo (15 min) — or migrate to the institution's preferred host (§1) |
 | Domain `cincycivicdata.org` (registered through Vercel, DNS run by Vercel; the bare domain redirects to `www`) | Personal Vercel account | About $11 a year, auto-renew on; first renewal December 2027 | The address stops working and could be bought by someone else; the site still answers at cincinnati-civic-data.vercel.app. Transfer it with the Vercel project, or move it to another registrar |
 | `VITE_GEOCODING_API_KEY` (Mapbox) | Personal Mapbox account | Free tier (generous) | Address Lookup and Owner Search stop working |
+| `VITE_CARTO_BASEMAPS_KEY` (CARTO) | Free CARTO basemaps key | Free | Maps fall back to OpenStreetMap's busier standard tiles |
 | `VITE_OHGO_API_KEY` (Ohio ODOT, optional) | Personal registration | Free | The traffic card is hidden |
 | `CENSUS_API_KEY` (GitHub Actions secret only; the website doesn't use it) | Personal registration | Free | Monthly Census rebuilds fail (the site keeps serving the last-built files) |
 | GitHub setting "Allow GitHub Actions to create and approve pull requests" | Repository settings | — | The monthly refresh builds data but can't open its pull request (`MAINTENANCE.md` §0) |
@@ -62,7 +63,7 @@ Every external dependency, who holds it today, and what happens if it lapses:
 
 **Transfer checklist:** move the repo to an org → connect Vercel to the new repo location and
 re-enter the `VITE_` variables (and `VITE_SITE_URL` if the address changes) → re-register the
-free keys (Mapbox, OHGO, Census) under an institutional email and restrict the Mapbox token to
+free keys (Mapbox, CARTO, OHGO, Census) under an institutional email and restrict the Mapbox token to
 the site's domain → re-create the Google Form under an institutional account and update the
 one constant → add `CENSUS_API_KEY` as an Actions secret in the new repo and turn on the
 pull-request setting above.
