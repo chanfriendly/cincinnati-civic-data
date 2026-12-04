@@ -193,10 +193,6 @@ export default function DevelopmentSection({ nb, startDate, endDate }: Props) {
               records (no map location), so neighborhood permit counts are somewhat low.
             </li>
           )}
-          <li>
-            Permit counts measure activity, not its effect. They do not show who is building, for whom, or
-            whether existing residents benefit.
-          </li>
         </ul>
 
         <div className="flex flex-wrap gap-4 pt-3" style={{ borderTop: `1px solid ${C.rule}` }}>

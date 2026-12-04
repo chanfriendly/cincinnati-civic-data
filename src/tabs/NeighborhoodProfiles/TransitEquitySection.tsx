@@ -107,15 +107,15 @@ export default function TransitEquitySection({ neighborhood }: Props) {
     const frequent = selected.pctNearFrequent >= city.medianFrequent;
     const lowerIncome = selected.medianIncome < city.medianIncome;
     if (lowerIncome && !frequent) {
-      return 'Lower-income than most neighborhoods, with less frequent service nearby than most. Lower-income households are less likely to own a car, so a gap in frequent service weighs more.';
+      return 'Lower incomes than most neighborhoods, and less frequent bus service. Households with less money are less likely to own a car, so the bus matters more here.';
     }
     if (lowerIncome && frequent) {
-      return 'Lower-income than most neighborhoods, and more residents than in most live near frequent service.';
+      return 'Lower incomes than most neighborhoods, and more frequent bus service than most.';
     }
     if (!lowerIncome && frequent) {
-      return 'Higher-income than most neighborhoods, with more frequent service nearby than most.';
+      return 'Higher incomes than most neighborhoods, and more frequent bus service than most.';
     }
-    return 'Higher-income than most neighborhoods, with less frequent service nearby than most.';
+    return 'Higher incomes than most neighborhoods, and less frequent bus service than most.';
   }, [selected, city]);
 
   return (
@@ -159,11 +159,11 @@ export default function TransitEquitySection({ neighborhood }: Props) {
       {scatterData.length > 0 && (
         <>
           <div className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: C.muted }}>
-            All 50 neighborhoods — frequent service vs. income
+            All 50 neighborhoods: frequent service vs. income
           </div>
           <p className="text-[10px] mb-3" style={{ color: C.muted }}>
             Each dot is a neighborhood{selected ? `; ${selected.name} is highlighted` : ''}. Dashed lines mark the middle
-            neighborhood on each measure.
+            neighborhood on each axis.
           </p>
           <ResponsiveContainer width="100%" height={240}>
             <ScatterChart margin={{ top: 8, right: 12, bottom: 24, left: 8 }}>

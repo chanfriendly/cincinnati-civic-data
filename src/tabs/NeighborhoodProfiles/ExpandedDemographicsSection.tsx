@@ -176,9 +176,8 @@ export default function ExpandedDemographicsSection({ neighborhood }: Props) {
           </div>
 
           <p className="text-[10px] italic pt-1" style={{ color: C.muted }}>
-            Census estimates pooled over {vintage}, from {record.tractCount} census tract{record.tractCount === 1 ? '' : 's'} apportioned
-            to the neighborhood by where people live. Small neighborhoods have wide margins of error.
-            City figures are population-weighted and approximate.
+            Census estimates for {vintage}, from {record.tractCount} census tract{record.tractCount === 1 ? '' : 's'}, split by where
+            people live. Small neighborhoods have wide margins of error. City figures are approximate.
           </p>
         </div>
       )}

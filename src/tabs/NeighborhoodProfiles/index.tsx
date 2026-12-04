@@ -349,8 +349,8 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
               {life
                 ? <>Life expectancy at birth: <Chip tone={lifeGap != null && lifeGap <= -3 ? 'warn' : 'default'}>{life.lifeExpectancy.toFixed(1)} years</Chip>, against <Chip>{life.cityLifeExpectancy.toFixed(1)} years</Chip> for the city.{' '}</>
                 : null}
-              Research ties differences like these to income, housing, environment and access to care; these
-              figures alone can't say which matter most here. Each card below names its source and years.
+              Income, housing, environment and access to care all play a part. These numbers can't tell you
+              which matters most here.
             </Lede>
             {censusNote && (
               <p className="mt-3 text-[13px] leading-snug" style={{ color: C.brick }}>{censusNote}</p>
@@ -371,9 +371,9 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
                 : <>Census income, rent and housing figures for {nb.name}.</>}
             </PaintHeadline>
             <Lede>
-              A household is "rent-burdened" when it pays 30% or more of its income for rent and utilities, the
-              federal standard for housing that is not affordable. These are Census survey estimates
-              {vintage ? ` for ${vintage}` : ''}; for small neighborhoods the margins of error are wide.
+              A household is "rent-burdened" when rent and utilities take 30% or more of its income. That is the
+              federal line for unaffordable housing. These are Census survey estimates
+              {vintage ? ` for ${vintage}` : ''}, and in small neighborhoods they can be well off.
             </Lede>
             {acsNote && (
               <p className="mt-3 text-[13px] leading-snug" style={{ color: C.brick }}>{acsNote}</p>
@@ -415,8 +415,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           <Section num={3} eyebrow="Public Safety">
             <PaintHeadline>Reported crime and fire & EMS calls, per resident and next to the city's rates.</PaintHeadline>
             <Lede>
-              Offenses reported to police and calls answered by the fire department for the dates you pick. The
-              notes under the figures explain what these counts can and cannot tell you.
+              Offenses reported to police, and calls the fire department answered, for the dates you pick.
             </Lede>
             <div className="mt-8">
               <PublicSafetySection nb={nb} startDate={range.start} endDate={range.end} />
@@ -455,9 +454,8 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           <Section num={6} eyebrow="Development & Land Use">
             <PaintHeadline>Building permits, tax abatements and private-lot clean-ups.</PaintHeadline>
             <Lede>
-              These show building activity and property upkeep for the dates you pick. They don't show who
-              benefits or whether residents are being pushed out; the Displacement tab looks at that question
-              with other data.
+              Construction and property upkeep for the dates you pick. These counts don't show who benefits or
+              whether residents are being pushed out. The Displacement tab looks at that.
             </Lede>
             <div className="mt-8">
               <DevelopmentSection nb={nb} startDate={range.start} endDate={range.end} />
@@ -467,7 +465,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           {/* ── 7. Food Safety ───────────────────────────────────────────── */}
           <Section num={7} eyebrow="Food Safety">
             <PaintHeadline>Health Department inspections of restaurants, groceries and other food businesses.</PaintHeadline>
-            <Lede>Each business is shown with the result of its most recent inspection in the dates you pick.</Lede>
+            <Lede>The latest inspection for each business in the dates you pick.</Lede>
             <div className="mt-8">
               <FoodSafetySection nb={nb} startDate={range.start} endDate={range.end} />
             </div>
@@ -477,9 +475,9 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           <Section num={8} eyebrow="Community & Civic">
             <PaintHeadline>Community councils and recreation centers.</PaintHeadline>
             <Lede>
-              Community councils are volunteer neighborhood groups the City recognizes and consults; people who
-              live, work or own property in a neighborhood can usually join. Recreation centers are run by the
-              Cincinnati Recreation Commission.
+              Community councils are volunteer groups the City recognizes and consults on development, budgets
+              and services. If you live, work or own property in a neighborhood, you can usually join. The
+              Cincinnati Recreation Commission runs the rec centers.
             </Lede>
             <div className="mt-8 space-y-6">
               <CommunityCouncilSection neighborhood={nb.name} />
@@ -491,11 +489,11 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           <Section num={9} eyebrow="Resources & Organizations">
             <PaintHeadline>Local organizations that work on these issues.</PaintHeadline>
             <Lede>
-              A hand-picked, city-wide list. Contact details were last checked in April 2026; confirm them on each
-              organization's website.
+              These groups work across the city, not just here. Contact details were last checked in April 2026,
+              so confirm them before you reach out.
             </Lede>
             <div className="mt-8 page-paper rounded-md p-6">
-              <CivicOrgsPanel compact intro="Organizations that serve residents across Cincinnati." />
+              <CivicOrgsPanel compact />
             </div>
           </Section>
 
@@ -506,7 +504,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
             Bureau (2020 Census and American Community Survey 5-year estimates{vintage ? `, ${vintage}` : ''});
             CDC PLACES; CDC/NCHS U.S. Small-Area Life Expectancy Estimates (USALEEP); Greater Cincinnati Water
             Works lead service line records; Metro (SORTA) schedule data; HUD assisted-housing data; HRSA and
-            OpenStreetMap health facility locations. Each card names its own source and dates.
+            OpenStreetMap health facility locations.
           </p>
         </article>
       </div>

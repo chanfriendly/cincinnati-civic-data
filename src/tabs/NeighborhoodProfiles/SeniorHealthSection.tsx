@@ -187,7 +187,7 @@ export default function SeniorHealthSection({ neighborhood }: Props) {
                 {dem.livingAlonePct != null ? `${dem.livingAlonePct.toFixed(0)}%` : '—'}
               </div>
               <div className="text-[11px] mt-0.5" style={{ color: C.ink }}>of households are one person living alone</div>
-              <div className="text-[10px] mt-0.5" style={{ color: C.muted }}>All ages — the Census table used here is not split by age</div>
+              <div className="text-[10px] mt-0.5" style={{ color: C.muted }}>All ages. The Census table doesn't split this by age.</div>
             </div>
           </div>
         )}
@@ -215,12 +215,10 @@ export default function SeniorHealthSection({ neighborhood }: Props) {
         )}
 
         <div className="rounded-md p-3 text-[11px] leading-relaxed" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
-          <p className="font-semibold mb-0.5">Read these carefully</p>
+          <p className="font-semibold mb-0.5">About these estimates</p>
           <p>
-            The health measures are CDC model estimates for all adults, not just older residents, built
-            from a national phone survey and each census tract's population mix. Differences of a couple
-            of points are within their uncertainty. The black tick on each bar marks the city figure
-            (weighted by population).
+            These are the same CDC estimates as above. They cover all adults, not just older residents, and
+            a difference of a couple of points may be noise. The black tick on each bar is the city figure.
           </p>
         </div>
 

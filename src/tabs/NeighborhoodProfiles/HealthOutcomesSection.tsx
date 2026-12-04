@@ -246,10 +246,9 @@ export default function HealthOutcomesSection({ neighborhood }: Props) {
           <div className="rounded-md p-3 mt-2 text-[11px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
             <p className="font-semibold mb-0.5">How these numbers are made</p>
             <p>
-              CDC PLACES estimates each census tract's rates with a statistical model built on a national
-              phone survey (BRFSS) and the tract's age, sex, race and income mix. They are not counts of
-              diagnosed residents, and differences of a few points are within their uncertainty. Tract
-              estimates are combined into neighborhoods by where people live.
+              These are CDC estimates, not counts of patients. The CDC starts from a national phone survey
+              (BRFSS) and adjusts it for each tract's age, sex, race and income. A difference of a few points
+              may be noise. Tracts are combined into neighborhoods by where people live.
             </p>
           </div>
         </>

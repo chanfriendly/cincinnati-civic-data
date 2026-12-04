@@ -220,8 +220,8 @@ export default function HousingInventorySection({ neighborhood }: Props) {
           )}
 
           <p className="text-xs mt-4" style={{ color: C.muted }}>
-            HUD Multifamily Properties — Assisted · Properties mapped to neighborhoods by
-            coordinates. Contract expiry data may be incomplete for some programs.
+            Properties are placed in neighborhoods by their map location. Some programs are missing
+            contract end dates.
           </p>
         </>
       )}

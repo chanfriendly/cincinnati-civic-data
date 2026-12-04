@@ -244,8 +244,8 @@ export default function PublicSafetySection({ nb, startDate, endDate }: Props) {
           <p className="mt-1" style={{ color: C.muted }}>
             Part 2 is a catch-all for less serious offenses, such as simple assault, vandalism, fraud,
             drug and weapons violations and disorderly conduct. Many of these are recorded when police stop
-            or arrest someone, so the count reflects where and how police patrol as well as how often these
-            things happen. It is shown separately for that reason.
+            or arrest someone, so the count says as much about where police patrol as about how often these
+            things happen. That's why it's shown on its own.
           </p>
         </div>
 

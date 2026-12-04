@@ -124,7 +124,7 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
                 Life expectancy at birth
                 {lifeGap != null && Math.abs(lifeGap) >= 0.1 && (
                   <>
-                    {' '}—{' '}
+                    ,{' '}
                     <strong className="font-semibold" style={{ color: lifeGap >= 2 ? C.brick : C.muted }}>
                       {Math.abs(lifeGap).toFixed(1)} yrs {lifeGap > 0 ? 'below' : 'above'}
                     </strong>{' '}
@@ -133,7 +133,7 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
                 )}
               </div>
               <div className="mt-1 text-[11px]" style={{ color: C.muted }}>
-                Estimate for {life.dataYears} — the newest available for neighborhoods.
+                Estimate for {life.dataYears}, the newest for neighborhoods.
               </div>
             </>
           ) : (
@@ -186,7 +186,7 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
             </div>
           )}
           <div className="mt-1.5 text-[11px]" style={{ color: C.muted }}>
-            Program records, not every line. Check an address on{' '}
+            These are program records and miss some lines. Check an address on{' '}
             <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.river }}>
               GCWW's map
             </a>.
@@ -215,7 +215,7 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
                 ))}
               </ul>
               <div className="mt-1.5 text-[11px]" style={{ color: C.muted }}>
-                From HRSA and OpenStreetMap — call ahead.
+                From HRSA and OpenStreetMap. Call before you go.
               </div>
             </>
           ) : (

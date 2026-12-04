@@ -179,8 +179,7 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
             </div>
             <div className="text-xs leading-relaxed" style={{ color: C.ink }}>
               In 2010–2015, life expectancy at birth ranged from {stats.min} years in {stats.minName} to{' '}
-              {stats.max} in {stats.maxName}. Gaps like this track differences in income, housing,
-              environment and access to care more than anything about individual choices.
+              {stats.max} in {stats.maxName}.
             </div>
           </div>
 
@@ -189,7 +188,7 @@ export default function LifeExpectancySection({ neighborhood }: Props) {
             <p>
               Estimate based on {record.tractCount} census tract{record.tractCount !== 1 ? 's' : ''}.
               {record.tractCount === 1 && (
-                <span className="font-medium" style={{ color: C.ochre }}> Single-tract estimate — interpret with caution.</span>
+                <span className="font-medium" style={{ color: C.ochre }}> Based on one tract, so treat it with caution.</span>
               )}
               {record.tractSuppressed > 0 && (
                 <span> {record.tractSuppressed} additional tract{record.tractSuppressed !== 1 ? 's' : ''} suppressed due to small population.</span>

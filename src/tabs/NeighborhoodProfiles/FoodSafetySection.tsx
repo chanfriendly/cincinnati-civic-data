@@ -144,8 +144,8 @@ export default function FoodSafetySection({ nb, startDate, endDate }: Props) {
         )}
 
         <p className="text-[11px]" style={{ color: C.muted }}>
-          "Not in compliance" means the inspector found problems that need a follow-up inspection; it is not a
-          closure. A business inspected again after the dates shown may already have passed. Minor violations
+          "Not in compliance" means the inspector found problems and will come back. It does not mean the
+          business was closed. A business inspected again after the dates shown may already have passed. Minor violations
           are noted but do not stop a business from passing.
         </p>
         <DataAttribution source="Food Safety Inspections, Cincinnati Health Department" uid="rg6p-b3h3" />

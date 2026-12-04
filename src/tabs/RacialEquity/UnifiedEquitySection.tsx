@@ -428,7 +428,7 @@ interface UnifiedEquitySectionProps {
 type ViewMode = 'compare' | 'grid' | 'chain';
 
 const VIEWS: { id: ViewMode; label: string; desc: string }[] = [
-  { id: 'compare', label: 'Compare groups', desc: 'Each group\'s own figure on one scale, with lines for all residents of this neighborhood and for the whole city.' },
+  { id: 'compare', label: 'Compare groups', desc: 'Each group on one scale, with lines for the whole neighborhood and the city.' },
   { id: 'grid',  label: 'Full breakdown', desc: 'Side-by-side grid of all four metrics across all racial groups — scan across a row to compare groups, or down a column to see one group\'s full profile.' },
   { id: 'chain', label: 'Side by side', desc: 'Income, poverty, homeownership and mortgage approval for each group in one view. These are separate measures; the data does not show how one leads to another.' },
 ];
@@ -566,9 +566,7 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
           <div className="mt-5 pt-4 text-xs space-y-1" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
             <p>
               Race groups follow Census B03002 categories.{' '}
-              <strong>{WHITE_NH_FULL}</strong> = White alone, not Hispanic or Latino. The charts show each
-              group's own figures against all residents and the city, rather than measuring every group
-              against one of them. The Black–White gap figures in the text follow the Urban League's{' '}
+              <strong>{WHITE_NH_FULL}</strong> = White alone, not Hispanic or Latino. The Black–White gap figures in the text follow the Urban League's{' '}
               <a href="https://ulgswo.org/state-of-black-cincinnati" target="_blank" rel="noopener noreferrer"
                  className="underline" style={{ color: C.river }}>State of Black Cincinnati (2024)</a>.
             </p>
@@ -586,8 +584,8 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
                 (purchase, refinance, home improvement), HMDA {hmdaYear}, from the neighborhood's census tracts.
                 HMDA counts race and ethnicity separately, so its "White" includes Hispanic White applicants.
                 A rate is shown only with at least 20 applications. HMDA's public data does not include credit
-                scores, and these rates are not adjusted for income or debt, so a gap shows a difference in
-                outcomes, not its cause.
+                scores, and these rates are not adjusted for income or debt, so a gap here doesn't tell you
+                why.
               </p>
             )}
           </div>

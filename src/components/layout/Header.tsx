@@ -37,7 +37,7 @@ const Header: React.FC<HeaderProps> = () => {
               </span>
             </div>
             <div className="text-[11px] mt-0.5 hidden sm:block" style={{ color: '#6b5f55' }}>
-              Public records for residents, organizers, and neighbors
+              Public records on Cincinnati's 50 neighborhoods
             </div>
           </div>
         </div>

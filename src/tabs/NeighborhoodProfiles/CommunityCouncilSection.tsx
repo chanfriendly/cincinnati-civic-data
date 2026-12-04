@@ -117,9 +117,7 @@ export default function CommunityCouncilSection({ neighborhood }: Props) {
           );
         })}
         <p className="text-[11px]" style={{ color: C.muted }}>
-          Community councils are volunteer neighborhood groups the City recognizes and consults on
-          development, budgets and services. Council boundaries don't always match the statistical
-          neighborhoods used elsewhere on this page. Officers' names and phone numbers are in the City's directory.
+          Council boundaries don't always match the neighborhoods used on the rest of this page. Officers' names and phone numbers are in the City's directory.
         </p>
         <DataAttribution source="Community Council Information (City of Cincinnati)" uid="h68y-9f7w" />
       </div>

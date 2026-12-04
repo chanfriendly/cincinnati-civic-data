@@ -120,8 +120,8 @@ const AppContent: React.FC = () => {
               <span className="italic font-normal" style={{ color: '#6b5f55' }}>Civic Data</span>
             </div>
             <p className="leading-relaxed max-w-[360px]" style={{ color: '#6b5f55' }}>
-              A civic project. Public records for residents, organizers, and neighbors. Not affiliated
-              with the City of Cincinnati.
+              Public records on Cincinnati's 50 neighborhoods. An independent project, not run by the City of
+              Cincinnati.
             </p>
           </div>
 
