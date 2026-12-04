@@ -8,7 +8,7 @@
 
 **Phase:** Go-live (pencils-down audit, December 2026)
 **Last updated:** 2026-12-04
-**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Turn on the refresh workflow setting (`MAINTENANCE.md` §0). LICENSE is still the author's open decision. Hosting (Vercel) is interim.
+**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Check that the refresh workflow may open pull requests (`MAINTENANCE.md` §0); the 2 January 2027 run is the first that will show it. The March 2026 branch `claude/fix-multiple-bugs-AC2ll` (unrelated history, superseded) was deleted and kept as tag `archive/fix-multiple-bugs-AC2ll`. LICENSE is still the author's open decision. Hosting (Vercel) is interim.
 **Live site:** https://cincinnati-civic-data.vercel.app
 **Build:** `npm run build` (tsc + Vite) passing
 
