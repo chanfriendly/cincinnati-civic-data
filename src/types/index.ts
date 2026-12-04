@@ -426,6 +426,8 @@ export interface CivicOrg {
   mission: string;
   categories: CivicOrgCategory[];
   service_type: CivicOrgServiceType;
+  /** Neighborhood keys, for a group that serves only these neighborhoods (e.g. Price Hill Will). */
+  neighborhoods?: string[];
 }
 
 export interface CincinnatiOrgsData {

@@ -21,7 +21,8 @@ import { useMemo } from 'react';
 import { useSODA } from '../../hooks/useSODA';
 import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
-import { soqlIn, neighborhoodsForLabel, type Neighborhood } from '../../data/neighborhoods';
+import { soqlIn, neighborhoodsForJointLabel, type Neighborhood } from '../../data/neighborhoods';
+import { lotCleanupLabel } from '../../data/lotCleanup';
 import { soqlDateRange, num, fmtDay } from '../../utils/soql';
 
 interface Props {
@@ -34,20 +35,6 @@ interface PermitRow { permittypemapped?: string; workclassmapped?: string; n?: s
 interface CoverageRow { total?: string; na?: string }
 interface AbatementRow { ccd_neigh?: string; n?: string; cost?: string; newbuild?: string }
 interface PlapRow { sr_sub_type?: string; n?: string }
-
-const PLAP_LABEL: Record<string, string> = {
-  'TLGR-PRV': 'Tall grass and weeds',
-  'LITR-PRV': 'Litter',
-  'DUMP-PVS': 'Illegal dumping',
-  'TRASH-I': 'Trash',
-};
-
-/** Every neighborhood a tax-abatement label names ("Hyde Park - Oakley" → both). */
-function abatementNeighborhoods(label: string): Neighborhood[] {
-  const whole = neighborhoodsForLabel(label);
-  if (whole.length) return whole;
-  return label.split(/\s*-\s*/).flatMap((part) => neighborhoodsForLabel(part));
-}
 
 function money(v: number): string {
   if (v >= 1e6) return `$${(v / 1e6).toFixed(1)} million`;
@@ -111,7 +98,7 @@ export default function DevelopmentSection({ nb, startDate, endDate }: Props) {
   const a = useMemo(() => {
     let count = 0, cost = 0, newbuild = 0, joint = 0;
     for (const r of abatements.data) {
-      const nbs = abatementNeighborhoods(r.ccd_neigh ?? '');
+      const nbs = neighborhoodsForJointLabel(r.ccd_neigh);
       if (!nbs.some((m) => m.key === nb.key)) continue;
       count += num(r.n);
       cost += num(r.cost);
@@ -123,7 +110,7 @@ export default function DevelopmentSection({ nb, startDate, endDate }: Props) {
 
   const plapRows = useMemo(
     () => plap.data
-      .map((r) => ({ label: PLAP_LABEL[r.sr_sub_type ?? ''] ?? (r.sr_sub_type || 'Other'), count: num(r.n) }))
+      .map((r) => ({ label: lotCleanupLabel(r.sr_sub_type), count: num(r.n) }))
       .sort((x, y) => y.count - x.count),
     [plap.data],
   );

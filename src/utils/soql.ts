@@ -22,6 +22,22 @@ export function soqlDateRange(field: string, start: string, end: string): string
   return `${field} >= '${start}T00:00:00' AND ${field} <= '${end}T23:59:59'`;
 }
 
+/**
+ * The first row for each key, in order. Some City files repeat a record word
+ * for word (Code Enforcement, cncm-znd6, lists some cases several times), so
+ * lists and counts of cases go through this. Rows without a key are kept.
+ */
+export function uniqueBy<T>(rows: T[], key: (r: T) => string | null | undefined): T[] {
+  const seen = new Set<string>();
+  return rows.filter((r) => {
+    const k = key(r);
+    if (!k) return true;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 /** A SODA aggregate value (always a string or missing) as a number; 0 if missing. */
 export function num(v: unknown): number {
   const n = Number(v);

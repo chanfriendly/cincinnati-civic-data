@@ -169,9 +169,14 @@ interface CivicOrgsPanelProps {
    * directory footers where full card height is excessive.
    */
   compact?: boolean
+  /**
+   * Neighborhood key the panel is shown for: groups that serve only other
+   * neighborhoods (CivicOrg.neighborhoods) are left out.
+   */
+  neighborhood?: string
 }
 
-const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, compact = false }) => {
+const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, compact = false, neighborhood }) => {
   const allOrgs = data.organizations
   const isContextual = categories && categories.length > 0
 
@@ -184,6 +189,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, comp
       // deduped and sorted so direct-service orgs come first
       return allOrgs
         .filter(org => org.categories.some(c => categories.includes(c)))
+        .filter(org => !neighborhood || !org.neighborhoods || org.neighborhoods.includes(neighborhood))
         .sort((a, b) => {
           const order = { direct_service: 0, both: 1, organizing: 2 }
           return order[a.service_type] - order[b.service_type]
@@ -192,7 +198,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, comp
     // Full directory: filter by active tab
     if (activeFilter === 'all') return allOrgs
     return allOrgs.filter(org => org.categories.includes(activeFilter))
-  }, [isContextual, categories, activeFilter, allOrgs])
+  }, [isContextual, categories, activeFilter, allOrgs, neighborhood])
 
   // Which categories actually have orgs (for filter tabs)
   const availableCategories = useMemo(() => {

@@ -17,7 +17,8 @@ import { useSODA } from '../../hooks/useSODA';
 import { DataCard, DataAttribution, CivicOrgsPanel } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 import { addressKey, soqlAddress, soqlBox, matchesAddress, type AddressKey } from '../../utils/address';
-import { fmtDay } from '../../utils/soql';
+import { fmtDay, uniqueBy } from '../../utils/soql';
+import { lotCleanupLabel } from '../../data/lotCleanup';
 
 /** Half-width of the box a record's coordinates must fall in, metres. */
 const BOX_M = 150;
@@ -25,6 +26,7 @@ const LIMIT = 200;
 const SHOWN = 5;
 
 interface CodeRow {
+  number_key?: string;
   full_address?: string;
   comp_type_desc?: string;
   entered_date?: string;
@@ -33,6 +35,7 @@ interface CodeRow {
   url?: string;
 }
 interface InspectionRow {
+  number_key?: string;
   full_address?: string;
   comp_type_desc?: string;
   entered_date?: string;
@@ -53,15 +56,6 @@ interface AbatementRow {
   yn_addition?: string;
   yn_remodel?: string;
 }
-
-/** Plain names for the lot clean-up program's request codes. */
-const LOT_LABEL: Record<string, string> = {
-  'TLGR-PRV': 'Tall grass or weeds',
-  'LITR-PRV': 'Litter',
-  'DUMP-PVS': 'Dumping',
-  'TRASH-I': 'Trash',
-  'SW ENCUM': 'Sidewalk blocked',
-};
 
 function day(ts: string | undefined): string {
   return ts && /^\d{4}-\d{2}-\d{2}/.test(ts) ? fmtDay(ts.slice(0, 10)) : 'date unknown';
@@ -132,13 +126,13 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
     key ? `${soqlAddress(field, key)} AND ${soqlBox('latitude', 'longitude', lat, lng, BOX_M)}` : '';
 
   const code = useSODA<CodeRow>('cncm-znd6', key ? {
-    $select: 'full_address, comp_type_desc, entered_date, data_status_display, status_class, url',
+    $select: 'number_key, full_address, comp_type_desc, entered_date, data_status_display, status_class, url',
     $where: where('full_address'),
     $order: 'entered_date DESC',
     $limit: LIMIT,
   } : null, !key);
   const inspections = useSODA<InspectionRow>('ivda-umw7', key ? {
-    $select: 'full_address, comp_type_desc, entered_date, status_class, url',
+    $select: 'number_key, full_address, comp_type_desc, entered_date, status_class, url',
     $where: where('full_address'),
     $order: 'entered_date DESC',
     $limit: LIMIT,
@@ -156,9 +150,10 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
     $limit: 20,
   } : null, !key);
 
-  // The SoQL LIKE is a substring match; keep only rows that are this address word for word.
-  const codeRows = exact(code.data, (r) => r.full_address, key);
-  const inspectionRows = exact(inspections.data, (r) => r.full_address, key);
+  // The SoQL LIKE is a substring match; keep only rows that are this address word for word,
+  // and one row per case (the City's file repeats some cases).
+  const codeRows = uniqueBy(exact(code.data, (r) => r.full_address, key), (r) => r.number_key);
+  const inspectionRows = uniqueBy(exact(inspections.data, (r) => r.full_address, key), (r) => r.number_key);
   const lotRows = exact(lots.data, (r) => r.full_address, key);
   const abatementRows = exact(abatements.data, (r) => r.address, key);
 
@@ -178,7 +173,7 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
     url: r.url,
   }));
   const lotItems: Item[] = lotRows.map((r) => ({
-    title: LOT_LABEL[r.sr_sub_type ?? ''] ?? 'Lot clean-up',
+    title: lotCleanupLabel(r.sr_sub_type),
     detail: day(r.sr_recd_date),
     url: r.url_cagis_activity_rpt,
   }));

@@ -96,6 +96,18 @@ export function neighborhoodsForLabel(label: string | null | undefined): Neighbo
   return BY_LABEL.get(neighborhoodKey(label)) ?? [];
 }
 
+/**
+ * Every neighborhood a label names, including labels that join two names with
+ * a hyphen ("Hyde Park - Oakley" gives both), as the residential tax
+ * abatement data does for parcels on a community-council boundary. Callers
+ * count such a record for each neighborhood named.
+ */
+export function neighborhoodsForJointLabel(label: string | null | undefined): Neighborhood[] {
+  const whole = neighborhoodsForLabel(label);
+  if (whole.length || !label) return whole;
+  return Array.from(new Set(label.split(/\s*-\s*/).flatMap((part) => neighborhoodsForLabel(part))));
+}
+
 /** Key for any spelling, falling back to the stripped label itself. */
 export function resolveNeighborhoodKey(label: string | null | undefined): string {
   return getNeighborhood(label)?.key ?? neighborhoodKey(label);
