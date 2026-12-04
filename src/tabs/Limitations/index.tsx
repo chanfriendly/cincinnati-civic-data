@@ -127,7 +127,7 @@ const VINTAGE_ROWS: VintageRow[] = [
   { source: 'U.S. Census ACS',                       usedIn: 'Profiles, Map & Compare, Housing Justice, Disability Access, Tax & Revenue', vintage: '5-year 2020–2024', refresh: 'Saved copy, checked monthly', notes: 'Tract figures split between neighborhoods by where residents live (2020 census blocks)' },
   { source: 'HMDA mortgage applications',            usedIn: 'Neighborhood Profiles (Racial & Economic Equity)',     vintage: '2025',              refresh: 'Saved copy, checked monthly', notes: 'Tract figures split by housing units (2020 census blocks). A new year is published each spring' },
   { source: 'HUD assisted multifamily properties',   usedIn: 'Neighborhood Profiles (Affordable Housing)',          vintage: 'HUD’s current list', refresh: 'Saved copy, checked monthly', notes: 'Expiring-subsidy flags come from contract end dates' },
-  { source: 'EPA AirToxScreen',                      usedIn: 'Map & Compare (Air toxics)',                           vintage: '2019',              refresh: 'Saved copy',            notes: 'Modeled estimates, not measurements' },
+  { source: 'EPA AirToxScreen',                      usedIn: 'Map & Compare (Air toxics)',                           vintage: '2019',              refresh: 'Saved copy',            notes: 'Modeled estimates, not measurements. EPA has since published 2020 estimates' },
   { source: 'GCWW lead service line replacements',   usedIn: 'Lead Safety',                                          vintage: '2018–present',      refresh: 'Saved copy, checked monthly', notes: 'Program records, not an inventory of every line' },
   { source: 'CAGIS zoning, parks, schools, precincts', usedIn: 'Address Lookup',                                     vintage: 'Current',           refresh: 'Live',                  notes: '' },
   { source: 'FEMA flood maps (NFHL)',                usedIn: 'Address Lookup, Map & Compare',                        vintage: 'Current',           refresh: 'Live',                  notes: '' },
@@ -135,7 +135,7 @@ const VINTAGE_ROWS: VintageRow[] = [
   { source: 'Metro (SORTA) bus schedule (GTFS)',     usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: 'Schedule in effect Dec 2026 – Mar 2027', refresh: 'Saved copy, checked monthly', notes: '' },
   { source: 'CDC PLACES',                            usedIn: 'Neighborhood Profiles (Health, Aging & Senior Health)', vintage: '2025 release (2022–2023 survey data)', refresh: 'Saved copy, checked monthly', notes: 'Model-based estimates from the BRFSS survey, not clinical measurements. Tract figures split by where residents live' },
   { source: 'CDC USALEEP life expectancy',           usedIn: 'Neighborhood Profiles (Life Expectancy)',              vintage: '2010–2015',         refresh: 'Saved copy',            notes: 'The project’s only release. Flagged as lower confidence where one tract covers a neighborhood' },
-  { source: 'USDA Food Access Research Atlas',       usedIn: 'Map & Compare (Grocery access)',                       vintage: '2019',              refresh: 'Saved copy',            notes: 'USDA’s latest release' },
+  { source: 'USDA Food Access Research Atlas',       usedIn: 'Map & Compare (Grocery access)',                       vintage: '2019',              refresh: 'Saved copy',            notes: 'Stores that opened or closed since 2019 are not reflected' },
   { source: 'ITEP Who Pays? (Ohio, modeled)',        usedIn: 'Tax & Revenue',                                        vintage: '7th edition (2024)', refresh: 'Every few years',      notes: 'Statewide model applied to Cincinnati incomes as an estimate' },
   { source: 'City revenue and spending',             usedIn: 'Tax & Revenue',                                        vintage: 'FY 2014–present',   refresh: 'Daily',                 notes: 'Totals only; no per-payer breakdown' },
 ]
@@ -376,7 +376,8 @@ const Limitations: React.FC = () => {
           body={
             <p>
               The Air toxics measure in Map &amp; Compare uses EPA&rsquo;s AirToxScreen estimates for 2019, which are
-              modeled rather than measured. EPA took its EJScreen tool, which combined air toxics with other
+              modeled rather than measured. EPA has since published AirToxScreen estimates for 2020, which this
+              site has not switched to yet. EPA took its EJScreen tool, which combined air toxics with other
               environmental burdens, offline in February 2025. Treat the air figures as a picture of 2019, not today.
             </p>
           }

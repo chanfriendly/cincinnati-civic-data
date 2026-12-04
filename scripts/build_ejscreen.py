@@ -13,8 +13,14 @@ Source: EPA AirToxScreen 2019, served from EPA's ArcGIS Online organization:
   from all modeled air toxics), AC_DIESEL_PM (µg/m³), RESPIRATORY_HI.
 
 AirToxScreen values are modeled estimates of outdoor air concentrations and
-the associated risk, not measurements. 2019 is the newest year EPA serves in
-this form.
+the associated risk, not measurements.
+
+Newer data exists. EPA has published AirToxScreen 2020 (checked December 2026:
+the same ArcGIS organization serves Cancer_Risk_2020/FeatureServer/0, at
+census-block level, with total cancer risk and per-pollutant risk but no diesel
+PM concentration or respiratory hazard index). Moving to it is a method change,
+not a URL change: blocks instead of 2010 tracts, and the diesel and respiratory
+figures would need their own 2020 source so all three describe the same year.
 
 Method: tract values averaged over each neighborhood's residents with the 2010
 census-block population crosswalk (scripts/build_crosswalk.py).

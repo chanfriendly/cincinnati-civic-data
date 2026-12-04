@@ -170,8 +170,11 @@ const MemberCard: React.FC<{ member: CouncilMember; compact?: boolean }> = ({
 
 
 // ── Legistar email counter hook ────────────────────────────────────────────────
-// Fetches the live count of residents who have sent the Legistar unlock email.
-// If the Worker isn't configured, count stays null and the counter is hidden.
+// Counts presses of the "email the Clerk" button, using the optional counter in
+// worker/. A press opens a draft in the visitor's mail app; it does not prove an
+// email was sent, and one person can press it more than once, so the wording
+// below says "opened", never "sent". With VITE_WORKER_URL unset (the default),
+// count stays null and nothing is shown.
 
 const WORKER_URL = import.meta.env.VITE_WORKER_URL as string | undefined
 const COUNTER_KEY = 'legistar-emails'
@@ -255,7 +258,7 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
           <EnvelopeIcon />
           Ask the Clerk to open the data feed →
           {count !== null && (
-            <span className="ml-1 text-[9px] font-normal text-amber-600">({count.toLocaleString()} sent)</span>
+            <span className="ml-1 text-[9px] font-normal text-amber-600">(opened {count.toLocaleString()} {count === 1 ? 'time' : 'times'})</span>
           )}
         </a>
       </div>
@@ -299,7 +302,7 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
         </div>
       </div>
 
-      {/* Unlock CTA */}
+      {/* Request to the Clerk */}
       <div className="border-t border-amber-200 pt-2.5 flex items-center justify-between gap-3 flex-wrap">
         <div>
           <p className="text-xs text-amber-800">
@@ -308,7 +311,7 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
           </p>
           {count !== null && (
             <p className="text-[10px] text-amber-600 mt-0.5">
-              {count.toLocaleString()} {count === 1 ? 'resident has' : 'residents have'} sent this request.
+              This email has been opened {count.toLocaleString()} {count === 1 ? 'time' : 'times'} from this site.
             </p>
           )}
         </div>

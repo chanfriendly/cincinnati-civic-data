@@ -34,7 +34,9 @@ const DataAttribution: React.FC<DataAttributionProps> = ({
       >
         {label}
       </a>
-      {formattedDate && ` — Updated ${formattedDate}`}
+      {/* lastUpdated is the date this site's copy was made (a build script's asOf),
+          not the date the source published, so it reads "retrieved". */}
+      {formattedDate && `, retrieved ${formattedDate}`}
     </p>
   )
 }

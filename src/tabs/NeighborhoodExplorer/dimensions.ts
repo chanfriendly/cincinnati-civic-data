@@ -185,7 +185,7 @@ export const DIMENSIONS: DimensionDef[] = [
       `Share of residents who live in census tracts that the U.S. Department of Agriculture's Food Access Research ` +
       `Atlas (2019) flags as low income, with at least 100 households that have no car and live more than ½ mile from ` +
       `a supermarket, supercenter or large grocery store. Tracts are apportioned to neighborhoods by where residents ` +
-      `live. 2019 is the latest edition, so stores that opened or closed since then are not reflected. USDA's ` +
+      `live. The figures are for 2019, so stores that opened or closed since then are not reflected. USDA's ` +
       `better-known 1-mile measure flags few tracts in a dense city, so it is shown alongside instead of scored. ` +
       `A lower share scores higher.` + NOT_RANKED,
     higherIsBetter: false,
@@ -207,9 +207,9 @@ export const DIMENSIONS: DimensionDef[] = [
     description: 'Estimated lifetime cancer risk from outdoor air toxics (EPA, 2019). Lower risk scores higher.',
     methodology: () =>
       `Estimated lifetime cancer risk from breathing outdoor air toxics, in cases per million people, from the U.S. ` +
-      `Environmental Protection Agency's AirToxScreen for 2019 (the latest year EPA publishes in this form), ` +
-      `averaged over each neighborhood's residents. These are model estimates, not measurements, and they do not ` +
-      `reflect changes since 2019. Differences between Cincinnati neighborhoods are small (about 30 to 37 in a ` +
+      `Environmental Protection Agency's AirToxScreen for 2019, averaged over each neighborhood's residents. EPA has ` +
+      `since published estimates for 2020, which this site has not switched to yet. These are model estimates, not ` +
+      `measurements, and they do not reflect changes since 2019. Differences between Cincinnati neighborhoods are small (about 30 to 37 in a ` +
       `million), so the ranking separates neighborhoods more than the estimates do. Lower risk scores higher.` +
       NOT_RANKED,
     higherIsBetter: false,
