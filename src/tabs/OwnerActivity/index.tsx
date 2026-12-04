@@ -725,7 +725,9 @@ const OwnerActivity: React.FC = () => {
                 <p className="text-xs mb-3" style={{ color: C.muted }}>
                   City records whose name contains &ldquo;{submittedOwner}&rdquo;: permits by applicant, housing unit
                   activity by permit title, and City incentives by organization. Records from unrelated organizations
-                  with similar names can appear, and a permit applicant is not always the property owner.
+                  with similar names can appear, and a permit applicant is not always the property owner. The
+                  City&rsquo;s Housing Unit Activity file lists far fewer permits after mid-2025 than before, so recent
+                  housing unit changes may be missing.
                 </p>
                 {((unitActivity?.length ?? 0) >= UNIT_LIMIT || (craResults?.length ?? 0) >= CRA_LIMIT || (ownerPermits?.length ?? 0) >= PERMIT_LIMIT) && (
                   <p className="text-xs mb-3" style={{ color: C.ink }}>

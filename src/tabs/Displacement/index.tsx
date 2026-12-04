@@ -6,9 +6,11 @@
  * axes, scored as percentiles (see ./scoring.ts):
  *   - vulnerability: rent burden and median household income (Census ACS,
  *     public/data/neighborhood_acs.json, apportioned to neighborhoods);
- *   - pressure: the change in building permits (uhjb-xac9, last three years
- *     against the three before) and residential tax abatements approved in
- *     the last three years per 1,000 residents (tkp7-yf64).
+ *   - pressure: the change in building permits (uhjb-xac9, three years
+ *     against the three before, both ending PERMIT_LAG_MONTHS ago because the
+ *     City assigns neighborhoods to new permits a few months late) and
+ *     residential tax abatements approved in the last three years per 1,000
+ *     residents (tkp7-yf64).
  * City records are matched to neighborhoods through src/data/neighborhoods.ts,
  * which knows every spelling the City's datasets use.
  */
@@ -748,7 +750,7 @@ const MethodologyNote: React.FC<{
             <div>
               <p className="font-semibold mb-1">Pressure: where investment is rising</p>
               <ul className="list-disc list-inside space-y-0.5 ml-1">
-                <li><strong>Change in building permits</strong>: building permits applied for in the last three years compared with the three years before. Plumbing, HVAC and other trade permits are left out. A neighborhood with fewer than {MIN_PRIOR_PERMITS} building permits in the earlier period gets no change figure, and its pressure score uses abatements alone.</li>
+                <li><strong>Change in building permits</strong>: building permits applied for in three years compared with the three years before, both ending {PERMIT_LAG_MONTHS} months ago because the City adds the neighborhood to new permits a few months late. Plumbing, HVAC and other trade permits are left out. A neighborhood with fewer than {MIN_PRIOR_PERMITS} building permits in the earlier period gets no change figure, and its pressure score uses abatements alone.</li>
                 <li><strong>Residential tax abatements</strong> the City approved in the last three years, per 1,000 residents. Abatements reduce property taxes on new or renovated homes for 8 to 15 years.</li>
               </ul>
             </div>
@@ -768,6 +770,8 @@ const MethodologyNote: React.FC<{
               <p>
                 Housing units removed by permits (a two-family house converted to one, for example)
                 {unitsRemovedCitywide !== null ? `: the City recorded ${unitsRemovedCitywide} such units citywide in the last three years, too few to rank fairly` : ''}.
+                The City&rsquo;s Housing Unit Activity file also lists far fewer permits after mid-2025 than before,
+                so recent removals are likely missing.
                 Pending City demolitions: most are vacant buildings condemned as unsafe, which reflects
                 disinvestment more than market pressure. City economic-development incentives.
               </p>
@@ -808,14 +812,25 @@ function useLoad<T>(load: () => Promise<T>): Load<T> & { loading: boolean } {
   return state
 }
 
+/** Months the permit comparison stops short of today, while the City assigns neighborhoods to new permits. */
+const PERMIT_LAG_MONTHS = 3
+
 const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
   const [activeSection, setActiveSection] = useState<'displacement' | 'owner' | 'zoning'>('displacement')
 
-  // Three-year windows ending today
+  // Three-year windows ending today. The permit windows end PERMIT_LAG_MONTHS earlier: the City's permit
+  // records get their neighborhood a few months late (in December 2026, none of October's had one), so
+  // counting up to today would understate recent permits in every neighborhood.
   const windows = useMemo(() => {
     const now = new Date()
-    const back = (years: number) => localDay(new Date(now.getFullYear() - years, now.getMonth(), now.getDate()))
-    return { start3: back(3), start6: back(6) }
+    const back = (years: number, months = 0) =>
+      localDay(new Date(now.getFullYear() - years, now.getMonth() - months, now.getDate()))
+    return {
+      start3: back(3),
+      permitEnd: back(0, PERMIT_LAG_MONTHS),
+      permitStart3: back(3, PERMIT_LAG_MONTHS),
+      permitStart6: back(6, PERMIT_LAG_MONTHS),
+    }
   }, [])
 
   // ── Data ────────────────────────────────────────────────────────────────────
@@ -829,8 +844,8 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
       $limit: 500,
     })
     const [recent, prior] = await Promise.all([
-      q(`applieddate >= '${windows.start3}T00:00:00'`),
-      q(`applieddate >= '${windows.start6}T00:00:00' AND applieddate < '${windows.start3}T00:00:00'`),
+      q(`applieddate >= '${windows.permitStart3}T00:00:00' AND applieddate < '${windows.permitEnd}T00:00:00'`),
+      q(`applieddate >= '${windows.permitStart6}T00:00:00' AND applieddate < '${windows.permitStart3}T00:00:00'`),
     ])
     return { recent: recent.data, prior: prior.data }
   })
@@ -1316,7 +1331,7 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
                       <div>
                         <p className="text-sm" style={{ color: C.ink }}>Change in building permits</p>
                         <p className="text-xs" style={{ color: C.muted }}>
-                          {selectedRecord.permitsRecent.toLocaleString()} in the last 3 years, {selectedRecord.permitsPrior.toLocaleString()} in the 3 years before
+                          {selectedRecord.permitsRecent.toLocaleString()} in the 3 years to {fmtDay(windows.permitEnd)}, {selectedRecord.permitsPrior.toLocaleString()} in the 3 years before
                           {selectedRecord.permitChange === null ? ` (too few before to compare; fewer than ${MIN_PRIOR_PERMITS})` : ''}
                         </p>
                         {sharedPermitNote(selectedNb) && (
@@ -1358,7 +1373,8 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
                     <div>
                       <h3 className="text-sm font-semibold mb-1" style={{ color: C.ink }}>Permits that removed housing units</h3>
                       <p className="text-xs mb-3" style={{ color: C.muted }}>
-                        Last three years. Source: City of Cincinnati, Housing Unit Activity.
+                        Last three years. Source: City of Cincinnati, Housing Unit Activity, which lists far fewer
+                        permits after mid-2025 than before, so recent ones may be missing.
                       </p>
                       <div className="overflow-x-auto">
                         <table className="w-full text-xs border-collapse">

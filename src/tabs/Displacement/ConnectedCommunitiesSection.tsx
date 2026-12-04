@@ -1,567 +1,294 @@
 /**
- * ConnectedCommunitiesSection — Zoning Reform Impact Tracker
+ * Zoning Reform Tracker: building permits before and after Connected Communities.
  *
- * Tracks building permit activity before and after Cincinnati's Connected
- * Communities zoning reform (effective July 1, 2024), which legalized
- * duplexes, triplexes, and ADUs by-right across most residential zones
- * and reduced parking minimums city-wide.
+ * What the reform did (City Council passed it 6–3 in June 2024): it allows
+ * buildings of up to four homes in areas near neighborhood business districts
+ * and along major transit corridors that had allowed only single-family
+ * houses, allows rowhouses in the densest single-family zone (SF-2), reduces
+ * or removes parking requirements and per-building caps on homes in those
+ * areas, and adds a one-story height bonus on major corridors. Single-family
+ * zoning remains in the rest of the city, and accessory dwelling units came
+ * from a separate council action. (City of Cincinnati Department of City
+ * Planning; WVXU, June 2024.)
  *
- * Comparison windows:
- *   Reform Year 1  : July 1, 2024 → June 30, 2025  (first full year under new rules)
- *   Baseline Year  : July 1, 2023 → June 30, 2024  (identical duration, prior rules)
+ * An earlier version of this page said the reform legalized duplexes,
+ * triplexes and ADUs "by-right in most residential zones" and "eliminated
+ * parking minimums city-wide", credited the reform with every permit filed in
+ * the following year, counted sign and demolition permits as housing, and
+ * colored growth green and decline red. This version reports what was filed,
+ * year by year, and measures the buildings the reform is about: new buildings
+ * with two to four homes.
  *
- * Data source: Cincinnati Open Data building permits `uhjb-xac9`
- *
- * TRANSPLANT NOTE: Self-contained — no props required. Can be moved to its own
- * tab by wrapping in a tab shell and adding an App.tsx nav entry.
+ * Data: Cincinnati Building Permits (uhjb-xac9), permits of type "Building",
+ * by the date applied. Years run July to June around the reform; the City's
+ * records assign a neighborhood to recent permits a few months late, which
+ * does not affect these completed years.
  */
 
-import { useMemo, useState } from 'react';
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Cell, ReferenceLine,
-} from 'recharts';
+import { useMemo } from 'react';
 import { useSODA } from '../../hooks/useSODA';
-import { DataCard, DataAttribution, EmptyState } from '../../components/ui';
+import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
+import { NEIGHBORHOODS, neighborhoodsForLabel } from '../../data/neighborhoods';
+import { num } from '../../utils/soql';
 
-// ── Date constants ─────────────────────────────────────────────────────────────
+const PERIODS = [
+  { id: 'b', label: 'Year before', range: 'Jul 2023 – Jun 2024' },
+  { id: 'y1', label: 'Year 1', range: 'Jul 2024 – Jun 2025' },
+  { id: 'y2', label: 'Year 2', range: 'Jul 2025 – Jun 2026' },
+] as const;
+type PeriodId = (typeof PERIODS)[number]['id'];
 
-/** Date the Connected Communities zoning reform took effect */
-const REFORM_DATE = '2024-07-01';
-/** End of Reform Year 1 — one full year after reform */
-const REFORM_YEAR1_END = '2025-06-30';
-/** Start of the baseline year — same duration before the reform */
-const BASELINE_START = '2023-07-01';
-/** End of the baseline year — day before reform */
-const BASELINE_END = '2024-06-30';
+const PERIOD = "case(applieddate < '2024-07-01T00:00:00', 'b', applieddate < '2025-07-01T00:00:00', 'y1', true, 'y2')";
+const WINDOW = "permittypemapped = 'Building' AND applieddate >= '2023-07-01T00:00:00' AND applieddate < '2026-07-01T00:00:00'";
 
-// ── Permit type classification ─────────────────────────────────────────────────
+/** Homes per new building, as entered on the permit; 0 or blank is "not recorded". */
+const BAND = "case(units::number >= 5, '5+', units::number >= 2, '2-4', units::number = 1, '1', true, 'none')";
 
-/**
- * Non-trade permit types to show in the "By Permit Type" breakdown.
- *
- * Cincinnati's `permittypemapped` field uses structural/trade categories
- * ("Building", "HVAC", "Plumbing Permits", etc.) — not residential/commercial
- * use-type labels. We show the structural types that are NOT pure trade work.
- * "Building" is the main catch-all for all structural permits (residential
- * and commercial alike) and is the category most affected by zoning reform.
- */
-const TRADE_KEYWORDS = [
-  'hvac',
-  'plumbing',
-  'electrical',
-  'fire suppression',
-  'fire protection',
-  'elevator',
-];
+type ByPeriod = Record<PeriodId, number>;
+const zero = (): ByPeriod => ({ b: 0, y1: 0, y2: 0 });
 
-function isStructural(permitType: string): boolean {
-  const lower = permitType.toLowerCase();
-  return !TRADE_KEYWORDS.some(k => lower.includes(k));
+function isPeriod(v: string | undefined): v is PeriodId {
+  return v === 'b' || v === 'y1' || v === 'y2';
 }
 
-// Exclude pure trade permits from all counts
-const TRADE_FILTER =
-  " AND (permittypemapped IS NULL OR (" +
-  "lower(permittypemapped) NOT LIKE '%mechanical%' AND " +
-  "lower(permittypemapped) NOT LIKE '%plumbing%' AND " +
-  "lower(permittypemapped) NOT LIKE '%electrical%' AND " +
-  "lower(permittypemapped) NOT LIKE '%fire suppression%' AND " +
-  "lower(permittypemapped) != 'hvac'))";
-
-// ── Sub-components ─────────────────────────────────────────────────────────────
-
-interface ChangeBarProps {
+interface Row {
   label: string;
-  baseline: number;
-  reform: number;
+  values: ByPeriod;
+  indent?: boolean;
+  strong?: boolean;
 }
 
-function ChangeBar({ label, baseline, reform }: ChangeBarProps) {
-  const pct = baseline > 0 ? ((reform - baseline) / baseline) * 100 : null;
-  const color =
-    pct === null ? C.muted
-    : pct > 20  ? C.hill
-    : pct > 0   ? C.hill
-    : pct < -20 ? C.brick
-    : C.ochre;
-
-  return (
-    <div className="flex items-center gap-3 py-1.5">
-      <div className="w-36 text-xs font-medium truncate shrink-0" style={{ color: C.ink }}>{label}</div>
-      <div className="flex-1 flex items-center gap-2">
-        <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: C.limestone }}>
-          <div
-            className="h-2 rounded-full transition-all duration-300"
-            style={{
-              width: `${Math.min(100, (reform / Math.max(reform, baseline, 1)) * 100)}%`,
-              backgroundColor: color,
-            }}
-          />
-        </div>
-        <div className="w-16 text-right shrink-0">
-          <span className="text-xs font-bold" style={{ color }}>
-            {pct !== null
-              ? `${pct > 0 ? '+' : ''}${pct.toFixed(0)}%`
-              : '—'}
-          </span>
-        </div>
-        <div className="w-20 text-right shrink-0" style={{ color: C.muted, fontSize: 12 }}>
-          {reform.toLocaleString()} permits
-        </div>
-      </div>
-    </div>
-  );
+function fmtChange(before: number, after: number): string {
+  if (before < 20) return '—';
+  const pct = ((after - before) / before) * 100;
+  return `${pct > 0 ? '+' : ''}${pct.toFixed(0)}%`;
 }
-
-// ── Main component ──────────────────────────────────────────────────────────────
-
-type ViewTab = 'overview' | 'byNeighborhood' | 'byType';
 
 export default function ConnectedCommunitiesSection() {
-  const [view, setView] = useState<ViewTab>('overview');
+  const byWork = useSODA<{ w?: string; workclassmapped?: string; n?: string }>('uhjb-xac9', {
+    $select: `${PERIOD} as w, workclassmapped, count(*) as n`,
+    $where: WINDOW,
+    $group: 'w, workclassmapped',
+    $limit: 50,
+  });
+  const residential = useSODA<{ w?: string; band?: string; permits?: string; homes?: string }>('uhjb-xac9', {
+    $select: `${PERIOD} as w, ${BAND} as band, count(*) as permits, sum(units::number) as homes`,
+    $where: `${WINDOW} AND workclass = 'RNEW'`,
+    $group: 'w, band',
+    $limit: 50,
+  });
+  const larger = useSODA<{ w?: string; n?: string; homes?: string }>('uhjb-xac9', {
+    $select: `${PERIOD} as w, count(*) as n, sum(units::number) as homes`,
+    $where: `${WINDOW} AND workclass = 'CNEW'`,
+    $group: 'w',
+    $limit: 10,
+  });
+  const byPlace = useSODA<{ w?: string; neighborhood?: string; n?: string }>('uhjb-xac9', {
+    $select: `${PERIOD} as w, neighborhood, count(*) as n`,
+    $where: `${WINDOW} AND workclassmapped = 'New'`,
+    $group: 'w, neighborhood',
+    $limit: 1000,
+  });
 
-  // ── Reform Year 1: city-wide permit counts by neighborhood ───────────────────
-  const reformByNeighborhood = useSODA<{ neighborhood: string; count: string }>(
-    'uhjb-xac9',
-    {
-      $select: 'neighborhood, count(*) as count',
-      $where: `applieddate >= '${REFORM_DATE}' AND applieddate <= '${REFORM_YEAR1_END}' AND neighborhood IS NOT NULL AND neighborhood != 'N/A'${TRADE_FILTER}`,
-      $group: 'neighborhood',
-      $order: 'count DESC',
-      $limit: 60,
+  const all = [byWork, residential, larger, byPlace];
+  const loading = all.some((q) => q.loading || q.status === 'idle');
+  const error = all.find((q) => q.error)?.error ?? null;
+
+  const t = useMemo(() => {
+    const permits = zero(), existing = zero(), created = zero();
+    for (const r of byWork.data) {
+      if (!isPeriod(r.w)) continue;
+      permits[r.w] += num(r.n);
+      if (r.workclassmapped === 'New') created[r.w] += num(r.n);
+      else existing[r.w] += num(r.n);
     }
-  );
-
-  // ── Baseline Year: city-wide permit counts by neighborhood ───────────────────
-  const baselineByNeighborhood = useSODA<{ neighborhood: string; count: string }>(
-    'uhjb-xac9',
-    {
-      $select: 'neighborhood, count(*) as count',
-      $where: `applieddate >= '${BASELINE_START}' AND applieddate <= '${BASELINE_END}' AND neighborhood IS NOT NULL AND neighborhood != 'N/A'${TRADE_FILTER}`,
-      $group: 'neighborhood',
-      $order: 'count DESC',
-      $limit: 60,
+    const band = { '1': zero(), '2-4': zero(), '5+': zero(), none: zero() } as Record<string, ByPeriod>;
+    const resHomes = zero(), resTotal = zero();
+    for (const r of residential.data) {
+      if (!isPeriod(r.w) || !r.band || !(r.band in band)) continue;
+      band[r.band][r.w] += num(r.permits);
+      resTotal[r.w] += num(r.permits);
+      resHomes[r.w] += num(r.homes);
     }
-  );
-
-  // ── Reform Year 1: permit counts by type (city-wide) ────────────────────────
-  const reformByType = useSODA<{ permittypemapped: string; count: string }>(
-    'uhjb-xac9',
-    {
-      $select: 'permittypemapped, count(*) as count',
-      $where: `applieddate >= '${REFORM_DATE}' AND applieddate <= '${REFORM_YEAR1_END}' AND permittypemapped IS NOT NULL${TRADE_FILTER}`,
-      $group: 'permittypemapped',
-      $order: 'count DESC',
-      $limit: 30,
+    const big = zero(), bigHomes = zero();
+    for (const r of larger.data) {
+      if (!isPeriod(r.w)) continue;
+      big[r.w] += num(r.n);
+      bigHomes[r.w] += num(r.homes);
     }
-  );
+    return { permits, existing, created, band, resHomes, resTotal, big, bigHomes };
+  }, [byWork.data, residential.data, larger.data]);
 
-  // ── Baseline Year: permit counts by type (city-wide) ────────────────────────
-  const baselineByType = useSODA<{ permittypemapped: string; count: string }>(
-    'uhjb-xac9',
-    {
-      $select: 'permittypemapped, count(*) as count',
-      $where: `applieddate >= '${BASELINE_START}' AND applieddate <= '${BASELINE_END}' AND permittypemapped IS NOT NULL${TRADE_FILTER}`,
-      $group: 'permittypemapped',
-      $order: 'count DESC',
-      $limit: 30,
+  // New-building permits by neighborhood. One City label covers two neighborhoods, so that row is shared.
+  const places = useMemo(() => {
+    const rows = new Map<string, { name: string; values: ByPeriod }>();
+    for (const nb of NEIGHBORHOODS) {
+      const id = nb.sharedDeptLabel ?? nb.key;
+      if (rows.has(id)) continue;
+      const names = nb.sharedDeptLabel
+        ? NEIGHBORHOODS.filter((m) => m.sharedDeptLabel === nb.sharedDeptLabel).map((m) => m.name).join(' & ')
+        : nb.name;
+      rows.set(id, { name: names, values: zero() });
     }
-  );
+    const unplaced = zero();
+    for (const r of byPlace.data) {
+      if (!isPeriod(r.w)) continue;
+      const nbs = neighborhoodsForLabel(r.neighborhood);
+      if (!nbs.length) { unplaced[r.w] += num(r.n); continue; }
+      const row = rows.get(nbs[0].sharedDeptLabel ?? nbs[0].key);
+      if (row) row.values[r.w] += num(r.n);
+      else unplaced[r.w] += num(r.n);
+    }
+    const list = [...rows.values()].sort((a, b) =>
+      (b.values.y1 + b.values.y2) - (a.values.y1 + a.values.y2) || a.name.localeCompare(b.name));
+    return { list, unplaced };
+  }, [byPlace.data]);
 
-  const loading =
-    reformByNeighborhood.loading ||
-    baselineByNeighborhood.loading ||
-    reformByType.loading ||
-    baselineByType.loading;
-
-  const error =
-    reformByNeighborhood.error ||
-    baselineByNeighborhood.error ||
-    reformByType.error ||
-    baselineByType.error;
-
-  // ── City-wide KPIs ────────────────────────────────────────────────────────────
-  const cityTotals = useMemo(() => {
-    const reformTotal = (reformByNeighborhood.data || []).reduce(
-      (s, r) => s + parseInt(r.count, 10), 0
-    );
-    const baselineTotal = (baselineByNeighborhood.data || []).reduce(
-      (s, r) => s + parseInt(r.count, 10), 0
-    );
-    const reformRes = (reformByType.data || [])
-      .filter(r => isStructural(r.permittypemapped || ''))
-      .reduce((s, r) => s + parseInt(r.count, 10), 0);
-    const baselineRes = (baselineByType.data || [])
-      .filter(r => isStructural(r.permittypemapped || ''))
-      .reduce((s, r) => s + parseInt(r.count, 10), 0);
-    return { reformTotal, baselineTotal, reformRes, baselineRes };
-  }, [reformByNeighborhood.data, baselineByNeighborhood.data, reformByType.data, baselineByType.data]);
-
-  const overallPct =
-    cityTotals.baselineTotal > 0
-      ? ((cityTotals.reformTotal - cityTotals.baselineTotal) / cityTotals.baselineTotal) * 100
-      : null;
-
-  const residentialPct =
-    cityTotals.baselineRes > 0
-      ? ((cityTotals.reformRes - cityTotals.baselineRes) / cityTotals.baselineRes) * 100
-      : null;
-
-  // ── Top-20 neighborhoods by reform-year permits with YoY delta ───────────────
-  const neighborhoodComparison = useMemo(() => {
-    const baseMap = new Map<string, number>();
-    (baselineByNeighborhood.data || []).forEach(r => {
-      baseMap.set(r.neighborhood, parseInt(r.count, 10) || 0);
-    });
-    return (reformByNeighborhood.data || [])
-      .filter(r => r.neighborhood && r.neighborhood !== 'N/A')
-      .map(r => {
-        const reform = parseInt(r.count, 10) || 0;
-        const baseline = baseMap.get(r.neighborhood) ?? 0;
-        const pct = baseline > 0 ? ((reform - baseline) / baseline) * 100 : null;
-        return { name: r.neighborhood, reform, baseline, pct };
-      })
-      .sort((a, b) => b.reform - a.reform)
-      .slice(0, 20);
-  }, [reformByNeighborhood.data, baselineByNeighborhood.data]);
-
-  // ── Permit type comparison (structural types, trades excluded) ────────────────
-  const typeComparison = useMemo(() => {
-    const baseMap = new Map<string, number>();
-    (baselineByType.data || []).forEach(r => {
-      if (r.permittypemapped) baseMap.set(r.permittypemapped, parseInt(r.count, 10) || 0);
-    });
-    return (reformByType.data || [])
-      .filter(r => r.permittypemapped && isStructural(r.permittypemapped))
-      .map(r => {
-        const reform = parseInt(r.count, 10) || 0;
-        const baseline = baseMap.get(r.permittypemapped) ?? 0;
-        const pct = baseline > 0 ? ((reform - baseline) / baseline) * 100 : null;
-        return { type: r.permittypemapped, reform, baseline, pct };
-      })
-      .sort((a, b) => b.reform - a.reform);
-  }, [reformByType.data, baselineByType.data]);
-
-  const tabs: { id: ViewTab; label: string }[] = [
-    { id: 'overview',        label: 'City-Wide Summary' },
-    { id: 'byNeighborhood',  label: 'By Neighborhood' },
-    { id: 'byType',          label: 'By Permit Type' },
+  const middle = t.band['2-4'];
+  const citywide: Row[] = [
+    { label: 'Building permits filed', values: t.permits, strong: true },
+    { label: 'for work on existing buildings', values: t.existing, indent: true },
+    { label: 'for new buildings', values: t.created, indent: true },
+    { label: 'New houses, two- to four-home buildings and rowhouses (residential code)', values: t.resTotal, strong: true },
+    { label: 'with 1 home', values: t.band['1'], indent: true },
+    { label: 'with 2 to 4 homes, the buildings the reform is about', values: middle, indent: true },
+    { label: 'with 5 or more homes (rowhouses)', values: t.band['5+'], indent: true },
+    { label: 'number of homes not recorded', values: t.band.none, indent: true },
+    { label: 'homes in these buildings', values: t.resHomes, indent: true },
+    { label: 'New apartment, mixed-use and other buildings (commercial code)', values: t.big, strong: true },
+    { label: 'homes in these buildings', values: t.bigHomes, indent: true },
   ];
-
-  // ── Top 3 neighborhoods for editorial cards ────────────────────────────────────
-  const topThree = neighborhoodComparison.slice(0, 3)
 
   return (
     <div>
-      {/* ── Editorial header ────────────────────────────────────────────────────── */}
-      {!loading && neighborhoodComparison.length > 0 && (
-        <div className="mb-10">
-          <div className="flex items-baseline gap-3 mb-2">
-            <span className="serif font-medium" style={{ fontSize: 28, color: C.ochre, lineHeight: 1 }}>03</span>
-            <span className="smallcaps" style={{ color: C.muted, fontSize: 11, letterSpacing: '0.1em' }}>Connected Communities</span>
-          </div>
-          <h2 className="serif font-medium leading-tight mb-3" style={{ fontSize: 30, letterSpacing: '-0.015em', color: C.ink, maxWidth: 700 }}>
-            Cincinnati's zoning reform added{' '}
-            <span style={{ color: C.river }}>{cityTotals.reformTotal.toLocaleString()} structural permits</span>{' '}
-            in Year 1. None of them require affordable units.
-          </h2>
-          <p className="serif mb-6" style={{ fontSize: 16, lineHeight: 1.65, color: C.muted, maxWidth: 680 }}>
-            The Connected Communities ordinance allows denser housing across most of the city without
-            triggering affordable-housing requirements. The intent is supply. The risk for vulnerable
-            neighborhoods is that supply arrives without protection for current residents. The
-            neighborhoods with the most permit activity are shown below.
-          </p>
-
-          {/* Top 3 neighborhood cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-            {topThree.map(nbhd => {
-              const isUp = (nbhd.pct ?? 0) >= 0
-              const statusLabel = isUp ? 'Growing' : 'Declining'
-              const statusBg   = isUp ? C.hillLight : C.brickLight
-              const statusColor= isUp ? C.hill : C.brick
-              const statusBorder=isUp ? C.hill : C.brick
-              return (
-                <div
-                  key={nbhd.name}
-                  className="page-paper rounded-md p-4"
-                  style={{ border: `1px solid ${C.rule}` }}
-                >
-                  <span
-                    className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium mb-3"
-                    style={{ background: statusBg, color: statusColor, border: `1px solid ${statusBorder}` }}
-                  >{statusLabel}</span>
-                  <div className="font-semibold leading-snug mb-1" style={{ fontSize: 16, color: C.ink }}>{nbhd.name}</div>
-                  <div className="flex gap-5 mt-2">
-                    <div>
-                      <div className="font-bold" style={{ fontSize: 22, color: C.ink, lineHeight: 1 }}>{nbhd.reform.toLocaleString()}</div>
-                      <div style={{ fontSize: 11, color: C.muted }}>reform-year permits</div>
-                    </div>
-                    <div>
-                      <div className="font-bold" style={{ fontSize: 22, color: statusColor, lineHeight: 1 }}>
-                        {nbhd.pct !== null ? `${nbhd.pct > 0 ? '+' : ''}${nbhd.pct.toFixed(0)}%` : '—'}
-                      </div>
-                      <div style={{ fontSize: 11, color: C.muted }}>vs. prior year</div>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+      <div className="mb-8">
+        <div className="flex items-baseline gap-3 mb-2">
+          <span className="smallcaps" style={{ color: C.muted, fontSize: 11, letterSpacing: '0.1em' }}>Connected Communities</span>
         </div>
-      )}
-
-    <DataCard
-      title="Connected Communities — Detailed Tracker"
-      loading={loading}
-      error={error}
-      empty={false}
-    >
-      {/* Reform context banner */}
-      <div className="rounded-md p-4 mb-5 text-sm" style={{ background: C.riverLight, border: '1px solid ' + C.rule }}>
-        <div className="font-semibold mb-1" style={{ color: C.riverDeep }}>What changed on July 1, 2024</div>
-        <p className="leading-relaxed" style={{ color: C.riverDeep }}>
-          Cincinnati's Connected Communities ordinance legalized duplexes, triplexes, and
-          accessory dwelling units (ADUs) by-right in most residential zones, and eliminated
-          parking minimums city-wide. This tracker compares{' '}
-          <strong>Reform Year 1</strong> (Jul 2024 – Jun 2025) against the{' '}
-          <strong>prior year</strong> (Jul 2023 – Jun 2024) to measure uptake.
+        <h2 className="serif font-medium leading-tight mb-3" style={{ fontSize: 30, letterSpacing: '-0.015em', color: C.ink, maxWidth: 720 }}>
+          Building permits before and after Cincinnati&rsquo;s 2024 zoning reform
+        </h2>
+        <p className="serif mb-3" style={{ fontSize: 16, lineHeight: 1.65, color: C.muted, maxWidth: 700 }}>
+          In June 2024 City Council passed Connected Communities. It allows buildings of up to four homes in areas
+          near neighborhood business districts and along major transit corridors that had allowed only single-family
+          houses, allows rowhouses in the densest single-family zone, reduces or removes parking requirements and
+          per-building caps on homes in those areas, and adds a one-story height bonus on major corridors. The rest of
+          the city keeps its single-family zoning.
         </p>
+        {!loading && !error && (
+          <p className="serif" style={{ fontSize: 16, lineHeight: 1.65, color: C.ink, maxWidth: 700 }}>
+            Permits for new buildings with two to four homes numbered {middle.b} in the year before the reform,{' '}
+            {middle.y1} in its first year and {middle.y2} in its second.
+          </p>
+        )}
       </div>
 
-      {/* View tabs */}
-      <div className="flex gap-1 mb-5" style={{ background: C.limestone, padding: 4, borderRadius: 8 }}>
-        {tabs.map(t => (
-          <button
-            key={t.id}
-            onClick={() => setView(t.id)}
-            className="flex-1 px-3 py-1.5 rounded-md text-xs font-semibold transition"
-            style={
-              view === t.id
-                ? { background: C.paper, color: C.river, boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
-                : { color: C.muted }
-            }
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ── OVERVIEW ──────────────────────────────────────────────────────────── */}
-      {view === 'overview' && (
-        <>
-          {/* KPI row */}
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            <div className="p-4 rounded-md" style={{ background: C.limestone }}>
-              <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>
-                All Structural Permits
-              </div>
-              <div className="flex items-end gap-2">
-                <div className="text-2xl font-bold serif tnum" style={{ color: C.river }}>
-                  {cityTotals.reformTotal.toLocaleString()}
-                </div>
-                <div
-                  className="text-sm font-semibold mb-0.5"
-                  style={{
-                    color: overallPct === null ? C.muted
-                      : overallPct > 0 ? C.hill
-                      : C.brick
-                  }}
-                >
-                  {overallPct !== null
-                    ? `${overallPct > 0 ? '+' : ''}${overallPct.toFixed(1)}%`
-                    : '—'}
-                </div>
-              </div>
-              <div className="mt-1" style={{ color: C.muted, fontSize: 12 }}>
-                Reform Year 1 vs. {cityTotals.baselineTotal.toLocaleString()} baseline
-              </div>
-            </div>
-            <div className="p-4 rounded-md" style={{ background: C.hillLight }}>
-              <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>
-                Structural Permits
-              </div>
-              <div className="flex items-end gap-2">
-                <div className="text-2xl font-bold serif tnum" style={{ color: C.hill }}>
-                  {cityTotals.reformRes.toLocaleString()}
-                </div>
-                <div
-                  className="text-sm font-semibold mb-0.5"
-                  style={{
-                    color: residentialPct === null ? C.muted
-                      : residentialPct > 0 ? C.hill
-                      : C.brick
-                  }}
-                >
-                  {residentialPct !== null
-                    ? `${residentialPct > 0 ? '+' : ''}${residentialPct.toFixed(1)}%`
-                    : '—'}
-                </div>
-              </div>
-              <div className="mt-1" style={{ color: C.muted, fontSize: 12 }}>
-                Building, Misc. Structures, Wrecking, Signs, etc.
-              </div>
-            </div>
-          </div>
-
-          {/* Top 10 neighborhoods by reform-year activity */}
-          {neighborhoodComparison.length > 0 ? (
-            <>
-              <div className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: C.muted }}>
-                Top neighborhoods — Reform Year 1 activity
-              </div>
-              <div className="divide-y" style={{ borderColor: C.rule }}>
-                {neighborhoodComparison.slice(0, 10).map(r => (
-                  <ChangeBar
-                    key={r.name}
-                    label={r.name}
-                    baseline={r.baseline}
-                    reform={r.reform}
-                  />
+      <DataCard title="Citywide permits, July to June" loading={loading} error={error}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm border-collapse" style={{ minWidth: 560 }}>
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${C.rule}` }}>
+                <th scope="col" className="text-left py-2 pr-3 font-medium" style={{ color: C.muted }}>Permits by date applied</th>
+                {PERIODS.map((p) => (
+                  <th key={p.id} scope="col" className="text-right py-2 px-2 font-medium" style={{ color: C.ink }}>
+                    {p.label}
+                    <div className="text-[10px] font-normal" style={{ color: C.muted }}>{p.range}</div>
+                  </th>
                 ))}
-              </div>
-            </>
-          ) : (
-            !loading && <EmptyState message="No permit data available" />
-          )}
-        </>
-      )}
+                <th scope="col" className="text-right py-2 pl-2 font-medium" style={{ color: C.muted }}>
+                  Year 2 vs. year before
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {citywide.map((r) => (
+                <tr key={r.label} style={{ borderBottom: `1px solid ${C.rule}` }}>
+                  <th scope="row" className={`text-left py-1.5 pr-3 ${r.strong ? 'font-semibold' : 'font-normal'}`}
+                    style={{ color: C.ink, paddingLeft: r.indent ? 16 : 0 }}>
+                    {r.label}
+                  </th>
+                  {PERIODS.map((p) => (
+                    <td key={p.id} className="text-right py-1.5 px-2 tnum" style={{ color: C.ink }}>
+                      {r.values[p.id].toLocaleString()}
+                    </td>
+                  ))}
+                  <td className="text-right py-1.5 pl-2 tnum" style={{ color: C.muted }}>
+                    {fmtChange(r.values.b, r.values.y2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-      {/* ── BY NEIGHBORHOOD ───────────────────────────────────────────────────── */}
-      {view === 'byNeighborhood' && (
-        <>
-          {neighborhoodComparison.length > 0 ? (
-            <>
-              <div className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: C.muted }}>
-                Year-over-year change — all structural permits
-              </div>
-              <ResponsiveContainer width="100%" height={380}>
-                <BarChart
-                  data={neighborhoodComparison}
-                  layout="vertical"
-                  margin={{ left: 120, right: 40, top: 4, bottom: 4 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                  <XAxis
-                    type="number"
-                    tickFormatter={(v: number) => `${v > 0 ? '+' : ''}${v.toFixed(0)}%`}
-                    tick={{ fontSize: 10 }}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={115}
-                    tick={{ fontSize: 10 }}
-                    tickFormatter={(v: string) => v.length > 20 ? v.slice(0, 18) + '…' : v}
-                  />
-                  <Tooltip
-                    formatter={(val: number) =>
-                      [`${val > 0 ? '+' : ''}${val.toFixed(1)}%`, 'YoY change']
-                    }
-                    labelFormatter={(label: string) => label}
-                  />
-                  <ReferenceLine x={0} stroke={C.ink} strokeWidth={1.5} />
-                  <Bar dataKey="pct" radius={[0, 3, 3, 0]}>
-                    {neighborhoodComparison.map(entry => (
-                      <Cell
-                        key={entry.name}
-                        fill={
-                          entry.pct === null ? C.muted
-                          : entry.pct > 20   ? C.hill
-                          : entry.pct > 0    ? C.hill
-                          : entry.pct < -20  ? C.brick
-                          : C.ochre
-                        }
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-              <div className="flex gap-4 mt-3 justify-center flex-wrap" style={{ color: C.muted, fontSize: 12 }}>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.hill }} /> +20%+ growth</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.hill }} /> 0–20% growth</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.ochre }} /> 0–20% decline</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.brick }} /> 20%+ decline</span>
-              </div>
-            </>
-          ) : (
-            !loading && <EmptyState message="No neighborhood data available" />
-          )}
-        </>
-      )}
+        <ul className="mt-4 text-[12px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
+          <li>
+            These counts show what was filed before and after the reform, not what the reform caused. Interest rates,
+            building costs and other City programs changed over the same years, and the reform applies only in parts
+            of the city.
+          </li>
+          <li>
+            Most permits are repairs and alterations that the reform does not affect. A permit is an application, not a
+            finished home, and some projects are never built.
+          </li>
+          <li>
+            Houses, two- and three-family homes and rowhouses are permitted under the residential building code;
+            apartment and mixed-use buildings under the commercial code. The number of homes is as entered on each
+            permit. Changes are shown only where the year before had at least 20 permits.
+          </li>
+        </ul>
+        <div className="mt-3 flex flex-wrap gap-4">
+          <DataAttribution source="Building Permits" uid="uhjb-xac9" />
+          <a
+            href="https://www.wvxu.org/politics/2024-06-04/city-council-approves-sweeping-zoning-reform"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[12px] underline"
+            style={{ color: C.river }}
+          >
+            About the reform (WVXU)
+          </a>
+        </div>
+      </DataCard>
 
-      {/* ── BY PERMIT TYPE ────────────────────────────────────────────────────── */}
-      {view === 'byType' && (
-        <>
-          {typeComparison.length > 0 ? (
-            <>
-              <div className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: C.muted }}>
-                Structural permit types — Reform Year 1 vs. Baseline
-              </div>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={typeComparison} margin={{ bottom: 70, left: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="type"
-                    angle={-40}
-                    textAnchor="end"
-                    height={80}
-                    tick={{ fontSize: 10 }}
-                    tickFormatter={(v: string) => v.length > 24 ? v.slice(0, 22) + '…' : v}
-                  />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <Tooltip
-                    content={({ active, payload, label }) => {
-                      if (!active || !payload?.length) return null;
-                      const d = typeComparison.find(t => t.type === label);
-                      if (!d) return null;
-                      return (
-                        <div className="rounded-md shadow p-2 text-xs" style={{ background: C.paper, border: '1px solid ' + C.rule }}>
-                          <div className="font-semibold mb-1">{label}</div>
-                          <div>Reform Year 1: <strong>{d.reform.toLocaleString()}</strong></div>
-                          <div>Baseline: <strong>{d.baseline.toLocaleString()}</strong></div>
-                          {d.pct !== null && (
-                            <div style={{ color: d.pct >= 0 ? C.hill : C.brick }}>
-                              Change: {d.pct > 0 ? '+' : ''}{d.pct.toFixed(1)}%
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }}
-                  />
-                  <Bar dataKey="baseline" fill={C.rule} radius={[2, 2, 0, 0]} name="Baseline" />
-                  <Bar dataKey="reform" radius={[2, 2, 0, 0]} name="Reform Year 1">
-                    {typeComparison.map(entry => (
-                      <Cell
-                        key={entry.type}
-                        fill={(entry.pct ?? 0) >= 0 ? C.river : C.brick}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-              <div className="flex gap-4 mt-2 justify-center" style={{ color: C.muted, fontSize: 12 }}>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.rule }} /> Baseline year</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.river }} /> Reform Year 1 (increase)</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm inline-block" style={{ background: C.brick }} /> Reform Year 1 (decrease)</span>
-              </div>
-              <p className="mt-3" style={{ color: C.muted, fontSize: 12 }}>
-                Cincinnati's permit data classifies by trade/structural category, not by residential vs. commercial use.
-                "Building" is the main structural category covering all construction types.
-                Trade permits (HVAC, plumbing, electrical, fire protection, elevator) excluded.
-              </p>
-            </>
-          ) : (
-            !loading && <EmptyState message="No residential permit type data available" />
-          )}
-        </>
-      )}
-
-      <div className="mt-4 pt-3" style={{ borderTop: '1px solid ' + C.rule }}>
-        <DataAttribution source="Building Permits" uid="uhjb-xac9" />
-      </div>
-    </DataCard>
+      <details className="mt-6 page-paper rounded-md" style={{ border: `1px solid ${C.rule}` }}>
+        <summary className="cursor-pointer px-4 py-3 text-sm font-medium" style={{ color: C.ink }}>
+          Permits for new buildings, by neighborhood
+        </summary>
+        <div className="px-4 pb-4 overflow-x-auto">
+          <table className="w-full text-sm border-collapse" style={{ minWidth: 480 }}>
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${C.rule}` }}>
+                <th scope="col" className="text-left py-2 pr-3 font-medium" style={{ color: C.muted }}>Neighborhood</th>
+                {PERIODS.map((p) => (
+                  <th key={p.id} scope="col" className="text-right py-2 px-2 font-medium" style={{ color: C.ink }}>{p.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {places.list.map((r) => (
+                <tr key={r.name} style={{ borderBottom: `1px solid ${C.rule}` }}>
+                  <th scope="row" className="text-left py-1.5 pr-3 font-normal" style={{ color: C.ink }}>{r.name}</th>
+                  {PERIODS.map((p) => (
+                    <td key={p.id} className="text-right py-1.5 px-2 tnum" style={{ color: C.ink }}>{r.values[p.id]}</td>
+                  ))}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row" className="text-left py-1.5 pr-3 font-normal" style={{ color: C.muted }}>No neighborhood in City records</th>
+                {PERIODS.map((p) => (
+                  <td key={p.id} className="text-right py-1.5 px-2 tnum" style={{ color: C.muted }}>{places.unplaced[p.id]}</td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+          <p className="mt-3 text-[12px]" style={{ color: C.muted }}>
+            Sorted by permits in the two years after the reform. North Avondale and Paddock Hills share one label in
+            the City&rsquo;s permit records, so they share a row.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }
