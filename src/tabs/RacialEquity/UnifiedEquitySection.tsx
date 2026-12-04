@@ -231,7 +231,11 @@ function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: Group
         Scan down a column to see a group's full economic profile.
         All gaps are relative to <span className="font-medium">{WHITE_NH_FULL}</span> residents.
       </p>
+      <p className="sm:hidden text-[11px] mb-2" style={{ color: C.muted }}>Swipe sideways to see every group.</p>
 
+      {/* Five columns need about 430px: scroll sideways inside the card on phones. */}
+      <div className="overflow-x-auto">
+      <div className="min-w-[430px]">
       {/* Column headers */}
       <div className="grid gap-1.5 mb-1" style={{ gridTemplateColumns: '110px repeat(4, 1fr)' }}>
         <div />
@@ -289,6 +293,8 @@ function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: Group
             </div>
           );
         })}
+      </div>
+      </div>
       </div>
 
       {hmdaSource === 'county_fallback' && (

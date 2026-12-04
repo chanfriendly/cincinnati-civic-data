@@ -450,10 +450,10 @@ const CityScatterChart: React.FC<{
       </div>
 
       <div className="page-paper rounded-md overflow-hidden" style={{ border: `1px solid ${C.rule}` }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px' }}>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px]">
 
           {/* ── Scatter plot ── */}
-          <div className="p-5 min-w-0" style={{ borderRight: `1px solid ${C.rule}` }}>
+          <div className="p-5 min-w-0 border-b lg:border-b-0 lg:border-r" style={{ borderColor: C.rule }}>
             <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }}>
 
               {/* Quadrant fills */}

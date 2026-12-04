@@ -273,7 +273,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
       </div>
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <header className="page-paper rounded-md px-10 pt-10 pb-9 mb-8">
+      <header className="page-paper rounded-md px-6 pt-8 pb-7 md:px-10 md:pt-10 md:pb-9 mb-8">
         <div className="smallcaps mb-3" style={{ color: C.brick }}>Neighborhood Profile</div>
         <h1
           className="serif font-medium leading-none"
@@ -282,7 +282,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           {nb.name}<span style={{ color: C.brick }}>.</span>
         </h1>
 
-        <div className="mt-6 grid gap-10 items-start" style={{ gridTemplateColumns: census && city ? '1fr auto' : '1fr' }}>
+        <div className={`mt-6 grid gap-8 md:gap-10 items-start ${census && city ? 'md:grid-cols-[1fr_auto]' : ''}`}>
           <div style={{ maxWidth: 760 }}>
             {demoSentence && (
               <p className="serif leading-relaxed" style={{ fontSize: 18, color: C.ink }}>{demoSentence}</p>
@@ -298,7 +298,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           </div>
 
           {census && city && (
-            <div className="border-l pl-6 self-stretch shrink-0 space-y-3" style={{ borderColor: C.rule, minWidth: 220 }}>
+            <div className="border-t pt-5 md:border-t-0 md:pt-0 md:border-l md:pl-6 md:min-w-[220px] self-stretch shrink-0 space-y-3" style={{ borderColor: C.rule }}>
               <div className="smallcaps" style={{ color: C.muted }}>Compared with the city</div>
               {[
                 { label: 'Median household income', v: census.medianHouseholdIncome, c: city.medianHouseholdIncome, fmt: dollarsK },
@@ -320,9 +320,9 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
       </header>
 
       {/* ── Two-column body: Visit Brief (sticky) + scrolling sections ────── */}
-      <div className="grid gap-10 pb-16 items-start" style={{ gridTemplateColumns: '320px 1fr' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-10 pb-16 items-start">
 
-        <aside className="no-print">
+        <aside className="no-print lg:sticky lg:top-[67px] lg:max-h-[calc(100vh-83px)] lg:overflow-y-auto">
           <VisitBriefSidebar
             neighborhoodKey={nb.key}
             neighborhood={nb.name}

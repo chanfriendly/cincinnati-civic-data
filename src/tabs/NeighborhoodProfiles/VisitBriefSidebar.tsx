@@ -96,7 +96,7 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
   const healthEntry = health[key]
 
   return (
-    <div className="page-paper rounded-md p-6 sticky top-4">
+    <div className="page-paper rounded-md p-6">
       <div className="flex items-baseline justify-between mb-1">
         <h2 className="serif text-[22px] font-medium leading-none" style={{ color: C.ink }}>
           Visit brief

@@ -24,9 +24,8 @@ const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
 
   return (
     <nav
-      className="sticky z-40 no-print"
+      className="sticky top-0 z-40 no-print"
       style={{
-        top: 73,
         background: '#fbf8f3',
         borderBottom: '1px solid #e4ddd2',
       }}
