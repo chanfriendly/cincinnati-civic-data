@@ -15,6 +15,7 @@
  */
 
 import React, { useMemo } from 'react'
+import { LEGISTAR_REQUEST_MAILTO } from '../../config/site'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -187,23 +188,6 @@ function daysUntil(d: Date): number {
   return Math.ceil((d.getTime() - today.getTime()) / 86400000)
 }
 
-// ── Pre-filled "unlock the API" email (same as CouncilPanel) ─────────────────
-
-const UNLOCK_EMAIL_HREF =
-  'mailto:councilclerk@cincinnati-oh.gov' +
-  '?subject=' + encodeURIComponent('Request: Enable Legistar Public API Access') +
-  '&body=' + encodeURIComponent(
-    'Dear Clerk of Council,\n\n' +
-    'I am writing to request that Cincinnati City Council enable public API access to its ' +
-    'Legistar legislative records system (webapi.legistar.com).\n\n' +
-    'The Cincinnati Civic Data platform (cincinnati-civic-data.vercel.app) uses open public ' +
-    'data to help residents understand their city. Enabling the Legistar API would allow the ' +
-    'platform to surface council voting records and legislation alongside neighborhood data — ' +
-    'connecting policy decisions to their real-world effects on Cincinnati residents.\n\n' +
-    'This is a simple configuration change that many other Legistar-using cities have already ' +
-    'made. I ask that City Council direct IT to enable public access.\n\n' +
-    'Thank you for your consideration.'
-  )
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -328,14 +312,13 @@ const CivicCalendar: React.FC<CivicCalendarProps> = ({ weeksAhead = 8, compact =
             Verify on Legistar
           </a>{' '}
           before attending.
-          Live agendas would be automatic if Cincinnati{' '}
+          Agendas are not available as a data feed;{' '}
           <a
-            href={UNLOCK_EMAIL_HREF}
+            href={LEGISTAR_REQUEST_MAILTO}
             className="underline text-amber-700 font-medium"
           >
-            enabled its Legistar API
-          </a>
-          {' '}— a one-time IT change other cities have already made.
+            ask the Clerk of Council to open it
+          </a>.
         </p>
       </div>
     </div>

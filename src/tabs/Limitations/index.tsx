@@ -2,6 +2,7 @@ import React from 'react'
 import { useLanguage } from '../../context/LanguageContext'
 import CouncilPanel from '../../components/ui/CouncilPanel'
 import { C } from '../../components/ui/DesignAtoms'
+import { SITE_URL } from '../../config/site'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -693,7 +694,7 @@ const Limitations: React.FC = () => {
                 scores you reference:
               </p>
               <p className="rounded-md p-3 text-xs" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-                Cincinnati Civic Data Platform. <em>[Tab or section name]</em>. https://cincinnati-civic-data.vercel.app
+                Cincinnati Civic Data Platform. <em>[Tab or section name]</em>. {SITE_URL}
                 (accessed [date]). Underlying data: [primary source and vintage as shown in the section].
               </p>
               <p className="mt-2">

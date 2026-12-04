@@ -14,6 +14,7 @@ import councilData from '../../../public/data/cincinnati_council.json'
 import type { CouncilMember, CincinnatiCouncil } from '../../types'
 import CivicOrgsPanel from './CivicOrgsPanel'
 import DataAttribution from './DataAttribution'
+import { LEGISTAR_REQUEST_MAILTO } from '../../config/site'
 
 const council = councilData as CincinnatiCouncil
 
@@ -167,23 +168,6 @@ const MemberCard: React.FC<{ member: CouncilMember; compact?: boolean }> = ({
   )
 }
 
-// ── Pre-filled "unlock the API" email ─────────────────────────────────────────
-
-const UNLOCK_EMAIL_HREF =
-  'mailto:councilclerk@cincinnati-oh.gov' +
-  '?subject=' + encodeURIComponent('Request: Enable Legistar Public API Access') +
-  '&body=' + encodeURIComponent(
-    'Dear Clerk of Council,\n\n' +
-    'I am writing to request that Cincinnati City Council enable public API access to its ' +
-    'Legistar legislative records system (webapi.legistar.com).\n\n' +
-    'The Cincinnati Civic Data platform (cincinnati-civic-data.vercel.app) uses open public ' +
-    'data to help residents understand their city. Enabling the Legistar API would allow the ' +
-    'platform to surface council voting records and legislation alongside neighborhood data — ' +
-    'connecting policy decisions to their real-world effects on Cincinnati residents.\n\n' +
-    'This is a simple configuration change that many other Legistar-using cities have already ' +
-    'made. I ask that City Council direct IT to enable public access.\n\n' +
-    'Thank you for your consideration.'
-  )
 
 // ── Legistar email counter hook ────────────────────────────────────────────────
 // Fetches the live count of residents who have sent the Legistar unlock email.
@@ -251,10 +235,10 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
         <div className="flex gap-2 items-start">
           <span className="text-amber-500 mt-0.5 shrink-0"><LockIcon /></span>
           <div>
-            <p className="text-[11px] font-semibold text-amber-900">Voting records locked</p>
+            <p className="text-[11px] font-semibold text-amber-900">Council votes are not shown here</p>
             <p className="text-[10px] text-amber-800 mt-0.5 leading-snug">
-              Council uses Legistar but hasn't enabled the public API.
-              Browse records directly, or ask them to open it.
+              Council&rsquo;s records are public on Legistar, but not as a data feed.
+              Browse them directly, or ask the Clerk to open the feed.
             </p>
           </div>
         </div>
@@ -266,10 +250,10 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
             </a>
           ))}
         </div>
-        <a href={UNLOCK_EMAIL_HREF} onClick={increment}
+        <a href={LEGISTAR_REQUEST_MAILTO} onClick={increment}
           className="flex items-center gap-1.5 pl-5 text-[10px] text-amber-700 hover:text-amber-900 font-semibold">
           <EnvelopeIcon />
-          Ask Council to unlock voting records →
+          Ask the Clerk to open the data feed →
           {count !== null && (
             <span className="ml-1 text-[9px] font-normal text-amber-600">({count.toLocaleString()} sent)</span>
           )}
@@ -284,14 +268,14 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
       <div className="flex gap-2.5 items-start">
         <span className="text-amber-500 mt-0.5 shrink-0"><LockIcon /></span>
         <div>
-          <p className="text-sm font-semibold text-amber-900">Voting records not yet integrated</p>
+          <p className="text-sm font-semibold text-amber-900">Council votes are not shown on this site</p>
           <p className="text-xs text-amber-800 mt-0.5 leading-snug">
             Cincinnati City Council uses{' '}
             <a href="https://cincinnatioh.legistar.com" target="_blank" rel="noopener noreferrer"
               className="underline hover:text-amber-900 font-medium">Legistar</a>{' '}
-            for all legislation and votes. The records are public on their website, but the city
-            has not enabled API access — which would let this platform surface voting records
-            alongside neighborhood data. It's a simple configuration change.
+            for all legislation and votes. The records are public on its website, but the City has
+            not opened Legistar&rsquo;s data feed (API), which would let civic tools show votes next to
+            neighborhood data.
           </p>
         </div>
       </div>
@@ -320,7 +304,7 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
         <div>
           <p className="text-xs text-amber-800">
             <span className="font-semibold">Help open this data:</span>{' '}
-            Enabling the Legistar API is a one-time IT configuration. Other cities have done it.
+            many cities that use Legistar publish this feed. You can ask the Clerk of Council to do the same.
           </p>
           {count !== null && (
             <p className="text-[10px] text-amber-600 mt-0.5">
@@ -328,10 +312,10 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
             </p>
           )}
         </div>
-        <a href={UNLOCK_EMAIL_HREF} onClick={increment}
+        <a href={LEGISTAR_REQUEST_MAILTO} onClick={increment}
           className="shrink-0 flex items-center gap-1.5 text-xs font-semibold bg-amber-700 text-white px-3 py-1.5 rounded-md hover:bg-amber-800 transition-colors whitespace-nowrap">
           <EnvelopeIcon />
-          Email Council to unlock →
+          Email the Clerk of Council →
         </a>
       </div>
     </div>

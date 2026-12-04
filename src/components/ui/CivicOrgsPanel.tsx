@@ -13,6 +13,7 @@ import React, { useMemo, useState } from 'react'
 import orgsData from '../../../public/data/cincinnati_orgs.json'
 import type { CivicOrg, CivicOrgCategory, CincinnatiOrgsData } from '../../types'
 import DataAttribution from './DataAttribution'
+import { SITE_URL } from '../../config/site'
 
 const data = orgsData as CincinnatiOrgsData
 
@@ -233,7 +234,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, comp
         </div>
         <DataAttribution
           source="Cincinnati Civic Organizations Directory — maintained by Cincinnati Civic Data"
-          url="https://cincinnati-civic-data.vercel.app"
+          url={SITE_URL}
         />
       </div>
     )
@@ -272,7 +273,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, comp
         </div>
         <DataAttribution
           source={`Cincinnati Civic Organizations Directory · Last verified ${data._meta.last_updated}`}
-          url="https://cincinnati-civic-data.vercel.app"
+          url={SITE_URL}
         />
       </div>
     )
@@ -323,7 +324,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, comp
 
       <DataAttribution
         source={`Cincinnati Civic Organizations Directory · Last verified ${data._meta.last_updated}`}
-        url="https://cincinnati-civic-data.vercel.app"
+        url={SITE_URL}
       />
     </div>
   )
