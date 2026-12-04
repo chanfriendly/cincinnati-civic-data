@@ -76,7 +76,7 @@ const PHASE_SYNTHESIS: Record<DisplacementPhase, PhaseSynthesis> = {
     interpretation:
       'Building permits and tax abatements are above the city median here, while rent burden and incomes are at or better than the city median. New investment can still raise rents and property taxes for longtime residents, especially renters and people on fixed incomes.',
     action:
-      'Take part in the public process: Planning Commission hearings, zoning changes and community council meetings are where new projects are shaped. The Zoning Reform Tracker (above) shows how Connected Communities is playing out.',
+      'Take part in the public process: Planning Commission hearings, zoning changes and community council meetings are where new projects are shaped. The Zoning Reform Tracker, a tab at the top of this page, counts building permits before and after the Connected Communities zoning changes.',
     orgCategories: ['housing-eviction'],
     bgColor: C.hillLight, borderColor: C.hill, textColor: C.hill,
   },

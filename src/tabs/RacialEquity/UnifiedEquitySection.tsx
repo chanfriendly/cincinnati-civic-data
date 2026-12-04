@@ -162,11 +162,11 @@ function GapView({ groups }: { groups: GroupData[] }) {
         residents (center line = 0).{' '}
         <span className="inline-flex items-center gap-1">
           <span className="w-3 h-2.5 rounded-sm inline-block opacity-80" style={{ background: C.brick }} />
-          worse than White NH
+          worse outcome than for White NH residents
         </span>{' · '}
         <span className="inline-flex items-center gap-1">
           <span className="w-3 h-2.5 rounded-sm inline-block opacity-80" style={{ background: C.river }} />
-          better than White NH
+          better outcome than for White NH residents
         </span>
       </p>
 
