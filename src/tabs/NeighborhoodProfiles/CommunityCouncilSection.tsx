@@ -1,18 +1,20 @@
 /**
- * CommunityCouncilSection — Displays the community council(s) for a neighborhood.
+ * CommunityCouncilSection — The community council(s) for a neighborhood,
+ * from the City's live directory (Cincinnati Open Data h68y-9f7w).
  *
- * Source: /data/community_councils.json (manually curated from city directory,
- * originally sourced from the Cincinnati Community Council Directory Google Sheet).
- * Data reflects the 2012 city directory — contact details may have changed.
- * File is PR-editable on GitHub for corrections.
+ * An earlier version read a 2012 snapshot of the directory; the City keeps
+ * the live dataset current (most entries updated in 2025–2026).
  *
- * SNA vs CCB note: Cincinnati's Community Council Boundaries (CCBs) sometimes
- * differ from SNA neighborhood boundaries. CUF covers Clifton Heights, Fairview,
- * and University Heights. O'Bryonville and Queensgate have no separate CCB.
+ * Shown: meeting schedule and place, website, election month, and the
+ * council's email. Not shown: officers' names and phone numbers. Those are
+ * volunteers' personal details; the City publishes them, and the card links
+ * to the City's directory for anyone who needs them.
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
+import { useSODA } from '../../hooks/useSODA';
 import { stripNeighborhoodName } from '../../utils/api';
+import { COUNCILS_BY_NEIGHBORHOOD } from '../../data/communityCouncils';
 import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 
@@ -20,136 +22,106 @@ interface Props {
   neighborhood: string;
 }
 
-interface CouncilRecord {
-  name: string;
-  sna_neighborhoods: string[];
-  address: string | null;
-  email: string | null;
-  website: string | null;
-  phone: string | null;
-  meeting_place: string | null;
-  meeting_time: string | null;
-  inactive: boolean | null;
-  notes: string | null;
+interface CouncilRow {
+  council: string;
+  meeting_place?: string;
+  meeting_address?: string;
+  meeting_date?: string;
+  meeting_time?: string;
+  election_month?: string;
+  website?: string;
+  email?: string;
+  email_2?: string;
+  notes?: string;
+  last_update?: string;
+}
+
+const INACTIVE = 'inactive';
+
+function clean(v: string | undefined): string | null {
+  const t = (v ?? '').trim();
+  return t && t.toLowerCase() !== 'n/a' && t.toLowerCase() !== INACTIVE ? t : null;
+}
+
+function websiteHref(v: string): string {
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
 
 export default function CommunityCouncilSection({ neighborhood }: Props) {
-  const [councils, setCouncils] = useState<CouncilRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetch('/data/community_councils.json')
-      .then(r => r.json())
-      .then(setCouncils)
-      .catch(() => setError('Failed to load community council data'))
-      .finally(() => setLoading(false));
-  }, []);
-
   const key = stripNeighborhoodName(neighborhood);
+  const names = COUNCILS_BY_NEIGHBORHOOD[key] ?? [];
+  const where = names.length
+    ? `council in (${names.map((n) => `'${n.replace(/'/g, "''")}'`).join(',')})`
+    : null;
 
-  // Match councils whose sna_neighborhoods include this neighborhood
-  const matched = useMemo(() =>
-    councils.filter(c =>
-      c.sna_neighborhoods.some(n => stripNeighborhoodName(n) === key)
-    ),
-    [councils, key]
-  );
+  const result = useSODA<CouncilRow>('h68y-9f7w', where ? { $where: where, $limit: 10 } : null, !where);
+
+  const rows = useMemo(() => {
+    const byName = new Map((result.data ?? []).map((r) => [r.council, r]));
+    return names.map((n) => ({ name: n, row: byName.get(n) ?? null }));
+  }, [result.data, names]);
 
   return (
     <DataCard
-      title="Community Council"
-      loading={loading}
-      error={error}
-      empty={!loading && !error && matched.length === 0}
+      title="Community council"
+      loading={result.loading}
+      error={result.error}
+      empty={names.length === 0}
     >
-      {matched.length === 0 && !loading && (
-        <p className="text-sm italic" style={{ color: C.muted }}>
-          No community council found for {neighborhood}. This neighborhood may share a council with an adjacent area, or the council may be inactive.
-        </p>
-      )}
-
-      {matched.map((council, i) => (
-        <div key={i} className={i > 0 ? 'mt-5 pt-5' : ''} style={i > 0 ? { borderTop: `1px solid ${C.rule}` } : {}}>
-          <div className="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <h4 className="text-sm font-semibold" style={{ color: C.ink }}>{council.name}</h4>
-              {council.sna_neighborhoods.length > 1 && (
-                <p className="text-[11px] mt-0.5" style={{ color: C.muted }}>
-                  Covers: {council.sna_neighborhoods.join(', ')}
-                </p>
-              )}
-            </div>
-            {council.inactive && (
-              <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: C.brickLight, color: C.brick, border: '1px solid #e6c5b2' }}>
-                Inactive
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-2 text-sm">
-            {council.meeting_time && (
-              <div className="flex items-start gap-2">
-                <span className="shrink-0 mt-0.5" style={{ color: C.muted }}>📅</span>
-                <div>
-                  <span className="font-medium" style={{ color: C.ink }}>Meetings: </span>
-                  <span style={{ color: C.muted }}>{council.meeting_time}</span>
-                  {council.meeting_place && (
-                    <div className="text-xs mt-0.5" style={{ color: C.muted }}>{council.meeting_place}</div>
+      <div className="space-y-4">
+        {rows.map(({ name, row }) => {
+          const inactive = (row?.meeting_place ?? '').trim().toLowerCase() === INACTIVE;
+          const website = clean(row?.website);
+          const email = clean(row?.email_2) ?? clean(row?.email);
+          return (
+            <div key={name} className="rounded-md p-4" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+              <div className="font-semibold text-[14px]" style={{ color: C.ink }}>{name.replace(/\*$/, '')}</div>
+              {!row ? (
+                <p className="text-[12px] mt-1" style={{ color: C.muted }}>Not found in the City's current directory.</p>
+              ) : inactive ? (
+                <p className="text-[12px] mt-1" style={{ color: C.muted }}>The City lists this council as inactive.</p>
+              ) : (
+                <div className="mt-2 space-y-1 text-[12px]" style={{ color: C.ink }}>
+                  {(clean(row.meeting_date) || clean(row.meeting_time)) && (
+                    <div>
+                      <span style={{ color: C.muted }}>Meets: </span>
+                      {[clean(row.meeting_date), clean(row.meeting_time)].filter(Boolean).join(', ')}
+                      {clean(row.notes) && <span style={{ color: C.muted }}> ({clean(row.notes)})</span>}
+                    </div>
+                  )}
+                  {(clean(row.meeting_place) || clean(row.meeting_address)) && (
+                    <div>
+                      <span style={{ color: C.muted }}>Where: </span>
+                      {[clean(row.meeting_place), clean(row.meeting_address)].filter(Boolean).join(', ')}
+                    </div>
+                  )}
+                  {clean(row.election_month) && (
+                    <div><span style={{ color: C.muted }}>Elections: </span>{clean(row.election_month)}</div>
+                  )}
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+                    {website && (
+                      <a href={websiteHref(website)} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.river }}>
+                        Website
+                      </a>
+                    )}
+                    {email && (
+                      <a href={`mailto:${email}`} className="underline" style={{ color: C.river }}>{email}</a>
+                    )}
+                  </div>
+                  {clean(row.last_update) && (
+                    <div className="text-[10px] pt-1" style={{ color: C.muted }}>Directory entry updated {clean(row.last_update)}</div>
                   )}
                 </div>
-              </div>
-            )}
-            {council.phone && (
-              <div className="flex items-center gap-2">
-                <span className="shrink-0" style={{ color: C.muted }}>📞</span>
-                <a href={`tel:${council.phone}`} className="hover:underline" style={{ color: C.river }}>
-                  {council.phone}
-                </a>
-              </div>
-            )}
-            {council.email && (
-              <div className="flex items-center gap-2">
-                <span className="shrink-0" style={{ color: C.muted }}>✉️</span>
-                <a href={`mailto:${council.email}`} className="hover:underline text-xs break-all" style={{ color: C.river }}>
-                  {council.email}
-                </a>
-              </div>
-            )}
-            {council.website && (
-              <div className="flex items-center gap-2">
-                <span className="shrink-0" style={{ color: C.muted }}>🌐</span>
-                <a href={council.website} target="_blank" rel="noopener noreferrer"
-                  className="hover:underline text-xs break-all" style={{ color: C.river }}>
-                  {council.website.replace(/^https?:\/\//, '')}
-                </a>
-              </div>
-            )}
-            {council.address && (
-              <div className="flex items-start gap-2">
-                <span className="shrink-0 mt-0.5" style={{ color: C.muted }}>📍</span>
-                <span className="text-xs" style={{ color: C.muted }}>{council.address}</span>
-              </div>
-            )}
-            {council.notes && (
-              <div className="rounded-md p-2 text-xs mt-2" style={{ background: C.brickLight, border: '1px solid #e6c5b2', color: C.brick }}>
-                {council.notes}
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
-
-      <div className="mt-4 pt-3 space-y-1" style={{ borderTop: `1px solid ${C.rule}` }}>
-        <p className="text-[10px] italic" style={{ color: C.muted }}>
-          Directory data from 2012 city records — contact details may have changed.
-          <a href="https://github.com/chanfriendly/cincinnati-civic-data" target="_blank" rel="noopener noreferrer"
-            className="hover:underline ml-1" style={{ color: C.river }}>Submit a correction on GitHub →</a>
+              )}
+            </div>
+          );
+        })}
+        <p className="text-[11px]" style={{ color: C.muted }}>
+          Community councils are volunteer neighborhood groups the City recognizes and consults on
+          development, budgets and services. Council boundaries don't always match the statistical
+          neighborhoods used elsewhere on this page. Officers' names and phone numbers are in the City's directory.
         </p>
-        <DataAttribution
-          source="Community Council Information · Cincinnati Open Data"
-          url="https://data.cincinnati-oh.gov/dataset/Community-Council-Information/h68y-9f7w"
-        />
+        <DataAttribution source="Community Council Information (City of Cincinnati)" uid="h68y-9f7w" />
       </div>
     </DataCard>
   );

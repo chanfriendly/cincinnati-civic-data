@@ -7,27 +7,37 @@
  * Designed for advocates and organizers — not a data dump, but a briefing.
  *
  * Two modes:
- *   1. By Address (primary) — geocode an address, show enforcement record,
- *      surface permit filers, offer a one-click pivot to their full portfolio.
+ *   1. By Address (primary) — geocode an address, show City records nearby,
+ *      surface permit filers, offer a one-click search for their name.
  *   2. By Owner Name — search by LLC / developer name, show city-wide portfolio,
  *      unit removals, and city subsidy receipts.
  *
  * Data sources:
- *   - PLAP blight records          pk9w-99n6  (bounding box)
- *   - Inspections / violations     ivda-umw7  (bounding box)
+ *   - Private lot clean-up cases   pk9w-99n6  (bounding box; the City's
+ *     Private Lot Abatement Program: tall grass, litter, dumping)
+ *   - Code enforcement cases       cncm-znd6  (house number and street, like permits)
  *   - Building permits             uhjb-xac9  (address string + name search)
  *   - Housing unit activity        xedz-tk7q  (name search)
- *   - CRA commercial subsidies     m76i-p5p9  (name search)
+ *   - City economic incentives     m76i-p5p9  (name search; the file repeats an
+ *     incentive on every parcel it covers, so it is counted once per project)
  *
  * Limitation: Cincinnati Open Data has no "owner of record" field. The
  * companyname in permit records is the permit applicant — often the owner
  * or their LLC, but not always. The UI is explicit about this.
+ *
+ * A name search matches any record whose name contains the text typed, so it
+ * can gather unrelated organizations with similar names. The page therefore
+ * draws no conclusions about an owner (an earlier version flagged "subsidies
+ * while reducing housing units" from such matches) and suggests no example
+ * names of private companies.
  */
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { fetchSODA, formatDate } from '../../utils/api'
 import { CivicOrgsPanel, DataAttribution } from '../../components/ui'
 import { C } from '../../components/ui/DesignAtoms'
+import { fmtDay, uniqueBy } from '../../utils/soql'
+import { lotCleanupLabel, LOT_CLEANUP_PROGRAM } from '../../data/lotCleanup'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -44,7 +54,7 @@ interface GeocodedAddress {
   streetName: string // first word only — used in LIKE query
 }
 
-interface BlightRecord {
+interface LotCleanupRecord {
   full_address?: string
   sr_sub_type?: string
   enf_sub_type?: string
@@ -56,13 +66,14 @@ interface BlightRecord {
   longitude?: string
 }
 
-interface InspectionRecord {
+interface CodeCaseRecord {
+  number_key?: string
   full_address?: string
   comp_type_desc?: string
-  data_status?: string
+  data_status_display?: string
+  status_class?: string
   entered_date?: string
-  latitude?: string
-  longitude?: string
+  url?: string
 }
 
 interface PermitRecord {
@@ -88,6 +99,7 @@ interface UnitActivityRecord {
 }
 
 interface CRARecord {
+  project_no?: string
   organization_legal_name?: string
   project_name?: string
   community_council_neighborhood?: string
@@ -120,7 +132,40 @@ function bboxWhere(
   )
 }
 
-const EXAMPLE_NAMES = ['LARKIN', 'TREVARREN', 'GREENUP DANA', 'VICAM', 'USS REALTY']
+/** Window for the address view's counts: the last three years, as 'YYYY-MM-DD'. */
+function threeYearsAgo(): string {
+  const d = new Date()
+  d.setFullYear(d.getFullYear() - 3)
+  return d.toISOString().slice(0, 10)
+}
+
+/** CAGIS case links: only the County's own report pages, over https. */
+function caseUrl(u: string | undefined): string | null {
+  if (!u) return null
+  const https = u.replace(/^http:/i, 'https:')
+  return /^https:\/\/cagismaps\.hamilton-co\.org\//i.test(https) ? https : null
+}
+
+const CODE_CASE_LIMIT = 50
+
+/** "20260528000000" (Housing Unit Activity dates) → "May 28, 2026". */
+function fmtCompactDate(v: string | undefined): string {
+  if (!v || !/^\d{8}/.test(v)) return '—'
+  return fmtDay(`${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}`)
+}
+
+const GEOCODING_KEY = import.meta.env.VITE_GEOCODING_API_KEY as string | undefined
+
+// Rows fetched per name search. A search that reaches a limit shows "+" and says so.
+const UNIT_LIMIT = 500
+const CRA_LIMIT = 200
+const PERMIT_LIMIT = 300
+
+function money(v: number): string {
+  if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1)}M`
+  if (v >= 1_000) return `$${Math.round(v / 1_000)}K`
+  return `$${Math.round(v).toLocaleString()}`
+}
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -153,8 +198,9 @@ const OwnerActivity: React.FC = () => {
   const [selectedAddr, setSelectedAddr] = useState<GeocodedAddress | null>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const [blightRecords, setBlightRecords] = useState<BlightRecord[] | null>(null)
-  const [inspections, setInspections] = useState<InspectionRecord[] | null>(null)
+  const [lotCleanups, setLotCleanups] = useState<LotCleanupRecord[] | null>(null)
+  const [lotCount, setLotCount] = useState<number | null>(null)
+  const [codeCases, setCodeCases] = useState<CodeCaseRecord[] | null>(null)
   const [addrPermits, setAddrPermits] = useState<PermitRecord[] | null>(null)
   const [addrLoading, setAddrLoading] = useState(false)
   const [addrError, setAddrError] = useState<string | null>(null)
@@ -173,7 +219,7 @@ const OwnerActivity: React.FC = () => {
     setAddrInput(value)
     if (debounceRef.current) clearTimeout(debounceRef.current)
     if (value.length < 3) { setAddrSuggestions([]); return }
-    const apiKey = import.meta.env.VITE_GEOCODING_API_KEY as string
+    const apiKey = GEOCODING_KEY
     if (!apiKey) return
     debounceRef.current = setTimeout(async () => {
       try {
@@ -181,6 +227,7 @@ const OwnerActivity: React.FC = () => {
           `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(value)}.json` +
           `?country=US&bbox=-84.82,39.03,-84.26,39.35&types=address&access_token=${apiKey}`
         )
+        if (!res.ok) throw new Error(`Geocoding HTTP ${res.status}`)
         const data = await res.json()
         setAddrSuggestions((data.features ?? []).slice(0, 6) as MapboxFeature[])
       } catch { setAddrSuggestions([]) }
@@ -203,8 +250,9 @@ const OwnerActivity: React.FC = () => {
     })
     setAddrInput(feature.place_name)
     setAddrSuggestions([])
-    setBlightRecords(null)
-    setInspections(null)
+    setLotCleanups(null)
+    setLotCount(null)
+    setCodeCases(null)
     setAddrPermits(null)
     setAddrError(null)
   }, [])
@@ -216,18 +264,28 @@ const OwnerActivity: React.FC = () => {
     setAddrLoading(true)
     setAddrError(null)
 
-    const bbox = (latCol: string, lonCol: string) => bboxWhere(lat, lng, 300, latCol, lonCol)
-    const streetQuery = `upper(originaladdress1) LIKE '${streetNum.replace(/'/g, "''")} ${streetName.toUpperCase().replace(/'/g, "''")}%'`
+    const since = threeYearsAgo()
+    const lotsWhere = `${bboxWhere(lat, lng, 300, 'latitude', 'longitude')} AND sr_recd_date >= '${since}T00:00:00'`
+    const num = streetNum.replace(/'/g, "''")
+    const street = streetName.toUpperCase().replace(/'/g, "''")
+    const streetQuery = `upper(originaladdress1) LIKE '${num} ${street}%'`
+    // CAGIS addresses sometimes put two spaces after the house number ("2601  BEEKMAN ST").
+    const caseQuery = `city_id = 'CINC' AND (upper(full_address) LIKE '${num} ${street}%' OR upper(full_address) LIKE '${num}  ${street}%')`
 
     Promise.all([
-      fetchSODA<BlightRecord>('pk9w-99n6', {
-        $where: bbox('latitude', 'longitude'),
-        $limit: 50,
+      fetchSODA<LotCleanupRecord>('pk9w-99n6', {
+        $where: lotsWhere,
+        $limit: 6,
         $order: 'sr_recd_date DESC',
       }),
-      fetchSODA<InspectionRecord>('ivda-umw7', {
-        $where: bbox('latitude', 'longitude'),
-        $limit: 50,
+      fetchSODA<{ n?: string }>('pk9w-99n6', {
+        $select: 'count(*) as n',
+        $where: lotsWhere,
+      }),
+      fetchSODA<CodeCaseRecord>('cncm-znd6', {
+        $where: caseQuery,
+        $select: 'number_key,full_address,comp_type_desc,data_status_display,status_class,entered_date,url',
+        $limit: CODE_CASE_LIMIT,
         $order: 'entered_date DESC',
       }),
       fetchSODA<PermitRecord>('uhjb-xac9', {
@@ -237,9 +295,10 @@ const OwnerActivity: React.FC = () => {
         $order: 'applieddate DESC',
       }),
     ])
-      .then(([blight, insp, permits]) => {
-        setBlightRecords(blight.data)
-        setInspections(insp.data)
+      .then(([lots, lotTotal, cases, permits]) => {
+        setLotCleanups(lots.data)
+        setLotCount(Number(lotTotal.data[0]?.n ?? 0) || 0)
+        setCodeCases(uniqueBy(cases.data, c => c.number_key))  // the City's file repeats some cases
         setAddrPermits(permits.data)
       })
       .catch((e) => setAddrError(String(e)))
@@ -263,19 +322,19 @@ const OwnerActivity: React.FC = () => {
         fetchSODA<UnitActivityRecord>('xedz-tk7q', {
           $where: `upper(title) LIKE '%${upper}%'`,
           $select: 'address,neighborhood,title,units_added,units_removed,permit_description,issued_date,number_key',
-          $limit: 500,
+          $limit: UNIT_LIMIT,
           $order: 'issued_date DESC',
         }),
         fetchSODA<CRARecord>('m76i-p5p9', {
           $where: `upper(organization_legal_name) LIKE '%${upper}%'`,
-          $select: 'organization_legal_name,project_name,community_council_neighborhood,est_program_total_value,program_type,approved_by_city_council,site_street_address',
-          $limit: 200,
+          $select: 'project_no,organization_legal_name,project_name,community_council_neighborhood,est_program_total_value,program_type,approved_by_city_council,site_street_address',
+          $limit: CRA_LIMIT,
           $order: 'approved_by_city_council DESC',
         }),
         fetchSODA<PermitRecord>('uhjb-xac9', {
           $where: `upper(companyname) LIKE '%${upper}%'`,
           $select: 'originaladdress1,neighborhood,companyname,permittypemapped,applieddate,statuscurrent,permitnum',
-          $limit: 300,
+          $limit: PERMIT_LIMIT,
           $order: 'applieddate DESC',
         }),
       ])
@@ -298,9 +357,14 @@ const OwnerActivity: React.FC = () => {
   }, [handleOwnerSearch])
 
   // ── Address mode derived values ───────────────────────────────────────────
-  const violations = useMemo(() =>
-    (inspections ?? []).filter(i => /fail|viol|notice/i.test(String(i.data_status ?? ''))),
-    [inspections])
+  const openCases = useMemo(() =>
+    (codeCases ?? []).filter(c => c.status_class === 'OPEN').length,
+    [codeCases])
+
+  const recentCases = useMemo(() => {
+    const since = threeYearsAgo()
+    return (codeCases ?? []).filter(c => (c.entered_date ?? '').slice(0, 10) >= since).length
+  }, [codeCases])
 
   const permitFilers = useMemo(() => {
     const names = new Set<string>()
@@ -311,7 +375,7 @@ const OwnerActivity: React.FC = () => {
     return Array.from(names).slice(0, 6)
   }, [addrPermits])
 
-  const addrHasData = blightRecords !== null && inspections !== null
+  const addrHasData = lotCleanups !== null && codeCases !== null
 
   // ── Owner mode derived values ─────────────────────────────────────────────
   const unitRemovals = useMemo(() =>
@@ -326,9 +390,20 @@ const OwnerActivity: React.FC = () => {
     (unitActivity ?? []).reduce((s, r) => s + (parseInt(r.units_added ?? '0', 10) || 0), 0),
     [unitActivity])
 
+  // The City's file repeats an incentive, full value included, on every parcel it covers.
+  const craUnique = useMemo(() => {
+    const seen = new Set<string>()
+    return (craResults ?? []).filter((r, i) => {
+      const id = r.project_no || `row-${i}`
+      if (seen.has(id)) return false
+      seen.add(id)
+      return true
+    })
+  }, [craResults])
+
   const totalSubsidy = useMemo(() =>
-    (craResults ?? []).reduce((s, r) => s + (parseFloat(r.est_program_total_value ?? '0') || 0), 0),
-    [craResults])
+    craUnique.reduce((s, r) => s + (parseFloat(r.est_program_total_value ?? '0') || 0), 0),
+    [craUnique])
 
   const ownerNeighborhoods = useMemo(() => {
     const seen = new Set<string>()
@@ -348,8 +423,8 @@ const OwnerActivity: React.FC = () => {
       <div>
         <h1 className="text-2xl font-bold mb-1" style={{ color: C.ink }}>Owner &amp; Property Activity</h1>
         <p className="text-sm leading-relaxed max-w-2xl" style={{ color: C.muted }}>
-          For tenants, advocates, and organizers. Start with an address to see its enforcement record
-          and who has been active there — then follow that name to their full portfolio across Cincinnati.
+          For tenants, advocates, and organizers. Start with an address to see the City&rsquo;s records for it
+          and who has filed permits there, then search that name across the City&rsquo;s records.
         </p>
       </div>
 
@@ -383,6 +458,7 @@ const OwnerActivity: React.FC = () => {
                 onChange={e => handleAddrChange(e.target.value)}
                 placeholder="e.g. 1600 Race Street, Cincinnati"
                 autoComplete="off"
+                disabled={!GEOCODING_KEY}
                 className="w-full px-4 py-3 border rounded-md text-base outline-none"
                 style={{ borderColor: C.rule, color: C.ink }}
               />
@@ -406,14 +482,16 @@ const OwnerActivity: React.FC = () => {
               )}
             </div>
             <p className="text-xs mt-1.5" style={{ color: C.muted }}>
-              Shows blight flags, inspection violations, and permit activity within 300m.
+              {GEOCODING_KEY
+                ? 'Shows code enforcement cases and permits at the address, and lot clean-up requests within about 300 m.'
+                : 'Address search is not available right now. Searching by owner or LLC name still works.'}
             </p>
           </div>
 
           {addrLoading && (
             <div className="flex items-center gap-3 py-6 px-6 bg-white rounded-md shadow-sm">
               <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin shrink-0" style={{ borderColor: C.river, borderTopColor: 'transparent' }} />
-              <p className="text-sm" style={{ color: C.muted }}>Checking enforcement records…</p>
+              <p className="text-sm" style={{ color: C.muted }}>Checking City records…</p>
             </div>
           )}
 
@@ -426,72 +504,83 @@ const OwnerActivity: React.FC = () => {
           {!addrLoading && addrHasData && (
             <div className="space-y-5">
 
-              {/* Enforcement summary */}
-              <SectionDivider label="Enforcement Record" />
+              {/* City records at and near the address */}
+              <SectionDivider label="City Records" />
               <div className="bg-white rounded-md shadow-sm p-5 space-y-4">
-                <p className="text-xs" style={{ color: C.muted }}>
-                  Blight flags and inspection records within 300m of{' '}
-                  <span className="font-medium" style={{ color: C.ink }}>{selectedAddr?.formatted?.split(',')[0]}</span>.
-                </p>
                 <div className="grid grid-cols-3 gap-3">
                   <StatBox
-                    value={blightRecords?.length ?? 0}
-                    label="Blight Flags"
-                    style={{ color: (blightRecords?.length ?? 0) > 0 ? C.brick : C.muted }}
+                    value={(codeCases?.length ?? 0) >= CODE_CASE_LIMIT ? `${recentCases}+` : recentCases}
+                    label="Code cases here, last 3 years"
                   />
                   <StatBox
-                    value={inspections?.length ?? 0}
-                    label="Inspections"
-                    style={{ color: (inspections?.length ?? 0) > 0 ? C.ochre : C.muted }}
+                    value={openCases}
+                    label="Code cases here still open"
                   />
                   <StatBox
-                    value={violations.length}
-                    label="Violations"
-                    style={{ color: violations.length > 0 ? C.brick : C.hill }}
+                    value={lotCount ?? 0}
+                    label="Lot clean-up cases within 300 m, last 3 years"
                   />
                 </div>
 
-                {(blightRecords?.length ?? 0) === 0 && violations.length === 0 && (
-                  <p className="text-sm rounded-md px-3 py-2" style={{ color: C.hill, background: C.hillLight, border: `1px solid ${C.hill}` }}>
-                    ✓ No blight flags or violations found near this address.
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
+                    Code enforcement cases at {selectedAddr?.formatted?.split(',')[0]}
                   </p>
-                )}
-
-                {(blightRecords?.length ?? 0) > 0 && (
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>Blight / PLAP Records</p>
+                  {(codeCases?.length ?? 0) === 0 ? (
+                    <p className="text-xs" style={{ color: C.muted }}>No code enforcement cases match this address.</p>
+                  ) : (
                     <div className="space-y-2">
-                      {blightRecords!.slice(0, 6).map((r, i) => (
-                        <div key={i} className="flex items-start gap-2 border-b pb-2 last:border-0" style={{ borderColor: C.rule }}>
-                          <span className="shrink-0 mt-0.5" style={{ color: C.brick }}>🏚</span>
-                          <div>
+                      {codeCases!.slice(0, 8).map((c, i) => {
+                        const link = caseUrl(c.url)
+                        return (
+                          <div key={c.number_key ?? i} className="border-b pb-2 last:border-0" style={{ borderColor: C.rule }}>
                             <p className="text-xs font-medium" style={{ color: C.ink }}>
-                              {r.sr_sub_type || r.enf_sub_type || 'Blight flag'}
+                              {c.comp_type_desc || 'Code enforcement case'}
                             </p>
                             <p className="text-[10px]" style={{ color: C.muted }}>
-                              {r.full_address} · {formatDate(r.sr_recd_date || r.enf_recd_date)}
-                              {r.sr_status ? ` · ${r.sr_status}` : ''}
+                              {c.full_address} · {formatDate(c.entered_date)} · {c.data_status_display || c.status_class || '—'}
+                              {link && (
+                                <>
+                                  {' · '}
+                                  <a href={link} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.river }}>
+                                    case record
+                                  </a>
+                                </>
+                              )}
                             </p>
                           </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
-                    <DataAttribution source="PLAP Problem Properties" uid="pk9w-99n6" />
-                  </div>
-                )}
+                  )}
+                  <p className="text-[10px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+                    A case records a complaint or an inspection, not a finding that the owner broke the code; the
+                    status shows where it stands. Cases are matched by house number and street, so an address written
+                    differently in the City&rsquo;s records can be missed. The County&rsquo;s CAGIS Property Activity
+                    Report is the official record.
+                  </p>
+                  <DataAttribution source="Code Enforcement" uid="cncm-znd6" />
+                </div>
 
-                {violations.length > 0 && (
+                {(lotCleanups?.length ?? 0) > 0 && (
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>Inspection Violations</p>
+                    <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
+                      Recent lot clean-up cases within about 300 m
+                    </p>
                     <div className="space-y-2">
-                      {violations.slice(0, 6).map((r, i) => (
-                        <div key={i} className="rounded px-3 py-2" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-                          <p className="text-xs font-medium" style={{ color: C.ink }}>{r.comp_type_desc || 'Violation'}</p>
-                          <p className="text-[10px]" style={{ color: C.muted }}>{formatDate(r.entered_date)} · {r.data_status}</p>
+                      {lotCleanups!.map((r, i) => (
+                        <div key={i} className="border-b pb-2 last:border-0" style={{ borderColor: C.rule }}>
+                          <p className="text-xs font-medium" style={{ color: C.ink }}>
+                            {lotCleanupLabel(r.sr_sub_type || r.enf_sub_type)}
+                          </p>
+                          <p className="text-[10px]" style={{ color: C.muted }}>
+                            {r.full_address} · {formatDate(r.sr_recd_date || r.enf_recd_date)}
+                            {r.sr_status ? ` · ${r.sr_status.toLowerCase()}` : ''}
+                          </p>
                         </div>
                       ))}
                     </div>
-                    <DataAttribution source="Building Inspections" uid="ivda-umw7" />
+                    <DataAttribution source={LOT_CLEANUP_PROGRAM} uid="pk9w-99n6" />
                   </div>
                 )}
               </div>
@@ -526,7 +615,7 @@ const OwnerActivity: React.FC = () => {
                                 className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-md transition-colors whitespace-nowrap text-white"
                                 style={{ background: C.river }}
                               >
-                                See all their properties →
+                                Search this name →
                               </button>
                             </div>
                           )
@@ -561,15 +650,11 @@ const OwnerActivity: React.FC = () => {
               </div>
 
               {/* Orgs */}
-              {((blightRecords?.length ?? 0) > 0 || violations.length > 0) && (
-                <>
-                  <SectionDivider label="Organizations That Can Help" />
-                  <CivicOrgsPanel
-                    categories={['housing-eviction']}
-                    intro="Free legal aid, tenant advocacy, and housing services for Cincinnati residents dealing with problem properties."
-                  />
-                </>
-              )}
+              <SectionDivider label="Organizations That Can Help" />
+              <CivicOrgsPanel
+                categories={['housing-eviction']}
+                intro="Free legal aid, tenant advocacy, and housing services for Cincinnati residents."
+              />
             </div>
           )}
         </div>
@@ -588,7 +673,7 @@ const OwnerActivity: React.FC = () => {
                 value={ownerInput}
                 onChange={e => setOwnerInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleOwnerSearch()}
-                placeholder="e.g. LARKIN, TREVARREN, OVER-THE-RHINE COMMUNITY"
+                placeholder="Company, LLC or organization name"
                 className="flex-1 rounded-md px-4 py-2.5 text-sm outline-none"
                 style={{ border: `1px solid ${C.rule}`, color: C.ink }}
               />
@@ -601,28 +686,16 @@ const OwnerActivity: React.FC = () => {
                 {ownerLoading ? 'Searching…' : 'Search'}
               </button>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2 items-center">
-              <span className="text-xs" style={{ color: C.muted }}>Try:</span>
-              {EXAMPLE_NAMES.map(ex => (
-                <button
-                  key={ex}
-                  onClick={() => { setOwnerInput(ex); handleOwnerSearch(ex) }}
-                  className="text-xs px-2.5 py-1 rounded-full transition-colors"
-                  style={{ background: C.limestone, color: C.ink, border: `1px solid ${C.rule}` }}
-                >
-                  {ex}
-                </button>
-              ))}
-            </div>
             <p className="text-xs mt-2" style={{ color: C.muted }}>
-              LLCs often file under slightly different names. Use a short keyword to catch all variations.
+              LLCs often file under slightly different names, so a short keyword catches more variations,
+              and also more unrelated organizations: check each record before drawing conclusions.
             </p>
           </div>
 
           {ownerLoading && (
             <div className="flex items-center gap-3 py-6 px-6 bg-white rounded-md shadow-sm">
               <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin shrink-0" style={{ borderColor: C.river, borderTopColor: 'transparent' }} />
-              <p className="text-sm" style={{ color: C.muted }}>Searching permits, unit activity, and city subsidies…</p>
+              <p className="text-sm" style={{ color: C.muted }}>Searching permits, housing unit activity and City incentives…</p>
             </div>
           )}
 
@@ -647,29 +720,35 @@ const OwnerActivity: React.FC = () => {
             <div className="space-y-5">
 
               {/* Portfolio briefing */}
-              <SectionDivider label="Portfolio Summary" />
+              <SectionDivider label="Summary" />
               <div className="bg-white rounded-md shadow-sm p-5">
                 <p className="text-xs mb-3" style={{ color: C.muted }}>
-                  All records matching "{submittedOwner}" across permit filings, unit activity, and city subsidies.
+                  City records whose name contains &ldquo;{submittedOwner}&rdquo;: permits by applicant, housing unit
+                  activity by permit title, and City incentives by organization. Records from unrelated organizations
+                  with similar names can appear, and a permit applicant is not always the property owner. The
+                  City&rsquo;s Housing Unit Activity file lists far fewer permits after mid-2025 than before, so recent
+                  housing unit changes may be missing.
                 </p>
+                {((unitActivity?.length ?? 0) >= UNIT_LIMIT || (craResults?.length ?? 0) >= CRA_LIMIT || (ownerPermits?.length ?? 0) >= PERMIT_LIMIT) && (
+                  <p className="text-xs mb-3" style={{ color: C.ink }}>
+                    This search reached the most records the page fetches, so the figures below cover only the most
+                    recent records. Try a longer, more specific name.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   <StatBox
-                    value={(unitActivity?.length ?? 0) + (ownerPermits?.length ?? 0)}
-                    label="Total Permits"
+                    value={(ownerPermits?.length ?? 0) >= PERMIT_LIMIT ? `${PERMIT_LIMIT}+` : (ownerPermits?.length ?? 0)}
+                    label="Permits filed"
                     style={{ color: C.river }}
                   />
                   <StatBox
                     value={totalRemoved > 0 ? `−${totalRemoved}` : '0'}
-                    label="Units Removed"
-                    style={{ color: totalRemoved > 0 ? C.brick : C.muted }}
+                    label="Units removed"
+                    style={{ color: totalRemoved > 0 ? C.ink : C.muted }}
                   />
                   <StatBox
-                    value={totalSubsidy > 0
-                      ? (totalSubsidy >= 1_000_000
-                          ? `$${(totalSubsidy / 1_000_000).toFixed(1)}M`
-                          : `$${Math.round(totalSubsidy / 1000)}K`)
-                      : '$0'}
-                    label="City Subsidies"
+                    value={totalSubsidy > 0 ? money(totalSubsidy) : '$0'}
+                    label="City incentives (est.)"
                     style={{ color: totalSubsidy > 0 ? C.riverDeep : C.muted }}
                   />
                   <StatBox
@@ -689,25 +768,11 @@ const OwnerActivity: React.FC = () => {
                 )}
 
                 {totalRemoved > 0 && (
-                  <div className="rounded-md px-4 py-3" style={{ background: C.brickLight, border: `1px solid ${C.brick}` }}>
-                    <p className="text-xs font-semibold mb-1" style={{ color: C.brick }}>Displacement signal</p>
-                    <p className="text-xs leading-relaxed" style={{ color: C.brick }}>
-                      {totalRemoved} housing unit{totalRemoved !== 1 ? 's' : ''} removed across{' '}
-                      {unitRemovals.length} permit{unitRemovals.length !== 1 ? 's' : ''}.{' '}
-                      {totalAdded > 0
-                        ? `${totalAdded} units added — net change: ${totalAdded - totalRemoved >= 0 ? '+' : ''}${totalAdded - totalRemoved}.`
-                        : 'No units were added — net housing loss.'}
-                    </p>
-                  </div>
-                )}
-
-                {totalRemoved > 0 && totalSubsidy > 0 && (totalAdded - totalRemoved) < 0 && (
-                  <div className="mt-2 rounded-md px-4 py-3" style={{ background: C.limestone, border: `1px solid ${C.ochre}` }}>
-                    <p className="text-xs leading-relaxed" style={{ color: C.ink }}>
-                      ⚠ This owner received city subsidies while achieving a net reduction in housing units — a pattern
-                      advocates document when making cases to council for subsidy reform.
-                    </p>
-                  </div>
+                  <p className="text-xs leading-relaxed" style={{ color: C.ink }}>
+                    Housing units in the matching unit-activity records: {totalRemoved} removed across{' '}
+                    {unitRemovals.length} permit{unitRemovals.length !== 1 ? 's' : ''} and {totalAdded} added
+                    (net {totalAdded - totalRemoved >= 0 ? '+' : ''}{totalAdded - totalRemoved}).
+                  </p>
                 )}
               </div>
 
@@ -737,7 +802,7 @@ const OwnerActivity: React.FC = () => {
                                 <td className="py-1.5 px-3 max-w-[110px] truncate" style={{ color: C.muted }}>{isReal(r.neighborhood) ? r.neighborhood : '—'}</td>
                                 <td className="py-1.5 px-3 text-center font-bold" style={{ color: C.brick }}>−{removed}</td>
                                 <td className="py-1.5 px-3 text-center font-semibold" style={{ color: C.hill }}>{added > 0 ? `+${added}` : '—'}</td>
-                                <td className="py-1.5 px-3 whitespace-nowrap" style={{ color: C.muted }}>{r.issued_date?.slice(0, 10) ?? '—'}</td>
+                                <td className="py-1.5 px-3 whitespace-nowrap" style={{ color: C.muted }}>{fmtCompactDate(r.issued_date)}</td>
                               </tr>
                             )
                           })}
@@ -750,9 +815,9 @@ const OwnerActivity: React.FC = () => {
               )}
 
               {/* City subsidies */}
-              {(craResults?.length ?? 0) > 0 && (
+              {craUnique.length > 0 && (
                 <>
-                  <SectionDivider label="City Subsidies Received" />
+                  <SectionDivider label="City Incentives" />
                   <div className="bg-white rounded-md shadow-sm overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs border-collapse">
@@ -766,7 +831,7 @@ const OwnerActivity: React.FC = () => {
                           </tr>
                         </thead>
                         <tbody>
-                          {craResults!.map((r, i) => {
+                          {craUnique.map((r, i) => {
                             const val = parseFloat(r.est_program_total_value ?? '0') || 0
                             return (
                               <tr key={i} className="border-b" style={{ borderColor: C.rule, background: i % 2 === 0 ? '#fff' : C.paper }}>
@@ -791,7 +856,7 @@ const OwnerActivity: React.FC = () => {
                         </tbody>
                       </table>
                     </div>
-                    <DataAttribution source="Commercial CRA Abatements" uid="m76i-p5p9" />
+                    <DataAttribution source="Commercial Economic Incentives (each incentive counted once; values are the City's estimates, loans at full amount)" uid="m76i-p5p9" />
                   </div>
                 </>
               )}
@@ -841,7 +906,7 @@ const OwnerActivity: React.FC = () => {
               <SectionDivider label="Organizations Working on This" />
               <CivicOrgsPanel
                 categories={['housing-eviction']}
-                intro="These organizations document problem landlords, represent tenants, and advocate for housing policy — the right people to bring this research to."
+                intro="These organizations represent tenants, take fair-housing complaints and work on housing policy."
               />
             </div>
           )}

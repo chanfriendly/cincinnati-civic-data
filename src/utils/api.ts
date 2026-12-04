@@ -1,4 +1,6 @@
-import type { SODAQueryParams, OHGOIncident, OHGOCamera, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodEJStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
+import { resolveNeighborhoodKey } from '../data/neighborhoods';
+import { addressKey, soqlAddress, matchesAddress } from './address';
+import type { SODAQueryParams, OHGOIncident, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -69,31 +71,6 @@ export async function fetchSODA<T>(
   return { data, lastUpdated };
 }
 
-// ─── AI (removed) ─────────────────────────────────────────────────────────────
-// The OpenRouter-backed callAI/callClaude helpers were removed in Jul 2026 —
-// no maintainer or funding for the AI features. If a future contributor wants to
-// restore them, the helpers, prompts, and UI live in git history (see CHANGELOG
-// Session 36) and the serverless proxy needs its /api/openrouter/ branch back.
-
-// ─── Census ───────────────────────────────────────────────────────────────────
-
-/**
- * Fetch ACS 5-Year data via the local proxy.
- * Key is injected server-side by the Vite dev proxy / Cloudflare Worker.
- */
-export async function fetchCensus(
-  year: number,
-  variables: string,
-  geoQuery: string
-): Promise<string[][]> {
-  const url = `/api/census/${year}/acs/acs5?get=${variables}&${geoQuery}`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Census API error: HTTP ${response.status}`);
-  }
-  return response.json();
-}
-
 // ─── Geo utilities ────────────────────────────────────────────────────────────
 
 /**
@@ -114,33 +91,6 @@ export function distanceMiles(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/**
- * Calculate the centroid of a GeoJSON polygon ring (first ring of first poly).
- * Returns [lat, lng].
- */
-export function calculateCentroid(coordinates: number[][][]): [number, number] {
-  let sumLat = 0, sumLon = 0, count = 0;
-  for (const ring of coordinates) {
-    for (const [lon, lat] of ring) {
-      sumLat += lat;
-      sumLon += lon;
-      count++;
-    }
-  }
-  return [sumLat / count, sumLon / count];
-}
-
-/**
- * Normalize a neighborhood name to title case for cross-dataset comparison.
- */
-export function normalizeNeighborhoodName(name: string): string {
-  return name
-    .toLowerCase()
-    .split(' ')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
-
 // ─── Formatters ───────────────────────────────────────────────────────────────
 
 export function formatDate(dateString: string | Date | undefined | null): string {
@@ -152,22 +102,6 @@ export function formatDate(dateString: string | Date | undefined | null): string
     month: 'long',
     day: 'numeric',
   });
-}
-
-export function formatCurrency(
-  value: number | string | undefined,
-  opts: { decimals?: number; prefix?: string } = {}
-): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
-  if (num === undefined || num === null || isNaN(num as number)) return 'N/A';
-  const { decimals = 0, prefix = '$' } = opts;
-  return (
-    prefix +
-    (num as number).toLocaleString('en-US', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    })
-  );
 }
 
 export function formatPercent(value: number | string | undefined, decimals = 1): string {
@@ -186,8 +120,11 @@ export interface CAGISFeature {
  * Query an ArcGIS MapServer or FeatureServer layer with a single point
  * (point-in-polygon). Returns an array of matching features' attributes.
  *
+ * The federal and County map servers occasionally drop a request, so a
+ * failed request is tried once more before giving up.
+ *
  * @param serviceUrl  Full URL to the layer, e.g.
- *   https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/OpenData/FeatureServer/37
+ *   https://cagisonline.hamilton-co.org/arcgis/rest/services/Countywide_Layers/IdentifyLayers/MapServer/13
  * @param lat / lng   WGS-84 coordinates of the point to test
  */
 export async function queryCAGISPoint(
@@ -205,114 +142,146 @@ export async function queryCAGISPoint(
     f: 'json',
   });
   const url = `${serviceUrl}/query?${params.toString()}`;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const resp = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (!resp.ok) throw new Error(`CAGIS HTTP ${resp.status}`);
-    const data = await resp.json();
-    if (data.error) throw new Error(data.error.message ?? 'CAGIS error');
-    return (data.features ?? []).map((f: CAGISFeature) => f.attributes ?? {});
-  } catch {
-    clearTimeout(timeout);
-    throw new Error(`CAGIS query failed for ${serviceUrl}`);
+  for (let attempt = 1; ; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const resp = await fetch(url, { signal: controller.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (data.error) throw new Error(data.error.message ?? 'ArcGIS error');
+      return (data.features ?? []).map((f: CAGISFeature) => f.attributes ?? {});
+    } catch {
+      if (attempt >= 2) throw new Error(`Map service query failed: ${serviceUrl}`);
+      await new Promise((r) => setTimeout(r, 700));
+    } finally {
+      clearTimeout(timeout);
+    }
   }
-}
-
-/**
- * Look up an ArcGIS item's hosted service URL via the public ArcGIS Portal
- * REST API, then run a point-in-polygon query.
- *
- * @param itemId    ArcGIS item GUID (from the CAGIS open data URL)
- * @param layerIdx  Layer index within that service (default 0)
- */
-const _itemUrlCache = new Map<string, string>();
-
-export async function queryCAGISItem(
-  itemId: string,
-  layerIdx: number,
-  lat: number,
-  lng: number
-): Promise<Record<string, unknown>[]> {
-  let serviceUrl = _itemUrlCache.get(itemId);
-  if (!serviceUrl) {
-    const resp = await fetch(
-      `https://www.arcgis.com/sharing/rest/content/items/${itemId}?f=json`
-    );
-    if (!resp.ok) throw new Error(`ArcGIS item lookup failed for ${itemId}`);
-    const meta = await resp.json();
-    serviceUrl = (meta.url as string)?.replace(/\/?$/, '') + `/${layerIdx}`;
-    if (!serviceUrl) throw new Error(`No service URL for item ${itemId}`);
-    _itemUrlCache.set(itemId, serviceUrl);
-  }
-  return queryCAGISPoint(serviceUrl, lat, lng);
 }
 
 // ─── Known CAGIS layer endpoints ─────────────────────────────────────────────
-// All endpoints below use CAGIS Open Data hosted on ArcGIS Online (org: JyZag7oO4NteHGiq).
-// These return Access-Control-Allow-Origin: * and are safe for browser requests.
-// The cagisonline.hamilton-co.org on-premises server lacks CORS headers and cannot
-// be queried directly from a browser.
+// Hamilton County CAGIS publishes layers both on ArcGIS Online (org
+// JyZag7oO4NteHGiq) and on its own server, cagisonline.hamilton-co.org. Both
+// send CORS headers (checked Dec 2026), so browsers can query them directly.
+
+const CAGIS = 'https://cagisonline.hamilton-co.org/arcgis/rest/services';
 
 /**
- * Cincinnati zoning designation for a given point.
- * Source: CAGIS "cincizone_dissolved_labeled" FeatureServer layer 0.
- *   https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/cincizone_dissolved_labeled/FeatureServer/0
- * Fields: code (int 1-9), category (e.g. "Single Family", "Commercial")
- * NOTE: OpenData/FeatureServer/37 (previous source) became inaccessible in 2026.
+ * Cincinnati zoning district at a point, e.g. "SF-4" or "CN-P".
+ * Source: CAGIS "Cincinnati Zoning", IdentifyLayers MapServer layer 13.
+ * Fields: ZONING (district code), ZONE_ORD / ORD_NUMBER (ordinance), DIS_NAME
+ * (the area named in the ordinance, not a description of the district).
+ *
+ * The dissolved layer used before (cincizone_dissolved_labeled) gave only a
+ * broad category such as "Single Family", not the district.
  */
 export async function fetchZoning(lat: number, lng: number) {
-  const results = await queryCAGISPoint(
-    'https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/cincizone_dissolved_labeled/FeatureServer/0',
-    lat, lng
-  );
-  // Normalize to field names the UI already expects
-  return results.map(r => ({ ...r, ZONING: r.category, NAME: r.category }));
+  return queryCAGISPoint(`${CAGIS}/Countywide_Layers/IdentifyLayers/MapServer/13`, lat, lng);
+}
+
+/** Plain-language family for a Cincinnati zoning district code (Zoning Code, Title XIV). */
+export function zoningFamily(code: string): string | null {
+  const c = code.toUpperCase();
+  const families: [RegExp, string][] = [
+    [/^SF/, 'Single-family residential'],
+    [/^RM/, 'Multi-family residential'],
+    [/^(CN|CC|CG)/, 'Commercial'],
+    [/^DD/, 'Downtown development'],
+    [/^O[LG]/, 'Office'],
+    [/^M[LGE]/, 'Manufacturing'],
+    [/^RF/, 'Riverfront'],
+    [/^IR/, 'Institutional–residential'],
+    [/^PR/, 'Parks and recreation'],
+    [/^PD/, 'Planned development'],
+    [/^UM/, 'Urban mix'],
+  ];
+  return families.find(([re]) => re.test(c))?.[1] ?? null;
 }
 
 /**
- * FEMA Special Flood Hazard Area for a given point.
- * Source: FEMA National Flood Hazard Layer (always current, federal public service).
- * Key attributes: FLD_ZONE (e.g. "AE", "X", "AO"), ZONE_SUBTY, SFHA_TF
- * AE/A = Special Flood Hazard Area (100-year), X = minimal flood hazard
+ * FEMA flood zone at a point.
+ * Source: FEMA National Flood Hazard Layer (NFHL), MapServer layer 28.
+ * Key attributes: FLD_ZONE (e.g. "AE", "X", "AO"), ZONE_SUBTY, SFHA_TF.
+ * A/AE/AH/AO (and V zones) = Special Flood Hazard Area (1% annual chance);
+ * X shaded ("0.2 PCT ANNUAL CHANCE") = moderate; X = minimal.
+ *
+ * FEMA's service drops a share of requests. When it fails, the same flood
+ * map is read from CAGIS's copy of FEMA's Hamilton County flood zones
+ * (DFIRM 39061C), and each row is marked with VIA_CAGIS = true.
  */
 export async function fetchFloodZone(lat: number, lng: number) {
-  return queryCAGISPoint(
-    'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28',
-    lat, lng
-  );
+  try {
+    return await queryCAGISPoint('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28', lat, lng);
+  } catch {
+    const rows = await queryCAGISPoint(`${CAGIS}/Countywide_Layers/QueryLayers/MapServer/7`, lat, lng);
+    return rows.map((r) => ({ ...r, VIA_CAGIS: true }));
+  }
 }
 
 /**
  * Cincinnati historic district membership for a given point.
  * Source: Hamilton County CAGIS "Cincinnati Historic Districts" MapServer layer 3.
- *   https://cagisonline.hamilton-co.org/arcgis/rest/services/Cincinnati/Cincinnati_Other_Districts/MapServer/3
  * Key attributes: HD_NAME, TYPE, HD_ORD, ACRES
  *
  * NOTE: The previous CAGIS FeatureServer source (OpenData/FeatureServer/50) was removed
  * and now returns 400. This MapServer endpoint is the current authoritative source.
  */
 export async function fetchHistoricDistrict(lat: number, lng: number) {
-  return queryCAGISPoint(
-    'https://cagisonline.hamilton-co.org/arcgis/rest/services/Cincinnati/Cincinnati_Other_Districts/MapServer/3',
-    lat, lng
-  );
+  return queryCAGISPoint(`${CAGIS}/Cincinnati/Cincinnati_Other_Districts/MapServer/3`, lat, lng);
+}
+
+export interface VotingPrecinct {
+  /** e.g. "CINCINNATI 4-F" */
+  name: string;
+  /** Board of Elections precinct code, e.g. "0406" */
+  code: string;
+  /** Polling place name, address and entrance */
+  location: string;
+  address: string;
+  city: string;
+  zip: string;
+  entrance: string;
+}
+
+/**
+ * Hamilton County voting precinct and its polling place at a point.
+ * Source: CAGIS "Hamilton County Voter Precincts", Other_Districts MapServer
+ * layer 12. The ArcGIS Online layer used before (Open_Data FeatureServer 44)
+ * no longer exists, so every address showed "no precinct found".
+ */
+export async function fetchVotingPrecinct(lat: number, lng: number): Promise<VotingPrecinct | null> {
+  const rows = await queryCAGISPoint(`${CAGIS}/Countywide_Layers/Other_Districts/MapServer/12`, lat, lng);
+  const a = rows[0];
+  if (!a) return null;
+  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v));
+  return {
+    name: str(a.PRC_NAME),
+    code: str(a.PRECINCT),
+    location: str(a.LOCATION),
+    address: str(a.ADDRESS),
+    city: str(a.CITY),
+    zip: str(a.ZIP),
+    entrance: str(a.ENTRANCE),
+  };
 }
 
 /**
  * Cincinnati parks within a given radius (miles) of a point.
  * Source: CAGIS "Parks_and_Green_Spaces" FeatureServer layer 0.
  *   https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/Parks_and_Green_Spaces/FeatureServer/0
- * Fields: SHORT_NAME, PARKTYPE, Shape__Area (sq meters)
+ * Fields: SHORT_NAME, PARKTYPE, Shape__Area (square feet — Ohio State Plane South)
  *
  * NOTE: OpenData/FeatureServer/46 (previous source) became inaccessible in 2026.
  * Public-access filter: exclude Schools, Cemeteries, and private facilities.
  * Results are normalized to the field names the UI expects (PARK_NAME, PARK_DESIGNATION, PARK_SIZE_ACRES).
  */
-export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0.5) {
-  const delta = radiusMiles / 69; // ~degrees per mile at Cincinnati's latitude
-  const envelope = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`;
+export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0.5, maxResults = 25) {
+  // A degree of longitude is shorter than a degree of latitude (about 54 vs
+  // 69 miles here); using 69 for both made the box too narrow east–west.
+  const dLat = radiusMiles / 69;
+  const dLng = radiusMiles / (69 * Math.cos((lat * Math.PI) / 180));
+  const envelope = `${lng - dLng},${lat - dLat},${lng + dLng},${lat + dLat}`;
   const params = new URLSearchParams({
     geometry: envelope,
     geometryType: 'esriGeometryEnvelope',
@@ -320,114 +289,32 @@ export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0
     inSR: '4326',
     outFields: 'SHORT_NAME,PARKTYPE,Shape__Area',
     returnGeometry: 'false',
-    resultRecordCount: '8',
+    resultRecordCount: String(maxResults),
     where: "PARKTYPE NOT IN ('Schools-Private', 'Schools-Public', 'Cemetery', 'Other Private', 'Clubs-Members Only')",
     f: 'json',
   });
-  try {
+  // Errors are thrown, not swallowed: an empty list would read as "no parks nearby".
+  {
     const qResp = await fetch(
       `https://services.arcgis.com/JyZag7oO4NteHGiq/arcgis/rest/services/Parks_and_Green_Spaces/FeatureServer/0/query?${params.toString()}`
     );
     if (!qResp.ok) throw new Error(`Parks HTTP ${qResp.status}`);
     const data = await qResp.json();
     if (data.error) throw new Error(data.error.message ?? 'Parks error');
-    // Normalize to field names the UI already expects
+    // Normalize to field names the UI already expects.
+    // Shape__Area is in SQUARE FEET: the layer is stored in Ohio State Plane
+    // South (feet). It used to be divided by square meters per acre, which made
+    // every park look 10.8x larger (Ault Park: 2,432 acres instead of ~226).
     return ((data.features ?? []) as CAGISFeature[]).map(f => {
       const a = f.attributes ?? {};
-      const sqMeters = typeof a.Shape__Area === 'number' ? a.Shape__Area : 0;
+      const sqFeet = typeof a.Shape__Area === 'number' ? a.Shape__Area : 0;
       return {
         ...a,
         PARK_NAME: a.SHORT_NAME,
         PARK_DESIGNATION: a.PARKTYPE,
-        PARK_SIZE_ACRES: sqMeters > 0 ? (sqMeters / 4046.86).toFixed(1) : null,
+        PARK_SIZE_ACRES: sqFeet > 0 ? (sqFeet / 43560).toFixed(1) : null,
       } as Record<string, unknown>;
     });
-  } catch {
-    return [];
-  }
-}
-
-// ─── USDA Food Access Research Atlas (FARA 2019) ──────────────────────────────
-
-/**
- * FARA record for a single Hamilton County census tract.
- * Source: USDA ERS FARA_2019 MapServer Layer 1
- * (Low Income and Low Access at 1 and 10 miles — urban definition).
- */
-export interface FARARecord {
-  geoid: string;
-  lat: number | null;        // tract polygon centroid lat (from ArcGIS returnCentroid)
-  lon: number | null;        // tract polygon centroid lng
-  lila: number;              // 1 = food desert: low income AND low access (1mi/10mi)
-  lilaHalf: number;          // 1 = food desert at stricter 0.5mi threshold
-  lilaVehicle: number;       // 1 = low income + low vehicle access
-  lowIncome: number;         // 1 = low income tract
-  povertyRate: number;       // tract poverty rate (%)
-  medianFamilyIncome: number | null;
-  pop: number;               // POP2010
-  noVehicle: number;         // 1 = HUNVFlag (low vehicle access)
-}
-
-/**
- * Fetch food access data for all Hamilton County census tracts from the USDA
- * Food Access Research Atlas 2019 ArcGIS REST service.
- *
- * The service is a public ERS GIS endpoint with CORS enabled.
- * Hamilton County, OH = FIPS 39061 — all tract GEOIDs start with "39061".
- * Layer 1 = the feature layer (layer 0 is a group layer with no geometry/fields).
- */
-export async function fetchFARAHamilton(): Promise<FARARecord[]> {
-  const params = new URLSearchParams({
-    where: "GEOID10 LIKE '39061%'",
-    outFields: 'GEOID10,LILATracts_1And10,LILATracts_halfAnd10,LILATracts_Vehicle,LowIncomeTracts,PovertyRate,MedianFamilyIncome,POP2010,HUNVFlag',
-    f: 'json',
-    // Request geometry so we can compute each tract's centroid locally.
-    // This avoids the 2010-vs-2020 GEOID mismatch when joining with ACS 2022.
-    // returnCentroid=true is NOT supported on ArcGIS Server 12.0 (USDA ERS).
-    returnGeometry: 'true',
-    outSR: '4326',
-    resultRecordCount: '1000',
-  });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-  try {
-    const resp = await fetch(
-      `https://gisportal.ers.usda.gov/server/rest/services/FARA/FARA_2019/MapServer/1/query?${params.toString()}`,
-      { signal: controller.signal }
-    );
-    clearTimeout(timeout);
-    if (!resp.ok) throw new Error(`FARA HTTP ${resp.status}`);
-    const data = await resp.json();
-    if (data.error) throw new Error(data.error.message ?? 'FARA error');
-    return ((data.features ?? []) as any[]).map((f: any) => {
-    // Compute centroid from the first ring of the polygon geometry (esriGeometryPolygon).
-    // ArcGIS returns rings as [[lon, lat], ...] pairs in outSR=4326.
-    let lat: number | null = null;
-    let lon: number | null = null;
-    const rings: number[][] | undefined = f.geometry?.rings?.[0];
-    if (rings && rings.length > 0) {
-      let sumLat = 0, sumLon = 0;
-      for (const [x, y] of rings) { sumLon += x; sumLat += y; }
-      lat = sumLat / rings.length;
-      lon = sumLon / rings.length;
-    }
-    return ({
-      geoid: String(f.attributes.GEOID10),
-      lat,
-      lon,
-      lila: f.attributes.LILATracts_1And10 ?? 0,
-      lilaHalf: f.attributes.LILATracts_halfAnd10 ?? 0,
-      lilaVehicle: f.attributes.LILATracts_Vehicle ?? 0,
-      lowIncome: f.attributes.LowIncomeTracts ?? 0,
-      povertyRate: f.attributes.PovertyRate ?? 0,
-      medianFamilyIncome: f.attributes.MedianFamilyIncome ?? null,
-      pop: f.attributes.POP2010 ?? 0,
-      noVehicle: f.attributes.HUNVFlag ?? 0,
-    });
-  });
-  } catch {
-    clearTimeout(timeout);
-    throw new Error('FARA food access data unavailable');
   }
 }
 
@@ -485,26 +372,6 @@ export async function fetchOHGOIncidents(lat: number, lng: number, radiusMiles =
   }));
 }
 
-/** ODOT traffic cameras within radius — includes snapshot thumbnail URLs. */
-export async function fetchOHGOCameras(lat: number, lng: number, radiusMiles = 1): Promise<OHGOCamera[]> {
-  const raw = await fetchOHGOResource<any>('cameras', {
-    radius: `${lat},${lng},${radiusMiles}`,
-  });
-  return raw.map((r: any) => ({
-    id: String(r.Id ?? r.id ?? ''),
-    lat: parseFloat(String(r.Latitude ?? r.latitude ?? lat)),
-    lng: parseFloat(String(r.Longitude ?? r.longitude ?? lng)),
-    location: String(r.Location ?? r.location ?? ''),
-    description: String(r.Description ?? r.description ?? ''),
-    views: (r.CameraViews ?? r.camera_views ?? []).map((v: any) => ({
-      direction: String(v.Direction ?? v.direction ?? ''),
-      smallUrl: String(v.SmallUrl ?? v.small_url ?? ''),
-      largeUrl: String(v.LargeUrl ?? v.large_url ?? ''),
-      mainRoute: String(v.MainRoute ?? v.main_route ?? ''),
-    })),
-  }));
-}
-
 /** Active construction and work zones within radius. */
 export async function fetchOHGOConstruction(lat: number, lng: number, radiusMiles = 1): Promise<OHGOConstruction[]> {
   const raw = await fetchOHGOResource<any>('construction', {
@@ -523,128 +390,90 @@ export async function fetchOHGOConstruction(lat: number, lng: number, radiusMile
 /** True if VITE_OHGO_API_KEY is configured. Used to show setup instructions. */
 export const ohgoEnabled = !!OHGO_KEY;
 
-// ─── Neighborhood Census Stats ────────────────────────────────────────────────
+// ─── Neighborhood Census (ACS) Stats ──────────────────────────────────────────
 
+/**
+ * One neighborhood's American Community Survey figures, built by
+ * scripts/build_acs.py: tract estimates apportioned to the City's 50
+ * neighborhoods with census-block population weights; medians recomputed
+ * from the apportioned distributions.
+ */
 export interface NeighborhoodCensusStats {
+  name: string;
+  population: number;
+  households: number | null;
   medianHouseholdIncome: number | null;
   medianGrossRent: number | null;
-  /** Percentage (0–100) of renters paying >30% of income on rent */
+  renterHouseholds: number | null;
+  /** % of occupied homes that are rented */
+  renterShare: number | null;
+  /** % of renter households paying 30% or more of income on rent */
   rentBurdenRate: number | null;
+  /** % of renter households paying 50% or more */
+  severeRentBurdenRate: number | null;
+  povertyRate: number | null;
+  vacancyRate: number | null;
+  tractCount: number;
+}
+
+/** The same figures for Cincinnati as a whole, straight from the Census "place" geography. */
+export interface CityCensusStats {
   population: number;
+  medianHouseholdIncome: number | null;
+  medianGrossRent: number | null;
+  medianAge: number | null;
+  povertyRate: number | null;
+  renterShare: number | null;
+  rentBurdenRate: number | null;
+  severeRentBurdenRate: number | null;
+}
+
+export interface AcsMeta {
+  source: string;
+  year: number;
+  /** e.g. "ACS 5-year 2020–2024" */
+  vintageLabel: string;
+  method: string;
+  asOf: string;
+}
+
+export interface NeighborhoodAcsData {
+  meta: AcsMeta | null;
+  city: CityCensusStats | null;
+  /** Keyed by neighborhood key (src/data/neighborhoods.ts) */
+  neighborhoods: Map<string, NeighborhoodCensusStats>;
 }
 
 /**
- * Strip a neighborhood name to lowercase alphanumeric only.
- * Used as a fuzzy key when matching names across datasets that use
- * different conventions (hyphens, spaces, punctuation, case).
- *
- * Examples:
- *   "Columbia-Tusculum" → "columbiatusculum"
- *   "Mt. Lookout"       → "mtlookout"
- *   "Over-the-Rhine"    → "overtherhine"
+ * Key for any spelling of a Cincinnati neighborhood ("Mt. Adams",
+ * "MOUNT ADAMS", "Lower Price Hill", "OTR"…) — the key every file in
+ * public/data uses. Falls back to lowercase letters/digits for anything that
+ * is not one of the 50 neighborhoods.
  */
 export function stripNeighborhoodName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return resolveNeighborhoodKey(name);
 }
 
-// Module-level cache — GeoJSON + ACS file are loaded once per page load.
-let _censusCachePromise: Promise<Map<string, NeighborhoodCensusStats>> | null = null;
+let _acsPromise: Promise<NeighborhoodAcsData> | null = null;
 
-// Primary SNA GeoJSON URL (Cincinnati Neighborhood Statistical Areas).
-const SNA_GEOJSON_URL =
-  'https://opendata.arcgis.com/datasets/572561553c9e4d618d2d7939c5261d46_0.geojson';
-
-/**
- * Load ACS 2022 census stats for every Cincinnati SNA neighborhood.
- * Returns a Map keyed by stripNeighborhoodName() output so callers can do
- * fuzzy lookups regardless of how the name is cased/punctuated.
- *
- * Data sources:
- *   - /data/neighborhood_acs.json  (pre-built static ACS 5-year tract file)
- *   - Cincinnati SNA GeoJSON        (neighborhood boundary centroids)
- *
- * Results are cached after the first call — subsequent calls return the
- * same promise, so the GeoJSON and ACS file are only fetched once.
- */
-async function _buildCensusMap(): Promise<Map<string, NeighborhoodCensusStats>> {
-  const [geoResp, acsResp] = await Promise.all([
-    fetch(SNA_GEOJSON_URL),
-    fetch('/data/neighborhood_acs.json'),
-  ]);
-  if (!geoResp.ok) throw new Error(`SNA GeoJSON ${geoResp.status}`);
-  if (!acsResp.ok) throw new Error(`ACS static file ${acsResp.status}`);
-
-  const geo: { features: any[] } = await geoResp.json();
-  const tracts: any[] = await acsResp.json();
-
-  // Build neighborhood centroid map (raw name → [lat, lon])
-  const neighCentroids = new Map<string, [number, number]>();
-  for (const f of geo.features) {
-    const p = f.properties ?? {};
-    const rawName: string = p.NEIGH || p.SNA_NAME || p.NAME || p.LABEL || '';
-    if (!rawName || /^\d+$/.test(rawName)) continue;
-    // Support both Polygon and MultiPolygon geometries.
-    // 5 Cincinnati neighborhoods (California, Kennedy Heights, Mt. Washington,
-    // Pleasant Ridge, West Price Hill) are MultiPolygon — use the first ring of
-    // the first polygon for the centroid approximation.
-    let ring: number[][] | null = null;
-    if (f.geometry?.type === 'Polygon') {
-      ring = f.geometry.coordinates[0];
-    } else if (f.geometry?.type === 'MultiPolygon') {
-      ring = f.geometry.coordinates[0][0];
+/** Load /data/neighborhood_acs.json once per page load. */
+export function fetchNeighborhoodAcs(): Promise<NeighborhoodAcsData> {
+  if (_acsPromise) return _acsPromise;
+  _acsPromise = (async () => {
+    const resp = await fetch('/data/neighborhood_acs.json');
+    if (!resp.ok) throw new Error(`ACS data file: HTTP ${resp.status}`);
+    const raw = await resp.json();
+    if (!raw || Array.isArray(raw) || !raw.neighborhoods) {
+      // Pre-2026 tract-level format: no neighborhood figures until build_acs.py runs.
+      return { meta: null, city: null, neighborhoods: new Map() };
     }
-    if (!ring || ring.length === 0) continue;
-    let sumLat = 0, sumLon = 0;
-    for (const [lon, lat] of ring) { sumLon += lon; sumLat += lat; }
-    neighCentroids.set(rawName, [sumLat / ring.length, sumLon / ring.length]);
-  }
-
-  // Accumulate ACS tract metrics → closest neighborhood
-  const accMap = new Map<string, { pop: number; incomeW: number; rentW: number; renting: number; burdened: number }>();
-
-  for (const tract of tracts) {
-    let closestNeigh = '';
-    let minDist = Infinity;
-    for (const [neigh, [nLat, nLon]] of neighCentroids) {
-      const dLat = ((tract.lat - nLat) * Math.PI) / 180;
-      const dLon = ((tract.lon - nLon) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((nLat * Math.PI) / 180) * Math.cos((tract.lat * Math.PI) / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const d = 3959 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      if (d < minDist) { minDist = d; closestNeigh = neigh; }
-    }
-    if (!closestNeigh || minDist > 5) continue;
-
-    const totalRenting  = (tract.rb as number[]).slice(1).reduce((a: number, b: number) => a + b, 0);
-    const totalBurdened = (tract.rb as number[]).slice(5).reduce((a: number, b: number) => a + b, 0);
-    const acc = accMap.get(closestNeigh) ?? { pop: 0, incomeW: 0, rentW: 0, renting: 0, burdened: 0 };
-    acc.pop += tract.pop;
-    if (tract.income && tract.income > 0 && tract.income < 999998) acc.incomeW += tract.income * tract.pop;
-    if (tract.rent && tract.rent > 0 && tract.rent < 9999) acc.rentW += tract.rent * tract.pop;
-    acc.renting  += totalRenting;
-    acc.burdened += totalBurdened;
-    accMap.set(closestNeigh, acc);
-  }
-
-  // Build result map keyed by stripped name
-  const result = new Map<string, NeighborhoodCensusStats>();
-  for (const [rawName, acc] of accMap) {
-    result.set(stripNeighborhoodName(rawName), {
-      medianHouseholdIncome: acc.pop > 0 && acc.incomeW > 0 ? Math.round(acc.incomeW / acc.pop) : null,
-      medianGrossRent:       acc.pop > 0 && acc.rentW > 0   ? Math.round(acc.rentW / acc.pop)   : null,
-      rentBurdenRate:        acc.renting > 0 ? (acc.burdened / acc.renting) * 100 : null,
-      population:            acc.pop,
-    });
-  }
-  return result;
-}
-
-export function fetchNeighborhoodCensusStats(): Promise<Map<string, NeighborhoodCensusStats>> {
-  if (_censusCachePromise) return _censusCachePromise;
-  _censusCachePromise = _buildCensusMap();
-  return _censusCachePromise;
+    return {
+      meta: raw.meta ?? null,
+      city: raw.city ?? null,
+      neighborhoods: new Map(Object.entries(raw.neighborhoods as Record<string, NeighborhoodCensusStats>)),
+    };
+  })();
+  return _acsPromise;
 }
 
 // ─── Neighborhood Disability Stats ────────────────────────────────────────────
@@ -685,15 +514,9 @@ export async function fetchNeighborhoodDisabilityStats(): Promise<Map<string, Ne
 let _leadCachePromise: Promise<Map<string, NeighborhoodLeadStats>> | null = null;
 
 /**
- * Load pre-computed GCWW lead service line inventory for every Cincinnati neighborhood.
- * Returns a Map keyed by stripNeighborhoodName() output (lowercase alphanumeric).
- *
- * Data source: /data/lead_service_lines.json
- * Generated by: scripts/build_lead.py (run locally — GCWW API may be blocked from
- * the Cowork sandbox due to network restrictions).
- *
- * If the file is empty ({}) the returned Map will be empty. The Lead Safety tab
- * handles this gracefully with a "run build script" notice.
+ * GCWW lead line replacement program records summarized by neighborhood
+ * (scripts/build_lead.py → /data/lead_service_lines.json). Keyed by
+ * neighborhood key. Suburban records are excluded by the build.
  */
 export async function fetchNeighborhoodLeadStats(): Promise<Map<string, NeighborhoodLeadStats>> {
   if (_leadCachePromise) return _leadCachePromise;
@@ -702,126 +525,69 @@ export async function fetchNeighborhoodLeadStats(): Promise<Map<string, Neighbor
     const resp = await fetch('/data/lead_service_lines.json');
     if (!resp.ok) throw new Error(`Lead data file not found: HTTP ${resp.status}`);
     const raw: Record<string, NeighborhoodLeadStats> = await resp.json();
-    const result = new Map<string, NeighborhoodLeadStats>();
-    for (const [key, value] of Object.entries(raw)) {
-      result.set(key, value);
-    }
-    return result;
+    return new Map(Object.entries(raw));
   })();
 
   return _leadCachePromise;
 }
 
 /**
- * A single GCWW lead service line inventory record.
- * Source: Cincinnati Open Data `b4xq-u3su`
- * "GCWW Private-Side One-off Lead Service Line Replacement"
+ * One record from Cincinnati Open Data `b4xq-u3su`, "GCWW Private-Side
+ * One-off Lead Service Line Replacement".
  *
- * Field names confirmed from live API on 2026-03-28:
- *   address, status, emergency, replacement, adminarea, municipality,
- *   privatematerialtype, publicmaterialtype, publicreplacedate, gis_branchnumber
- *
- * Note: ntfu-vnkd returns 403 (requires auth). b4xq-u3su is the correct UID.
+ * Material fields describe the pipe as it is NOW: once a replacement is
+ * finished (status "Complete") they read copper, not lead.
  */
 export interface LeadReplacementRecord {
-  /** Street address */
   address?: string;
-  /** Neighborhood/SNA area (confirmed field name: adminarea) */
+  /** Neighborhood or suburb name as GCWW spells it */
   adminarea?: string;
-  /** Municipality (usually "Cincinnati") */
   municipality?: string;
-  /** Private-side pipe material (Lead, Copper, Unknown, Galvanized, etc.) */
+  /** PB lead, LDNR lead (do not replace), CU copper, BR brass, GS galvanized… */
   privatematerialtype?: string;
-  /** Public-side pipe material */
   publicmaterialtype?: string;
-  /** Date the public-side was replaced — ISO 8601 string */
-  publicreplacedate?: string;
-  /** Current line status */
+  /** Complete, Do Not Replace, Notice To Proceed Sent, Owner Accepted, Pending Quote, Pending Owner Acceptance */
   status?: string;
+  /** Private, Full (both sides) or Public Only */
+  replacement?: string;
+  replacement_date?: string;
+  privatereplacedate?: string;
+  publicreplacedate?: string;
 }
 
 /**
- * Fetch lead service line records from the GCWW open dataset.
- * Filters to records with a publicreplacedate so the tab can show
- * replacement program activity by year.
+ * Search GCWW lead program records by street address. Returns up to 10
+ * records.
  *
- * Dataset: `b4xq-u3su` — GCWW Lead Service Line inventory.
- * The `adminarea` field contains the neighborhood name in the source data.
- * Exact case is unknown until live-tested; query uses upper() for safety.
+ * GCWW writes the same street several ways ("2355  AUBURN AVENUE",
+ * "2687 SHAFFER AV"), so an address with a house number is matched on the
+ * number, direction and main street word ("1600 Vine Street" finds
+ * "1600 VINE ST"). Anything else is a plain substring match.
+ * `cincinnatiOnly` drops records from the suburbs GCWW also serves.
+ * Throws if the City's portal cannot be reached, so callers can tell a failed
+ * search from an address with no records.
  */
-export async function fetchLeadReplacements(
-  neighborhood?: string,
-  limit = 1000
+export async function searchLeadByAddress(
+  query: string,
+  { cincinnatiOnly = false }: { cincinnatiOnly?: boolean } = {},
 ): Promise<LeadReplacementRecord[]> {
-  const whereClause = neighborhood
-    ? `publicreplacedate IS NOT NULL AND upper(adminarea)='${neighborhood.toUpperCase()}'`
-    : `publicreplacedate IS NOT NULL`;
-  try {
-    const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
-      $where: whereClause,
-      $select: 'adminarea,privatematerialtype,publicreplacedate,status',
-      $limit: limit,
-      $order: 'publicreplacedate DESC',
-    });
-    return resp.data;
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Search GCWW lead service line records by street address.
- *
- * Queries b4xq-u3su with a case-insensitive LIKE match on the address field.
- * Returns up to 10 matching records so residents can check if their specific
- * address is enrolled in the replacement program and what its current status is.
- *
- * The query normalises the search term to upper-case to match the dataset's
- * capitalisation, and escapes single quotes to prevent SODA injection.
- */
-export async function searchLeadByAddress(query: string): Promise<LeadReplacementRecord[]> {
-  const term = query.trim().toUpperCase().replace(/'/g, "''");
-  if (term.length < 3) return [];
-  try {
-    const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
-      $where: `upper(address) LIKE '%${term}%'`,
-      $select: 'address,adminarea,privatematerialtype,publicmaterialtype,status,publicreplacedate',
-      $limit: 10,
-      $order: 'address ASC',
-    });
-    return resp.data;
-  } catch {
-    return [];
-  }
-}
-
-// ─── EPA EJScreen ─────────────────────────────────────────────────────────────
-
-/**
- * Pre-computed EPA EJScreen 2023 environmental justice indicators per neighborhood.
- * Built by `scripts/build_ejscreen.py` from the EJScreen 2023 tract-level CSV
- * (preserved by PEDP after EPA took down the REST API in February 2025).
- *
- * Returns {} if the build script hasn't been run yet — the Explorer degrades
- * gracefully (EJ dimension shows as unavailable).
- */
-let _ejCachePromise: Promise<Map<string, NeighborhoodEJStats>> | null = null;
-
-export async function fetchNeighborhoodEJStats(): Promise<Map<string, NeighborhoodEJStats>> {
-  if (_ejCachePromise) return _ejCachePromise;
-
-  _ejCachePromise = (async () => {
-    const resp = await fetch('/data/neighborhood_ejscreen.json');
-    if (!resp.ok) throw new Error(`EJScreen data file not found: HTTP ${resp.status}`);
-    const raw: Record<string, NeighborhoodEJStats> = await resp.json();
-    const result = new Map<string, NeighborhoodEJStats>();
-    for (const [key, value] of Object.entries(raw)) {
-      result.set(key, value);
-    }
-    return result;
-  })();
-
-  return _ejCachePromise;
+  const key = addressKey(query);
+  // Escape quotes for SoQL and LIKE wildcards so "%" in the input is literal.
+  const term = query.trim().toUpperCase().replace(/'/g, "''").replace(/[%_]/g, '');
+  if (!key && term.length < 3) return [];
+  const where = [
+    key ? soqlAddress('address', key) : `upper(address) LIKE '%${term}%'`,
+    cincinnatiOnly ? "municipality = 'Cincinnati'" : null,
+  ].filter(Boolean).join(' AND ');
+  const resp = await fetchSODA<LeadReplacementRecord>('b4xq-u3su', {
+    $where: where,
+    $select: 'address,adminarea,privatematerialtype,publicmaterialtype,status,replacement,replacement_date,privatereplacedate,publicreplacedate',
+    $limit: key ? 50 : 10,
+    $order: 'address ASC',
+  });
+  // LIKE is a substring match ("1600 %VINE%" also finds "1600 VINEYARD"): keep exact matches.
+  const rows = key ? resp.data.filter((r) => matchesAddress(r.address, key)) : resp.data;
+  return rows.slice(0, 10);
 }
 
 // ─── Racial Equity ────────────────────────────────────────────────────────────
@@ -906,13 +672,13 @@ export async function fetchNeighborhoodHUDStats(): Promise<Map<string, Neighborh
 // ─── City Revenue (Socrata a9hy-bv25) ─────────────────────────────────────────
 
 /**
- * One row of aggregated Cincinnati revenue data — per fiscal year, per resource category.
+ * One row of aggregated Cincinnati revenue data — per fiscal year, per revenue line.
  * Raw dataset a9hy-bv25 is accounting-line-level; we aggregate server-side via SODA.
  */
 export interface CityRevenueRow {
   fiscal_year: string;      // e.g. "2024"
   resource_name: string;    // e.g. "CITY INCOME TAX"
-  total: number;            // sum of positive amounts in that fiscal_year + resource_name
+  total: number;            // net revenue in dollars, after refunds (see fetchCityRevenue)
 }
 
 /**
@@ -929,25 +695,54 @@ export type RevenueCategory =
   | 'Intergovernmental'
   | 'Investment Income'
   | 'Internal Transfers'
+  | 'Borrowing'
   | 'Other';
+
+/**
+ * Categories that are not revenue: money moved or charged between City funds and
+ * departments, and borrowed money (bond and note proceeds, which must be repaid).
+ * The Tax & Revenue tab leaves both out of its totals and says how much it left out.
+ */
+export function isNonRevenue(c: RevenueCategory): c is 'Internal Transfers' | 'Borrowing' {
+  return c === 'Internal Transfers' || c === 'Borrowing';
+}
 
 /**
  * Classify a raw Cincinnati revenue resource_name into one of our display buckets.
  *
  * This is an editable classifier, not an authoritative CAFR mapping. If a line
  * is miscategorized, fix it here — deterministic behavior beats cleverness.
+ * Rule order matters; each comment says why a rule sits where it does.
  */
 export function classifyRevenue(resourceName: string): RevenueCategory {
   const n = resourceName.toUpperCase();
+  // First, so "PREMIUM ON BOND/NOTES SOLD" can't fall through to a revenue bucket.
+  if ((n.includes('BOND') || n.includes('NOTES')) && (n.includes('PROCEEDS') || n.includes('PREMIUM'))) return 'Borrowing';
+  // Interfund transfers and charges between departments (overhead, labor, materials,
+  // fringe benefits, computer services). Before the CHARGE rule below.
+  if (n.includes('TRANSFER OF FUNDS') || n.includes('INTERDEPARTMENTAL') ||
+      n.includes('FRINGE BENEFIT REIMBUR') || n.includes('OVERHEAD CHARGES') ||
+      n.includes('DIRECT LABOR CHARGE') || n.includes('DIRECT MATERIAL CHARGE') ||
+      n.includes('CITY AGENCY CHARGES') || n.includes('INTERNAL SVC')) return 'Internal Transfers';
+  // Before income tax: "INCOME TAX-REAL PROPERTY" (resource code 8517) and
+  // "INCOME TAX-TANG PROPERTY" post to the funds that receive property tax (bond
+  // retirement, General Fund, TIF districts), not to the income-tax funds.
+  if (n.includes('REAL PROPERTY') || n.includes('TANG PROPERTY') ||
+      n.includes('REAL ESTATE TAX') || n.includes('PROPERTY TAX')) return 'Property Tax';
   if (n.includes('INCOME TAX') || n.includes('EARNINGS TAX')) return 'Income Tax';
-  if (n.includes('REAL ESTATE TAX') || n.includes('PROPERTY TAX')) return 'Property Tax';
   if (n.includes('WATER') || n.includes('SEWER') || n.includes('STORMWATER')) return 'Utility Charges';
-  if (n.includes('TRANSFER OF FUNDS') || n.includes('INTERDEPARTMENTAL')) return 'Internal Transfers';
-  if (n.includes('INTEREST') || n.includes('INVESTMENT')) return 'Investment Income';
+  if (n.includes('INTEREST') || n.includes('INVESTMENT') || n.includes('INVESTMN')) return 'Investment Income';
+  // Money from other governments, including state-collected taxes shared with the
+  // City (Local Government Fund, gasoline tax, casino tax).
   if (n.includes('STATE SHARE') || n.includes('FEDERAL') || n.includes('HAMILTON COUNTY') ||
+      n.includes('HAMCO') || n.includes('LOC GOVT FUND') || n.includes('OTHER GOVT') ||
+      n.includes('BD OF EDUCATION') || n.includes('GASOLINE TAX') || n.includes('CASINO TAX') ||
       n.includes('GRANT') || n.includes('INTERGOVERNMENTAL')) return 'Intergovernmental';
   if (n.includes('LICENSE') || n.includes('PERMIT') || n.includes('FINE') ||
       n.includes('FORFEIT') || n.includes('TICKET')) return 'Licenses, Fines & Permits';
+  // Smaller local taxes (hotel, short-term rental, admissions, cannabis) are taxes,
+  // not charges: keep "SHORT TERM RENTAL EXCISE TAX" away from the RENTAL rule.
+  if (n.includes(' TAX')) return 'Other';
   if (n.includes('PARKING') || n.includes('ADMISSION') || n.includes('CHARGE') ||
       n.includes('FEE') || n.includes('SALE') || n.includes('RENTAL')) return 'Charges for Services';
   return 'Other';
@@ -956,19 +751,22 @@ export function classifyRevenue(resourceName: string): RevenueCategory {
 /**
  * Fetch Cincinnati city revenue, server-aggregated by fiscal_year × resource_name.
  *
- * Returns positive-amount sums only (filters refunds / corrections). Orders by
- * fiscal_year desc, then total desc, so the largest recent categories are first.
+ * Sign convention: the City's financial system records revenue as a credit, so
+ * money coming in has a NEGATIVE amount and refunds and corrections are positive
+ * (FY2026: CITY INCOME TAX nets to about -$442M). We sum every amount and flip the
+ * sign, so `total` is net revenue after refunds. An earlier version kept only
+ * amount > 0, which selected the refunds and corrections (about 7% of the dollars)
+ * and showed income tax as ~3% of revenue.
  *
  * Dataset: https://data.cincinnati-oh.gov/Fiscal-Sustainability/City-of-Cincinnati-Revenue/a9hy-bv25
- * Coverage: FY 2014 to present, updated daily.
+ * Coverage: fiscal year 2015 (from July 2014) to present, updated daily.
  */
 export async function fetchCityRevenue(): Promise<CityRevenueRow[]> {
   type Row = { fiscal_year?: string; resource_name?: string; total?: string };
   const { data } = await fetchSODA<Row>('a9hy-bv25', {
     $select: 'fiscal_year, resource_name, sum(amount) as total',
-    $where: 'amount > 0',
     $group: 'fiscal_year, resource_name',
-    $order: 'fiscal_year DESC, total DESC',
+    $order: 'fiscal_year DESC, total ASC',
     $limit: 50000,
   });
 
@@ -976,8 +774,9 @@ export async function fetchCityRevenue(): Promise<CityRevenueRow[]> {
   for (const r of data) {
     const fy = (r.fiscal_year ?? '').trim();
     const name = (r.resource_name ?? '').trim();
-    const total = Number(r.total ?? 0);
-    if (!fy || !name || !Number.isFinite(total) || total <= 0) continue;
+    const total = -Number(r.total ?? 0);
+    // Lines that net to a refund in a year are kept so category totals stay net.
+    if (!fy || !name || !Number.isFinite(total) || total === 0) continue;
     out.push({ fiscal_year: fy, resource_name: name, total });
   }
   return out;

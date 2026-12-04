@@ -2,6 +2,7 @@ import React from 'react'
 import { useLanguage } from '../../context/LanguageContext'
 import CouncilPanel from '../../components/ui/CouncilPanel'
 import { C } from '../../components/ui/DesignAtoms'
+import { SITE_URL } from '../../config/site'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -114,24 +115,29 @@ interface VintageRow {
 }
 
 const VINTAGE_ROWS: VintageRow[] = [
-  { source: 'Cincinnati Crime (STARS)',           usedIn: 'Address Lookup, Neighborhood Profiles, Explorer',  vintage: '2017–present',      refresh: 'Near real-time (daily)',    notes: 'Locations approximated within block for privacy' },
-  { source: 'Cincinnati Building Permits',        usedIn: 'Neighborhood Profiles, Displacement',               vintage: '2003–present',      refresh: 'Daily',                     notes: 'Trade permits filtered out of investment totals' },
-  { source: 'Cincinnati 311 Service Requests',    usedIn: 'Neighborhood Profiles',                             vintage: '2010–present',      refresh: 'Daily',                     notes: '' },
-  { source: 'Cincinnati Police Traffic/Ped Stops',usedIn: 'Police Accountability',                             vintage: '2009–present',      refresh: 'Periodic (monthly-ish)',    notes: '' },
-  { source: 'Cincinnati Use of Force / OIS',      usedIn: 'Police Accountability',                             vintage: '2010–present',      refresh: 'Periodic',                  notes: '' },
-  { source: 'U.S. Census ACS (neighborhood)',     usedIn: 'Profiles, Explorer, Displacement, Tax & Revenue',   vintage: '2023 5-year (built Apr 2026)', refresh: 'Rebuilt annually',   notes: 'Tract → neighborhood via nearest-centroid' },
-  { source: 'HMDA Mortgage Data',                 usedIn: 'Neighborhood Profiles (Racial Equity)',             vintage: '2022',              refresh: 'Annual',                    notes: 'CFPB pre-built snapshot' },
-  { source: 'HUD Affordable Housing Inventory',   usedIn: 'Neighborhood Profiles (Affordable Housing)',        vintage: '2023',              refresh: 'Annual',                    notes: 'Subsidy expiration flags computed from contract end dates' },
-  { source: 'EPA AirToxScreen (EJ)',              usedIn: 'Neighborhood Explorer (EJ dimension)',              vintage: '2019',              refresh: 'Offline since Feb 2025',    notes: 'EJScreen API decommissioned; snapshot only' },
-  { source: 'Cincinnati Lead Service Lines',      usedIn: 'Lead Safety',                                       vintage: '2024',              refresh: 'Annual',                    notes: 'Replacement progress updated rolling' },
-  { source: 'CAGIS Parcels / Zoning / Parks',     usedIn: 'Address Lookup',                                    vintage: 'Current',           refresh: 'Live (ArcGIS REST)',        notes: 'Parks layer 46 (layer 34 was removed in 2026)' },
-  { source: 'FEMA NFHL (flood)',                  usedIn: 'Address Lookup, Explorer',                          vintage: 'Current',           refresh: 'Live',                      notes: '' },
-  { source: 'OHGO (Ohio ODOT traffic)',           usedIn: 'Address Lookup',                                    vintage: 'Live',              refresh: 'Live',                      notes: 'State-managed roads only; does not cover city streets' },
-  { source: 'SORTA GTFS (bus stops)',             usedIn: 'Address Lookup, Transit Equity',                    vintage: '2024 static',       refresh: 'Rebuilt on GTFS update',    notes: 'Route-per-stop data not available in export' },
-  { source: 'ITEP Ohio Who Pays (modeled)',       usedIn: 'Tax & Revenue',                                     vintage: '2024 7th edition',  refresh: 'Re-published every ~3 years', notes: 'Statewide model; applied to Cincinnati percentiles as an estimate' },
-  { source: 'Cincinnati Revenue (Socrata)',       usedIn: 'Tax & Revenue',                                     vintage: 'FY 2014–present',   refresh: 'Daily',                     notes: 'Totals only; no per-payer breakdown' },
-  { source: 'CDC PLACES Health Outcomes',         usedIn: 'Neighborhood Profiles (Health, Aging & Senior Health)', vintage: '2023 (built May 2026)', refresh: 'Rebuilt annually',       notes: 'Model-based estimates from BRFSS survey data; not direct clinical measurement. Tract → neighborhood via nearest-centroid.' },
-  { source: 'CDC USALEEP Life Expectancy',        usedIn: 'Neighborhood Profiles (Life Expectancy)',           vintage: '2010–2015',         refresh: 'Rebuilt on new release (none since)', notes: 'Only USALEEP release to date. Single-tract estimates flagged as lower confidence' },
+  { source: 'Reported Crime (Cincinnati Police)',    usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: '2020–present',      refresh: 'Weekly (Mondays)',      notes: 'For privacy the City shortens addresses to the block ("8XX Poplar St") and moves map points within the block' },
+  { source: 'Police Contact Cards (stops)',          usedIn: 'Police Accountability',                                vintage: 'Recent years',      refresh: 'Daily',                 notes: '' },
+  { source: 'Police Use of Force',                   usedIn: 'Police Accountability',                                vintage: 'Recent years',      refresh: 'Daily, per the City',   notes: 'Last updated September 2026; the tab says when the City’s file falls behind. Dates in the future (one record is dated 2330) are left out' },
+  { source: 'Citizen Complaint Authority',           usedIn: 'Police Accountability',                                vintage: 'Closed complaints', refresh: 'Daily',                 notes: 'Only complaints whose investigation is closed' },
+  { source: 'Building Permits',                      usedIn: 'Neighborhood Profiles, Housing Justice',               vintage: '2010–present',      refresh: 'Daily',                 notes: 'The City adds the neighborhood to new permits a few months late, so trend figures stop short of today. Trade permits are left out of investment totals' },
+  { source: 'Code Enforcement',                      usedIn: 'Address Lookup, Housing Justice',                      vintage: '1999–present',      refresh: 'Daily',                 notes: 'The City’s file repeats some cases word for word; the site counts each case once' },
+  { source: 'Housing Unit Activity',                 usedIn: 'Housing Justice',                                      vintage: 'Recent years',      refresh: 'Daily',                 notes: 'Lists far fewer permits after mid-2025 than before, so recent figures are likely incomplete' },
+  { source: 'Private Lot Abatement Program',         usedIn: 'Address Lookup, Housing Justice, Map & Compare',       vintage: '2015–present',      refresh: 'Daily',                 notes: 'Lot clean-up cases (tall grass, litter, dumping), not building violations' },
+  { source: '311 Service Requests',                  usedIn: 'Neighborhood Profiles',                                vintage: 'Recent years',      refresh: 'Daily',                 notes: '' },
+  { source: 'U.S. Census ACS',                       usedIn: 'Profiles, Map & Compare, Housing Justice, Disability Access, Tax & Revenue', vintage: '5-year 2020–2024', refresh: 'Saved copy, checked monthly', notes: 'Tract figures split between neighborhoods by where residents live (2020 census blocks)' },
+  { source: 'HMDA mortgage applications',            usedIn: 'Neighborhood Profiles (Racial & Economic Equity)',     vintage: '2025',              refresh: 'Saved copy, checked monthly', notes: 'Tract figures split by housing units (2020 census blocks). A new year is published each spring' },
+  { source: 'HUD assisted multifamily properties',   usedIn: 'Neighborhood Profiles (Affordable Housing)',          vintage: 'HUD’s current list', refresh: 'Saved copy, checked monthly', notes: 'Expiring-subsidy flags come from contract end dates' },
+  { source: 'EPA AirToxScreen',                      usedIn: 'Map & Compare (Air toxics)',                           vintage: '2019',              refresh: 'Saved copy',            notes: 'Modeled estimates, not measurements. EPA has since published 2020 estimates' },
+  { source: 'GCWW lead service line replacements',   usedIn: 'Lead Safety',                                          vintage: '2018–present',      refresh: 'Saved copy, checked monthly', notes: 'Program records, not an inventory of every line' },
+  { source: 'CAGIS zoning, parks, schools, precincts', usedIn: 'Address Lookup',                                     vintage: 'Current',           refresh: 'Live',                  notes: '' },
+  { source: 'FEMA flood maps (NFHL)',                usedIn: 'Address Lookup, Map & Compare',                        vintage: 'Current',           refresh: 'Live',                  notes: '' },
+  { source: 'OHGO traffic (Ohio DOT)',               usedIn: 'Address Lookup',                                       vintage: 'Live',              refresh: 'Live',                  notes: 'State-managed roads only; shown only when the site has an OHGO key' },
+  { source: 'Metro (SORTA) bus schedule (GTFS)',     usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: 'Schedule in effect Dec 2026 – Mar 2027', refresh: 'Saved copy, checked monthly', notes: '' },
+  { source: 'CDC PLACES',                            usedIn: 'Neighborhood Profiles (Health, Aging & Senior Health)', vintage: '2025 release (2022–2023 survey data)', refresh: 'Saved copy, checked monthly', notes: 'Model-based estimates from the BRFSS survey, not clinical measurements. Tract figures split by where residents live' },
+  { source: 'CDC USALEEP life expectancy',           usedIn: 'Neighborhood Profiles (Life Expectancy)',              vintage: '2010–2015',         refresh: 'Saved copy',            notes: 'The project’s only release. Flagged as lower confidence where one tract covers a neighborhood' },
+  { source: 'USDA Food Access Research Atlas',       usedIn: 'Map & Compare (Grocery access)',                       vintage: '2019',              refresh: 'Saved copy',            notes: 'Stores that opened or closed since 2019 are not reflected' },
+  { source: 'ITEP Who Pays? (Ohio, modeled)',        usedIn: 'Tax & Revenue',                                        vintage: '7th edition (2024)', refresh: 'Every few years',      notes: 'Statewide model applied to Cincinnati incomes as an estimate' },
+  { source: 'City revenue and spending',             usedIn: 'Tax & Revenue',                                        vintage: 'FY 2014–present',   refresh: 'Daily',                 notes: 'Totals only; no per-payer breakdown' },
 ]
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -173,7 +179,7 @@ const Limitations: React.FC = () => {
           <div>
             <p className="font-semibold mb-2">This site is</p>
             <ul className="space-y-2 leading-relaxed" style={{ color: C.riverLight }}>
-              <li>&bull; An independent, open-source aggregator of public civic data.</li>
+              <li>&bull; An independent collection of public civic data. Its code is public on GitHub.</li>
               <li>&bull; A starting point for research, organizing, and accountability.</li>
               <li>&bull; Opinionated about which data matters and how to present it honestly.</li>
               <li>&bull; Community-maintained. Issues and pull requests welcome.</li>
@@ -235,17 +241,18 @@ const Limitations: React.FC = () => {
             <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: C.muted }}>What we use (mostly)</p>
             <p className="font-semibold mb-1" style={{ color: C.ink }}>Statistical Neighborhood Approximations (SNA)</p>
             <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
-              Defined by aggregating U.S. Census tracts. Used for almost all statistical reporting &mdash; including
-              ACS income/rent, crime, permits, and most of the data on this site. Stable and comparable across years.
+              The City&rsquo;s 50 statistical neighborhoods, drawn for reporting figures such as census counts,
+              crime and permits. Most of the data on this site uses them. They stay the same from year to year, so
+              figures can be compared over time.
             </p>
           </div>
           <div className="rounded-md p-4" style={{ background: C.paper, border: `1px solid #e6c5b2` }}>
             <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: C.ochre }}>What the city uses for decisions</p>
             <p className="font-semibold mb-1" style={{ color: C.ink }}>Community Council Boundaries</p>
             <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
-              The political/administrative boundary. This is what the city uses roughly 90% of the time to determine
-              which council claims a block, who has a voice in development decisions, and how funding is allocated.
-              Boundaries are sometimes contested, with multiple councils claiming the same area.
+              The political and administrative boundary: what the City mostly uses to decide which council speaks
+              for a block, who has a say in development decisions, and how neighborhood funding is shared.
+              Some areas are claimed by more than one council.
             </p>
           </div>
         </div>
@@ -270,27 +277,35 @@ const Limitations: React.FC = () => {
         />
 
         <Caveat
-          title="Census tract → neighborhood mapping uses the nearest centroid."
+          title="Census figures are shared between neighborhoods by where people live."
           severity="info"
           body={
-            <p>
-              Census tracts do not align cleanly with SNAs. Where a tract straddles two neighborhoods, we assign it
-              to whichever SNA centroid is closer. A proper point-in-polygon spatial join would require a server-side
-              pipeline we haven&rsquo;t built yet. For most neighborhoods the effect is small, but interior-vs-boundary
-              tracts can shift. Credits: this approximation affects Census, HMDA, and any ACS-derived number.
-            </p>
+            <>
+              <p className="mb-2">
+                Census tracts do not line up with neighborhood boundaries. Where a tract spans two neighborhoods,
+                its figures are split between them in proportion to the tract&rsquo;s residents living in each,
+                counted from census blocks (2020 blocks, or 2010 blocks for sources still on 2010 tracts). Tracts
+                outside the city are left out. This applies to the Census ACS, CDC health estimates, life
+                expectancy, mortgage data, air toxics and grocery access.
+              </p>
+              <p>
+                The split assumes people are alike across a tract, which is not always true. Where most of a
+                neighborhood&rsquo;s figures come from tracts that lie mostly in other neighborhoods (California,
+                Columbia-Tusculum, East Westwood, English Woods, Linwood, Paddock Hills and South Cumminsville),
+                the site says so next to the figure.
+              </p>
+            </>
           }
         />
 
         <Caveat
-          title="Centroids are geographic, not population-weighted."
+          title="A neighborhood&rsquo;s center is its geographic center."
           severity="info"
           body={
             <p>
-              When we compute &ldquo;nearest centroid&rdquo; or use a neighborhood as a map anchor, we use the geographic
-              centroid of the boundary polygon. A population-weighted or employment-weighted centroid would place
-              some neighborhoods differently (e.g. shifting toward the residential core rather than the industrial
-              edge of a neighborhood like Queensgate). This is a known approximation.
+              Where the site needs one point for a neighborhood, such as to center a map or to check how close
+              it is to Metro&rsquo;s paratransit service area, it uses the middle of the boundary. In some
+              neighborhoods that point falls in a park or an industrial area rather than where most people live.
             </p>
           }
         />
@@ -340,6 +355,11 @@ const Limitations: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <p className="text-xs mt-3 leading-relaxed" style={{ color: C.muted }}>
+          &ldquo;Live&rdquo;, &ldquo;Daily&rdquo; and &ldquo;Weekly&rdquo; sources are read from the publisher each time you open
+          a page, so they are as current as the publisher&rsquo;s file. A &ldquo;saved copy&rdquo; is stored with the site:
+          each month it is rebuilt from the source, checked, and published once a maintainer approves the update.
+        </p>
       </Section>
 
       {/* ─── Section 3: Known data gaps ─────────────────────────────────────── */}
@@ -351,12 +371,14 @@ const Limitations: React.FC = () => {
         subheading="Things we can&rsquo;t currently show &mdash; and why."
       >
         <Caveat
-          title="EJScreen (EPA environmental justice) has been offline since February 2025."
+          title="Air toxics figures are from 2019, and EPA&rsquo;s EJScreen is offline."
           severity="gap"
           body={
             <p>
-              The live EPA EJScreen API was decommissioned. We use a static 2019 snapshot for the EJ dimension in
-              Neighborhood Explorer. It is labeled as such in the UI but you should treat it as historical, not current.
+              The Air toxics measure in Map &amp; Compare uses EPA&rsquo;s AirToxScreen estimates for 2019, which are
+              modeled rather than measured. EPA has since published AirToxScreen estimates for 2020, which this
+              site has not switched to yet. EPA took its EJScreen tool, which combined air toxics with other
+              environmental burdens, offline in February 2025. Treat the air figures as a picture of 2019, not today.
             </p>
           }
         />
@@ -381,17 +403,6 @@ const Limitations: React.FC = () => {
               Live traffic on this site comes from the Ohio Department of Transportation. It covers interstates and
               state routes &mdash; not Cincinnati city streets. If a city-street incident isn&rsquo;t showing up, that&rsquo;s
               coverage, not an error.
-            </p>
-          }
-        />
-
-        <Caveat
-          title="SORTA routes per stop are not available."
-          severity="gap"
-          body={
-            <p>
-              The public SORTA GTFS export does not include route assignments per stop. Transit proximity scoring uses
-              the number of stops within walking distance, not the number of distinct routes serving those stops.
             </p>
           }
         />
@@ -466,8 +477,9 @@ const Limitations: React.FC = () => {
           severity="info"
           body={
             <p>
-              The city&rsquo;s crime dataset replaces the last two digits of addresses and skews coordinates within a
-              block for resident privacy. A specific address on this site can never be pinpointed to a specific unit.
+              For privacy, the City replaces the last two digits of addresses in its public safety data with
+              &ldquo;XX&rdquo; and moves each map point to a random spot within the same block. Crime near an address
+              is therefore near the block, not at a particular home.
             </p>
           }
         />
@@ -532,10 +544,10 @@ const Limitations: React.FC = () => {
           severity="info"
           body={
             <p>
-              Neighborhood Explorer scores, HMDA approval-rate disparities, HUD subsidy counts, lead service-line risk
-              ratings &mdash; none of these involve an AI model. They are deterministic calculations from the underlying
-              data. The methodology for each is documented in-app (hover the methodology tooltip on each dimension).
-              The one machine-generated element that remains is the Spanish translation &mdash; see the Language section below.
+              Map &amp; Compare rankings, the Displacement Index, mortgage approval rates, HUD subsidy counts and lead
+              service line figures involve no AI model. They are fixed calculations from the source data, and each
+              one&rsquo;s method is written out next to it. A machine-translated Spanish version existed but is
+              switched off &mdash; see the Language section below.
             </p>
           }
         />
@@ -567,8 +579,11 @@ const Limitations: React.FC = () => {
           body={
             <p>
               Totals of what Cincinnati collects by revenue type (income tax, property tax, fees, etc.) come from
-              the city&rsquo;s open revenue dataset (<code>a9hy-bv25</code>), FY 2014&ndash;present. This shows
-              how much the city takes in, not the distribution across taxpayers.
+              the city&rsquo;s open revenue dataset (<code>a9hy-bv25</code>), fiscal year 2015 to the present. The
+              dataset records money coming in as negative amounts (accounting credits); the tab reverses the sign,
+              nets out refunds, and leaves out money moved between City funds and money borrowed through bonds and
+              notes. This shows how much the city takes in, not the distribution across taxpayers. The categories are
+              this site&rsquo;s groupings of revenue-line names, not the City&rsquo;s official budget categories.
             </p>
           }
         />
@@ -592,7 +607,7 @@ const Limitations: React.FC = () => {
             <>
               <p className="mb-2">
                 We apply the Institute on Taxation &amp; Economic Policy&rsquo;s (ITEP) &ldquo;Who Pays? 7th Edition&rdquo;
-                (October 2024) Ohio state-and-local incidence analysis to Cincinnati&rsquo;s percentile thresholds. ITEP
+                (2024) Ohio state-and-local incidence analysis to Cincinnati&rsquo;s percentile thresholds. ITEP
                 models how sales, property, and income taxes fall across income quintiles &mdash; accounting for the
                 fact that higher earners spend a smaller share of income on sales-taxable goods, etc.
               </p>
@@ -663,10 +678,10 @@ const Limitations: React.FC = () => {
               CDC PLACES values are small-area statistical estimates derived from the BRFSS survey &mdash; appropriate
               for screening and comparison, not for clinical or diagnostic claims about a neighborhood&rsquo;s residents.
               Life expectancy (CDC USALEEP) reflects 2010&ndash;2015 &mdash; the only release of that project to date &mdash;
-              and single-tract neighborhoods are flagged as lower confidence. Composite indices on this site (Explorer
-              scores, Senior Vulnerability Score, displacement phases) are <em>relative rankings within Cincinnati</em>,
-              normalized against the city-wide range with equal weights &mdash; they are not validated clinical or policy
-              instruments and should never be cited as such.
+              and single-tract neighborhoods are flagged as lower confidence. Combined measures on this site (Map
+              &amp; Compare rankings, the Senior Vulnerability Score, the Displacement Index) <em>rank neighborhoods
+              against each other within Cincinnati</em>; each explains its own method. None is a validated clinical
+              or policy instrument, and none should be cited as one.
             </p>
           }
         />
@@ -678,18 +693,18 @@ const Limitations: React.FC = () => {
             <>
               <p className="mb-2">
                 Every section on this site names its source and vintage. For formal work, cite that primary source
-                (e.g. &ldquo;U.S. Census Bureau, ACS 5-Year Estimates, Table B19080&rdquo; or &ldquo;CDC PLACES, 2023
+                (e.g. &ldquo;U.S. Census Bureau, ACS 5-Year Estimates, Table B19080&rdquo; or &ldquo;CDC PLACES, 2025
                 release&rdquo;), and cite this platform for the aggregation, neighborhood mapping, and any derived
                 scores you reference:
               </p>
               <p className="rounded-md p-3 text-xs" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-                Cincinnati Civic Data Platform. <em>[Tab or section name]</em>. https://cincinnati-civic-data.vercel.app
+                Cincinnati Civic Data Platform. <em>[Tab or section name]</em>. {SITE_URL}
                 (accessed [date]). Underlying data: [primary source and vintage as shown in the section].
               </p>
               <p className="mt-2">
-                Because tract-to-neighborhood mapping uses nearest centroid (see the boundaries section above), figures
-                here may differ slightly from analyses that use exact spatial joins or Community Council boundaries.
-                Note the mapping method when precision matters.
+                Because census figures are split between neighborhoods by where residents live (see the boundaries
+                section above), figures here can differ from analyses that use whole tracts or Community Council
+                boundaries. Note the method when precision matters.
               </p>
             </>
           }
@@ -704,13 +719,14 @@ const Limitations: React.FC = () => {
         heading="Language"
       >
         <Caveat
-          title="Spanish translations are machine-generated and awaiting native-speaker review."
+          title="The site is in English only for now."
           severity="warn"
           body={
             <p>
-              Every user-facing string in <code>src/i18n/es.json</code> was produced by a machine translator. A
-              volunteer native-speaker review is pending. If you notice translation errors, please open a GitHub
-              issue or submit a pull request &mdash; line-level edits are welcome.
+              A Spanish version was started with machine translation, but it covered only the menus and a few labels,
+              so Spanish-speaking visitors saw Spanish menus over English pages. It is switched off until a full
+              translation, reviewed by fluent speakers, covers the site. Offers to help translate are welcome through
+              the form below.
             </p>
           }
         />
@@ -797,7 +813,7 @@ const Limitations: React.FC = () => {
 
         {/* Secondary options — for developers */}
         <div className="rounded-md p-5" style={{ background: C.ink, color: C.paper }}>
-          <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: C.muted }}>For developers &amp; researchers</p>
+          <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: C.muted }}>Or reach the project on GitHub</p>
           <div className="flex flex-wrap gap-3 text-sm">
             <a
               href="https://github.com/chanfriendly/cincinnati-civic-data/issues"
@@ -809,16 +825,6 @@ const Limitations: React.FC = () => {
                   d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.92.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
               </svg>
               GitHub issue
-            </a>
-            <a
-              href="mailto:chanfriendly@gmail.com?subject=Cincinnati%20Civic%20Data%20—%20Feedback"
-              className="inline-flex items-center gap-2 bg-white/10 text-white border border-white/20 px-4 py-2 rounded-md font-medium hover:bg-white/20 transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              Email
             </a>
             <a
               href="https://github.com/chanfriendly/cincinnati-civic-data"
@@ -833,7 +839,7 @@ const Limitations: React.FC = () => {
 
       {/* Last updated footer */}
       <p className="text-xs mt-4 mb-8" style={{ color: C.muted }}>
-        This page is hand-maintained. Last reviewed: July 2026.
+        This page is hand-maintained. Last reviewed: December 2026.
       </p>
     </div>
   )

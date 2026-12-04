@@ -1,212 +1,211 @@
 /**
- * CityServicesSection — Combined 311 + Community Perceptions panel.
+ * CityServicesSection — 311 service requests for one neighborhood, and how
+ * residents city-wide rate City services.
  *
- * Two-column layout:
- *   Left  — 311 KPIs (volume, open requests, resolution time) + top request types
- *   Right — Resident satisfaction survey bars, sorted descending by score
- *
- * Note: 311 data is per-neighborhood; Perceptions survey is city-wide (noted in UI).
- *
- * TRANSPLANT NOTE: Self-contained — wrap in a tab shell to promote to own tab.
+ * Sources:
+ *   - 311 requests: Cincinnati Open Data gcej-gmiw. Totals, open requests and
+ *     days to close are computed on the City's server over every request in
+ *     the selected dates (an earlier version averaged a 500-row sample).
+ *   - Survey: Community Perceptions Survey 2025 (gdf4-fqik), 1,234 residents,
+ *     run for the City by ETC Institute. It is city-wide; it cannot be broken
+ *     down by neighborhood. Ratings are 1–5 (5 = very satisfied); 9 = "don't
+ *     know" and is left out. These are our unweighted tallies of the raw
+ *     responses, so they can differ slightly from the City's published report.
  */
 
 import { useMemo } from 'react';
 import { useSODA } from '../../hooks/useSODA';
-import { DataCard, DataAttribution, EmptyState } from '../../components/ui';
+import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
+import { soqlIn, type Neighborhood } from '../../data/neighborhoods';
+import { soqlDateRange, num, fmtDay } from '../../utils/soql';
 
 interface Props {
-  nbhSoQL: string;
+  nb: Neighborhood;
   startDate: string;
   endDate: string;
 }
 
-const PERCEPTION_METRICS = [
-  { key: 'overall_quality_of_life_in', label: 'Overall Quality of Life' },
-  { key: 'overall_feeling_of_safety',  label: 'Feeling of Safety' },
-  { key: 'police_services',            label: 'Police Services' },
-  { key: 'fire_and_ambulance_services',label: 'Fire & Ambulance' },
-  { key: 'city_parks_and_recreation',  label: 'Parks & Recreation' },
-  { key: 'the_maintenance_of_city',    label: 'City Maintenance' },
-  { key: 'overall_quality_of_services',label: 'Quality of City Services' },
-  { key: 'overall_image_of_the_city',  label: 'City Image' },
+const SURVEY_QUESTIONS: { key: string; label: string }[] = [
+  { key: 'overall_quality_of_services', label: 'Overall quality of City services' },
+  { key: 'fire_and_ambulance_services', label: 'Fire and ambulance' },
+  { key: 'police_services', label: 'Police' },
+  { key: 'city_water_utilities', label: 'Water utilities' },
+  { key: 'trash_recycling_bulky_items', label: 'Trash, recycling, bulky items, leaf and brush' },
+  { key: 'city_parks_and_recreation', label: 'Parks and recreation' },
+  { key: 'the_maintenance_of_city', label: 'Maintenance of streets, sidewalks and infrastructure' },
+  { key: 'code_enforcement_enforcing', label: 'Code enforcement (property condition standards)' },
+  { key: 'the_city_s_customer_service', label: '311 Customer Service Call Center' },
 ];
 
-// ── Sub-component: horizontal ranked bar list ─────────────────────────────────
+const SURVEY_SELECT = SURVEY_QUESTIONS.flatMap(({ key }) => [
+  `sum(case(${key} in('4','5'),1,true,0)) as ${key}_pos`,
+  `sum(case(${key} in('1','2'),1,true,0)) as ${key}_neg`,
+  `sum(case(${key} in('1','2','3','4','5'),1,true,0)) as ${key}_n`,
+]).join(', ');
 
-function HBarList({ items, color }: { items: { type: string; count: number }[]; color: string }) {
-  const max = items[0]?.count ?? 1;
-  return (
-    <div className="space-y-2.5">
-      {items.map(({ type, count }) => (
-        <div key={type}>
-          <div className="flex justify-between text-xs mb-1">
-            <span className="font-medium truncate max-w-[80%]" style={{ color: C.ink }}>{type}</span>
-            <span className="font-semibold ml-2 shrink-0" style={{ color: C.muted }}>{count.toLocaleString()}</span>
-          </div>
-          <div className="h-1.5 rounded-full" style={{ background: C.limestone }}>
-            <div
-              className="h-1.5 rounded-full transition-all duration-300"
-              style={{ width: `${(count / max) * 100}%`, backgroundColor: color }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+const SUMMARY_SELECT = [
+  'count(*) as total',
+  "sum(case(sr_status_flag='OPEN',1,true,0)) as open",
+  'median(date_diff_d(date_closed, date_created)) as med_days',
+].join(', ');
+
+interface SummaryRow { total?: string; open?: string; med_days?: string }
+interface TypeRow { sr_type_desc?: string; n?: string; med_days?: string }
+
+function days(v: unknown): string {
+  if (v == null || v === '') return '—';
+  const n = num(v);
+  return n < 1 ? 'same day' : `${Math.round(n)} day${Math.round(n) === 1 ? '' : 's'}`;
 }
 
-// ── Main component ─────────────────────────────────────────────────────────────
+function titleCase(s: string): string {
+  return s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Or|Of|On|In|The|A|To)\b/g, (m) => m.toLowerCase());
+}
 
-export default function CityServicesSection({ nbhSoQL, startDate, endDate }: Props) {
-  const requests311 = useSODA('gcej-gmiw', {
-    $where: `neighborhood='${nbhSoQL}' AND date_created >= '${startDate}' AND date_created <= '${endDate}'`,
-    $limit: 1000,
+export default function CityServicesSection({ nb, startDate, endDate }: Props) {
+  const range = soqlDateRange('date_created', startDate, endDate);
+  const nbWhere = `${soqlIn('neighborhood', nb)} AND ${range}`;
+
+  const summary = useSODA<SummaryRow>('gcej-gmiw', { $select: SUMMARY_SELECT, $where: nbWhere });
+  const citySummary = useSODA<SummaryRow>('gcej-gmiw', {
+    $select: SUMMARY_SELECT,
+    $where: `neighborhood IS NOT NULL AND upper(neighborhood) != 'N/A' AND ${range}`,
   });
-  const requests311Count = useSODA('gcej-gmiw', {
-    $where: `neighborhood='${nbhSoQL}' AND date_created >= '${startDate}' AND date_created <= '${endDate}'`,
-    $select: 'count(*) as total',
+  const types = useSODA<TypeRow>('gcej-gmiw', {
+    $select: 'sr_type_desc, count(*) as n, median(date_diff_d(date_closed, date_created)) as med_days',
+    $where: nbWhere,
+    $group: 'sr_type_desc',
+    $order: 'n DESC',
+    $limit: 8,
   });
+  const survey = useSODA<Record<string, string>>('gdf4-fqik', { $select: SURVEY_SELECT });
 
-  // City-wide survey — no neighborhood filter; all rows are needed for averaging
-  const perceptions = useSODA('gdf4-fqik', { $limit: 1000 });
+  const s = summary.data[0] ?? {};
+  const cs = citySummary.data[0] ?? {};
+  const total = num(s.total);
+  const open = num(s.open);
 
-  const requests311ByType = useMemo(() => {
-    const counts: Record<string, number> = {};
-    (requests311.data || []).forEach((req: any) => {
-      const type = req.sr_type_desc || req.group_title || req.sr_type || 'Other';
-      counts[type] = (counts[type] || 0) + 1;
-    });
-    return Object.entries(counts)
-      .map(([type, count]) => ({ type, count }))
-      .sort((a, b) => b.count - a.count);
-  }, [requests311.data]);
-
-  const avgResolutionDays = useMemo(() => {
-    const closed = (requests311.data || []).filter(
-      (req: any) => req.date_closed && req.date_created
-    );
-    if (closed.length === 0) return null;
-    const totalDays = closed.reduce((sum: number, req: any) => {
-      const created = new Date(req.date_created).getTime();
-      const closedDate = new Date(req.date_closed).getTime();
-      const days = (closedDate - created) / (1000 * 60 * 60 * 24);
-      return sum + (days >= 0 ? days : 0);
-    }, 0);
-    return Math.round((totalDays / closed.length) * 10) / 10;
-  }, [requests311.data]);
-
-  const openRequestCount = useMemo(() => {
-    return (requests311.data || []).filter((req: any) => {
-      const status = (req.sr_status || '').toLowerCase();
-      return status.includes('open') || status.includes('pending') || status.includes('assigned');
-    }).length;
-  }, [requests311.data]);
-
-  // Perception averages — sorted descending by score so highest-rated services appear first
-  const perceptionAverages = useMemo(() => {
-    if (!perceptions.data || perceptions.data.length === 0) return [];
-    return PERCEPTION_METRICS.map(({ key, label }) => {
-      const values = (perceptions.data as any[])
-        .map((r: any) => parseFloat(r[key]))
-        .filter((v) => !isNaN(v) && v >= 1 && v <= 5);
-      const avg =
-        values.length > 0
-          ? values.reduce((a: number, b: number) => a + b, 0) / values.length
-          : null;
-      return { label, avg: avg !== null ? Math.round(avg * 10) / 10 : null };
+  const surveyRows = useMemo(() => {
+    const row = survey.data[0];
+    if (!row) return [];
+    return SURVEY_QUESTIONS.map(({ key, label }) => {
+      const n = num(row[`${key}_n`]);
+      return {
+        label,
+        n,
+        pos: n ? (num(row[`${key}_pos`]) / n) * 100 : 0,
+        neg: n ? (num(row[`${key}_neg`]) / n) * 100 : 0,
+      };
     })
-      .filter((m) => m.avg !== null)
-      .sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0)); // ← descending by score
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [perceptions.data]);
+      .filter((r) => r.n > 0)
+      .sort((a, b) => b.pos - a.pos);
+  }, [survey.data]);
 
-  const total311 = parseInt((requests311Count.data as any)?.[0]?.total || '0', 10);
-  const loading = requests311.loading || perceptions.loading;
+  const maxType = Math.max(1, ...types.data.map((t) => num(t.n)));
+  const loading = summary.loading || citySummary.loading || types.loading;
+  const error = summary.error || citySummary.error || types.error;
 
   return (
-    <DataCard
-      title="City Services"
-      loading={loading}
-      error={requests311.error || perceptions.error}
-      empty={false}
-      className="print-page"
-    >
-      <div className="grid grid-cols-2 gap-6">
-
-        {/* ── Left: 311 ── */}
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: C.muted }}>
-            311 Non-Emergency Requests
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            <div className="p-3 rounded-md text-center" style={{ background: C.riverLight }}>
-              <div className="text-xl font-bold" style={{ color: C.river }}>{total311.toLocaleString()}</div>
-              <div className="text-xs mt-1" style={{ color: C.muted }}>Total Requests</div>
-            </div>
-            <div className="p-3 rounded-md text-center" style={{ background: C.brickLight }}>
-              <div className="text-xl font-bold" style={{ color: C.ochre }}>
-                {openRequestCount.toLocaleString()}
-              </div>
-              <div className="text-xs mt-1" style={{ color: C.muted }}>Still Open</div>
-            </div>
-            <div className="p-3 rounded-md text-center" style={{ background: C.hillLight }}>
-              <div className="text-xl font-bold" style={{ color: C.hill }}>
-                {avgResolutionDays != null ? `${avgResolutionDays}d` : '—'}
-              </div>
-              <div className="text-xs mt-1" style={{ color: C.muted }}>Avg Resolution</div>
-            </div>
-          </div>
-
-          {requests311ByType.length > 0 ? (
-            <>
-              <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
-                Top request types
-              </div>
-              <HBarList items={requests311ByType.slice(0, 6)} color={C.river} />
-            </>
-          ) : (
-            <EmptyState message="No service requests found" />
-          )}
-
-          <DataAttribution source="311 Non-Emergency Service Requests" uid="gcej-gmiw" />
-        </div>
-
-        {/* ── Right: Community Perceptions ── */}
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: C.muted }}>
-            Resident Satisfaction Survey (1–5)
-          </div>
-          <p className="text-xs rounded-md px-2 py-1 mb-3" style={{ color: C.ochre, background: C.brickLight, border: '1px solid #e6c5b2' }}>
-            City-wide averages — not specific to {/* neighborhood name injected below if possible */}this neighborhood
+    <div className="space-y-6">
+      <DataCard title="311 service requests" loading={loading} error={error}>
+        <div className="space-y-5">
+          <p className="text-[12px]" style={{ color: C.muted }}>
+            {fmtDay(startDate)} – {fmtDay(endDate)}
+            {nb.sharedDeptLabel && ' · City records list North Avondale and Paddock Hills together, so these figures cover both.'}
           </p>
 
-          {perceptionAverages.length > 0 ? (
-            <div className="space-y-3">
-              {perceptionAverages.map(({ label, avg }) => (
-                <div key={label}>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span style={{ color: C.ink }}>{label}</span>
-                    <span className="font-semibold" style={{ color: C.river }}>{avg} / 5</span>
-                  </div>
-                  <div className="w-full rounded-full h-2" style={{ background: C.rule }}>
-                    <div
-                      className="rounded-full h-2 transition-all"
-                      style={{ width: `${((avg ?? 0) / 5) * 100}%`, background: C.river }}
-                    />
-                  </div>
-                </div>
-              ))}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+              <div className="smallcaps mb-1" style={{ color: C.muted }}>Requests</div>
+              <div className="serif tnum font-medium" style={{ fontSize: 24, color: C.ink }}>{total.toLocaleString()}</div>
             </div>
-          ) : (
-            <EmptyState message="No perception data found" />
+            <div className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+              <div className="smallcaps mb-1" style={{ color: C.muted }}>Typical time to close</div>
+              <div className="serif tnum font-medium" style={{ fontSize: 24, color: C.ink }}>{days(s.med_days)}</div>
+              <div className="text-[11px] tnum" style={{ color: C.muted }}>City: {days(cs.med_days)} (median)</div>
+            </div>
+            <div className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+              <div className="smallcaps mb-1" style={{ color: C.muted }}>Still open</div>
+              <div className="serif tnum font-medium" style={{ fontSize: 24, color: C.ink }}>{open.toLocaleString()}</div>
+              <div className="text-[11px] tnum" style={{ color: C.muted }}>
+                {total ? `${Math.round((open / total) * 100)}% of requests` : ''}
+                {num(cs.total) ? ` · city ${Math.round((num(cs.open) / num(cs.total)) * 100)}%` : ''}
+              </div>
+            </div>
+          </div>
+
+          {types.data.length > 0 && (
+            <div>
+              <div className="flex justify-between smallcaps mb-2" style={{ color: C.muted }}>
+                <span>Most common requests</span>
+                <span>Median days to close</span>
+              </div>
+              <div className="space-y-2">
+                {types.data.map((t) => (
+                  <div key={t.sr_type_desc ?? 'unknown'}>
+                    <div className="flex justify-between text-[12px] mb-0.5 gap-3">
+                      <span style={{ color: C.ink }}>
+                        {titleCase(t.sr_type_desc ?? 'Unknown')}{' '}
+                        <span className="tnum" style={{ color: C.muted }}>{num(t.n).toLocaleString()}</span>
+                      </span>
+                      <span className="tnum shrink-0" style={{ color: C.muted }}>{days(t.med_days)}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full" style={{ background: C.limestone }}>
+                      <div className="h-1.5 rounded-full" style={{ width: `${(num(t.n) / maxType) * 100}%`, background: C.river }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
-          <DataAttribution source="Community Perceptions Survey" uid="gdf4-fqik" />
+          <ul className="text-[11px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
+            <li>
+              Request counts show how often people report problems as well as how many problems there are.
+              Reporting habits differ between neighborhoods, so a lower count does not necessarily mean fewer problems.
+            </li>
+            <li>
+              A request is closed when the work is done, but also when a crew finds nothing to fix or the
+              request duplicates another one. Time to close is measured from the day a request was made.
+            </li>
+          </ul>
+          <DataAttribution source="311 Non-Emergency Service Requests" uid="gcej-gmiw" />
         </div>
+      </DataCard>
 
-      </div>
-    </DataCard>
+      <DataCard title="How residents rate City services (city-wide)" loading={survey.loading} error={survey.error}>
+        <div className="space-y-4">
+          <p className="text-[12px]" style={{ color: C.muted }}>
+            Community Perceptions Survey 2025: 1,234 residents across Cincinnati. The survey cannot be
+            broken down by neighborhood, so these figures are the same on every profile.
+          </p>
+          <div className="space-y-2.5">
+            {surveyRows.map((r) => (
+              <div key={r.label}>
+                <div className="flex justify-between text-[12px] mb-0.5 gap-3">
+                  <span style={{ color: C.ink }}>{r.label}</span>
+                  <span className="tnum shrink-0" style={{ color: C.muted }}>
+                    {Math.round(r.pos)}% satisfied · {Math.round(r.neg)}% dissatisfied
+                  </span>
+                </div>
+                <div className="flex h-2 rounded-full overflow-hidden" style={{ background: C.limestone }}
+                  role="img" aria-label={`${r.label}: ${Math.round(r.pos)}% satisfied, ${Math.round(r.neg)}% dissatisfied`}>
+                  <div style={{ width: `${r.pos}%`, background: C.river }} />
+                  <div style={{ width: `${100 - r.pos - r.neg}%`, background: C.rule }} />
+                  <div style={{ width: `${r.neg}%`, background: C.brick }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px]" style={{ color: C.muted }}>
+            Satisfied = rated 4 or 5 on a 1–5 scale; dissatisfied = 1 or 2; the gray middle is 3. People who
+            answered "don't know" are left out. These are unweighted tallies of the City's raw responses, so
+            they can differ slightly from the City's published survey report.
+          </p>
+          <DataAttribution source="Community Perceptions Survey 2025" uid="gdf4-fqik" />
+        </div>
+      </DataCard>
+    </div>
   );
 }

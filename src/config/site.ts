@@ -1,0 +1,31 @@
+/**
+ * The site's public address, used wherever the site points to itself:
+ * citations, attribution links and the pre-written email to the Clerk of
+ * Council. When the site moves to its own domain, set VITE_SITE_URL in the
+ * hosting settings (e.g. https://example.org) and rebuild; no code change.
+ */
+export const SITE_URL: string = (
+  (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || 'https://cincinnati-civic-data.vercel.app'
+).replace(/\/+$/, '');
+
+/** SITE_URL without the scheme, for running text ("example.org"). */
+export const SITE_HOST: string = SITE_URL.replace(/^https?:\/\//, '');
+
+/**
+ * Pre-written email asking the City to open the Legistar Web API (Council's
+ * legislation and votes as a data feed). Used by CouncilPanel and CivicCalendar.
+ * It asks for public benefit and makes no promise that this site will use the feed.
+ */
+export const LEGISTAR_REQUEST_MAILTO: string =
+  'mailto:councilclerk@cincinnati-oh.gov' +
+  '?subject=' + encodeURIComponent('Request: public access to the Legistar Web API') +
+  '&body=' + encodeURIComponent(
+    'Dear Clerk of Council,\n\n' +
+    'I am writing to ask that the City turn on public access to the Legistar Web API ' +
+    '(webapi.legistar.com) for Cincinnati City Council’s legislative records.\n\n' +
+    'Council’s legislation and votes are already public on the Legistar website. A public data ' +
+    'feed would let residents, journalists, researchers and civic tools, such as the Cincinnati ' +
+    `Civic Data Platform (${SITE_HOST}), place council decisions next to data about the ` +
+    'neighborhoods they affect. Many cities that use Legistar already offer this feed.\n\n' +
+    'Thank you for your consideration.'
+  );

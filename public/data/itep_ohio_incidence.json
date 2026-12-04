@@ -2,7 +2,7 @@
   "source": {
     "name": "Institute on Taxation & Economic Policy (ITEP), Who Pays? 7th Edition",
     "url": "https://itep.org/ohio-who-pays-7th-edition/",
-    "edition": "7th (October 2024)",
+    "edition": "7th (2024)",
     "data_year_note": "Reflects 2024 tax law in Ohio, presented at 2023 income levels.",
     "fetched_at": "2026-04-17"
   },
@@ -78,6 +78,6 @@
     "ITEP data reflects Ohio statewide averages. Cincinnati residents face a different mix than an Ohio county without a municipal income tax.",
     "Federal taxes are NOT included. Adding federal incidence (which is progressive) produces a different overall picture. See CBO historical effective federal rates for national figures.",
     "Property taxes are partially modeled as passed through to renters. The magnitude of pass-through is debated in the public finance literature.",
-    "The 'Lowest 20%' figure does not include government transfers (SNAP, EITC refunds, housing subsidies). A post-transfer, post-tax lens looks different and is not represented here."
+    "These figures cover taxes only. Government benefits such as SNAP and housing assistance are not counted, and neither are federal tax credits such as the federal Earned Income Tax Credit, because federal taxes are outside this analysis."
   ]
 }

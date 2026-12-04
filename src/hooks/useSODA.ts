@@ -16,7 +16,7 @@ export interface SODAResult<T> {
 /**
  * Shared hook for querying any Socrata SODA dataset.
  *
- * @param uid    - Dataset UID (e.g. 'k59e-2pvf'), or null to skip entirely
+ * @param uid    - Dataset UID (e.g. 't9kw-3jfx', Reported Crime), or null to skip entirely
  * @param params - SODA query params. Pass null or use skip=true to defer the fetch.
  * @param skip   - Explicitly prevent fetching (e.g. waiting for user input)
  */

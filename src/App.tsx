@@ -1,9 +1,10 @@
-import React, { useState, Suspense } from 'react'
+import React, { useState, useEffect, useCallback, Suspense } from 'react'
 import { LanguageProvider } from './context/LanguageContext'
 import Header from './components/layout/Header'
 import TabNav from './components/layout/TabNav'
 import LoadingSkeleton from './components/ui/LoadingSkeleton'
-import type { TabId } from './types'
+import type { TabId, TabChange } from './types'
+import { readRoute, writeRoute } from './utils/route'
 
 // Lazy load tabs
 const AddressLookup = React.lazy(() => import('./tabs/AddressLookup'))
@@ -22,7 +23,25 @@ const TabLoadingFallback: React.FC = () => (
 )
 
 const AppContent: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TabId>('neighborhoods')
+  // The tab (and neighborhood) live in the URL hash so links can be shared
+  // and the browser's Back button moves between tabs (see utils/route.ts).
+  const [activeTab, setActiveTabState] = useState<TabId>(() => readRoute().tab ?? 'neighborhoods')
+
+  const setActiveTab: TabChange = useCallback((tab, opts) => {
+    writeRoute(tab, opts?.neighborhood ?? null, true)
+    setActiveTabState(tab)
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  useEffect(() => {
+    const sync = () => setActiveTabState(readRoute().tab ?? 'neighborhoods')
+    window.addEventListener('popstate', sync)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('popstate', sync)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [])
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -160,7 +179,7 @@ const AppContent: React.FC = () => {
               {' '}· {new Date().getFullYear()} ·{' '}
               <a href="https://github.com/chanfriendly/cincinnati-civic-data" target="_blank"
                 rel="noopener noreferrer" className="hover:underline">
-                Open source on GitHub
+                Source code on GitHub
               </a>
             </p>
           </div>

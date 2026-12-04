@@ -58,7 +58,8 @@
       "email": null,
       "mission": "If you live in Price Hill and need housing rehab help, local resource connections, or want to get involved in shaping your neighborhood — Price Hill Will runs community programs and organizing.",
       "categories": ["housing-eviction", "economic-development", "civic-engagement"],
-      "service_type": "both"
+      "service_type": "both",
+      "neighborhoods": ["eastpricehill", "westpricehill", "lowerpricehillqueensgate"]
     },
     {
       "id": "communities-act-now",

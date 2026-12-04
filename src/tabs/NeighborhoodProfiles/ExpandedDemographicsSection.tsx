@@ -1,11 +1,15 @@
 /**
- * ExpandedDemographicsSection — Age structure, languages, foreign-born,
- * educational attainment, household type, and broadband/internet access
- * for the selected SNA neighborhood.
+ * ExpandedDemographicsSection — Age structure, language, place of birth,
+ * education, household type, and internet access for one neighborhood.
  *
- * Source: /data/neighborhood_demographics.json
- * Built by: scripts/build_demographics.py
- * Data: ACS 5-Year 2022 (Census tracts → nearest SNA centroid)
+ * Source: /data/neighborhood_demographics.json (scripts/build_acs.py)
+ * Census ACS 5-year tract estimates apportioned to the City's statistical
+ * neighborhoods with 2020 census-block population weights.
+ *
+ * Comparisons with the city are neutral ("higher" / "lower"), not "better" /
+ * "worse": most of these describe who lives somewhere, and a value judgment
+ * (an earlier version called speaking another language at home "worse than
+ * average") does not belong on them.
  */
 
 import { useState, useEffect, useMemo } from 'react';
@@ -35,32 +39,36 @@ interface DemoRecord {
 }
 
 type DemoData = Record<string, DemoRecord>;
+type PctField = 'under18Pct' | 'over65Pct' | 'nonEnglishHomePct' | 'foreignBornPct' | 'hsCompletionPct'
+  | 'bachelorsPlusPct' | 'livingAlonePct' | 'broadbandPct' | 'noInternetPct';
 
-// Compute city-wide averages once across all neighborhoods (population-weighted where possible)
-function cityAverages(data: DemoData): Partial<DemoRecord> {
+const PCT_FIELDS: PctField[] = ['under18Pct', 'over65Pct', 'nonEnglishHomePct', 'foreignBornPct',
+  'hsCompletionPct', 'bachelorsPlusPct', 'livingAlonePct', 'broadbandPct', 'noInternetPct'];
+
+/**
+ * City-wide figure for each measure: neighborhood values weighted by
+ * population. Approximate — each measure has its own base (adults 25+,
+ * households, …) — but far closer than the plain average of 50
+ * neighborhoods that an earlier version used.
+ */
+function cityFigures(data: DemoData): Partial<Record<PctField, number>> {
+  const out: Partial<Record<PctField, number>> = {};
   const records = Object.values(data);
-  if (records.length === 0) return {};
-
-  const avg = (field: keyof DemoRecord) => {
-    const vals = records.map(r => r[field]).filter((v): v is number => typeof v === 'number');
-    return vals.length > 0 ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
-  };
-
-  return {
-    medianAge: avg('medianAge'),
-    under18Pct: avg('under18Pct'),
-    over65Pct: avg('over65Pct'),
-    nonEnglishHomePct: avg('nonEnglishHomePct'),
-    foreignBornPct: avg('foreignBornPct'),
-    hsCompletionPct: avg('hsCompletionPct'),
-    bachelorsPlusPct: avg('bachelorsPlusPct'),
-    livingAlonePct: avg('livingAlonePct'),
-    broadbandPct: avg('broadbandPct'),
-    noInternetPct: avg('noInternetPct'),
-  };
+  for (const f of PCT_FIELDS) {
+    let num = 0;
+    let den = 0;
+    for (const r of records) {
+      const v = r[f];
+      if (typeof v === 'number' && r.totalPopulation > 0) {
+        num += v * r.totalPopulation;
+        den += r.totalPopulation;
+      }
+    }
+    if (den > 0) out[f] = Math.round((num / den) * 10) / 10;
+  }
+  return out;
 }
 
-// Mini horizontal bar component
 function MiniBar({ value, max = 100, color = C.river }: { value: number; max?: number; color?: string }) {
   const pct = Math.min(100, (value / max) * 100);
   return (
@@ -70,41 +78,34 @@ function MiniBar({ value, max = 100, color = C.river }: { value: number; max?: n
   );
 }
 
-// Comparison badge: how does this neighborhood compare to city avg?
-function CmpBadge({ value, cityAvg, higherIsBetter = true }: { value: number; cityAvg: number | null | undefined; higherIsBetter?: boolean }) {
-  if (cityAvg == null) return null;
-  const diff = value - cityAvg;
-  const threshold = 3;
-  const better = higherIsBetter ? diff > threshold : diff < -threshold;
-  const worse  = higherIsBetter ? diff < -threshold : diff > threshold;
-
-  if (better) return <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: C.hillLight, color: C.hill, border: `1px solid ${C.hill}` }}>better than avg</span>;
-  if (worse)  return <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: C.brickLight, color: C.brick, border: '1px solid #e6c5b2' }}>worse than avg</span>;
-  return <span className="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: C.limestone, color: C.muted, border: `1px solid ${C.rule}` }}>near avg</span>;
+/** Neutral comparison with the city figure (±3 points counts as "about the same"). */
+function CmpBadge({ value, city }: { value: number; city: number | undefined }) {
+  if (city == null) return null;
+  const diff = value - city;
+  const text = diff > 3 ? 'higher than city' : diff < -3 ? 'lower than city' : 'about the same as city';
+  return (
+    <span
+      className="ml-1.5 text-[10px] font-medium px-1.5 py-0.5 rounded-full"
+      style={{ background: C.limestone, color: C.muted, border: `1px solid ${C.rule}` }}
+      title={`City: ${city}%`}
+    >
+      {text}
+    </span>
+  );
 }
 
-interface StatRowProps {
-  label: string;
-  value: number | null;
-  cityAvg?: number | null;
-  suffix?: string;
-  higherIsBetter?: boolean;
-  barColor?: string;
-  maxBar?: number;
-}
-
-function StatRow({ label, value, cityAvg, suffix = '%', higherIsBetter = true, barColor, maxBar = 100 }: StatRowProps) {
+function StatRow({ label, value, city }: { label: string; value: number | null; city?: number }) {
   if (value == null) return null;
   return (
     <div className="py-1.5">
       <div className="flex items-center justify-between">
         <span className="text-xs" style={{ color: C.muted }}>{label}</span>
         <div className="flex items-center">
-          <span className="text-xs font-semibold" style={{ color: C.ink }}>{value}{suffix}</span>
-          {cityAvg != null && <CmpBadge value={value} cityAvg={cityAvg} higherIsBetter={higherIsBetter} />}
+          <span className="text-xs font-semibold tnum" style={{ color: C.ink }}>{value}%</span>
+          <CmpBadge value={value} city={city} />
         </div>
       </div>
-      <MiniBar value={value} max={maxBar} color={barColor ?? C.river} />
+      <MiniBar value={value} />
     </div>
   );
 }
@@ -124,91 +125,69 @@ export default function ExpandedDemographicsSection({ neighborhood }: Props) {
 
   const key = stripNeighborhoodName(neighborhood);
   const record = data[key] ?? null;
-  const cityAvg = useMemo(() => cityAverages(data), [data]);
-
-  const noData = !loading && !error && record == null;
+  const city = useMemo(() => cityFigures(data), [data]);
+  const vintage = record?.dataYear ? `${Number(record.dataYear) - 4}–${record.dataYear}` : '';
 
   return (
     <DataCard
-      title="Demographics"
+      title="Who lives here"
       loading={loading}
       error={error}
-      empty={noData}
+      empty={!loading && !error && record == null}
     >
       {record && (
         <div className="space-y-5">
-          {/* Population headline */}
-          <div className="flex items-center gap-4 pb-3" style={{ borderBottom: `1px solid ${C.rule}` }}>
-            <div className="text-center">
-              <div className="text-xl font-bold" style={{ color: C.river }}>{record.totalPopulation.toLocaleString()}</div>
-              <div className="text-[10px] uppercase tracking-widest" style={{ color: C.muted }}>Total Population</div>
+          <div className="flex items-center gap-6 pb-3" style={{ borderBottom: `1px solid ${C.rule}` }}>
+            <div>
+              <div className="text-xl font-bold tnum" style={{ color: C.river }}>{record.totalPopulation.toLocaleString()}</div>
+              <div className="text-[10px] uppercase tracking-widest" style={{ color: C.muted }}>Residents (estimate)</div>
             </div>
             {record.medianAge != null && (
-              <div className="text-center">
-                <div className="text-xl font-bold" style={{ color: C.river }}>{record.medianAge}</div>
-                <div className="text-[10px] uppercase tracking-widest" style={{ color: C.muted }}>Median Age</div>
+              <div>
+                <div className="text-xl font-bold tnum" style={{ color: C.river }}>{record.medianAge}</div>
+                <div className="text-[10px] uppercase tracking-widest" style={{ color: C.muted }}>Median age</div>
               </div>
             )}
           </div>
-          {record.tractCount >= 6 && (
-            <div className="text-[11px] rounded px-3 py-2" style={{ color: C.ochre, background: C.brickLight, border: '1px solid #e6c5b2' }}>
-              ⚠ Population count may be over-estimated. This neighborhood's centroid aligns with {record.tractCount} Census tracts, some of which may extend into adjacent areas. Use the figure as an approximate order of magnitude.
-            </div>
-          )}
 
-          {/* Age structure */}
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Age Structure</div>
-            <div className="divide-y">
-              <StatRow label="Under 18" value={record.under18Pct} cityAvg={cityAvg.under18Pct} />
-              <StatRow label="65 and older" value={record.over65Pct} cityAvg={cityAvg.over65Pct} />
-            </div>
+            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Age</div>
+            <StatRow label="Under 18" value={record.under18Pct} city={city.under18Pct} />
+            <StatRow label="65 and older" value={record.over65Pct} city={city.over65Pct} />
           </div>
 
-          {/* Origin & Language */}
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Origin & Language</div>
-            <div className="divide-y">
-              <StatRow label="Speak non-English at home" value={record.nonEnglishHomePct} cityAvg={cityAvg.nonEnglishHomePct} higherIsBetter={false} />
-              <StatRow label="Foreign-born" value={record.foreignBornPct} cityAvg={cityAvg.foreignBornPct} />
-            </div>
+            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Language & place of birth</div>
+            <StatRow label="Speak a language other than English at home (age 5+)" value={record.nonEnglishHomePct} city={city.nonEnglishHomePct} />
+            <StatRow label="Born outside the U.S." value={record.foreignBornPct} city={city.foreignBornPct} />
           </div>
 
-          {/* Education */}
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Education (Pop. 25+)</div>
-            <div className="divide-y">
-              <StatRow label="HS diploma or higher" value={record.hsCompletionPct} cityAvg={cityAvg.hsCompletionPct} />
-              <StatRow label="Bachelor's degree or higher" value={record.bachelorsPlusPct} cityAvg={cityAvg.bachelorsPlusPct} />
-            </div>
+            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Education (adults 25+)</div>
+            <StatRow label="High school diploma or more" value={record.hsCompletionPct} city={city.hsCompletionPct} />
+            <StatRow label="Bachelor's degree or more" value={record.bachelorsPlusPct} city={city.bachelorsPlusPct} />
           </div>
 
-          {/* Household */}
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Household Type</div>
-            <div className="divide-y">
-              <StatRow label="Living alone (of all households)" value={record.livingAlonePct} cityAvg={cityAvg.livingAlonePct} higherIsBetter={false} />
-            </div>
-          </div>
-
-          {/* Broadband */}
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Internet Access</div>
-            <div className="divide-y">
-              <StatRow label="Broadband (cable/fiber/DSL)" value={record.broadbandPct} cityAvg={cityAvg.broadbandPct} />
-              <StatRow label="No internet access" value={record.noInternetPct} cityAvg={cityAvg.noInternetPct} higherIsBetter={false} />
-            </div>
+            <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: C.muted }}>Households</div>
+            <StatRow label="One-person households" value={record.livingAlonePct} city={city.livingAlonePct} />
+            <StatRow label="Have a broadband subscription (any type, incl. cellular)" value={record.broadbandPct} city={city.broadbandPct} />
+            <StatRow label="No internet access at home" value={record.noInternetPct} city={city.noInternetPct} />
           </div>
 
           <p className="text-[10px] italic pt-1" style={{ color: C.muted }}>
-            Data: ACS 5-Year 2022. Census tracts mapped to neighborhoods via nearest-centroid approximation.
-            {record.tractCount > 1 ? ` Aggregated across ${record.tractCount} tracts; tracts near neighborhood boundaries may span adjacent areas.` : ''}
+            Census estimates pooled over {vintage}, from {record.tractCount} census tract{record.tractCount === 1 ? '' : 's'} apportioned
+            to the neighborhood by where people live. Small neighborhoods have wide margins of error.
+            City figures are population-weighted and approximate.
           </p>
         </div>
       )}
 
       <div className="mt-4 pt-3 border-t" style={{ borderColor: C.rule }}>
-        <DataAttribution source="U.S. Census Bureau · American Community Survey 5-Year 2022" url="https://www.census.gov/programs-surveys/acs" />
+        <DataAttribution
+          source={`U.S. Census Bureau · American Community Survey 5-year${vintage ? ` ${vintage}` : ''}`}
+          url="https://www.census.gov/programs-surveys/acs"
+        />
       </div>
     </DataCard>
   );

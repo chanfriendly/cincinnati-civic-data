@@ -1,103 +1,78 @@
-name: Refresh Static Data
+name: Refresh static data
+
+# Rebuilds every file in public/data from its upstream source, checks the
+# result, and opens (or updates) one pull request with the changes.
+#
+# One-time repository setting this needs (otherwise the last step fails
+# after pushing the branch, which is what happened every month in 2026):
+#   Settings → Actions → General → Workflow permissions →
+#   ☑ "Allow GitHub Actions to create and approve pull requests"
+#
+# Secret: CENSUS_API_KEY (free key from https://api.census.gov/data/key_signup.html)
 
 on:
   schedule:
-    - cron: '0 6 1 * *'  # 1st of every month at 6am UTC
-  workflow_dispatch:       # manual trigger from GitHub Actions UI
+    - cron: '17 9 2 * *'   # 2nd of each month, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run build scripts
+      # Runs every script even if one fails, then exits non-zero if any did,
+      # so a broken source shows up as a red X instead of a silent skip.
+      - name: Rebuild data
+        id: build
+        continue-on-error: true
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
-        run: |
-          set +e  # continue past individual script failures
+        run: python scripts/refresh_all.py
 
-          echo "=== build_demographics.py ==="
-          python scripts/build_demographics.py
-          echo "Exit: $?"
+      # Blocks the pull request if any file looks wrong (missing
+      # neighborhoods, impossible percentages, empty downloads…).
+      - name: Validate data
+        run: python scripts/validate_data.py
 
-          echo "=== build_disability.py ==="
-          python scripts/build_disability.py
-          echo "Exit: $?"
-
-          echo "=== build_health_outcomes.py ==="
-          python scripts/build_health_outcomes.py
-          echo "Exit: $?"
-
-          echo "=== build_hmda.py ==="
-          python scripts/build_hmda.py
-          echo "Exit: $?"
-
-          echo "=== build_hud.py ==="
-          python scripts/build_hud.py
-          echo "Exit: $?"
-
-          echo "=== build_income_percentiles.py ==="
-          python scripts/build_income_percentiles.py
-          echo "Exit: $?"
-
-          echo "=== build_lead.py ==="
-          python scripts/build_lead.py
-          echo "Exit: $?"
-
-          echo "=== build_life_expectancy.py ==="
-          python scripts/build_life_expectancy.py
-          echo "Exit: $?"
-
-          echo "=== build_parks.py ==="
-          python scripts/build_parks.py
-          echo "Exit: $?"
-
-          echo "=== build_racial_equity.py ==="
-          python scripts/build_racial_equity.py
-          echo "Exit: $?"
-
-      # Only opens a PR if public/data/*.json files actually changed.
-      # If nothing changed (sources haven't published new data), this step is a no-op.
-      - name: Open PR if data changed
-        uses: peter-evans/create-pull-request@v6
+      - name: Open or update the data pull request
+        uses: peter-evans/create-pull-request@v7
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: data/auto-refresh-${{ github.run_number }}
-          title: 'data: automated monthly refresh'
+          branch: data/auto-refresh
+          delete-branch: true
+          title: 'data: monthly refresh'
+          commit-message: 'data: monthly refresh'
+          labels: data-refresh
+          add-paths: public/data/*
           body: |
-            Automated monthly data refresh. Re-ran all eligible build scripts against latest upstream sources.
+            Automated monthly rebuild of `public/data` from upstream sources
+            (`scripts/refresh_all.py`), checked by `scripts/validate_data.py`.
 
-            **Scripts run:**
-            | Script | Output file | Source |
-            |--------|-------------|--------|
-            | `build_demographics.py` | `neighborhood_demographics.json` | Census ACS |
-            | `build_disability.py` | `neighborhood_disability.json` | Census ACS |
-            | `build_health_outcomes.py` | `neighborhood_health_outcomes.json` | CDC PLACES |
-            | `build_hmda.py` | `neighborhood_hmda.json` | CFPB HMDA |
-            | `build_hud.py` | `hud_affordable_housing.json` | HUD |
-            | `build_income_percentiles.py` | `cincinnati_income_percentiles.json` | Census ACS |
-            | `build_lead.py` | `lead_service_lines.json` | Cincinnati Open Data |
-            | `build_life_expectancy.py` | `neighborhood_life_expectancy.json` | CDC USALEEP |
-            | `build_parks.py` | `cagis_neighborhood_parks.json` | CAGIS |
-            | `build_racial_equity.py` | `neighborhood_racial_equity.json` | Census ACS + HMDA |
+            See the workflow run's summary for which scripts succeeded:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            **Intentionally skipped:**
-            - `build_ejscreen.py` — EJScreen API offline since Feb 2025
-            - `build_healthcare_facilities.py` — OSM Overpass unreliable from CI
+            Review the diff before merging — merging redeploys the site.
+            Sources that publish once a year (Census ACS each December, CDC
+            PLACES, HMDA) will usually show no change between releases.
 
-            Review the diff before merging. Merging triggers a Vercel redeploy automatically.
-          commit-message: 'data: automated monthly refresh'
-          labels: 'data-refresh'
-          add-paths: 'public/data/*.json'
+      - name: Fail if any build script failed
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "One or more build scripts failed — see the 'Rebuild data' step. Files from the scripts that succeeded are in the pull request."
+          exit 1

@@ -6,6 +6,18 @@
 
 ## Session Log
 
+### Session 37 — Go-live audit (December 2026)
+
+**Context:** "Pencils down" review before a public launch: data currency, calculation correctness, removal of unbuilt features, an ethics and bias review of sensitive visualizations, security and privacy, and documentation.
+
+**What changed:** nearly every tab was rebuilt on the City's 50 Statistical Neighborhood Approximations and the City's current datasets (the police datasets were retired in June 2026); tract figures now use a census-block crosswalk instead of nearest centroids; formula errors were fixed (disability, rent burden, park acreage, lead replacements, PLACES dental, incentive double-counting, displacement axes); sensitive measures were reworded and recolored neutrally; the unused key proxy, mockups, dead code and an orphaned file of volunteers' contact details were removed; the refresh workflow was rebuilt; README, MAINTENANCE, HANDOFF and Claude.md were rewritten to match the code.
+
+**Where the detail is:** `CHANGELOG.md` → "December 2026 — Go-live audit" (failures and decisions) and the commit messages on branch `claude/stoic-lovelace-q1srm6`.
+
+**Still open:** merge the branch into `main` (nothing above is live until then); turn on the refresh workflow setting (`MAINTENANCE.md` §0); LICENSE decision; AirToxScreen 2020; Spanish review.
+
+---
+
 ### Session 36c — Maintenance Runbook (July 2026)
 
 **Context:** Handoff needs a *how*, not just a *when*. `HANDOFF.md` covers accounts, calendar, and fragility; nothing documented the actual mechanics of keeping data fresh.

@@ -16,7 +16,8 @@
  * Data sources:
  *   public/data/cincinnati_tax_rate_history.json  (curated)
  *   public/data/itep_ohio_incidence.json          (ITEP 7th ed, 2024)
- *   public/data/cincinnati_income_percentiles.json (ACS B19080, 2012–2023)
+ *   public/data/cincinnati_income_percentiles.json (ACS B19080, 2012 to the latest release)
+ *   public/data/neighborhood_acs.json             (city median household income, ACS B19013)
  *   Socrata a9hy-bv25 (live, via fetchCityRevenue in src/utils/api.ts)
  *   Socrata qmwc-pyt8 (live, via fetchCitySpending in src/utils/api.ts)
  */
@@ -27,8 +28,9 @@ import {
   Tooltip, ResponsiveContainer, Cell,
 } from 'recharts'
 import {
-  fetchCityRevenue, classifyRevenue, type CityRevenueRow, type RevenueCategory,
+  fetchCityRevenue, classifyRevenue, isNonRevenue, type CityRevenueRow, type RevenueCategory,
   fetchCitySpending, classifySpending, type CitySpendingRow, type SpendingCategory,
+  fetchNeighborhoodAcs,
 } from '../../utils/api'
 import { useLanguage } from '../../context/LanguageContext'
 import { C, Eyebrow, PaintHeadline, Lede, Tag } from '../../components/ui/DesignAtoms'
@@ -44,6 +46,8 @@ interface TaxRateHistory {
     effective_to: string | null
     rate_pct: number
     source_note: string
+    /** News or official pages that document the context in source_note. */
+    context_sources?: Array<{ name: string; url: string }>
     verified: boolean
   }>
 }
@@ -88,6 +92,17 @@ const fmtUSDShort = (n: number) => {
   return `$${n}`
 }
 
+// The Census Bureau publishes household incomes above $250,000 only as
+// "$250,000+", which its API returns as 250001: a cap, not a measurement.
+const ACS_INCOME_CAP = 250001
+const isCapped = (n: number | null | undefined): boolean => n != null && n >= ACS_INCOME_CAP
+const fmtIncome = (n: number) => (isCapped(n) ? '$250,000 or more' : fmtUSD(n))
+/** An ACS 5-year release is labeled by its last year: 2024 means surveys from 2020–2024. */
+const acsYears = (year: number) => `${year - 4}–${year}`
+const fmtDate = (iso: string | null) => iso
+  ? new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  : '—'
+
 // ─── Editorial UI helpers ─────────────────────────────────────────────────────
 
 const MeasuredTag: React.FC = () => (
@@ -128,11 +143,13 @@ const RateHistorySection: React.FC<{
     <section className="page-paper rounded-md p-6 mb-6">
       <Eyebrow num={1}>Tax Rate <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
       <PaintHeadline>
-        Cincinnati charges a flat <span style={{ color: C.river }}>{current.rate_pct}%</span> on every dollar earned here.
+        Cincinnati taxes the earnings of everyone who lives or works here at a flat{' '}
+        <span style={{ color: C.river }}>{current.rate_pct}%</span>.
       </PaintHeadline>
       <Lede>
-        Because the rate is flat, every income level pays the same local percentage — any progressivity
-        or regressivity in your total bill comes from state, federal, and sales taxes, not the city.
+        The rate is the same at every income level, and there is no exemption for low earners. It applies
+        to earnings (wages, salaries and business profits), not to Social Security, pensions or investment
+        income. Section 3 shows how state and local taxes together fall on different incomes.
       </Lede>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
@@ -141,7 +158,7 @@ const RateHistorySection: React.FC<{
           <p className="smallcaps mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>Current rate</p>
           <p className="serif font-medium leading-none" style={{ fontSize: 48 }}>{current.rate_pct}%</p>
           <p className="text-[12px] mt-2" style={{ color: 'rgba(255,255,255,0.7)' }}>
-            Effective {current.effective_from ?? '—'}
+            Effective {fmtDate(current.effective_from)}
           </p>
         </div>
 
@@ -151,7 +168,7 @@ const RateHistorySection: React.FC<{
             <p className="smallcaps mb-1" style={{ color: C.muted }}>Prior rate</p>
             <p className="serif font-medium leading-none" style={{ fontSize: 48, color: C.muted }}>{prior.rate_pct}%</p>
             <p className="text-[12px] mt-2" style={{ color: C.muted }}>
-              Until {prior.effective_to ?? '—'}
+              Until {fmtDate(prior.effective_to)}
             </p>
           </div>
         )}
@@ -166,45 +183,63 @@ const RateHistorySection: React.FC<{
         </div>
       </div>
 
-      <div className="mt-4">
-        <EditorialCallout tone="info" title={`Rate change: ${prior?.rate_pct}% → ${current.rate_pct}% on ${current.effective_from}`}>
-          <p>{current.source_note}</p>
-        </EditorialCallout>
-      </div>
+      {prior && (
+        <div className="mt-4">
+          <EditorialCallout tone="info" title={`Rate change: ${prior.rate_pct}% → ${current.rate_pct}% on ${fmtDate(current.effective_from)}`}>
+            <p>{current.source_note}</p>
+            {current.context_sources && current.context_sources.length > 0 && (
+              <p className="mt-2 text-[12px]" style={{ color: C.muted }}>
+                Sources:{' '}
+                {current.context_sources.map((src, i) => (
+                  <React.Fragment key={src.url}>
+                    {i > 0 && '; '}
+                    <a href={src.url} target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>{src.name}</a>
+                  </React.Fragment>
+                ))}
+                .
+              </p>
+            )}
+          </EditorialCallout>
+        </div>
+      )}
 
       {latestPercentiles && (() => {
         const pctRows: Array<{ label: string; income: number | null }> = [
-          { label: `20th pct (lowest 20%)`,    income: latestPercentiles.p20 },
-          { label: `40th pct`,                 income: latestPercentiles.p40 },
-          { label: `60th pct (median-ish)`,    income: latestPercentiles.p60 },
-          { label: `80th pct`,                 income: latestPercentiles.p80 },
-          { label: `95th pct (top 5%)`,        income: latestPercentiles.p95 },
+          { label: '20th percentile (top of the lowest 20%)',   income: latestPercentiles.p20 },
+          { label: '40th percentile',                           income: latestPercentiles.p40 },
+          { label: '60th percentile',                           income: latestPercentiles.p60 },
+          { label: '80th percentile',                           income: latestPercentiles.p80 },
+          { label: '95th percentile (where the top 5% begins)', income: latestPercentiles.p95 },
         ].filter(r => r.income != null)
         return (
           <div className="mt-6">
             <p className="smallcaps mb-3" style={{ color: C.muted }}>
-              What {current.rate_pct}% actually costs — by income level ({latestPercentiles.year})
+              What {current.rate_pct}% costs at each income level, if all of it is earnings ({acsYears(latestPercentiles.year)})
             </p>
             <div className="overflow-x-auto rounded-md" style={{ border: `1px solid ${C.rule}` }}>
               <table className="w-full text-[13px]">
                 <thead style={{ background: C.limestone }}>
                   <tr>
-                    <th className="text-left px-3 py-2 font-semibold" style={{ color: C.ink }}>Threshold</th>
+                    <th className="text-left px-3 py-2 font-semibold" style={{ color: C.ink }}>Point in the income range</th>
                     <th className="text-left px-3 py-2 font-semibold" style={{ color: C.ink }}>Household income</th>
-                    <th className="text-right px-3 py-2 font-semibold" style={{ color: C.ink }}>Annual city tax</th>
-                    <th className="text-right px-3 py-2 font-semibold" style={{ color: C.ink }}>Monthly</th>
+                    <th className="text-right px-3 py-2 font-semibold" style={{ color: C.ink }}>City tax per year</th>
+                    <th className="text-right px-3 py-2 font-semibold" style={{ color: C.ink }}>Per month</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pctRows.map((r, i) => {
-                    const annual  = Math.round((r.income ?? 0) * current.rate_pct / 100)
+                    // A capped income is "$250,000 or more", so its tax is a minimum.
+                    const capped  = isCapped(r.income)
+                    const income  = capped ? 250000 : (r.income ?? 0)
+                    const annual  = Math.round(income * current.rate_pct / 100)
                     const monthly = Math.round(annual / 12)
+                    const plus    = capped ? '+' : ''
                     return (
                       <tr key={r.label} style={{ borderTop: i > 0 ? `1px solid ${C.rule}` : undefined }}>
                         <td className="px-3 py-2" style={{ color: C.muted }}>{r.label}</td>
-                        <td className="px-3 py-2 tnum font-medium" style={{ color: C.ink }}>{fmtUSD(r.income ?? 0)}</td>
-                        <td className="px-3 py-2 text-right tnum" style={{ color: C.ink }}>{fmtUSD(annual)}</td>
-                        <td className="px-3 py-2 text-right tnum" style={{ color: C.muted }}>{fmtUSD(monthly)}/mo</td>
+                        <td className="px-3 py-2 tnum font-medium" style={{ color: C.ink }}>{fmtIncome(r.income ?? 0)}</td>
+                        <td className="px-3 py-2 text-right tnum" style={{ color: C.ink }}>{fmtUSD(annual)}{plus}</td>
+                        <td className="px-3 py-2 text-right tnum" style={{ color: C.muted }}>{fmtUSD(monthly)}{plus}/mo</td>
                       </tr>
                     )
                   })}
@@ -212,9 +247,16 @@ const RateHistorySection: React.FC<{
               </table>
             </div>
             <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
-              City income tax only — state income tax, sales tax, and property tax not included.
-              Thresholds from ACS 5-year estimates. The rate is identical at every income level;
-              the dollar amount is not.
+              City income tax only: state income tax, sales tax and property tax are not included. These
+              amounts assume every dollar of the household&rsquo;s income is earnings. The City doesn&rsquo;t
+              tax Social Security, pensions or investment income, so households with that kind of income,
+              including many retirees, pay less than shown. Residents who work in another city get credit
+              for that city&rsquo;s income tax, up to {current.rate_pct}%. Income levels are Census estimates
+              for {acsYears(latestPercentiles.year)}. Rules:{' '}
+              <a href="https://www.cincinnati-oh.gov/finance/frequently-asked-questions/" target="_blank"
+                rel="noopener noreferrer" style={{ color: C.river }}>
+                City of Cincinnati income tax FAQ
+              </a>.
             </p>
           </div>
         )
@@ -236,11 +278,11 @@ const RateHistorySection: React.FC<{
 
 const PERCENTILE_KEYS = ['p20', 'p40', 'p60', 'p80', 'p95'] as const
 const PERCENTILE_LABELS: Record<typeof PERCENTILE_KEYS[number], string> = {
-  p20: '20th pct — lowest 20%',
-  p40: '40th pct',
-  p60: '60th pct — median-ish',
-  p80: '80th pct',
-  p95: '95th pct — top 5% threshold',
+  p20: '20th percentile (top of the lowest 20%)',
+  p40: '40th percentile',
+  p60: '60th percentile',
+  p80: '80th percentile',
+  p95: '95th percentile (where the top 5% begins)',
 }
 const PERCENTILE_COLORS: Record<typeof PERCENTILE_KEYS[number], string> = {
   p20: C.brick,
@@ -250,28 +292,52 @@ const PERCENTILE_COLORS: Record<typeof PERCENTILE_KEYS[number], string> = {
   p95: C.riverDeep,
 }
 
-const PercentilesSection: React.FC<{ data: PercentileData | null }> = ({ data }) => {
+const PercentilesSection: React.FC<{
+  data: PercentileData | null
+  cityMedian: { value: number; year: number } | null
+}> = ({ data, cityMedian }) => {
   if (!data || data.years.length === 0) return null
 
   const chartData = data.years.map(y => ({ ...y }))
   const latest = data.years[data.years.length - 1]
   const earliest = data.years[0]
+  const span = latest.year - earliest.year
+  const cappedYears = data.years.filter(y => isCapped(y.p95)).map(y => y.year)
+  const latestP95Capped = isCapped(latest.p95)
+  // The official median (table B19013) is used only when it is from the same release.
+  const median = cityMedian && cityMedian.year === latest.year ? cityMedian.value : null
 
-  const p20Change = latest.p20 && earliest.p20 ? ((latest.p20 - earliest.p20) / earliest.p20) * 100 : null
-  const p95Change = latest.p95 && earliest.p95 ? ((latest.p95 - earliest.p95) / earliest.p95) * 100 : null
+  // Percent change in each year's dollars. A capped value counts as $250,000, so the
+  // result is a minimum.
+  const pctChange = (from: number | null, to: number | null) =>
+    from && to ? (((isCapped(to) ? 250000 : to) - from) / from) * 100 : null
+  const p20Change = pctChange(earliest.p20, latest.p20)
+  const p95Change = pctChange(earliest.p95, latest.p95)
+  const signed = (n: number) => `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`
 
   return (
     <section className="page-paper rounded-md p-6 mb-6">
       <Eyebrow num={2}>Household Income <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
       <PaintHeadline>
-        In {latest.year}, half of Cincinnati households earned{' '}
-        <span style={{ color: C.river }}>less than ~{fmtUSDShort(Math.round(((latest.p40 ?? 0) + (latest.p60 ?? 0)) / 2))}</span>.
+        {median != null ? (
+          <>
+            In {acsYears(latest.year)}, half of Cincinnati households earned less than{' '}
+            <span style={{ color: C.river }}>{fmtUSD(median)}</span> a year.
+          </>
+        ) : (
+          <>
+            In {acsYears(latest.year)}, the lowest-earning 20% of Cincinnati households earned{' '}
+            <span style={{ color: C.river }}>{fmtUSD(latest.p20 ?? 0)} or less</span>.
+          </>
+        )}
       </PaintHeadline>
       <Lede>
-        These are the household-income thresholds marking each percentile of Cincinnati residents,
-        from U.S. Census ACS 5-year estimates. In {latest.year}, a household earning{' '}
-        <strong>{fmtUSD(latest.p20 ?? 0)} or less</strong> was in the lowest 20%;
-        a household earning over <strong>{fmtUSD(latest.p95 ?? 0)}</strong> was in the top 5%.
+        Each line marks a point in the range of Cincinnati household incomes, from U.S. Census Bureau
+        American Community Survey 5-year estimates. In {acsYears(latest.year)}, the lowest-earning 20% of
+        households earned <strong>{fmtUSD(latest.p20 ?? 0)} or less</strong>, and the top 5% began{' '}
+        {latestP95Capped
+          ? <>somewhere <strong>above $250,000</strong> (the Census Bureau doesn&rsquo;t publish exact figures above that)</>
+          : <>at <strong>{fmtUSD(latest.p95 ?? 0)}</strong></>}.
       </Lede>
 
       {/* Inline series key — Brand Bible §3.5: no Recharts Legend squares */}
@@ -289,8 +355,8 @@ const PercentilesSection: React.FC<{ data: PercentileData | null }> = ({ data })
             <XAxis dataKey="year" {...axisProps} />
             <YAxis {...axisProps} tickFormatter={fmtUSDShort} />
             <Tooltip
-              formatter={(v: number) => fmtUSD(v)}
-              labelFormatter={(l) => `ACS 5-year ending ${l}`}
+              formatter={(v: number, _name, item) => (item?.dataKey === 'p95' && isCapped(v) ? '$250,000 or more' : fmtUSD(v))}
+              labelFormatter={(l) => `Census estimates for ${acsYears(Number(l))}`}
               contentStyle={{ fontSize: 12, borderColor: C.rule, borderRadius: 6 }}
             />
             {PERCENTILE_KEYS.map(k => (
@@ -308,33 +374,45 @@ const PercentilesSection: React.FC<{ data: PercentileData | null }> = ({ data })
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {cappedYears.length > 0 && (
+        <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+          The Census Bureau publishes household incomes above $250,000 only as &ldquo;$250,000 or more&rdquo;,
+          so for {cappedYears.join(', ')} the 95th-percentile line shows that cap, not the real figure, which
+          was higher.
+        </p>
+      )}
 
       {p20Change !== null && p95Change !== null && (
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-md p-4" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
-            <p className="smallcaps mb-1" style={{ color: C.brick }}>Lowest 20% — nominal change</p>
+            <p className="smallcaps mb-1" style={{ color: C.brick }}>Top of the lowest 20%, before inflation</p>
             <p className="serif font-medium text-[18px]" style={{ color: C.ink }}>
               {fmtUSD(earliest.p20 ?? 0)} → {fmtUSD(latest.p20 ?? 0)}
             </p>
             <p className="text-[12px] mt-1" style={{ color: C.muted }}>
-              +{p20Change.toFixed(1)}% nominal over {latest.year - earliest.year} years — roughly tracking (or behind) inflation.
+              {signed(p20Change)} over {span} years, in each year&rsquo;s dollars.
             </p>
           </div>
           <div className="rounded-md p-4" style={{ background: C.riverLight, border: `1px solid ${C.rule}` }}>
-            <p className="smallcaps mb-1" style={{ color: C.riverDeep }}>Top 5% threshold — nominal change</p>
+            <p className="smallcaps mb-1" style={{ color: C.riverDeep }}>Where the top 5% begins, before inflation</p>
             <p className="serif font-medium text-[18px]" style={{ color: C.ink }}>
-              {fmtUSD(earliest.p95 ?? 0)} → {fmtUSD(latest.p95 ?? 0)}
+              {fmtUSD(earliest.p95 ?? 0)} → {fmtIncome(latest.p95 ?? 0)}
             </p>
             <p className="text-[12px] mt-1" style={{ color: C.muted }}>
-              +{p95Change.toFixed(1)}% nominal over {latest.year - earliest.year} years.
+              {latestP95Capped
+                ? <>At least {signed(p95Change)} over {span} years, in each year&rsquo;s dollars. The exact increase can&rsquo;t be measured because of the Census Bureau&rsquo;s $250,000 cap.</>
+                : <>{signed(p95Change)} over {span} years, in each year&rsquo;s dollars.</>}
             </p>
           </div>
         </div>
       )}
 
       <p className="text-[11px] mt-4 leading-relaxed" style={{ color: C.muted }}>
-        <strong style={{ color: C.ink }}>About this data:</strong> ACS 5-year estimates combine survey waves;
-        a year of "2023" represents 2019–2023 combined. These are <em>nominal dollars</em> — not inflation-adjusted.{' '}
+        <strong style={{ color: C.ink }}>About this data:</strong> ACS 5-year estimates pool five years of
+        surveys: &ldquo;{latest.year}&rdquo; on the chart means surveys from {acsYears(latest.year)}. Each
+        year&rsquo;s figures are in that year&rsquo;s dollars, not adjusted for inflation. Prices also rose over
+        this period, so gains after inflation are smaller than the changes shown.
+        {median != null && ' The median in the headline is from Census table B19013.'}{' '}
         <a href="https://censusreporter.org/tables/B19080/" target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           Source: ACS Table B19080
         </a>.
@@ -381,7 +459,7 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 16, right: 16, left: 0, bottom: 40 }}>
             <XAxis dataKey="name" {...axisProps} angle={-20} textAnchor="end" height={60} interval={0} />
-            <YAxis {...axisProps} tickFormatter={(v) => `${v}%`} domain={[0, 15]} />
+            <YAxis {...axisProps} tickFormatter={(v) => `${v}%`} domain={[0, 15]} ticks={[0, 5, 10, 15]} />
             <Tooltip
               content={({ active, payload, label }) => {
                 if (!active || !payload || payload.length === 0) return null
@@ -411,53 +489,19 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
       {latestPercentiles && (
         <div className="mt-5 rounded-md p-4" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
           <p className="smallcaps mb-2" style={{ color: C.muted }}>
-            Rough Cincinnati alignment ({latestPercentiles.year})
+            Rough Cincinnati alignment ({acsYears(latestPercentiles.year)})
           </p>
           <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
-            Cincinnati's lowest 20% tops out at about <strong>{fmtUSD(latestPercentiles.p20 ?? 0)}</strong>,
-            close to Ohio's lowest-20% bracket ({fmtUSD(itep.groups[0].income_high ?? 22500)} statewide).
-            Cincinnati's top 5% threshold is around <strong>{fmtUSD(latestPercentiles.p95 ?? 0)}</strong>.
+            Cincinnati&rsquo;s lowest-earning 20% of households earned up to{' '}
+            <strong>{fmtUSD(latestPercentiles.p20 ?? 0)}</strong>; ITEP&rsquo;s lowest 20% statewide is under{' '}
+            {fmtUSD(itep.groups[0].income_high ?? 22500)}. Cincinnati&rsquo;s top 5% begins{' '}
+            {isCapped(latestPercentiles.p95)
+              ? <>somewhere <strong>above $250,000</strong></>
+              : <>at about <strong>{fmtUSD(latestPercentiles.p95 ?? 0)}</strong></>}.
             {' '}<em style={{ color: C.muted }}>These are Ohio-wide incidence rates applied to Cincinnati incomes — a reasonable estimate, not a Cincinnati-specific measurement.</em>
           </p>
         </div>
       )}
-
-      {/* Ohio EITC offset */}
-      <div className="mt-5 rounded-md p-4" style={{ background: C.hillLight, border: `1px solid #cfd9b2` }}>
-        <p className="smallcaps mb-2" style={{ color: C.hill }}>Ohio EITC — partial offset for working families</p>
-        <p className="text-[13px] leading-relaxed mb-4" style={{ color: C.ink }}>
-          Ohio's Earned Income Tax Credit equals <strong>10% of the federal EITC</strong> and has been
-          fully refundable since 2023, meaning qualifying households receive it even if they owe no
-          state income tax. It partially offsets the regressive pattern shown above — but doesn't
-          close the gap. Not all low-income households qualify; eligibility depends on earned income,
-          filing status, and number of qualifying children.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
-          {([
-            { label: 'No children',     federal: 632,  ohio: 63  },
-            { label: '1 child',         federal: 3995, ohio: 400 },
-            { label: '2 children',      federal: 6604, ohio: 660 },
-            { label: '3+ children',     federal: 7430, ohio: 743 },
-          ] as const).map(({ label, federal, ohio }) => (
-            <div key={label} className="rounded-md p-3" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
-              <p className="text-[12px] font-semibold mb-1.5" style={{ color: C.ink }}>{label}</p>
-              <p className="text-[11px]" style={{ color: C.muted }}>Federal max: {fmtUSD(federal)}</p>
-              <p className="text-[13px] font-semibold mt-1" style={{ color: C.hill }}>
-                Ohio max: {fmtUSD(ohio)}
-              </p>
-            </div>
-          ))}
-        </div>
-        <p className="text-[11px] leading-relaxed" style={{ color: C.muted }}>
-          2023 tax year amounts. The 4th ITEP caveat above explicitly notes that EITC refunds
-          are not reflected in the 12.7% lowest-quintile rate — the post-EITC burden is lower
-          than shown.{' '}
-          <a href="https://tax.ohio.gov/individual/credits/earned-income-credit"
-            target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
-            Ohio EITC eligibility →
-          </a>
-        </p>
-      </div>
 
       <div className="mt-5 pt-4" style={{ borderTop: `1px solid ${C.rule}` }}>
         <p className="smallcaps mb-2" style={{ color: C.ochre }}>What "Modeled" means here</p>
@@ -473,7 +517,7 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
         <a href={itep.source.url} target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           {itep.source.name}
         </a>
-        {' '}— {itep.source.data_year_note}. If you need citable numbers for advocacy, cite ITEP directly, not this site.
+        {' '}— {itep.source.data_year_note.replace(/\.$/, '')}. If you need citable numbers for advocacy, cite ITEP directly, not this site.
       </p>
     </section>
   )
@@ -481,13 +525,18 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
 
 // ─── Revenue & Spending color palettes ───────────────────────────────────────
 
-const CATEGORY_ORDER: RevenueCategory[] = [
+/** Revenue categories shown in the chart; transfers and borrowing are left out (see isNonRevenue). */
+type ShownRevenueCategory = Exclude<RevenueCategory, 'Internal Transfers' | 'Borrowing'>
+
+const CATEGORY_ORDER: ShownRevenueCategory[] = [
   'Income Tax', 'Property Tax', 'Utility Charges', 'Charges for Services',
-  'Intergovernmental', 'Licenses, Fines & Permits', 'Investment Income',
-  'Internal Transfers', 'Other',
+  'Intergovernmental', 'Licenses, Fines & Permits', 'Investment Income', 'Other',
 ]
 
-const CATEGORY_COLORS: Record<RevenueCategory, string> = {
+const yearTotal = (y: Partial<Record<ShownRevenueCategory, number>>) =>
+  CATEGORY_ORDER.reduce((sum, c) => sum + (y[c] ?? 0), 0)
+
+const CATEGORY_COLORS: Record<ShownRevenueCategory, string> = {
   'Income Tax':                C.river,
   'Property Tax':              C.riverDeep,
   'Utility Charges':           C.hill,
@@ -495,7 +544,6 @@ const CATEGORY_COLORS: Record<RevenueCategory, string> = {
   'Intergovernmental':         C.muted,
   'Licenses, Fines & Permits': C.brick,
   'Investment Income':         '#2f5d62b3',   // river at 70%
-  'Internal Transfers':        '#6b5f55b3',   // muted at 70%
   'Other':                     C.rule,
 }
 
@@ -585,46 +633,66 @@ const RevenueSection: React.FC = () => {
     return () => { cancelled = true }
   }, [])
 
-  const chartData = useMemo(() => {
-    if (!rows) return []
-    const byYear = new Map<string, Partial<Record<RevenueCategory, number>> & { year: string }>()
-    for (const r of rows) {
+  // Revenue by year and category. Transfers between City funds and borrowed money
+  // are kept apart (leftOut) so they never inflate the totals or the shares.
+  const { chartData, leftOut } = useMemo(() => {
+    const byYear = new Map<string, Partial<Record<ShownRevenueCategory, number>> & { year: string }>()
+    const notRevenue = new Map<string, { transfers: number; borrowing: number }>()
+    for (const r of rows ?? []) {
       const cat = classifyRevenue(r.resource_name)
+      if (isNonRevenue(cat)) {
+        const lo = notRevenue.get(r.fiscal_year) || { transfers: 0, borrowing: 0 }
+        if (cat === 'Borrowing') lo.borrowing += r.total
+        else lo.transfers += r.total
+        notRevenue.set(r.fiscal_year, lo)
+        continue
+      }
       const entry = byYear.get(r.fiscal_year) || { year: r.fiscal_year }
       entry[cat] = (entry[cat] || 0) + r.total
       byYear.set(r.fiscal_year, entry)
     }
-    return Array.from(byYear.values()).sort((a, b) => a.year.localeCompare(b.year))
+    return {
+      chartData: Array.from(byYear.values()).sort((a, b) => a.year.localeCompare(b.year)),
+      leftOut: notRevenue,
+    }
   }, [rows])
 
+  // The current fiscal year (July–June) is partial; describe the last full one.
   const latestFY = useMemo(() => {
     if (chartData.length === 0) return null
-    const sorted = [...chartData].sort((a, b) => a.year.localeCompare(b.year))
-    const last = sorted[sorted.length - 1]
-    const prev = sorted[sorted.length - 2]
-    const lastTotal = CATEGORY_ORDER.reduce((s, c) => s + ((last as Record<string, number | string | undefined>)[c] as number ?? 0), 0)
-    const prevTotal = prev ? CATEGORY_ORDER.reduce((s, c) => s + ((prev as Record<string, number | string | undefined>)[c] as number ?? 0), 0) : 0
-    return (prev && lastTotal < prevTotal * 0.6) ? prev : last
+    const last = chartData[chartData.length - 1]
+    const prev = chartData[chartData.length - 2]
+    return (prev && yearTotal(last) < yearTotal(prev) * 0.6) ? prev : last
   }, [chartData])
 
   const incomeTaxShare = useMemo(() => {
     if (!latestFY) return null
-    const total = CATEGORY_ORDER.reduce((s, c) => s + ((latestFY as Record<string, number | string | undefined>)[c] as number ?? 0), 0)
-    const itx = ((latestFY as Record<string, number | string | undefined>)['Income Tax'] as number) ?? 0
-    return total > 0 ? ((itx / total) * 100).toFixed(0) : null
+    const total = yearTotal(latestFY)
+    return total > 0 ? (((latestFY['Income Tax'] ?? 0) / total) * 100).toFixed(0) : null
   }, [latestFY])
+
+  const latestLeftOut = latestFY ? leftOut.get(latestFY.year) : undefined
+  const firstYear = chartData.length > 0 ? chartData[0].year : null
 
   return (
     <section className="page-paper rounded-md p-6 mb-6">
       <Eyebrow num={4}>What the City Collects <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
       <PaintHeadline>
-        Income tax funds{' '}
-        <span style={{ color: C.river }}>{incomeTaxShare ? `${incomeTaxShare}%` : 'more than a third'}</span>{' '}
-        of what the city brings in.
+        {incomeTaxShare && latestFY ? (
+          <>
+            Income tax brought in{' '}
+            <span style={{ color: C.river }}>{incomeTaxShare}%</span>{' '}
+            of the City&rsquo;s revenue in FY {latestFY.year}.
+          </>
+        ) : (
+          <>Where the City&rsquo;s money comes from.</>
+        )}
       </PaintHeadline>
       <Lede>
-        Cincinnati's positive revenue lines, FY 2014–present, grouped into broad categories.
-        The current fiscal year is typically partial — don't read a drop at the far right as a real decline.
+        Money the City of Cincinnati collected in each fiscal year{firstYear ? ` since FY ${firstYear}` : ''},
+        after refunds, grouped into broad categories. Water and sewer bills are included; money moved
+        between City funds and borrowed money are not. The City&rsquo;s fiscal year runs July to June, so the
+        latest year is partial: don&rsquo;t read a drop at the far right as a real decline.
       </Lede>
 
       {loading && (
@@ -642,15 +710,18 @@ const RevenueSection: React.FC = () => {
 
       {!loading && !error && chartData.length > 0 && (
         <>
-          <div className="mt-4">
-            <EditorialCallout tone="info" title="About Internal Transfers">
-              <p>
-                "Internal Transfers" is often the largest category but represents money moving <em>within</em> city
-                government, not new revenue from taxpayers. Not all city revenue is tax revenue — fees for
-                services and utility charges are shown too.
-              </p>
-            </EditorialCallout>
-          </div>
+          {latestFY && latestLeftOut && (
+            <div className="mt-4 mb-4">
+              <EditorialCallout tone="info" title="Not counted as revenue">
+                <p>
+                  In FY {latestFY.year} the City&rsquo;s books also show {fmtUSDShort(latestLeftOut.transfers)} moved
+                  or charged between City funds and departments, and {fmtUSDShort(latestLeftOut.borrowing)} borrowed
+                  through bonds and notes. Moving money the City already has isn&rsquo;t new revenue, and borrowed
+                  money has to be paid back, so this page leaves both out.
+                </p>
+              </EditorialCallout>
+            </div>
+          )}
 
           {/* Inline series key — Brand Bible §3.5: no Recharts Legend squares */}
           <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[11px]" style={{ color: C.muted }}>
@@ -666,7 +737,7 @@ const RevenueSection: React.FC = () => {
               <BarChart data={chartData} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
                 <XAxis dataKey="year" {...axisProps} />
                 <YAxis {...axisProps} tickFormatter={fmtUSDShort} />
-                <Tooltip formatter={(v: number) => fmtUSD(v)} contentStyle={{ fontSize: 12, borderColor: C.rule, borderRadius: 6 }} />
+                <Tooltip formatter={(v: number) => fmtUSD(v)} labelFormatter={(l) => `FY ${l}`} contentStyle={{ fontSize: 12, borderColor: C.rule, borderRadius: 6 }} />
                 {CATEGORY_ORDER.map(cat => (
                   <Bar key={cat} dataKey={cat} stackId="revenue" fill={CATEGORY_COLORS[cat]} name={cat} />
                 ))}
@@ -675,12 +746,19 @@ const RevenueSection: React.FC = () => {
           </div>
 
           {latestFY && (
-            <BreakdownTable
-              latestFY={latestFY as Record<string, number | string | undefined>}
-              categories={CATEGORY_ORDER}
-              colors={CATEGORY_COLORS}
-              label={`Revenue mix, FY ${latestFY.year}`}
-            />
+            <>
+              <BreakdownTable
+                latestFY={latestFY as Record<string, number | string | undefined>}
+                categories={CATEGORY_ORDER}
+                colors={CATEGORY_COLORS}
+                label={`Revenue mix, FY ${latestFY.year}`}
+              />
+              <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+                &ldquo;Other&rdquo; includes many lines the City&rsquo;s books name only by department or as
+                miscellaneous, and payments that property owners in tax-increment-financing (TIF) districts make
+                in place of property taxes.
+              </p>
+            </>
           )}
         </>
       )}
@@ -691,7 +769,10 @@ const RevenueSection: React.FC = () => {
           target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           a9hy-bv25
         </a>
-        {' '}on the Open Data Portal, updated daily.
+        {' '}on the Open Data Portal, updated daily. The dataset records money coming in as negative amounts
+        (accounting credits); this page reverses the sign and nets out refunds. Categories group revenue lines
+        by words in their names. They are this site&rsquo;s groupings, not the City&rsquo;s official budget
+        categories.
       </p>
     </section>
   )
@@ -824,6 +905,7 @@ const TaxRevenue: React.FC = () => {
   const [rateHistory, setRateHistory] = useState<TaxRateHistory | null>(null)
   const [itep, setItep] = useState<ITEPData | null>(null)
   const [percentiles, setPercentiles] = useState<PercentileData | null>(null)
+  const [cityMedian, setCityMedian] = useState<{ value: number; year: number } | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -834,6 +916,14 @@ const TaxRevenue: React.FC = () => {
     ])
       .then(([rate, it, pct]) => { setRateHistory(rate); setItep(it); setPercentiles(pct) })
       .catch(e => setLoadError(String(e)))
+    // Optional: without it, the income headline uses the 20th percentile instead.
+    fetchNeighborhoodAcs()
+      .then(acs => {
+        const value = acs.city?.medianHouseholdIncome
+        const year = acs.meta?.year
+        if (typeof value === 'number' && typeof year === 'number') setCityMedian({ value, year })
+      })
+      .catch(() => { /* keep the fallback headline */ })
   }, [])
 
   const latestPercentileRow = percentiles?.years[percentiles.years.length - 1] ?? null
@@ -895,7 +985,7 @@ const TaxRevenue: React.FC = () => {
       )}
 
       <RateHistorySection data={rateHistory} latestPercentiles={latestPercentileRow} />
-      <PercentilesSection data={percentiles} />
+      <PercentilesSection data={percentiles} cityMedian={cityMedian} />
       <ITEPSection itep={itep} latestPercentiles={latestPercentileRow} />
       <RevenueSection />
       <SpendingSection />
@@ -924,7 +1014,11 @@ const TaxRevenue: React.FC = () => {
       </p>
 
       <p className="serif italic text-[12px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
-        Sources: U.S. Census Bureau, American Community Survey 5-Year Estimates, Table B19080 (2012–2023); ITEP <em>Who Pays?</em> 7th edition, Ohio state &amp; local incidence (Oct 2024) — statewide model applied as Cincinnati proxy, disclosed as modeled; City of Cincinnati Finance Dept. — Municipal Income Tax Rate History; Cincinnati Open Data — General Fund Revenue (a9hy-bv25); City Vendor Payments (qmwc-pyt8, FY 2014–present, vendor/procurement only).
+        Sources: U.S. Census Bureau, American Community Survey 5-Year Estimates, Tables B19080 and B19013
+        {percentiles && percentiles.years.length > 0 && ` (${percentiles.years[0].year}–${percentiles.years[percentiles.years.length - 1].year} releases)`};
+        ITEP <em>Who Pays?</em> 7th edition, Ohio state &amp; local incidence — statewide model applied as Cincinnati proxy, disclosed as modeled;
+        City of Cincinnati Finance Dept. — municipal income tax rate; Cincinnati Open Data — City of Cincinnati Revenue, all funds (a9hy-bv25);
+        City Vendor Payments (qmwc-pyt8, FY 2014–present, vendor/procurement only).
       </p>
     </div>
   )

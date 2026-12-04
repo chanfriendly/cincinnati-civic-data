@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""
+build_acs.py — Every American Community Survey (ACS) neighborhood file, built
+from one vintage in one pass.
+
+Replaces build_demographics.py, build_disability.py, build_racial_equity.py
+and the old tract-level neighborhood_acs.json (which the browser used to
+re-aggregate with a nearest-centroid shortcut).
+
+Outputs (keyed by neighborhood key — see src/data/neighborhoods.ts):
+  public/data/neighborhood_acs.json            core housing/income stats + city figures
+  public/data/neighborhood_demographics.json   age, language, education, internet
+  public/data/neighborhood_disability.json     disability by type, disability + poverty
+  public/data/neighborhood_racial_equity.json  income, poverty, homeownership by race
+
+Method
+------
+* Tract estimates come from the Census API (ACS 5-year, newest vintage the API
+  serves unless ACS_YEAR is set). Requires CENSUS_API_KEY.
+* Tract counts are apportioned to neighborhoods with the population-weighted
+  crosswalk (scripts/build_crosswalk.py). Household and housing-unit counts
+  use housing-unit weights.
+* Percentages are rebuilt from apportioned numerators and denominators.
+* Medians (household income, gross rent, age, income by race) are recomputed
+  from apportioned distribution bins by linear interpolation — the same
+  approach the Census Bureau uses for combined areas — instead of averaging
+  tract medians, which is not a valid way to combine medians.
+* Small-sample protection: race-specific figures are withheld (null) when the
+  neighborhood has fewer than MIN_HOUSEHOLDS households or MIN_PERSONS people
+  of that group. Five-year ACS estimates for small groups in small areas carry
+  margins of error large enough to mislead.
+
+Fixes relative to the previous scripts
+--------------------------------------
+* "Any disability" used C18108_002 (people under 18), not people with a
+  disability. Now: C18108 003+004+007+008+011+012.
+* "Disability + poverty" used C18130_002/_006 (under-18 totals). Now:
+  C18130 with-disability rows (003, 010, 017) and their below-poverty rows
+  (004, 011, 018).
+* Rent burden counted the 25–29.9% bracket as burdened. Now: 30%+ (B25070
+  007–010) over households with a computed ratio (001 minus 011).
+
+Run:
+    CENSUS_API_KEY=... python3 scripts/build_acs.py
+"""
+
+from __future__ import annotations
+
+import sys
+
+from sna_common import (
+    DATA_DIR, COUNTY_FIPS, STATE_FIPS, CENSUS_API, Crosswalk,
+    _census_request, acs_latest_year, acs_vintage_label, fetch_acs_tracts,
+    log, median_from_bins, pct, round_or_none, today, write_json,
+)
+
+CITY_PLACE_FIPS = '15000'  # Cincinnati city, Ohio
+
+MIN_HOUSEHOLDS = 100  # race-specific income and homeownership
+MIN_PERSONS = 250     # race-specific poverty rate
+
+
+def v(table: str, start: int, end: int) -> list[str]:
+    return [f'{table}_{i:03d}E' for i in range(start, end + 1)]
+
+
+# ── Distribution bins ─────────────────────────────────────────────────────────
+
+INCOME_EDGES = [
+    (0, 10000), (10000, 15000), (15000, 20000), (20000, 25000), (25000, 30000),
+    (30000, 35000), (35000, 40000), (40000, 45000), (45000, 50000),
+    (50000, 60000), (60000, 75000), (75000, 100000), (100000, 125000),
+    (125000, 150000), (150000, 200000), (200000, None),
+]
+RENT_EDGES = [
+    (0, 100), (100, 150), (150, 200), (200, 250), (250, 300), (300, 350),
+    (350, 400), (400, 450), (450, 500), (500, 550), (550, 600), (600, 650),
+    (650, 700), (700, 750), (750, 800), (800, 900), (900, 1000), (1000, 1250),
+    (1250, 1500), (1500, 2000), (2000, 2500), (2500, 3000), (3000, 3500),
+    (3500, None),
+]
+AGE_EDGES = [
+    (0, 5), (5, 10), (10, 15), (15, 18), (18, 20), (20, 21), (21, 22), (22, 25),
+    (25, 30), (30, 35), (35, 40), (40, 45), (45, 50), (50, 55), (55, 60),
+    (60, 62), (62, 65), (65, 67), (67, 70), (70, 75), (75, 80), (80, 85),
+    (85, None),
+]
+
+INCOME_BINS = v('B19001', 2, 17)
+RENT_BINS = v('B25063', 3, 26)
+AGE_MALE = v('B01001', 3, 25)
+AGE_FEMALE = v('B01001', 27, 49)
+
+RACE_GROUPS = {
+    # key: (income/poverty/tenure table suffix, population variable, label)
+    'Black':    ('B', 'B03002_004E'),
+    'WhiteNH':  ('H', 'B03002_003E'),
+    'Asian':    ('D', 'B03002_006E'),
+    'Hispanic': ('I', 'B03002_012E'),
+}
+
+
+def disability_cells(table: str, male: list[int], female: list[int]) -> list[str]:
+    return [f'{table}_{p:03d}E' for p in male + female]
+
+
+ALL_AGES = ([4, 7, 10, 13, 16, 19], [23, 26, 29, 32, 35, 38])
+AGE5 = ([4, 7, 10, 13, 16], [20, 23, 26, 29, 32])
+AGE18 = ([4, 7, 10, 13], [17, 20, 23, 26])
+DISABILITY_TYPES = {
+    'hearing': disability_cells('B18102', *ALL_AGES),
+    'vision': disability_cells('B18103', *ALL_AGES),
+    'cognitive': disability_cells('B18104', *AGE5),
+    'ambulatory': disability_cells('B18105', *AGE5),
+    'selfCare': disability_cells('B18106', *AGE5),
+    'independentLiving': disability_cells('B18107', *AGE18),
+}
+ANY_DISABILITY = ['C18108_003E', 'C18108_004E', 'C18108_007E', 'C18108_008E',
+                  'C18108_011E', 'C18108_012E']
+DISABILITY_FOR_POVERTY = ['C18130_003E', 'C18130_010E', 'C18130_017E']
+DISABILITY_IN_POVERTY = ['C18130_004E', 'C18130_011E', 'C18130_018E']
+
+# Variables apportioned by population vs by housing units
+POP_VARS = (
+    ['B01003_001E', 'B17001_001E', 'B17001_002E', 'B01001_001E']
+    + AGE_MALE + AGE_FEMALE
+    + ['C16001_001E', 'C16001_002E', 'B05002_001E', 'B05002_013E']
+    + v('B15003', 1, 1) + v('B15003', 17, 25)
+    + ['C18108_001E'] + ANY_DISABILITY + DISABILITY_FOR_POVERTY + DISABILITY_IN_POVERTY
+    + [c for cells in DISABILITY_TYPES.values() for c in cells]
+    + ['B03002_001E'] + [p for _, p in RACE_GROUPS.values()]
+    + [f'B17001{s}_001E' for s, _ in RACE_GROUPS.values()]
+    + [f'B17001{s}_002E' for s, _ in RACE_GROUPS.values()]
+)
+HU_VARS = (
+    ['B11001_001E', 'B11001_008E', 'B19001_001E'] + INCOME_BINS
+    + v('B25003', 1, 3) + v('B25002', 1, 3)
+    + ['B25063_002E'] + RENT_BINS
+    + v('B25070', 1, 11)
+    + ['B28002_001E', 'B28002_004E', 'B28002_013E']
+    + [f'B25003{s}_{i:03d}E' for s, _ in RACE_GROUPS.values() for i in (1, 2)]
+    + [f'B19001{s}_{i:03d}E' for s, _ in RACE_GROUPS.values() for i in range(1, 18)]
+)
+
+# City-wide figures straight from the Census "place" geography, so the site's
+# city comparison numbers match what the Census Bureau publishes for Cincinnati.
+CITY_VARS = [
+    'B01003_001E', 'B19013_001E', 'B25064_001E', 'B01002_001E',
+    'B17001_001E', 'B17001_002E', 'B25003_001E', 'B25003_003E',
+] + v('B25070', 1, 11)
+
+
+def s(rec: dict, cols: list[str]) -> float:
+    return sum(rec.get(c) or 0.0 for c in cols)
+
+
+def fetch_city(year: int) -> dict:
+    rows = _census_request(
+        f'{CENSUS_API}/{year}/acs/acs5',
+        {'get': ','.join(CITY_VARS), 'for': f'place:{CITY_PLACE_FIPS}',
+         'in': f'state:{STATE_FIPS}'},
+    )
+    rec = {k: (float(x) if x not in (None, '') and float(x) >= 0 else None)
+           for k, x in zip(rows[0], rows[1]) if k in CITY_VARS}
+    computed = s(rec, ['B25070_001E']) - s(rec, ['B25070_011E'])
+    return {
+        'population': int(rec['B01003_001E'] or 0),
+        'medianHouseholdIncome': rec['B19013_001E'],
+        'medianGrossRent': rec['B25064_001E'],
+        'medianAge': rec['B01002_001E'],
+        'povertyRate': pct(rec['B17001_002E'], rec['B17001_001E']),
+        'renterShare': pct(rec['B25003_003E'], rec['B25003_001E']),
+        'rentBurdenRate': pct(s(rec, v('B25070', 7, 10)), computed),
+        'severeRentBurdenRate': pct(rec['B25070_010E'], computed),
+    }
+
+
+def main() -> None:
+    year = acs_latest_year()
+    label = acs_vintage_label(year)
+    log(f'→ Using {label}')
+
+    xw = Crosswalk('2020')
+    tracts = set(xw.city_tracts())
+
+    log(f'→ Fetching {len(POP_VARS) + len(HU_VARS)} variables for Hamilton County tracts…')
+    data = fetch_acs_tracts(POP_VARS + HU_VARS, year)
+    data = {g: r for g, r in data.items() if g in tracts}
+    log(f'  {len(data)} city tracts with data (of {len(tracts)} in the crosswalk)')
+
+    pop_part = xw.apportion_counts({g: {k: r.get(k) for k in POP_VARS} for g, r in data.items()}, 'pop')
+    hu_part = xw.apportion_counts({g: {k: r.get(k) for k in HU_VARS} for g, r in data.items()}, 'hu')
+
+    log('→ Fetching city-wide figures (Census place 39-15000)…')
+    city = fetch_city(year)
+    stamp = today()
+
+    acs_out: dict = {}
+    demo_out: dict = {}
+    dis_out: dict = {}
+    race_out: dict = {}
+
+    for key in sorted(xw.neighborhoods):
+        name = xw.neighborhood_name(key)
+        p = pop_part.get(key)
+        h = hu_part.get(key)
+        if not p or not h:
+            log(f'  WARNING: no ACS data apportioned to {name}')
+            continue
+        tract_count = int(p.get('_tracts', 0))
+        population = p.get('B01003_001E', 0.0)
+
+        # ── Core housing & income ─────────────────────────────────────────────
+        computed = h.get('B25070_001E', 0.0) - h.get('B25070_011E', 0.0)
+        burdened = s(h, v('B25070', 7, 10))
+        acs_out[key] = {
+            'name': name,
+            'population': int(round(population)),
+            'households': int(round(h.get('B11001_001E', 0.0))),
+            'medianHouseholdIncome': round_or_none(
+                median_from_bins([h.get(c, 0.0) for c in INCOME_BINS], INCOME_EDGES), -2),
+            'medianGrossRent': round_or_none(
+                median_from_bins([h.get(c, 0.0) for c in RENT_BINS], RENT_EDGES), 0),
+            'renterHouseholds': int(round(h.get('B25003_003E', 0.0))),
+            'renterShare': pct(h.get('B25003_003E'), h.get('B25003_001E')),
+            'rentBurdenRate': pct(burdened, computed),
+            'severeRentBurdenRate': pct(h.get('B25070_010E'), computed),
+            'povertyRate': pct(p.get('B17001_002E'), p.get('B17001_001E')),
+            'vacancyRate': pct(h.get('B25002_003E'), h.get('B25002_001E')),
+            'tractCount': tract_count,
+        }
+
+        # ── Demographics ──────────────────────────────────────────────────────
+        age_counts = [p.get(m, 0.0) + p.get(f, 0.0) for m, f in zip(AGE_MALE, AGE_FEMALE)]
+        total_age = p.get('B01001_001E', 0.0)
+        under18 = sum(age_counts[0:4])
+        over65 = sum(age_counts[17:])
+        pop5 = p.get('C16001_001E', 0.0)
+        edu = p.get('B15003_001E', 0.0)
+        bb = h.get('B28002_001E', 0.0)
+        hh = h.get('B11001_001E', 0.0)
+        demo_out[key] = {
+            'name': name,
+            'tractCount': tract_count,
+            'totalPopulation': int(round(total_age)),
+            'medianAge': round_or_none(median_from_bins(age_counts, AGE_EDGES), 1),
+            'under18Pct': pct(under18, total_age),
+            'over65Pct': pct(over65, total_age),
+            'over65Count': int(round(over65)),
+            'nonEnglishHomePct': pct(pop5 - p.get('C16001_002E', 0.0), pop5),
+            'foreignBornPct': pct(p.get('B05002_013E'), p.get('B05002_001E')),
+            'hsCompletionPct': pct(s(p, v('B15003', 17, 25)), edu),
+            'bachelorsPlusPct': pct(s(p, v('B15003', 22, 25)), edu),
+            'livingAlonePct': pct(h.get('B11001_008E'), hh),
+            'broadbandPct': pct(h.get('B28002_004E'), bb),
+            'noInternetPct': pct(h.get('B28002_013E'), bb),
+            'dataYear': str(year),
+            'asOf': stamp,
+        }
+
+        # ── Disability ────────────────────────────────────────────────────────
+        rec = {
+            'name': name,
+            'pop': int(round(p.get('C18108_001E', 0.0))),
+            'anyDisability': int(round(s(p, ANY_DISABILITY))),
+        }
+        for t, cells in DISABILITY_TYPES.items():
+            rec[t] = int(round(s(p, cells)))
+        rec['disabilityTotal'] = int(round(s(p, DISABILITY_FOR_POVERTY)))
+        rec['disabilityPoverty'] = int(round(s(p, DISABILITY_IN_POVERTY)))
+        rec['dataYear'] = str(year)
+        dis_out[key] = rec
+
+        # ── Racial equity ─────────────────────────────────────────────────────
+        race = {
+            'name': name,
+            'tractCount': tract_count,
+            'asOf': stamp,
+            'dataYear': str(year),
+            'totalPop': int(round(p.get('B03002_001E', 0.0))),
+            'popWhiteNH': int(round(p.get('B03002_003E', 0.0))),
+            'popBlack': int(round(p.get('B03002_004E', 0.0))),
+            'popAsian': int(round(p.get('B03002_006E', 0.0))),
+            'popHispanic': int(round(p.get('B03002_012E', 0.0))),
+        }
+        for group, (sfx, _) in RACE_GROUPS.items():
+            households = h.get(f'B19001{sfx}_001E', 0.0)
+            bins = [h.get(f'B19001{sfx}_{i:03d}E', 0.0) for i in range(2, 18)]
+            race[f'households{group}'] = int(round(households))
+            race[f'medIncome{group}'] = (
+                round_or_none(median_from_bins(bins, INCOME_EDGES), -2)
+                if households >= MIN_HOUSEHOLDS else None)
+            pov_den = p.get(f'B17001{sfx}_001E', 0.0)
+            race[f'povertyRate{group}'] = (
+                pct(p.get(f'B17001{sfx}_002E'), pov_den) if pov_den >= MIN_PERSONS else None)
+            ten_den = h.get(f'B25003{sfx}_001E', 0.0)
+            race[f'homeownerRate{group}'] = (
+                pct(h.get(f'B25003{sfx}_002E'), ten_den) if ten_den >= MIN_HOUSEHOLDS else None)
+        race_out[key] = race
+
+    acs_doc = {
+        'meta': {
+            'source': f'U.S. Census Bureau, American Community Survey {label}',
+            'year': year,
+            'vintageLabel': label,
+            'method': (
+                'Tract estimates apportioned to Statistical Neighborhood Approximations '
+                'with 2020 census-block population weights; medians recomputed from '
+                'apportioned distribution bins.'
+            ),
+            'cityGeography': 'Census place 39-15000 (Cincinnati city)',
+            'asOf': stamp,
+        },
+        'city': city,
+        'neighborhoods': acs_out,
+    }
+
+    write_json(DATA_DIR / 'neighborhood_acs.json', acs_doc)
+    write_json(DATA_DIR / 'neighborhood_demographics.json', demo_out)
+    write_json(DATA_DIR / 'neighborhood_disability.json', dis_out)
+    write_json(DATA_DIR / 'neighborhood_racial_equity.json', race_out)
+
+    total = sum(r['population'] for r in acs_out.values())
+    log(f'✓ Wrote 4 files for {len(acs_out)} neighborhoods ({label}); '
+        f'apportioned population {total:,} vs city {city["population"]:,}')
+    sample = acs_out.get('avondale') or next(iter(acs_out.values()))
+    log(f'  Sample: {sample}')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001
+        log(f'ERROR: {e}')
+        sys.exit(1)

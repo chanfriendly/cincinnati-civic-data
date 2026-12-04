@@ -1,172 +1,209 @@
 /**
- * DevelopmentSection — Combined Building Permits + Tax Abatements + Blight panel.
+ * DevelopmentSection — building permits, residential tax abatements and
+ * private-lot clean-up cases for one neighborhood over the selected dates.
  *
- * Single card with:
- *   - KPI row: permit count · abatement value · blight records
- *   - Demolition alert when demolitions are present
- *   - Permits-by-type bar chart (demolitions highlighted in red)
+ * Sources (Cincinnati Open Data, aggregated on the City's server):
+ *   - Building permits, uhjb-xac9, by date issued. About one permit in six
+ *     has no neighborhood in the City's records (its address has no map
+ *     location); the card reports that share for the chosen dates.
+ *   - Residential tax abatements, tkp7-yf64, by City approval date (stored
+ *     as text YYYYMMDD). The dataset begins in late 2023 and labels
+ *     neighborhoods with community council names, sometimes two joined by a
+ *     hyphen ("Hyde Park - Oakley"); those joint records count for both.
+ *   - Private Lot Abatement Program cases, pk9w-99n6, by date received.
  *
- * TRANSPLANT NOTE: Self-contained — wrap in a tab shell to promote to own tab.
+ * Wording is deliberately neutral: an earlier version called these "blight"
+ * records "flagged for displacement tracking", which the data does not
+ * support.
  */
 
 import { useMemo } from 'react';
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Cell,
-} from 'recharts';
 import { useSODA } from '../../hooks/useSODA';
-import { formatCurrency } from '../../utils/api';
-import { DataCard, DataAttribution, EmptyState } from '../../components/ui';
+import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
+import { soqlIn, neighborhoodsForJointLabel, type Neighborhood } from '../../data/neighborhoods';
+import { lotCleanupLabel } from '../../data/lotCleanup';
+import { soqlDateRange, num, fmtDay } from '../../utils/soql';
 
 interface Props {
-  nbhSoQL: string;      // UPPER CASE — used for permits and blight datasets
-  neighborhood: string; // Title Case display name — used for tax abatements (ccd_neigh field)
+  nb: Neighborhood;
+  startDate: string;
+  endDate: string;
 }
 
-// Exclude trade permits so only structural permits are counted
-const PERMIT_TYPE_FILTER =
-  " AND (permittypemapped IS NULL OR (" +
-  "lower(permittypemapped) NOT LIKE '%mechanical%' AND " +
-  "lower(permittypemapped) NOT LIKE '%plumbing%' AND " +
-  "lower(permittypemapped) NOT LIKE '%electrical%' AND " +
-  "lower(permittypemapped) NOT LIKE '%fire suppression%' AND " +
-  "lower(permittypemapped) != 'hvac'))";
+interface PermitRow { permittypemapped?: string; workclassmapped?: string; n?: string }
+interface CoverageRow { total?: string; na?: string }
+interface AbatementRow { ccd_neigh?: string; n?: string; cost?: string; newbuild?: string }
+interface PlapRow { sr_sub_type?: string; n?: string }
 
-export default function DevelopmentSection({ nbhSoQL, neighborhood }: Props) {
-  const permitsWhere = `neighborhood='${nbhSoQL}' AND neighborhood != 'N/A'${PERMIT_TYPE_FILTER}`;
+function money(v: number): string {
+  if (v >= 1e6) return `$${(v / 1e6).toFixed(1)} million`;
+  if (v >= 1e3) return `$${Math.round(v / 1e3).toLocaleString()} thousand`;
+  return `$${Math.round(v).toLocaleString()}`;
+}
 
-  const permits = useSODA('uhjb-xac9', { $where: permitsWhere, $limit: 500 });
-  const permitsCount = useSODA('uhjb-xac9', {
-    $where: permitsWhere,
-    $select: 'count(*) as total',
+function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+      <div className="smallcaps mb-1" style={{ color: C.muted }}>{label}</div>
+      <div className="serif tnum font-medium" style={{ fontSize: 24, color: C.ink }}>{value}</div>
+      {note && <div className="text-[11px]" style={{ color: C.muted }}>{note}</div>}
+    </div>
+  );
+}
+
+export default function DevelopmentSection({ nb, startDate, endDate }: Props) {
+  const permitRange = soqlDateRange('issueddate', startDate, endDate);
+  const permits = useSODA<PermitRow>('uhjb-xac9', {
+    $select: 'permittypemapped, workclassmapped, count(*) as n',
+    $where: `${soqlIn('neighborhood', nb)} AND ${permitRange}`,
+    $group: 'permittypemapped, workclassmapped',
+    $limit: 200,
   });
-
-  // Tax abatements use Title Case neighborhood name via ccd_neigh field
-  const taxAbatements = useSODA('tkp7-yf64', {
-    $where: `ccd_neigh='${neighborhood.replace(/'/g, "''")}'`,
+  const coverage = useSODA<CoverageRow>('uhjb-xac9', {
+    $select: "count(*) as total, sum(case(upper(neighborhood)='N/A' OR neighborhood IS NULL,1,true,0)) as na",
+    $where: permitRange,
+  });
+  const abatements = useSODA<AbatementRow>('tkp7-yf64', {
+    $select: "ccd_neigh, count(*) as n, sum(total_cost_constr) as cost, sum(case(yn_new_construction='Yes',1,true,0)) as newbuild",
+    $where: `city_approval_date >= '${startDate.replace(/-/g, '')}' AND city_approval_date <= '${endDate.replace(/-/g, '')}'`,
+    $group: 'ccd_neigh',
     $limit: 500,
   });
-
-  const blightCount = useSODA('pk9w-99n6', {
-    $where: `neighborhood='${nbhSoQL}'`,
-    $select: 'count(*) as total',
+  const plap = useSODA<PlapRow>('pk9w-99n6', {
+    $select: 'sr_sub_type, count(*) as n',
+    $where: `${soqlIn('neighborhood', nb)} AND ${soqlDateRange('sr_recd_date', startDate, endDate)}`,
+    $group: 'sr_sub_type',
+    $limit: 50,
   });
 
-  const permitsByType = useMemo(() => {
-    const counts: Record<string, number> = {};
-    (permits.data || []).forEach((permit: any) => {
-      const type = permit.permittypemapped || permit.permittype || 'Other';
-      counts[type] = (counts[type] || 0) + 1;
-    });
-    return Object.entries(counts)
-      .map(([type, count]) => ({ type, count }))
+  const p = useMemo(() => {
+    let total = 0, newBuildings = 0, renovations = 0, demolitions = 0;
+    const byType = new Map<string, number>();
+    for (const r of permits.data) {
+      const n = num(r.n);
+      total += n;
+      const type = r.permittypemapped ?? 'Other';
+      byType.set(type, (byType.get(type) ?? 0) + n);
+      if (type === 'Building' && r.workclassmapped === 'New') newBuildings += n;
+      else if (type === 'Building') renovations += n;
+      else if (type === 'Wrecking') demolitions += n;
+    }
+    const types = [...byType.entries()]
+      .map(([type, count]) => ({ type: type === 'Wrecking' ? 'Wrecking (demolition)' : type, count }))
       .sort((a, b) => b.count - a.count);
+    return { total, newBuildings, renovations, demolitions, types };
   }, [permits.data]);
 
-  const demolitionCount =
-    permitsByType.find((p) => p.type.toLowerCase().includes('demolition'))?.count ?? 0;
+  const a = useMemo(() => {
+    let count = 0, cost = 0, newbuild = 0, joint = 0;
+    for (const r of abatements.data) {
+      const nbs = neighborhoodsForJointLabel(r.ccd_neigh);
+      if (!nbs.some((m) => m.key === nb.key)) continue;
+      count += num(r.n);
+      cost += num(r.cost);
+      newbuild += num(r.newbuild);
+      if (nbs.length > 1) joint += num(r.n);
+    }
+    return { count, cost, newbuild, joint };
+  }, [abatements.data, nb.key]);
 
-  const abatementTotal = useMemo(() => {
-    let total = 0;
-    (taxAbatements.data || []).forEach((item: any) => {
-      total += parseFloat(item.abatement_value || item.incentive_amount || 0);
-    });
-    return total;
-  }, [taxAbatements.data]);
+  const plapRows = useMemo(
+    () => plap.data
+      .map((r) => ({ label: lotCleanupLabel(r.sr_sub_type), count: num(r.n) }))
+      .sort((x, y) => y.count - x.count),
+    [plap.data],
+  );
+  const plapTotal = plapRows.reduce((s, r) => s + r.count, 0);
 
-  const totalPermits = parseInt((permitsCount.data as any)?.[0]?.total || '0', 10);
-  const totalBlight = parseInt((blightCount.data as any)?.[0]?.total || '0', 10);
-  const activeAbatements = taxAbatements.data?.length ?? 0;
+  const cov = coverage.data[0];
+  const unplacedPct = cov && num(cov.total) ? Math.round((num(cov.na) / num(cov.total)) * 100) : null;
+  const maxType = Math.max(1, ...p.types.map((t) => t.count));
 
-  const loading = permits.loading || taxAbatements.loading || blightCount.loading;
+  const loading = permits.loading || coverage.loading || abatements.loading || plap.loading;
+  const error = permits.error || coverage.error || abatements.error || plap.error;
 
   return (
-    <DataCard
-      title="Development Activity"
-      loading={loading}
-      error={permits.error || taxAbatements.error || blightCount.error}
-      empty={false}
-      className="print-page"
-    >
-      {/* KPI row */}
-      <div className="grid grid-cols-3 gap-3 mb-5">
-        <div className="p-4 rounded-md" style={{ background: C.riverLight }}>
-          <div className="text-2xl font-bold" style={{ color: C.river }}>{totalPermits.toLocaleString()}</div>
-          <div className="text-xs font-semibold mt-1" style={{ color: C.river }}>Building Permits</div>
-          <div className="text-xs mt-0.5" style={{ color: C.muted }}>structural only, excl. trade permits</div>
-        </div>
-        <div className="p-4 rounded-md" style={{ background: C.hillLight }}>
-          <div className="text-2xl font-bold" style={{ color: C.hill }}>
-            {abatementTotal > 0
-              ? formatCurrency(abatementTotal)
-              : activeAbatements > 0
-              ? `${activeAbatements} active`
-              : '—'}
-          </div>
-          <div className="text-xs font-semibold mt-1" style={{ color: C.hill }}>Tax Abatement Value</div>
-          <div className="text-xs mt-0.5" style={{ color: C.muted }}>
-            {activeAbatements} active abatement{activeAbatements !== 1 ? 's' : ''}
-          </div>
-        </div>
-        <div className="p-4 rounded-md" style={{ background: C.brickLight }}>
-          <div className="text-2xl font-bold" style={{ color: C.ochre }}>{totalBlight.toLocaleString()}</div>
-          <div className="text-xs font-semibold mt-1" style={{ color: C.ochre }}>Blight Records</div>
-          <div className="text-xs mt-0.5" style={{ color: C.muted }}>active PLAP complaints</div>
-        </div>
-      </div>
+    <DataCard title="Building permits, tax abatements and lot clean-ups" loading={loading} error={error}>
+      <div className="space-y-6">
+        <p className="text-[12px]" style={{ color: C.muted }}>
+          {fmtDay(startDate)} – {fmtDay(endDate)}
+          {nb.sharedDeptLabel && ' · City permit and clean-up records list North Avondale and Paddock Hills together, so those figures cover both.'}
+        </p>
 
-      {/* Demolition alert */}
-      {demolitionCount > 0 && (
-        <div className="rounded-md p-3 mb-5 flex items-start gap-2 text-sm" style={{ background: C.brickLight, border: '1px solid #e6c5b2', color: C.brick }}>
-          <span className="text-base mt-0.5 shrink-0">⚠</span>
-          <span>
-            <strong>
-              {demolitionCount} demolition permit{demolitionCount > 1 ? 's' : ''}
-            </strong>{' '}
-            issued in this period — flagged for displacement tracking.
-          </span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <Tile label="All permits" value={p.total.toLocaleString()} note="incl. plumbing, HVAC, signs" />
+          <Tile label="New buildings" value={p.newBuildings.toLocaleString()} note="building permits, new" />
+          <Tile label="Renovations" value={p.renovations.toLocaleString()} note="building permits, existing" />
+          <Tile label="Demolitions" value={p.demolitions.toLocaleString()} note="wrecking permits" />
         </div>
-      )}
 
-      {/* Permits by type chart — demolitions highlighted in red */}
-      {permitsByType.length > 0 ? (
-        <>
-          <div className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: C.muted }}>
-            Permits by type
+        {p.types.length > 0 && (
+          <div>
+            <div className="smallcaps mb-2" style={{ color: C.muted }}>Permits by type</div>
+            <div className="space-y-1.5">
+              {p.types.map((t) => (
+                <div key={t.type} className="grid items-center gap-3 text-[12px]" style={{ gridTemplateColumns: '170px 1fr 48px' }}>
+                  <span className="truncate" style={{ color: C.ink }}>{t.type}</span>
+                  <div className="h-1.5 rounded-full" style={{ background: C.limestone }}>
+                    <div className="h-1.5 rounded-full" style={{ width: `${(t.count / maxType) * 100}%`, background: C.river }} />
+                  </div>
+                  <span className="tnum text-right" style={{ color: C.muted }}>{t.count.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={permitsByType.slice(0, 8)} margin={{ bottom: 60, left: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis
-                dataKey="type"
-                angle={-45}
-                textAnchor="end"
-                height={80}
-                tick={{ fontSize: 11 }}
-                tickFormatter={(v: string) => v.length > 22 ? v.slice(0, 20) + '…' : v}
-              />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="count" radius={[3, 3, 0, 0]}>
-                {permitsByType.slice(0, 8).map((entry) => (
-                  <Cell
-                    key={entry.type}
-                    fill={entry.type.toLowerCase().includes('demolition') ? C.brick : C.ochre}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </>
-      ) : (
-        <EmptyState message="No permits found" />
-      )}
+        )}
 
-      <div className="mt-4 pt-3 flex flex-wrap gap-4" style={{ borderTop: `1px solid ${C.rule}` }}>
-        <DataAttribution source="Building Permits" uid="uhjb-xac9" />
-        <DataAttribution source="Tax Abatements" uid="tkp7-yf64" />
-        <DataAttribution source="PLAP Blight" uid="pk9w-99n6" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="rounded-md p-4" style={{ border: `1px solid ${C.rule}` }}>
+            <div className="smallcaps mb-2" style={{ color: C.muted }}>Residential tax abatements approved</div>
+            <div className="serif tnum font-medium" style={{ fontSize: 24, color: C.ink }}>{a.count.toLocaleString()}</div>
+            {a.count > 0 && (
+              <p className="text-[12px] mt-1" style={{ color: C.ink }}>
+                {a.newbuild.toLocaleString()} new home{a.newbuild === 1 ? '' : 's'}, {(a.count - a.newbuild).toLocaleString()} renovation{a.count - a.newbuild === 1 ? '' : 's'};
+                {' '}construction cost reported: {money(a.cost)}.
+              </p>
+            )}
+            <p className="text-[11px] mt-2" style={{ color: C.muted }}>
+              An abatement excuses the owner from property tax on the value a new home or renovation adds,
+              for a set number of years. The City's dataset starts in late 2023.
+              {a.joint > 0 && ` ${a.joint} of these are listed jointly with a neighboring area.`}
+            </p>
+          </div>
+          <div className="rounded-md p-4" style={{ border: `1px solid ${C.rule}` }}>
+            <div className="smallcaps mb-2" style={{ color: C.muted }}>Private-lot clean-up cases</div>
+            <div className="serif tnum font-medium" style={{ fontSize: 24, color: C.ink }}>{plapTotal.toLocaleString()}</div>
+            {plapRows.length > 0 && (
+              <p className="text-[12px] mt-1" style={{ color: C.ink }}>
+                {plapRows.map((r) => `${r.label} ${r.count.toLocaleString()}`).join(' · ')}
+              </p>
+            )}
+            <p className="text-[11px] mt-2" style={{ color: C.muted }}>
+              Cases opened under the City's Private Lot Abatement Program, which cuts grass and removes
+              litter or dumped items on private property when the owner does not, and bills the owner.
+            </p>
+          </div>
+        </div>
+
+        <ul className="text-[11px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
+          {unplacedPct != null && (
+            <li>
+              {unplacedPct}% of permits issued city-wide in these dates have no neighborhood in the City's
+              records (no map location), so neighborhood permit counts are somewhat low.
+            </li>
+          )}
+          <li>
+            Permit counts measure activity, not its effect. They do not show who is building, for whom, or
+            whether existing residents benefit.
+          </li>
+        </ul>
+
+        <div className="flex flex-wrap gap-4 pt-3" style={{ borderTop: `1px solid ${C.rule}` }}>
+          <DataAttribution source="Building Permits" uid="uhjb-xac9" />
+          <DataAttribution source="Residential Tax Abatements" uid="tkp7-yf64" />
+          <DataAttribution source="Private Lot Abatement Program" uid="pk9w-99n6" />
+        </div>
       </div>
     </DataCard>
   );

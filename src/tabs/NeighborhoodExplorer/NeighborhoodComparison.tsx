@@ -1,61 +1,21 @@
 /**
- * NeighborhoodComparison — Side-by-side Explorer dimension comparison for two
- * user-selected neighborhoods. Useful for grant applications and advocacy.
+ * Two neighborhoods side by side on the measures the user chose: each
+ * measure's score and the value behind it.
  *
- * Rendered inside the Neighborhood Explorer right panel when the user switches
- * to the "Compare" tab. Receives the fully-computed scores array and dimensions
- * list from the Explorer, so no additional data fetching is needed here.
+ * Series use the fixed keys "a" and "b": Recharts reads a dot in a dataKey as
+ * a path, so keying bars by name ("Mt. Adams") drew nothing for the five
+ * "Mt." neighborhoods.
  */
 
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  BarChart, Bar, XAxis, YAxis,
-  Tooltip, ResponsiveContainer,
-} from 'recharts';
-import type { NeighborhoodScore, Dimension } from '../../types';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import type { Dimension, NeighborhoodScore } from '../../types';
 import { C } from '../../components/ui/DesignAtoms';
+import { DIMENSION_BY_ID } from './dimensions';
 
-// ── Formatting helpers ────────────────────────────────────────────────────────
-
-function formatRaw(dimId: string, value: number | undefined): string {
-  if (value === undefined || value === null) return '—';
-  switch (dimId) {
-    case 'income':       return `$${value.toLocaleString()}`;
-    case 'affordability': return `${value.toFixed(1)}%`;
-    case 'safety':       return `${value.toFixed(1)} / 1k`;
-    case 'transit':      return `${value} stops`;
-    case 'investment':   return `${value > 0 ? '+' : ''}${value.toFixed(0)}%`;
-    case 'blight':       return `${value.toFixed(2)} / mi²`;
-    case 'parks':        return `${value.toFixed(1)} ac/1k`;
-    case 'flood':        return value > 0.5 ? 'Yes' : 'No';
-    case 'food':         return `${value.toFixed(1)}%`;
-    case 'ej':           return `${value.toFixed(0)}th %ile`;
-    default:             return value.toFixed(1);
-  }
-}
-
-function getRaw(score: NeighborhoodScore, dimId: string): number | undefined {
-  const m = score.rawMetrics;
-  switch (dimId) {
-    case 'affordability': return m.rentBurdenRate;
-    case 'income':        return m.medianHouseholdIncome;
-    case 'safety':        return m.crimeRatePer1000;
-    case 'transit':       return m.stopCount ?? m.uniqueRouteCount;
-    case 'investment':    return m.permitYoYChange;
-    case 'blight':        return m.plapPerSqMile;
-    case 'parks':         return m.parkAcresPer1000;
-    case 'flood':         return m.inFloodZone !== undefined ? (m.inFloodZone ? 1 : 0) : undefined;
-    case 'food':          return m.foodDesertPct;
-    case 'ej':            return m.ejPollutionIndex;
-    default:              return undefined;
-  }
-}
-
-const COLOR_A = C.riverDeep; // navy
-const COLOR_B = C.ochre;    // amber (editorial UI accent for second series)
-
-// ── Comparison Chart ──────────────────────────────────────────────────────────
+const COLOR_A = C.riverDeep;
+const COLOR_B = C.ochre;
 
 interface Props {
   scores: NeighborhoodScore[];
@@ -64,265 +24,151 @@ interface Props {
 
 export default function NeighborhoodComparison({ scores, dimensions }: Props) {
   const { t } = useTranslation();
-  const [nameA, setNameA] = useState<string>('');
-  const [nameB, setNameB] = useState<string>('');
+  const [keyA, setKeyA] = useState('');
+  const [keyB, setKeyB] = useState('');
 
-  const sortedNames = useMemo(
-    () => scores.map((s) => s.name).sort(),
-    [scores]
+  const options = useMemo(() => [...scores].sort((x, y) => x.name.localeCompare(y.name)), [scores]);
+  const A = scores.find((s) => s.key === keyA) ?? null;
+  const B = scores.find((s) => s.key === keyB) ?? null;
+  const active = dimensions.filter((d) => d.enabled);
+
+  const rows = useMemo(() => {
+    if (!A || !B) return [];
+    return active.map((d) => {
+      const def = DIMENSION_BY_ID.get(d.id)!;
+      const rawA = def.value(A.rawMetrics);
+      const rawB = def.value(B.rawMetrics);
+      return {
+        id: d.id,
+        label: t(def.labelKey, def.label),
+        a: A.dimensionScores[d.id],
+        b: B.dimensionScores[d.id],
+        valueA: rawA !== undefined ? def.format(rawA) : 'No data',
+        valueB: rawB !== undefined ? def.format(rawB) : 'No data',
+      };
+    });
+  }, [A, B, active, t]);
+
+  const select = (value: string, onChange: (v: string) => void, other: string, label: string, color: string) => (
+    <div className="flex-1">
+      <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color }}>
+        {label}
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="mt-1 w-full text-sm px-3 py-2 rounded-md normal-case tracking-normal font-normal"
+          style={{ border: `1px solid ${color}`, color: C.ink, background: '#fff' }}
+        >
+          <option value="">Select…</option>
+          {options.filter((s) => s.key !== other).map((s) => (
+            <option key={s.key} value={s.key}>{s.name}</option>
+          ))}
+        </select>
+      </label>
+    </div>
   );
-
-  const scoreA = useMemo(
-    () => scores.find((s) => s.name === nameA) ?? null,
-    [scores, nameA]
-  );
-  const scoreB = useMemo(
-    () => scores.find((s) => s.name === nameB) ?? null,
-    [scores, nameB]
-  );
-
-  // Only show enabled, available dimensions
-  const activeDims = dimensions.filter((d) => d.enabled && d.available);
-
-  // Build chart data: one row per dimension
-  const chartData = useMemo(() => {
-    if (!scoreA || !scoreB) return [];
-    return activeDims.map((dim) => ({
-      dim: dim.id,
-      label: t(dim.labelKey),
-      [nameA]: scoreA.dimensionScores[dim.id],   // keep null — don't coerce to 0
-      [nameB]: scoreB.dimensionScores[dim.id],
-      rawA: getRaw(scoreA, dim.id),
-      rawB: getRaw(scoreB, dim.id),
-      higherIsBetter: dim.higherIsBetter,
-    }));
-  }, [scoreA, scoreB, activeDims, nameA, nameB, t]);
-
-  // Per-dimension winner — null means no data, treat as no edge
-  function winner(row: (typeof chartData)[0]) {
-    const a = row[nameA] as number | null;
-    const b = row[nameB] as number | null;
-    if (a === null || b === null) return 'tie';
-    if (a === b) return 'tie';
-    return a > b ? 'A' : 'B';
-  }
-
-  const aWins = chartData.filter((r) => winner(r) === 'A').length;
-  const bWins = chartData.filter((r) => winner(r) === 'B').length;
-
-  const compositeA = scoreA?.compositeScore ?? null;
-  const compositeB = scoreB?.compositeScore ?? null;
-  const overallWinner =
-    compositeA === null || compositeB === null ? null
-    : compositeA > compositeB ? 'A'
-    : compositeB > compositeA ? 'B'
-    : 'tie';
 
   return (
-    <div className="rounded-md shadow-md p-5">
-      <h2 className="text-lg font-bold mb-1" style={{ color: C.ink }}>Compare Neighborhoods</h2>
-      <p className="text-xs mb-4" style={{ color: C.muted }}>
-        Select two neighborhoods to compare their Explorer dimension scores side-by-side.
-        Only enabled dimensions are shown.
+    <div className="rounded-md p-5" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
+      <h2 className="text-lg font-bold mb-1" style={{ color: C.ink }}>Compare two neighborhoods</h2>
+      <p className="text-[12px] mb-4" style={{ color: C.muted }}>
+        Scores on the measures you chose, with the numbers behind them.
       </p>
 
-      {/* Selectors */}
       <div className="flex flex-col sm:flex-row gap-3 mb-5">
-        <div className="flex-1">
-          <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: C.riverDeep }}>
-            Neighborhood A
-          </label>
-          <select
-            value={nameA}
-            onChange={(e) => setNameA(e.target.value)}
-            className="w-full text-sm px-3 py-2 rounded-md focus:ring-2 focus:outline-none"
-            style={{ border: `1px solid ${C.riverDeep}` }}
-          >
-            <option value="">Select…</option>
-            {sortedNames.filter((n) => n !== nameB).map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex items-center justify-center">
-          <span className="text-sm font-bold pb-1" style={{ color: C.muted }}>vs</span>
-        </div>
-
-        <div className="flex-1">
-          <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: C.ochre }}>
-            Neighborhood B
-          </label>
-          <select
-            value={nameB}
-            onChange={(e) => setNameB(e.target.value)}
-            className="w-full text-sm px-3 py-2 rounded-md focus:ring-2 focus:outline-none"
-            style={{ border: `1px solid ${C.ochre}` }}
-          >
-            <option value="">Select…</option>
-            {sortedNames.filter((n) => n !== nameA).map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </div>
+        {select(keyA, setKeyA, keyB, 'First neighborhood', COLOR_A)}
+        {select(keyB, setKeyB, keyA, 'Second neighborhood', COLOR_B)}
       </div>
 
-      {/* Prompt when nothing selected yet */}
-      {!scoreA && !scoreB && (
-        <div className="text-center text-sm py-8" style={{ color: C.muted }}>
-          Choose two neighborhoods above to see how they compare.
-        </div>
+      {(!A || !B) && (
+        <p className="text-center text-sm py-8" style={{ color: C.muted }}>Choose two neighborhoods to compare them.</p>
       )}
 
-      {/* No dimensions enabled */}
-      {scoreA && scoreB && activeDims.length === 0 && (
-        <div className="text-center text-sm py-8" style={{ color: C.muted }}>
-          Enable at least one dimension in the left panel to compare neighborhoods.
-        </div>
+      {A && B && active.length === 0 && (
+        <p className="text-center text-sm py-8" style={{ color: C.muted }}>
+          Turn on at least one measure in the panel to compare these neighborhoods.
+        </p>
       )}
 
-      {/* Comparison results */}
-      {scoreA && scoreB && activeDims.length > 0 && (
+      {A && B && active.length > 0 && (
         <>
-          {/* Overall winner banner */}
-          <div
-            className="rounded-md p-3 mb-5 text-sm flex items-center gap-3"
-            style={
-              overallWinner === 'A' ? { background: C.riverLight, border: `1px solid ${C.rule}` } :
-              overallWinner === 'B' ? { background: C.limestone, border: `1px solid ${C.rule}` } :
-                                      { background: C.paper, border: `1px solid ${C.rule}` }
-            }
-          >
-            <span className="text-2xl">
-              {overallWinner === 'A' ? '🏆' : overallWinner === 'B' ? '🏆' : '🤝'}
-            </span>
-            <div>
-              {overallWinner === 'tie' ? (
-                <p className="font-semibold" style={{ color: C.ink }}>Tie — identical composite score</p>
-              ) : (
-                <>
-                  <p className="font-semibold" style={{ color: overallWinner === 'A' ? COLOR_A : COLOR_B }}>
-                    {overallWinner === 'A' ? nameA : nameB} scores higher overall
-                  </p>
-                  <p className="text-xs mt-0.5" style={{ color: C.muted }}>
-                    Composite: {nameA} {compositeA?.toFixed(0)}/100 · {nameB} {compositeB?.toFixed(0)}/100
-                    {' '}· Dimension wins: {nameA} {aWins} – {nameB} {bWins}
-                  </p>
-                </>
-              )}
-            </div>
+          <p className="text-sm mb-4" style={{ color: C.ink }}>
+            Overall score for your choices:{' '}
+            <strong style={{ color: COLOR_A }}>{A.name} {A.hasInsufficientData ? '(not enough data)' : A.compositeScore}</strong>
+            {' · '}
+            <strong style={{ color: COLOR_B }}>{B.name} {B.hasInsufficientData ? '(not enough data)' : B.compositeScore}</strong>
+          </p>
+
+          <div className="flex gap-5 mb-2 text-[11px]" style={{ color: C.ink }}>
+            {[{ n: A.name, c: COLOR_A }, { n: B.name, c: COLOR_B }].map(({ n, c }) => (
+              <span key={n} className="inline-flex items-center gap-1.5">
+                <span aria-hidden style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 2, background: c }} />
+                {n}
+              </span>
+            ))}
           </div>
 
-          {/* Inline series key — Brand Bible §3.5: no Recharts Legend squares */}
-          <div className="flex gap-5 mb-2 text-[11px]" style={{ color: C.muted }}>
-            <span className="inline-flex items-center gap-1.5">
-              <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 2, background: COLOR_A, flexShrink: 0 }} />
-              {nameA || 'Neighborhood A'}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 2, background: COLOR_B, flexShrink: 0 }} />
-              {nameB || 'Neighborhood B'}
-            </span>
+          <div aria-hidden>
+            <ResponsiveContainer width="100%" height={Math.max(160, rows.length * 48)}>
+              <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 16, bottom: 16, left: 8 }} barCategoryGap="28%" barGap={2}>
+                <CartesianGrid horizontal={false} stroke={C.rule} />
+                <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: C.muted }} ticks={[0, 25, 50, 75, 100]} />
+                <YAxis dataKey="label" type="category" tick={{ fontSize: 11, fill: C.ink }} width={130} />
+                <Tooltip
+                  formatter={(value, _name, item) => {
+                    const p = item.payload as (typeof rows)[number];
+                    const isA = item.dataKey === 'a';
+                    const raw = isA ? p.valueA : p.valueB;
+                    const shown = value === null || value === undefined
+                      ? (raw === 'No data' ? 'No data' : `Not ranked (${raw})`)
+                      : `${value} / 100 (${raw})`;
+                    return [shown, isA ? A.name : B.name];
+                  }}
+                  contentStyle={{ fontSize: 12 }}
+                />
+                <Bar dataKey="a" name={A.name} fill={COLOR_A} radius={[0, 3, 3, 0]} maxBarSize={16} />
+                <Bar dataKey="b" name={B.name} fill={COLOR_B} radius={[0, 3, 3, 0]} maxBarSize={16} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
 
-          {/* Bar chart */}
-          <ResponsiveContainer width="100%" height={Math.max(180, activeDims.length * 44)}>
-            <BarChart
-              data={chartData}
-              layout="vertical"
-              margin={{ top: 4, right: 16, bottom: 4, left: 72 }}
-              barCategoryGap="30%"
-              barGap={3}
-            >
-              <XAxis
-                type="number"
-                domain={[0, 100]}
-                tick={{ fontSize: 10 }}
-                tickFormatter={(v) => `${v}`}
-                label={{ value: 'Score (0–100)', position: 'insideBottom', offset: -4, fontSize: 10, fill: C.muted }}
-              />
-              <YAxis
-                dataKey="label"
-                type="category"
-                tick={{ fontSize: 11 }}
-                width={70}
-              />
-              <Tooltip
-                formatter={(value: number, name: string) => [`${value}/100`, name]}
-                contentStyle={{ fontSize: 12 }}
-              />
-              <Bar dataKey={nameA} fill={COLOR_A} radius={[0, 3, 3, 0]} maxBarSize={18} />
-              <Bar dataKey={nameB} fill={COLOR_B} radius={[0, 3, 3, 0]} maxBarSize={18} />
-            </BarChart>
-          </ResponsiveContainer>
-
-          {/* Detail table */}
-          <div className="mt-5">
-            <div className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
-              Dimension Detail
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr style={{ borderBottom: `1px solid ${C.rule}` }}>
-                    <th className="text-left py-1.5 pr-3 font-semibold" style={{ color: C.muted }}>Dimension</th>
-                    <th className="text-right py-1.5 px-2 font-semibold" style={{ color: COLOR_A }}>
-                      {nameA}
-                    </th>
-                    <th className="text-right py-1.5 px-2 font-semibold" style={{ color: COLOR_B }}>
-                      {nameB}
-                    </th>
-                    <th className="text-center py-1.5 pl-2 font-semibold" style={{ color: C.muted }}>Edge</th>
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-[12px]">
+              <caption className="sr-only">Scores and values for {A.name} and {B.name}</caption>
+              <thead>
+                <tr style={{ borderBottom: `1px solid ${C.rule}` }}>
+                  <th scope="col" className="text-left py-1.5 pr-3 font-semibold" style={{ color: C.muted }}>Measure</th>
+                  <th scope="col" className="text-right py-1.5 px-2 font-semibold" style={{ color: COLOR_A }}>{A.name}</th>
+                  <th scope="col" className="text-right py-1.5 pl-2 font-semibold" style={{ color: COLOR_B }}>{B.name}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} style={{ borderTop: `1px solid ${C.rule}` }}>
+                    <th scope="row" className="py-2 pr-3 text-left font-medium" style={{ color: C.ink }}>{r.label}</th>
+                    <td className="py-2 px-2 text-right tnum">
+                      <span className={r.a !== null && r.b !== null && r.a > r.b ? 'font-bold' : ''} style={{ color: C.ink }}>
+                        {r.a === null ? (r.valueA === 'No data' ? '—' : 'Not ranked') : `${r.a} / 100`}
+                      </span>
+                      <br />
+                      <span style={{ color: C.muted }}>{r.valueA}</span>
+                    </td>
+                    <td className="py-2 pl-2 text-right tnum">
+                      <span className={r.a !== null && r.b !== null && r.b > r.a ? 'font-bold' : ''} style={{ color: C.ink }}>
+                        {r.b === null ? (r.valueB === 'No data' ? '—' : 'Not ranked') : `${r.b} / 100`}
+                      </span>
+                      <br />
+                      <span style={{ color: C.muted }}>{r.valueB}</span>
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {chartData.map((row) => {
-                    const w = winner(row);
-                    const scoreAVal = row[nameA] as number | null;
-                    const scoreBVal = row[nameB] as number | null;
-                    return (
-                      <tr key={row.dim} style={{ borderTop: `1px solid ${C.rule}` }}>
-                        <td className="py-2 pr-3 font-medium" style={{ color: C.ink }}>{row.label}</td>
-                        <td className="py-2 px-2 text-right">
-                          <span className="font-semibold" style={{ color: w === 'A' ? COLOR_A : C.muted }}>
-                            {scoreAVal !== null ? `${scoreAVal}/100` : '—'}
-                          </span>
-                          <br />
-                          <span style={{ color: C.muted }}>{formatRaw(row.dim, row.rawA)}</span>
-                        </td>
-                        <td className="py-2 px-2 text-right">
-                          <span className="font-semibold" style={{ color: w === 'B' ? COLOR_B : C.muted }}>
-                            {scoreBVal !== null ? `${scoreBVal}/100` : '—'}
-                          </span>
-                          <br />
-                          <span style={{ color: C.muted }}>{formatRaw(row.dim, row.rawB)}</span>
-                        </td>
-                        <td className="py-2 pl-2 text-center">
-                          {w === 'tie' ? (
-                            <span style={{ color: C.muted }}>—</span>
-                          ) : (
-                            <span
-                              className="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-sm"
-                              style={{
-                                backgroundColor: w === 'A' ? C.riverLight : C.limestone,
-                                color: w === 'A' ? COLOR_A : COLOR_B,
-                              }}
-                            >
-                              {w === 'A' ? nameA.split(' ')[0] : nameB.split(' ')[0]}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
 
-          <p className="text-[10px] mt-4" style={{ color: C.muted }}>
-            Scores are min-max normalized (0–100) across all Cincinnati neighborhoods.
-            Higher is always better in this view. Enable or adjust dimensions in the left panel to change the comparison.
+          <p className="text-[11px] mt-3" style={{ color: C.muted }}>
+            A score of 70 means as good as or better than 70% of the other neighborhoods on that measure.
+            Scores show order, not the size of a difference; compare the values underneath.
           </p>
         </>
       )}

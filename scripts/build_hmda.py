@@ -42,29 +42,27 @@ import io
 import json
 import math
 import os
+import gzip
 import subprocess
 import sys
 import time
 import urllib.parse
 import urllib.request
 
+from sna_common import Crosswalk
+
 # ── Config ─────────────────────────────────────────────────────────────────────
 
-HMDA_YEAR = "2022"
+# Newest HMDA year the CFPB Data Browser serves (probed at runtime; override
+# with HMDA_YEAR=YYYY). HMDA data for year N is published in spring of N+1.
+HMDA_YEAR = os.environ.get("HMDA_YEAR", "")
+MIN_APPLICATIONS = 20  # below this, an approval rate is too noisy to show
 COUNTY_FIPS = "39061"       # Hamilton County, Ohio
 STATE_FIPS = "39"           # Ohio
 OUTPUT_PATH = os.path.join(
     os.path.dirname(__file__),
     "../public/data/neighborhood_hmda.json"
 )
-SNA_GEOJSON_URL = "https://opendata.arcgis.com/datasets/572561553c9e4d618d2d7939c5261d46_0.geojson"
-TIGERWEB_URL = (
-    "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2022/MapServer/6/query"
-    "?where=STATE%3D%2739%27+AND+COUNTY%3D%27061%27"
-    "&outFields=GEOID,INTPTLAT,INTPTLON"
-    "&returnGeometry=false&f=json&resultRecordCount=500"
-)
-
 HMDA_AGG_URL  = "https://ffiec.cfpb.gov/v2/data-browser-api/view/aggregations"
 HMDA_CSV_URL  = "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv"
 
@@ -135,15 +133,21 @@ def curl_csv_tracts(params: dict, label: str = "") -> dict[str, int]:
     desc = label or params.get("races") or params.get("ethnicities") or "?"
     print(f"  → {desc} (CSV): ...{qs[-80:]}")
     try:
+        # --compressed: the server started gzip-encoding these CSVs in late
+        # 2026 whether or not the client asks; without it the bytes arrive
+        # still compressed and every group silently came back empty.
         result = subprocess.run(
-            ["curl", "-s", url],
-            capture_output=True, text=True, timeout=180
+            ["curl", "-sL", "--compressed", url],
+            capture_output=True, timeout=180
         )
         if result.returncode != 0:
-            print(f"     ✗ curl error: {result.stderr[:200]}")
+            print(f"     ✗ curl error: {result.stderr[:200]!r}")
             return {}
 
-        content = result.stdout
+        raw = result.stdout
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        content = raw.decode("utf-8-sig", "replace")
         if not content.strip():
             print("     ✗ empty response")
             return {}
@@ -197,7 +201,7 @@ def make_stats(approved: int, denied: int) -> dict:
         "approved": approved,
         "denied": denied,
         "total": total,
-        "approvalRate": round(100 * approved / total, 1) if total >= 10 else None,
+        "approvalRate": round(100 * approved / total, 1) if total >= MIN_APPLICATIONS else None,
     }
 
 
@@ -249,83 +253,23 @@ def fetch_tract_race(races_param: str, ethnicity_param: str | None,
 
 # ── Geometry helpers ───────────────────────────────────────────────────────────
 
-def strip_name(name: str) -> str:
-    return "".join(c for c in name.lower() if c.isalnum())
-
-
-def polygon_centroid(coords):
-    xs, ys = [p[0] for p in coords], [p[1] for p in coords]
-    n = len(xs)
-    area = sum(xs[i]*ys[(i+1)%n] - xs[(i+1)%n]*ys[i] for i in range(n)) / 2
-    if abs(area) < 1e-10:
-        return sum(xs)/n, sum(ys)/n
-    cx = sum((xs[i]+xs[(i+1)%n])*(xs[i]*ys[(i+1)%n]-xs[(i+1)%n]*ys[i]) for i in range(n)) / (6*area)
-    cy = sum((ys[i]+ys[(i+1)%n])*(xs[i]*ys[(i+1)%n]-xs[(i+1)%n]*ys[i]) for i in range(n)) / (6*area)
-    return cx, cy
-
-
-def feature_centroid(feature):
-    geom = feature.get("geometry", {})
-    if not geom:
-        return None
-    gtype, coords = geom.get("type", ""), geom.get("coordinates", [])
-    if gtype == "Polygon" and coords:
-        return polygon_centroid(coords[0])
-    if gtype == "MultiPolygon" and coords:
-        return polygon_centroid(max(coords, key=lambda p: len(p[0]))[0])
-    return None
-
-
-def haversine(lon1, lat1, lon2, lat2):
-    R = 6371.0
-    dlat, dlon = math.radians(lat2-lat1), math.radians(lon2-lon1)
-    a = (math.sin(dlat/2)**2
-         + math.cos(math.radians(lat1))*math.cos(math.radians(lat2))*math.sin(dlon/2)**2)
-    return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1-a))
-
-
-def fetch_tract_points() -> dict[str, tuple]:
-    print("Fetching tract centroids from TIGERweb...")
-    with urllib.request.urlopen(TIGERWEB_URL, timeout=30) as resp:
-        data = json.loads(resp.read())
-    points = {}
-    for f in data.get("features", []):
-        attrs = f.get("attributes", {})
-        geoid = str(attrs.get("GEOID", "")).strip()
-        try:
-            points[geoid] = (float(attrs["INTPTLON"]), float(attrs["INTPTLAT"]))
-        except (KeyError, ValueError):
-            pass
-    print(f"  → {len(points)} tract centroids.")
-    return points
-
-
-def fetch_sna_geojson() -> dict:
-    print("Fetching SNA neighborhood GeoJSON...")
-    with urllib.request.urlopen(SNA_GEOJSON_URL, timeout=30) as resp:
-        geo = json.loads(resp.read())
-    print(f"  → {len(geo['features'])} neighborhoods.")
-    return geo
-
-
-def build_nb_centroids(geo: dict) -> list[dict]:
-    out = []
-    for feat in geo["features"]:
-        props = feat.get("properties", {})
-        name = props.get("SNA_NAME") or props.get("SNANAME") or props.get("name") or ""
-        c = feature_centroid(feat)
-        if c and name:
-            out.append({"name": name, "key": strip_name(name), "lon": c[0], "lat": c[1]})
-    return out
-
-
-def nearest_nb(lon, lat, centroids):
-    return min(centroids, key=lambda c: haversine(lon, lat, c["lon"], c["lat"]))
-
-
 # ── Main ───────────────────────────────────────────────────────────────────────
 
+def detect_year() -> str:
+    """Newest year the Data Browser accepts, probing back from last year."""
+    import datetime
+    for year in range(datetime.date.today().year - 1, 2017, -1):
+        rows = curl_json({"counties": COUNTY_FIPS, "years": str(year), "actions_taken": "1"},
+                         label=f"probe {year}")
+        if rows:
+            return str(year)
+    raise SystemExit("Could not reach the HMDA Data Browser")
+
+
 def main():
+    global HMDA_YEAR
+    if not HMDA_YEAR:
+        HMDA_YEAR = detect_year()
     print(f"\n=== HMDA Mortgage Lending Build — {HMDA_YEAR} ===\n")
     print("HTTP via curl (bypasses Akamai TLS fingerprint block on Python urllib)")
     print("Tract-level via /view/csv endpoint (aggregations endpoint silently ignores")
@@ -340,7 +284,7 @@ def main():
         county[race_key] = fetch_county_race(hmda_race, None, race_key, base)
     county["hispanic"] = fetch_county_race("", HISPANIC_ETHNICITY, "hispanic", base)
 
-    print("\nCounty-level summary (all loan types, Hamilton County 2022):")
+    print(f"\nCounty-level summary (all loan types, Hamilton County {HMDA_YEAR}):")
     for key in ["white", "black", "asian", "hispanic"]:
         s = county[key]
         rate = f"{s['approvalRate']}%" if s["approvalRate"] is not None else "N/A"
@@ -359,33 +303,24 @@ def main():
     for rd in tract_race.values():
         all_tracts.update(rd.keys())
     print(f"\n  → {len(all_tracts)} unique tracts with lending data across all groups.")
+    if not all_tracts:
+        print("ERROR: no tract-level records — leaving the existing file untouched.")
+        sys.exit(1)
 
-    # ── Step 3: Map tracts → neighborhoods ──────────────────────────────────
-    print("\n── Step 3: Map tracts → neighborhoods ──")
-    geo = fetch_sna_geojson()
-    tract_points = fetch_tract_points()
-    nb_centroids = build_nb_centroids(geo)
-
-    nb_accum: dict[str, dict] = {}   # key → {name, races: {race_key → {approved, denied}}}
-
-    if all_tracts:
-        for geoid in all_tracts:
-            point = tract_points.get(geoid)
-            if not point:
-                continue
-            nb = nearest_nb(point[0], point[1], nb_centroids)
-            key = nb["key"]
-            nb_accum.setdefault(key, {"name": nb["name"], "races": {}})
-            for race_key in ["white", "black", "asian", "hispanic"]:
-                counts = tract_race[race_key].get(geoid, {})
-                if not counts:
-                    continue
-                r = nb_accum[key]["races"].setdefault(race_key, {"approved": 0, "denied": 0})
-                r["approved"] += counts.get("approved", 0)
-                r["denied"]   += counts.get("denied", 0)
-        print(f"  → {len(nb_accum)} neighborhoods with tract-level data mapped.")
-    else:
-        print("  ⚠ No tract-level data — all neighborhoods will use county fallback.")
+    # ── Step 3: Apportion tracts → neighborhoods (crosswalk) ────────────────
+    # Applications in a tract are split across neighborhoods by the tract's
+    # share of housing units in each (2020 census blocks). Tracts outside the
+    # city contribute nothing. See scripts/build_crosswalk.py.
+    print("\n── Step 3: Apportion tracts → neighborhoods ──")
+    xw = Crosswalk("2020")
+    nb_accum: dict[str, dict] = {}
+    for race_key in ["white", "black", "asian", "hispanic"]:
+        for geoid, counts in tract_race[race_key].items():
+            for key, w in xw.share(geoid, "hu").items():
+                r = nb_accum.setdefault(key, {}).setdefault(race_key, {"approved": 0.0, "denied": 0.0})
+                r["approved"] += counts.get("approved", 0) * w
+                r["denied"] += counts.get("denied", 0) * w
+    print(f"  → {len(nb_accum)} neighborhoods with lending data.")
 
     # ── Step 4: Build output ──────────────────────────────────────────────────
     print("\n── Step 4: Building output ──")
@@ -394,16 +329,15 @@ def main():
     cb = county["black"]["approvalRate"]
 
     output: dict[str, dict] = {}
-
-    for nb_key, nb in nb_accum.items():
-        races = nb["races"]
+    for nb_key in sorted(xw.neighborhoods):
+        races = nb_accum.get(nb_key, {})
         race_entries = {
-            rk: make_stats(races.get(rk, {}).get("approved", 0),
-                           races.get(rk, {}).get("denied", 0))
+            rk: make_stats(int(round(races.get(rk, {}).get("approved", 0))),
+                           int(round(races.get(rk, {}).get("denied", 0))))
             for rk in ["white", "black", "asian", "hispanic"]
         }
         output[nb_key] = {
-            "name": nb["name"],
+            "name": xw.neighborhood_name(nb_key),
             "year": int(HMDA_YEAR),
             "loanTypes": "All (purchase, refinance, home improvement)",
             "source": "tract_level",
@@ -411,22 +345,6 @@ def main():
             "countyWhiteApprovalRate": cw,
             "countyBlackApprovalRate": cb,
         }
-
-    for nb in nb_centroids:
-        key = nb["key"]
-        if key not in output:
-            output[key] = {
-                "name": nb["name"],
-                "year": int(HMDA_YEAR),
-                "loanTypes": "All (purchase, refinance, home improvement)",
-                "source": "county_fallback",
-                "white":    {"approvalRate": county["white"]["approvalRate"]},
-                "black":    {"approvalRate": county["black"]["approvalRate"]},
-                "asian":    {"approvalRate": county["asian"]["approvalRate"]},
-                "hispanic": {"approvalRate": county["hispanic"]["approvalRate"]},
-                "countyWhiteApprovalRate": cw,
-                "countyBlackApprovalRate": cb,
-            }
 
     output["_county"] = {
         "name": "Hamilton County (all)",
@@ -442,16 +360,12 @@ def main():
     with open(OUTPUT_PATH, "w") as f:
         json.dump(output, f, indent=2)
 
-    n_tract    = sum(1 for v in output.values() if v.get("source") == "tract_level")
-    n_fallback = sum(1 for v in output.values() if v.get("source") == "county_fallback")
     print(f"\n✅ Wrote {len(output)} entries to {OUTPUT_PATH}")
-    print(f"   {n_tract} neighborhoods: tract-level data")
-    print(f"   {n_fallback} neighborhoods: county fallback")
 
     print("\nSanity check — Hamilton County Black/White approval gap:")
     w, b = county["white"], county["black"]
     if w["approvalRate"] is not None and b["approvalRate"] is not None:
-        print(f"  White NH: {w['approvalRate']}%  (n={w['total']:,})")
+        print(f"  White:    {w['approvalRate']}%  (n={w['total']:,})")
         print(f"  Black:    {b['approvalRate']}%  (n={b['total']:,})")
         print(f"  Gap:      {w['approvalRate'] - b['approvalRate']:.1f} percentage points")
 

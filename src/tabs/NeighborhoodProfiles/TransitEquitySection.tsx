@@ -1,16 +1,19 @@
 /**
- * TransitEquitySection — Transit access vs. income equity analysis.
+ * TransitEquitySection — How many residents can walk to a bus, and to a
+ * frequent bus, compared with income.
  *
- * Shows how the selected neighborhood's transit access (SORTA bus stop count
- * within 0.4 miles of its centroid) compares to all 50 Cincinnati neighborhoods,
- * with a scatter chart plotting stop count against median household income.
+ * Data: /data/neighborhood_transit_equity.json (scripts/build_transit.py)
+ *   pctNearStop      share of residents (2020 census blocks) within ¼ mile
+ *                    of a Metro stop served on a typical weekday
+ *   pctNearFrequent  … within ¼ mile of a stop with at least 48 departures
+ *                    between 7am and 7pm (one every 15 minutes on average,
+ *                    all routes combined)
+ *   medianIncome     from neighborhood_acs.json (Census ACS 5-year)
  *
- * Data source: /data/neighborhood_transit_equity.json
- *   — pre-built by querying CAGIS neighborhood centroids + SORTA stops JSON
- *     and mapping ACS tract-level income to neighborhoods by nearest centroid.
- *
- * TRANSPLANT NOTE: Self-contained — accepts `neighborhood` (display name).
- * To promote to its own tab, wrap in a tab shell.
+ * An earlier version counted bus stops within 0.4 mile of each neighborhood's
+ * center. Stop counts mostly measure how big a neighborhood is and say little
+ * about whether residents can reach a bus that comes often, so this version
+ * measures people, not stops.
  */
 
 import { useState, useEffect, useMemo } from 'react';
@@ -23,204 +26,144 @@ import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 
 interface Props {
-  neighborhood: string; // Display name, e.g. "Over-the-Rhine"
+  neighborhood: string;
 }
 
-interface TransitEquityRecord {
+interface TransitRecord {
+  key: string;
   name: string;
+  population: number;
   stopCount: number;
+  routeCount: number;
+  weekdayTrips: number;
+  pctNearStop: number;
+  pctNearFrequent: number;
   medianIncome: number | null;
-  lat: number;
-  lon: number;
+  feedPeriod: string;
+  asOf: string;
 }
 
-// ── Quadrant label helper ──────────────────────────────────────────────────────
-function equityLabel(
-  stopCount: number,
-  medianIncome: number | null,
-  medianStops: number,
-  medianIncomeAll: number
-): { label: string; color: string; description: string } {
-  if (medianIncome === null) return { label: 'Incomplete data', color: C.muted, description: '' };
-
-  const highTransit = stopCount >= medianStops;
-  const highIncome  = medianIncome >= medianIncomeAll;
-
-  if (highTransit && !highIncome) {
-    return {
-      label: 'Transit-rich, lower-income',
-      color: C.hill,
-      description:
-        'This neighborhood has above-median transit access despite below-median income — a positive equity signal.',
-    };
-  }
-  if (!highTransit && !highIncome) {
-    return {
-      label: 'Transit gap — lower-income',
-      color: C.brick,
-      description:
-        'Below-median transit access AND below-median income. Residents here may have limited transportation options without a car.',
-    };
-  }
-  if (highTransit && highIncome) {
-    return {
-      label: 'Transit-rich, higher-income',
-      color: C.river,
-      description:
-        'Above-median transit access in a higher-income area. Well-served neighborhood.',
-    };
-  }
-  // !highTransit && highIncome
-  return {
-    label: 'Car-dependent, higher-income',
-    color: C.ochre,
-    description:
-      'Below-median transit access, but higher income may make car ownership more accessible for residents.',
-  };
+function median(values: number[]): number {
+  const s = [...values].sort((a, b) => a - b);
+  if (!s.length) return 0;
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-// ── Custom scatter tooltip ────────────────────────────────────────────────────
+function feedLabel(period: string): string {
+  // "20261206-20270307" → "Dec 2026 – Mar 2027"
+  const m = period.match(/^(\d{4})(\d{2})\d{2}-(\d{4})(\d{2})\d{2}$/);
+  if (!m) return period;
+  const mon = (y: string, mo: string) => new Date(Number(y), Number(mo) - 1, 1)
+    .toLocaleString('en-US', { month: 'short', year: 'numeric' });
+  return `${mon(m[1], m[2])} – ${mon(m[3], m[4])}`;
+}
+
 function CustomTooltip({ active, payload }: any) {
   if (!active || !payload?.[0]) return null;
-  const d: TransitEquityRecord = payload[0].payload;
+  const d: TransitRecord = payload[0].payload;
   return (
     <div className="rounded-md p-2.5 text-xs" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
       <p className="font-semibold mb-0.5" style={{ color: C.ink }}>{d.name}</p>
-      <p style={{ color: C.muted }}>{d.stopCount} stops within 0.4 mi</p>
-      {d.medianIncome !== null && (
-        <p style={{ color: C.muted }}>Median income: ${d.medianIncome.toLocaleString()}</p>
-      )}
+      <p style={{ color: C.muted }}>{d.pctNearFrequent}% near frequent service</p>
+      <p style={{ color: C.muted }}>{d.pctNearStop}% near any stop</p>
+      {d.medianIncome !== null && <p style={{ color: C.muted }}>Median household income ${d.medianIncome.toLocaleString()}</p>}
     </div>
   );
 }
 
-// ── Main component ─────────────────────────────────────────────────────────────
-
 export default function TransitEquitySection({ neighborhood }: Props) {
-  const [data, setData] = useState<TransitEquityRecord[]>([]);
+  const [data, setData] = useState<TransitRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     fetch('/data/neighborhood_transit_equity.json')
       .then((r) => r.json())
       .then(setData)
-      .catch(() => setError('Failed to load transit equity data'))
+      .catch(() => setError('Failed to load transit data'))
       .finally(() => setLoading(false));
   }, []);
 
   const key = stripNeighborhoodName(neighborhood);
+  const selected = useMemo(() => data.find((d) => d.key === key) ?? null, [data, key]);
 
-  const selected = useMemo(
-    () => data.find((d) => stripNeighborhoodName(d.name) === key) ?? null,
-    [data, key]
-  );
-
-  // Summary stats across all neighborhoods
-  const { medianStops, medianIncomeAll, rankedByStops } = useMemo(() => {
-    const sorted = [...data].sort((a, b) => a.stopCount - b.stopCount);
-    const mid = Math.floor(sorted.length / 2);
-    const medianStops = sorted[mid]?.stopCount ?? 0;
-
-    const withIncome = data.filter((d) => d.medianIncome !== null) as (TransitEquityRecord & { medianIncome: number })[];
-    const sortedIncome = [...withIncome].sort((a, b) => a.medianIncome - b.medianIncome);
-    const midI = Math.floor(sortedIncome.length / 2);
-    const medianIncomeAll = sortedIncome[midI]?.medianIncome ?? 0;
-
-    const rankedByStops = [...data]
-      .sort((a, b) => b.stopCount - a.stopCount)
-      .map((d, i) => ({ ...d, rank: i + 1 }));
-
-    return { medianStops, medianIncomeAll, rankedByStops };
+  const city = useMemo(() => {
+    const pop = data.reduce((s, d) => s + d.population, 0);
+    const weighted = (f: 'pctNearStop' | 'pctNearFrequent') =>
+      pop ? data.reduce((s, d) => s + d[f] * d.population, 0) / pop : 0;
+    return {
+      nearStop: weighted('pctNearStop'),
+      nearFrequent: weighted('pctNearFrequent'),
+      medianFrequent: median(data.map((d) => d.pctNearFrequent)),
+      medianIncome: median(data.filter((d) => d.medianIncome != null).map((d) => d.medianIncome as number)),
+    };
   }, [data]);
 
-  const selectedRank = useMemo(
-    () => rankedByStops.find((d) => stripNeighborhoodName(d.name) === key)?.rank ?? null,
-    [rankedByStops, key]
-  );
+  const scatterData = useMemo(() => data.filter((d) => d.medianIncome !== null), [data]);
 
-  // Only plot neighborhoods that have income data
-  const scatterData = useMemo(
-    () => data.filter((d) => d.medianIncome !== null),
-    [data]
-  );
-
-  const equity = selected
-    ? equityLabel(selected.stopCount, selected.medianIncome, medianStops, medianIncomeAll)
-    : null;
-
-  const totalNeighborhoods = data.length;
+  const reading = useMemo(() => {
+    if (!selected || selected.medianIncome == null) return null;
+    const frequent = selected.pctNearFrequent >= city.medianFrequent;
+    const lowerIncome = selected.medianIncome < city.medianIncome;
+    if (lowerIncome && !frequent) {
+      return 'Lower-income than most neighborhoods, with less frequent service nearby than most. Lower-income households are less likely to own a car, so a gap in frequent service weighs more.';
+    }
+    if (lowerIncome && frequent) {
+      return 'Lower-income than most neighborhoods, and more residents than in most live near frequent service.';
+    }
+    if (!lowerIncome && frequent) {
+      return 'Higher-income than most neighborhoods, with more frequent service nearby than most.';
+    }
+    return 'Higher-income than most neighborhoods, with less frequent service nearby than most.';
+  }, [selected, city]);
 
   return (
     <DataCard
-      title="Transit Access & Equity"
+      title="Getting to a bus"
       loading={loading}
       error={error}
       empty={!loading && !error && data.length === 0}
     >
-      {selected && (
+      {selected ? (
         <>
-          {/* KPI row */}
-          <div className="grid grid-cols-3 gap-3 mb-5">
-            <div className="p-3 rounded-md text-center" style={{ background: C.riverLight }}>
-              <div className="text-2xl font-bold" style={{ color: C.river }}>{selected.stopCount}</div>
-              <div className="text-[10px] font-semibold mt-0.5 uppercase tracking-wide" style={{ color: C.river }}>Bus Stops</div>
-              <div className="text-[10px]" style={{ color: C.muted }}>within 0.4 mi</div>
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="p-3 rounded-md" style={{ background: C.riverLight }}>
+              <div className="text-2xl font-bold tnum" style={{ color: C.river }}>{Math.round(selected.pctNearStop)}%</div>
+              <div className="text-[11px] mt-0.5" style={{ color: C.ink }}>of residents within ¼ mi of a bus stop</div>
+              <div className="text-[10px]" style={{ color: C.muted }}>City {Math.round(city.nearStop)}%</div>
             </div>
-            <div className="p-3 rounded-md text-center" style={{ background: C.limestone }}>
-              <div className="text-2xl font-bold" style={{ color: C.ink }}>
-                #{selectedRank}
-              </div>
-              <div className="text-[10px] font-semibold mt-0.5 uppercase tracking-wide" style={{ color: C.muted }}>Rank</div>
-              <div className="text-[10px]" style={{ color: C.muted }}>of {totalNeighborhoods} neighborhoods</div>
+            <div className="p-3 rounded-md" style={{ background: C.riverLight }}>
+              <div className="text-2xl font-bold tnum" style={{ color: C.river }}>{Math.round(selected.pctNearFrequent)}%</div>
+              <div className="text-[11px] mt-0.5" style={{ color: C.ink }}>within ¼ mi of frequent service</div>
+              <div className="text-[10px]" style={{ color: C.muted }}>City {Math.round(city.nearFrequent)}%</div>
             </div>
-            <div className="p-3 rounded-md text-center" style={{ background: C.limestone }}>
-              <div className="text-2xl font-bold" style={{ color: C.ink }}>
-                {medianStops}
-              </div>
-              <div className="text-[10px] font-semibold mt-0.5 uppercase tracking-wide" style={{ color: C.muted }}>City Median</div>
-              <div className="text-[10px]" style={{ color: C.muted }}>bus stops</div>
+            <div className="p-3 rounded-md" style={{ background: C.limestone }}>
+              <div className="text-2xl font-bold tnum" style={{ color: C.ink }}>{selected.routeCount}</div>
+              <div className="text-[11px] mt-0.5" style={{ color: C.ink }}>routes stop in {selected.name}</div>
+              <div className="text-[10px]" style={{ color: C.muted }}>{selected.stopCount} stops</div>
             </div>
           </div>
-
-          {/* Equity label */}
-          {equity && (
-            <div
-              className="flex items-start gap-2 rounded-md p-3 mb-5 text-sm"
-              style={{ backgroundColor: equity.color + '15', border: `1px solid ${equity.color}40` }}
-            >
-              <span
-                className="w-2 h-2 rounded-full shrink-0 mt-1"
-                style={{ backgroundColor: equity.color }}
-              />
-              <div>
-                <span className="font-semibold" style={{ color: equity.color }}>{equity.label}</span>
-                {equity.description && (
-                  <p className="text-xs mt-0.5" style={{ color: C.muted }}>{equity.description}</p>
-                )}
-              </div>
-            </div>
+          {reading && (
+            <p className="text-[12px] rounded-md px-3 py-2 mb-5" style={{ background: C.limestone, color: C.ink }}>
+              {reading}
+            </p>
           )}
         </>
+      ) : (
+        !loading && (
+          <p className="text-sm italic mb-4" style={{ color: C.muted }}>No transit figures for {neighborhood}.</p>
+        )
       )}
 
-      {!selected && !loading && (
-        <p className="text-sm italic mb-4" style={{ color: C.muted }}>
-          No transit equity data found for {neighborhood}. It may not be in the 50-neighborhood SNA dataset.
-        </p>
-      )}
-
-      {/* Scatter chart — stop count vs. income */}
       {scatterData.length > 0 && (
         <>
           <div className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: C.muted }}>
-            All neighborhoods — transit access vs. income
+            All 50 neighborhoods — frequent service vs. income
           </div>
           <p className="text-[10px] mb-3" style={{ color: C.muted }}>
-            Each dot is one of Cincinnati's 50 neighborhoods.
-            {selected && ' Your neighborhood is highlighted.'}
-            Reference lines show city medians.
+            Each dot is a neighborhood{selected ? `; ${selected.name} is highlighted` : ''}. Dashed lines mark the middle
+            neighborhood on each measure.
           </p>
           <ResponsiveContainer width="100%" height={240}>
             <ScatterChart margin={{ top: 8, right: 12, bottom: 24, left: 8 }}>
@@ -228,67 +171,52 @@ export default function TransitEquitySection({ neighborhood }: Props) {
               <XAxis
                 dataKey="medianIncome"
                 type="number"
-                name="Median Income"
+                name="Median household income"
                 domain={['auto', 'auto']}
                 tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
                 tick={{ fontSize: 10 }}
-                label={{ value: 'Median Household Income', position: 'insideBottom', offset: -14, fontSize: 10, fill: C.muted }}
+                label={{ value: 'Median household income', position: 'insideBottom', offset: -14, fontSize: 10, fill: C.muted }}
               />
               <YAxis
-                dataKey="stopCount"
+                dataKey="pctNearFrequent"
                 type="number"
-                name="Bus Stops"
+                domain={[0, 100]}
+                tickFormatter={(v) => `${v}%`}
                 tick={{ fontSize: 10 }}
-                label={{ value: 'Bus stops (0.4 mi)', angle: -90, position: 'insideLeft', offset: 10, fontSize: 10, fill: C.muted }}
+                label={{ value: 'Near frequent service', angle: -90, position: 'insideLeft', offset: 10, fontSize: 10, fill: C.muted }}
               />
               <Tooltip content={<CustomTooltip />} />
-              {/* Median reference lines */}
-              <ReferenceLine x={medianIncomeAll} stroke={C.rule} strokeDasharray="4 4" />
-              <ReferenceLine y={medianStops} stroke={C.rule} strokeDasharray="4 4" />
+              <ReferenceLine x={city.medianIncome} stroke={C.muted} strokeDasharray="4 4" />
+              <ReferenceLine y={city.medianFrequent} stroke={C.muted} strokeDasharray="4 4" />
               <Scatter data={scatterData} isAnimationActive={false}>
-                {scatterData.map((entry, index) => {
-                  const isSelected = stripNeighborhoodName(entry.name) === key;
+                {scatterData.map((entry) => {
+                  const isSelected = entry.key === key;
                   return (
                     <Cell
-                      key={index}
+                      key={entry.key}
                       fill={isSelected ? C.ochre : C.riverLight}
                       stroke={isSelected ? C.brick : C.river}
                       strokeWidth={isSelected ? 2 : 1}
-                      r={isSelected ? 7 : 4}
                     />
                   );
                 })}
               </Scatter>
             </ScatterChart>
           </ResponsiveContainer>
-
-          {/* Quadrant legend */}
-          <div className="grid grid-cols-2 gap-1 mt-3 text-[10px]" style={{ color: C.muted }}>
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: C.hill }} />
-              Upper-left: transit-rich, lower-income (equity win)
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: C.river }} />
-              Upper-right: transit-rich, higher-income
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: C.brick }} />
-              Lower-left: transit gap, lower-income (equity concern)
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ background: C.ochre }} />
-              Lower-right: car-dependent, higher-income
-            </div>
-          </div>
+          <p className="text-[10px] mt-2" style={{ color: C.muted }}>
+            "Frequent" means a stop with a bus at least every 15 minutes on average, weekdays 7am–7pm, counting
+            all routes that stop there. Walking distance is measured in a straight line, so hills, highways and
+            missing sidewalks can make real walks longer.
+          </p>
         </>
       )}
 
-      <div className="mt-4 pt-3 border-t" style={{ borderColor: C.rule }}>
+      <div className="mt-4 pt-3 border-t flex flex-wrap gap-4" style={{ borderColor: C.rule }}>
         <DataAttribution
-          source="SORTA GTFS (bus stops) · CAGIS Neighborhood Centroids · ACS 2022"
-          uid="sorta-transit-equity"
+          source={`Metro (SORTA) GTFS schedule${selected ? `, ${feedLabel(selected.feedPeriod)}` : ''}`}
+          url="https://www.go-metro.com/about-metro/developer-data/"
         />
+        <DataAttribution source="U.S. Census Bureau (2020 blocks; ACS income)" url="https://www.census.gov/" />
       </div>
     </DataCard>
   );

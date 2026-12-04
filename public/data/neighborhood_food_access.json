@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "source": "USDA Economic Research Service, Food Access Research Atlas 2019",
+    "sourceUrl": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
+    "dataYear": "2019",
+    "method": "Share of residents living in tracts flagged low income and low access, apportioned with 2010 census-block population weights.",
+    "asOf": "2026-12-03"
+  },
+  "neighborhoods": {
+    "avondale": {
+      "name": "Avondale",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 77.4,
+      "pctLowVehicleAccess": 77.4
+    },
+    "bondhill": {
+      "name": "Bond Hill",
+      "pctLowAccess": 46.6,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "california": {
+      "name": "California",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "campwashington": {
+      "name": "Camp Washington",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "carthage": {
+      "name": "Carthage",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "clifton": {
+      "name": "Clifton",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 3,
+      "pctLowAccessHalfMile": 29.8,
+      "pctLowVehicleAccess": 0.0
+    },
+    "collegehill": {
+      "name": "College Hill",
+      "pctLowAccess": 54.3,
+      "coverage": 1.0,
+      "tracts": 5,
+      "pctLowAccessHalfMile": 54.3,
+      "pctLowVehicleAccess": 54.3
+    },
+    "columbiatusculum": {
+      "name": "Columbia-Tusculum",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "corryville": {
+      "name": "Corryville",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "cuf": {
+      "name": "CUF",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 5,
+      "pctLowAccessHalfMile": 49.8,
+      "pctLowVehicleAccess": 35.5
+    },
+    "downtown": {
+      "name": "Downtown",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 27.9,
+      "pctLowVehicleAccess": 27.9
+    },
+    "eastend": {
+      "name": "East End",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "eastpricehill": {
+      "name": "East Price Hill",
+      "pctLowAccess": 26.1,
+      "coverage": 1.0,
+      "tracts": 5,
+      "pctLowAccessHalfMile": 73.7,
+      "pctLowVehicleAccess": 73.7
+    },
+    "eastwalnuthills": {
+      "name": "East Walnut Hills",
+      "pctLowAccess": 16.4,
+      "coverage": 1.0,
+      "tracts": 3,
+      "pctLowAccessHalfMile": 16.4,
+      "pctLowVehicleAccess": 16.4
+    },
+    "eastwestwood": {
+      "name": "East Westwood",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 31.8,
+      "pctLowVehicleAccess": 31.8
+    },
+    "englishwoodsnorthfairmount": {
+      "name": "English Woods",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "evanston": {
+      "name": "Evanston",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 5,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "hartwell": {
+      "name": "Hartwell",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "hydepark": {
+      "name": "Hyde Park",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 3,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "kennedyheights": {
+      "name": "Kennedy Heights",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "linwood": {
+      "name": "Linwood",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "lowerpricehillqueensgate": {
+      "name": "Lower Price Hill & Queensgate",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "madisonville": {
+      "name": "Madisonville",
+      "pctLowAccess": 87.8,
+      "coverage": 1.0,
+      "tracts": 5,
+      "pctLowAccessHalfMile": 94.7,
+      "pctLowVehicleAccess": 87.8
+    },
+    "millvale": {
+      "name": "Millvale",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "mtadams": {
+      "name": "Mt. Adams",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "mtairy": {
+      "name": "Mt. Airy",
+      "pctLowAccess": 88.1,
+      "coverage": 1.0,
+      "tracts": 3,
+      "pctLowAccessHalfMile": 88.1,
+      "pctLowVehicleAccess": 88.1
+    },
+    "mtauburn": {
+      "name": "Mt. Auburn",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 3,
+      "pctLowAccessHalfMile": 70.0,
+      "pctLowVehicleAccess": 46.7
+    },
+    "mtlookout": {
+      "name": "Mt. Lookout",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "mtwashington": {
+      "name": "Mt. Washington",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "northavondale": {
+      "name": "North Avondale",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "northfairmount": {
+      "name": "North Fairmount",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "northside": {
+      "name": "Northside",
+      "pctLowAccess": 18.4,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 18.4,
+      "pctLowVehicleAccess": 0.0
+    },
+    "oakley": {
+      "name": "Oakley",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "overtherhine": {
+      "name": "Over-the-Rhine",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "paddockhills": {
+      "name": "Paddock Hills",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "pendleton": {
+      "name": "Pendleton",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "pleasantridge": {
+      "name": "Pleasant Ridge",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 3,
+      "pctLowAccessHalfMile": 0.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "riverside": {
+      "name": "Riverside",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "riversidesedamsville": {
+      "name": "Sedamsville",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "rollhill": {
+      "name": "Roll Hill",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "roselawn": {
+      "name": "Roselawn",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "saylerpark": {
+      "name": "Sayler Park",
+      "pctLowAccess": 52.4,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 52.4,
+      "pctLowVehicleAccess": 0.0
+    },
+    "southcumminsville": {
+      "name": "South Cumminsville",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "southfairmount": {
+      "name": "South Fairmount",
+      "pctLowAccess": 100.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 100.0
+    },
+    "springgrovevillage": {
+      "name": "Spring Grove Village",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 1,
+      "pctLowAccessHalfMile": 100.0,
+      "pctLowVehicleAccess": 0.0
+    },
+    "walnuthills": {
+      "name": "Walnut Hills",
+      "pctLowAccess": 51.9,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 77.8,
+      "pctLowVehicleAccess": 77.8
+    },
+    "westend": {
+      "name": "West End",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 4,
+      "pctLowAccessHalfMile": 62.0,
+      "pctLowVehicleAccess": 62.0
+    },
+    "westpricehill": {
+      "name": "West Price Hill",
+      "pctLowAccess": 0.0,
+      "coverage": 1.0,
+      "tracts": 7,
+      "pctLowAccessHalfMile": 94.3,
+      "pctLowVehicleAccess": 35.3
+    },
+    "westwood": {
+      "name": "Westwood",
+      "pctLowAccess": 15.3,
+      "coverage": 1.0,
+      "tracts": 9,
+      "pctLowAccessHalfMile": 78.8,
+      "pctLowVehicleAccess": 78.6
+    },
+    "wintonhills": {
+      "name": "Winton Hills",
+      "pctLowAccess": 98.4,
+      "coverage": 1.0,
+      "tracts": 2,
+      "pctLowAccessHalfMile": 98.4,
+      "pctLowVehicleAccess": 98.4
+    }
+  }
+}

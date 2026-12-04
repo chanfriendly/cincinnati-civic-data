@@ -12,8 +12,8 @@ const TABS: Array<{ id: TabId; num: string; label: string }> = [
   { id: 'neighborhoods', num: '02', label: 'Neighborhoods'        },
   { id: 'displacement',  num: '03', label: 'Housing Justice'      },
   { id: 'lead',          num: '04', label: 'Lead Safety'          },
-  { id: 'police',        num: '05', label: 'Police'               },
-  { id: 'accessibility', num: '06', label: 'Explorer'             },
+  { id: 'police',        num: '05', label: 'Police Accountability' },
+  { id: 'accessibility', num: '06', label: 'Disability Access'    },
   { id: 'tax',           num: '07', label: 'Tax & Revenue'        },
   { id: 'about',         num: '08', label: 'Methodology & Limits' },
 ]
@@ -24,9 +24,8 @@ const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
 
   return (
     <nav
-      className="sticky z-40 no-print"
+      className="sticky top-0 z-40 no-print"
       style={{
-        top: 73,
         background: '#fbf8f3',
         borderBottom: '1px solid #e4ddd2',
       }}
@@ -40,7 +39,7 @@ const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className="relative flex items-center gap-2 px-4 py-3.5 text-[14px] font-medium transition-colors whitespace-nowrap"
+                className="relative flex items-center gap-2 px-3 min-[1400px]:px-4 py-3.5 text-[14px] font-medium transition-colors whitespace-nowrap"
                 style={{
                   color: active ? '#1a1410' : '#6b5f55',
                   borderBottom: `2px solid ${active ? '#b34728' : 'transparent'}`,
@@ -49,7 +48,7 @@ const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
                 aria-current={active ? 'page' : undefined}
               >
                 <span
-                  className="serif tnum text-[12px]"
+                  className="serif tnum text-[12px] hidden min-[1400px]:inline"
                   style={{ color: active ? '#b34728' : '#6b5f55', opacity: 0.8 }}
                 >
                   {tab.num}
