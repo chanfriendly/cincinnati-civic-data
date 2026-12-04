@@ -19,7 +19,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { fetchSODA, fetchNeighborhoodAcs } from '../../utils/api';
 import type { NeighborhoodAcsData } from '../../utils/api';
-import { NEIGHBORHOODS, soqlIn, type Neighborhood } from '../../data/neighborhoods';
+import { NEIGHBORHOODS, soqlIn, tractShareNote, type Neighborhood } from '../../data/neighborhoods';
 import { readRoute, writeRoute } from '../../utils/route';
 import { isoDay, soqlDateRange, fmtDay } from '../../utils/soql';
 import demographicsData from '../../../public/data/neighborhood_demographics.json';
@@ -63,6 +63,8 @@ function defaultRange(): { start: string; end: string } {
 }
 
 function dollarsK(v: number): string {
+  // The Census Bureau's top income bracket is $200,000 or more; a median in it is reported as its floor.
+  if (v >= 200_000) return '$200k+';
   return `$${Math.round(v / 1000).toLocaleString()}k`;
 }
 
@@ -145,6 +147,13 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
   const lifeGap = life ? life.lifeExpectancy - life.cityLifeExpectancy : null;
   const demo = DEMO[nb.key];
 
+  // Where the census tracts behind a figure mostly hold residents of other
+  // areas (California, Linwood, ...), say so and keep those figures out of the
+  // headlines. ACS, CDC PLACES and HMDA use 2020 tracts; life expectancy 2010.
+  const acsNote = tractShareNote(nb, '2020');
+  const lifeNote = tractShareNote(nb, '2010');
+  const censusNote = acsNote ?? lifeNote;
+
   const income = census?.medianHouseholdIncome ?? null;
   const cityIncome = city?.medianHouseholdIncome ?? null;
   const incomeRatio = income != null && cityIncome ? income / cityIncome : null;
@@ -164,6 +173,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
       ['Neighborhood', nb.name],
       ['City statistical neighborhood (SNA)', nb.sna],
       ['Note', nb.note ?? ''],
+      ['Census caveat', censusNote ?? ''],
       ['Population, 2020 Census', nb.population2020],
       [`Population estimate, ACS ${vintage ?? ''}`.trim(), demo?.totalPopulation],
       [`Median household income ($), ACS ${vintage ?? ''}`.trim(), census?.medianHouseholdIncome],
@@ -282,6 +292,9 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
               {nb.sna !== nb.name ? ` (the City's "${nb.sna.replace(/_/g, ' / ')}" area)` : ''}.
               {nb.note ? ` ${nb.note}` : ''}
             </p>
+            {censusNote && (
+              <p className="mt-3 text-[13px] leading-snug" style={{ color: C.brick }}>{censusNote}</p>
+            )}
           </div>
 
           {census && city && (
@@ -323,7 +336,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           {/* ── 1. Public Health ──────────────────────────────────────────── */}
           <Section num={1} eyebrow="Public Health">
             <PaintHeadline>
-              {life && lifeGap != null
+              {life && lifeGap != null && !lifeNote
                 ? Math.abs(lifeGap) < 1
                   ? <>In {life.dataYears.replace('-', '–')}, life expectancy here was close to the city average.</>
                   : <>In {life.dataYears.replace('-', '–')}, people born here could expect to live{' '}
@@ -339,6 +352,9 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
               Research ties differences like these to income, housing, environment and access to care; these
               figures alone can't say which matter most here. Each card below names its source and years.
             </Lede>
+            {censusNote && (
+              <p className="mt-3 text-[13px] leading-snug" style={{ color: C.brick }}>{censusNote}</p>
+            )}
             <div className="mt-8 space-y-6">
               <LifeExpectancySection neighborhood={nb.name} />
               <HealthOutcomesSection neighborhood={nb.name} />
@@ -349,7 +365,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           {/* ── 2. Income & Housing ──────────────────────────────────────── */}
           <Section num={2} eyebrow="Income & Housing">
             <PaintHeadline>
-              {income != null && cityIncome != null && incomeRatio != null
+              {income != null && cityIncome != null && incomeRatio != null && !acsNote
                 ? <>Median household income here is <span style={{ color: C.river }}>{dollarsK(income)}</span>,{' '}
                     {relative(incomeRatio)} the city median of {dollarsK(cityIncome)}.</>
                 : <>Census income, rent and housing figures for {nb.name}.</>}
@@ -359,6 +375,9 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
               federal standard for housing that is not affordable. These are Census survey estimates
               {vintage ? ` for ${vintage}` : ''}; for small neighborhoods the margins of error are wide.
             </Lede>
+            {acsNote && (
+              <p className="mt-3 text-[13px] leading-snug" style={{ color: C.brick }}>{acsNote}</p>
+            )}
             <div className="mt-8 space-y-6">
               <div className="page-paper rounded-md p-6">
                 <div className="smallcaps mb-4" style={{ color: C.muted }}>

@@ -7,12 +7,13 @@
  *
  * Sub-tabs:
  *   Profiles   — deep per-neighborhood data profile (the former Tab 2)
- *   Map & Compare — choropleth map + scoring across all 52 neighborhoods (the former Explorer)
+ *   Map & Compare — choropleth map + scoring across all 50 neighborhoods (the former Explorer)
  */
 
-import React, { useState, Suspense } from 'react'
+import React, { useState, Suspense, useCallback } from 'react'
 import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 import { C } from '../../components/ui/DesignAtoms'
+import { writeRoute } from '../../utils/route'
 
 const NeighborhoodProfiles = React.lazy(() => import('../NeighborhoodProfiles'))
 const NeighborhoodExplorer = React.lazy(() => import('../NeighborhoodExplorer'))
@@ -33,6 +34,14 @@ const SubTabFallback: React.FC = () => (
 const Neighborhoods: React.FC = () => {
   const [activeView, setActiveView] = useState<NeighborhoodsView>('profiles')
 
+  // From the map: show that neighborhood's profile (Profiles reads the
+  // neighborhood from the address bar when it mounts).
+  const openProfile = useCallback((key: string) => {
+    writeRoute('neighborhoods', key, true)
+    setActiveView('profiles')
+    window.scrollTo({ top: 0 })
+  }, [])
+
   return (
     <div>
       <div className="page-paper" style={{ borderBottom: `1px solid ${C.rule}` }}>
@@ -41,6 +50,7 @@ const Neighborhoods: React.FC = () => {
             <button
               key={v.id}
               onClick={() => setActiveView(v.id)}
+              aria-pressed={activeView === v.id}
               className="px-5 py-3 text-[13px] font-medium transition-colors"
               style={{
                 borderBottom: activeView === v.id ? `2px solid ${C.river}` : '2px solid transparent',
@@ -63,7 +73,7 @@ const Neighborhoods: React.FC = () => {
       )}
       {activeView === 'map' && (
         <Suspense fallback={<SubTabFallback />}>
-          <NeighborhoodExplorer />
+          <NeighborhoodExplorer onOpenProfile={openProfile} />
         </Suspense>
       )}
     </div>

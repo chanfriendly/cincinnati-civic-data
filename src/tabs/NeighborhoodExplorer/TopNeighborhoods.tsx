@@ -1,78 +1,87 @@
-import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+/**
+ * The ranking as a list: the top five, or all 50 on request. This is also
+ * the accessible alternative to the map.
+ */
+
 import type { NeighborhoodScore } from '../../types';
 import { C } from '../../components/ui/DesignAtoms';
 
-interface TopNeighborhoodsProps {
+interface Props {
   scores: NeighborhoodScore[];
-  onSelect: (name: string) => void;
-  selectedNeighborhood: string | null;
+  onSelect: (key: string) => void;
+  selectedKey: string | null;
   anyDimensionEnabled: boolean;
+  /** Kept by the parent so the list stays expanded across view switches. */
+  showAll: boolean;
+  onShowAllChange: (showAll: boolean) => void;
 }
 
-export default function TopNeighborhoods({
-  scores,
-  onSelect,
-  selectedNeighborhood,
-  anyDimensionEnabled,
-}: TopNeighborhoodsProps) {
-  const { t } = useTranslation();
-
-  const topFive = useMemo(() => scores.slice(0, 5), [scores]);
+export default function TopNeighborhoods({ scores, onSelect, selectedKey, anyDimensionEnabled, showAll, onShowAllChange }: Props) {
 
   if (!anyDimensionEnabled) {
     return (
-      <div className="rounded-md shadow-md p-6">
-        <h3 className="text-lg font-bold mb-4" style={{ color: C.riverDeep }}>
-          {t('explorer.topNeighborhoods.title', 'Top Neighborhoods')}
-        </h3>
-        <p className="text-sm" style={{ color: C.muted }}>
-          {t('explorer.topNeighborhoods.enableDimensions', 'Enable at least one dimension to see results')}
-        </p>
+      <div className="rounded-md p-5" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
+        <h3 className="text-lg font-bold mb-2" style={{ color: C.riverDeep }}>Ranking</h3>
+        <p className="text-sm" style={{ color: C.muted }}>Choose at least one measure to rank the neighborhoods.</p>
       </div>
     );
   }
 
-  return (
-    <div className="rounded-md shadow-md p-6">
-      <h3 className="text-lg font-bold mb-4" style={{ color: C.riverDeep }}>
-        {t('explorer.topNeighborhoods.title', 'Top Neighborhoods')}
-      </h3>
+  const shown = showAll ? scores : scores.slice(0, 5);
+  let rank = 0;
 
-      <div className="space-y-3">
-        {topFive.map((score, idx) => (
-          <button
-            key={score.name}
-            onClick={() => onSelect(score.name)}
-            className="w-full text-left p-3 rounded-md border-2 transition"
-            style={
-              selectedNeighborhood === score.name
-                ? { borderColor: C.ochre, background: C.limestone }
-                : { borderColor: C.rule, background: C.paper }
-            }
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <div className="font-semibold" style={{ color: C.riverDeep }}>
-                  {idx + 1}. {score.name}
+  return (
+    <div className="rounded-md p-5" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
+      <h3 className="text-lg font-bold" style={{ color: C.riverDeep }}>
+        {showAll ? 'All 50 neighborhoods for your choices' : 'Top five for your choices'}
+      </h3>
+      <p className="text-[12px] mb-3" style={{ color: C.muted }}>
+        Select a neighborhood to see the numbers behind its score.
+      </p>
+
+      <ol className="space-y-2">
+        {shown.map((s) => {
+          if (!s.hasInsufficientData) rank += 1;
+          const selected = selectedKey === s.key;
+          return (
+            <li key={s.key}>
+              <button
+                onClick={() => onSelect(s.key)}
+                aria-current={selected ? 'true' : undefined}
+                className="w-full text-left px-3 py-2 rounded-md border transition"
+                style={selected ? { borderColor: C.ochre, background: C.limestone } : { borderColor: C.rule, background: '#fff' }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold text-sm" style={{ color: C.riverDeep }}>
+                    {s.hasInsufficientData ? '–' : `${rank}.`} {s.name}
+                  </span>
+                  {s.hasInsufficientData ? (
+                    <span className="text-[12px]" style={{ color: C.muted }}>Not enough data</span>
+                  ) : (
+                    <span className="text-sm tnum" style={{ color: C.riverDeep }}>
+                      <strong>{s.compositeScore}</strong><span className="text-[11px]" style={{ color: C.muted }}> / 100</span>
+                    </span>
+                  )}
                 </div>
-                <div className="w-full rounded-full h-2 mt-2" style={{ background: C.rule }}>
-                  <div
-                    className="rounded-full h-2 transition"
-                    style={{ width: `${score.compositeScore}%`, background: C.riverDeep }}
-                  />
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="text-lg font-bold" style={{ color: C.riverDeep }}>
-                  {score.compositeScore}
-                </span>
-                <span className="text-xs" style={{ color: C.muted }}>/100</span>
-              </div>
-            </div>
-          </button>
-        ))}
-      </div>
+                {!s.hasInsufficientData && (
+                  <div className="w-full rounded-full h-1.5 mt-1.5" style={{ background: C.rule }} aria-hidden>
+                    <div className="rounded-full h-1.5" style={{ width: `${s.compositeScore}%`, background: C.river }} />
+                  </div>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <button
+        onClick={() => onShowAllChange(!showAll)}
+        className="mt-3 text-sm font-medium underline"
+        style={{ color: C.river }}
+        aria-expanded={showAll}
+      >
+        {showAll ? 'Show the top five only' : 'Show all 50 neighborhoods'}
+      </button>
     </div>
   );
 }

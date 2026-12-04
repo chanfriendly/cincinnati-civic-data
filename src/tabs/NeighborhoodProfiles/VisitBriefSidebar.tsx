@@ -10,6 +10,7 @@
  * are refreshed monthly.
  */
 import React, { useMemo } from 'react'
+import { getNeighborhood, tractShareNote } from '../../data/neighborhoods'
 import { StackedBar, BriefItem, C } from '../../components/ui/DesignAtoms'
 
 import lifeExpData from '../../../public/data/neighborhood_life_expectancy.json'
@@ -90,6 +91,8 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
   const nearestFqhc = nearbyFacilities.find((f) => f.fqhc)
 
   const demo = demographics[key]
+  const nbRecord = getNeighborhood(key)
+  const censusNote = nbRecord ? (tractShareNote(nbRecord, '2020') ?? tractShareNote(nbRecord, '2010')) : null
   const healthEntry = health[key]
 
   return (
@@ -103,6 +106,9 @@ export const VisitBriefSidebar: React.FC<VisitBriefSidebarProps> = ({
       <p className="text-[12px] mb-5 leading-snug" style={{ color: C.muted }}>
         Six things to know before a home visit in {neighborhood}.
       </p>
+      {censusNote && (
+        <p className="text-[12px] -mt-3 mb-5 leading-snug" style={{ color: C.brick }}>{censusNote}</p>
+      )}
 
       <ol className="space-y-5">
 

@@ -210,76 +210,67 @@ export interface NeighborhoodDisabilityStats {
 
 // ─── NEIGHBORHOOD EXPLORER ───────────────────────────────────────────────────
 
+/** One measure the Explorer can rank neighborhoods by (see NeighborhoodExplorer/dimensions.ts). */
 export type DimensionId =
-  | 'affordability'
-  | 'income'
-  | 'safety'
-  | 'transit'
-  | 'investment'
-  | 'blight'
-  | 'parks'     // CAGIS: park acreage per 1,000 residents within 0.75 mi of centroid
-  | 'flood'     // FEMA NFHL: whether centroid falls in a Special Flood Hazard Area
-  | 'food'      // USDA FARA 2019: % of neighborhood population in a food desert tract
-  | 'ej'        // EPA EJScreen 2023: composite air toxics + diesel + Superfund + traffic burden
-  | 'schools';
+  | 'affordability' // median gross rent (ACS 5-year)
+  | 'income'        // median household income (ACS 5-year)
+  | 'crime'         // reported violent + property offenses per 1,000 residents (CPD)
+  | 'transit'       // share of residents near frequent bus service (Metro GTFS)
+  | 'permits'       // change in building permit applications (City)
+  | 'lots'          // Private Lot Abatement Program cases per 1,000 residents (City)
+  | 'parks'         // park acres within ½ mile of the average resident (CAGIS)
+  | 'flood'         // share of residents in the 1% annual-chance floodplain (FEMA)
+  | 'food'          // share of residents in low-income, low-vehicle-access tracts (USDA)
+  | 'air';          // modeled lifetime cancer risk from air toxics (EPA AirToxScreen 2019)
 
+/** A dimension's on/off state and weight in the user's ranking. */
 export interface Dimension {
   id: DimensionId;
-  labelKey: string;
-  descriptionKey: string;
-  methodology?: string;  // Plain-English explanation of how the score is computed
   enabled: boolean;
   weight: number;        // 1–5
-  available: boolean;    // false = disabled (schools)
-  higherIsBetter: boolean;
+  /** Income only: which end of the income range scores higher. */
   incomeSub?: 'higher' | 'lower';
 }
 
+/** Measured values for one neighborhood. Undefined = not available. */
 export interface NeighborhoodRawMetrics {
-  // Affordability
-  rentBurdenRate?: number;
-  medianGrossRent?: number;
-  rentBurdenMOE?: number;
-  // Income
-  medianHouseholdIncome?: number;
-  incomeMOE?: number;
-  // Safety
-  crimeRatePer1000?: number;
-  crimeCount?: number;
-  // Transit
-  uniqueRouteCount?: number;
-  stopCount?: number;
-  // Investment
-  permitYoYChange?: number;
-  recentPermitCount?: number;
-  // Blight
-  plapPerSqMile?: number;
-  firstPassRate?: number;
-  // Parks (CAGIS) — acreage within 0.75 mi of neighborhood centroid / pop * 1000
-  parkAcresPer1000?: number;
-  parkTotalAcres?: number;
-  // Flood (FEMA NFHL) — true if centroid is in a Special Flood Hazard Area
-  inFloodZone?: boolean;
-  // Food Access (USDA FARA 2019) — % of neighborhood population in a LILA food desert tract
-  foodDesertPct?: number;     // 0–100; higher = more food desert exposure
-  povertyRate?: number;       // weighted average poverty rate across tracts
-  medianFamilyIncomeFARA?: number;
-  // Population (denominator)
+  /** 2020 census population (denominator for per-resident rates). */
   population?: number;
-  // Environmental Justice (EPA EJScreen 2023)
-  // National percentile ranks — 0 (least exposed nationally) to 100 (most exposed).
-  // ejPollutionIndex is a weighted composite; all individual fields are percentiles.
-  ejPollutionIndex?: number;     // composite pollution burden (higher = worse)
-  ejCancerPctile?: number;       // air toxics lifetime cancer risk %ile
-  ejDieselPctile?: number;       // diesel particulate matter %ile
-  ejTrafficPctile?: number;      // traffic proximity %ile
-  ejSuperfundPctile?: number;    // Superfund site proximity %ile
-  ejWastePctile?: number;        // hazardous waste facility proximity %ile
-  ejWastewaterPctile?: number;   // wastewater discharge %ile
-  ejPm25Pctile?: number;         // PM 2.5 annual average %ile
+  // ACS 5-year
+  medianGrossRent?: number;
+  rentBurdenRate?: number;
+  medianHouseholdIncome?: number;
+  // Reported crime, past 12 months
+  crimeOffenses?: number;
+  crimePer1000?: number;
+  // Transit
+  pctNearFrequentTransit?: number;
+  pctNearTransit?: number;
+  // Building permits: last 3 years vs the 3 years before
+  permitsRecent?: number;
+  permitsPrior?: number;
+  permitChangePct?: number;
+  // Private Lot Abatement Program cases, past 3 years
+  lotCases?: number;
+  lotCasesPer1000?: number;
+  /** Set when the City publishes permits and lot cases only for a combined area. */
+  deptLabelShared?: string;
+  // Parks
+  parkAcresNearby?: number;
+  pctNearPark?: number;
+  // Floodplain
+  pctInFloodplain?: number;
+  residentsInFloodplain?: number;
+  // Food access
+  pctLowVehicleAccess?: number;
+  pctLowAccess?: number;
+  // Air toxics: lifetime cancer cases per million people
+  airCancerRisk?: number;
 }
 
 export interface NeighborhoodScore {
+  /** Neighborhood key (src/data/neighborhoods.ts). */
+  key: string;
   name: string;
   compositeScore: number;
   dimensionScores: Record<DimensionId, number | null>;
@@ -316,42 +307,6 @@ export interface NeighborhoodLeadStats {
   /** Completed replacements with no usable date */
   replacedUndated: number;
   asOf: string;
-}
-
-// ─── AIR TOXICS / ENVIRONMENTAL JUSTICE ──────────────────────────────────────
-
-/**
- * Pre-computed EPA AirToxScreen 2019 air toxics indicators per neighborhood.
- * Generated by scripts/build_ejscreen.py, which queries the EPA's ArcGIS
- * feature service (still live 2026-03-28):
- *   Cancer_risk_per_million_due_to_cumulative_air_toxics / FeatureServer/0
- *
- * This is the same underlying data EJScreen uses for its CANCER and DSLPM
- * indicators. EJScreen's REST API went offline Feb 2025; this service is live.
- *
- * ejIndex = TOTAL_RISK (cumulative air toxics cancer risk, cases per million).
- * Higher ejIndex = greater air toxics burden = lower Explorer score
- * (the Explorer dimension uses higherIsBetter: false).
- */
-export interface NeighborhoodEJStats {
-  name: string;
-  // Primary scoring metric — maps to ejPollutionIndex in NeighborhoodRawMetrics
-  ejIndex: number | null;          // cumulative air toxics cancer risk (cases per million)
-  // Supporting indicators (available for detail display)
-  dieselPm?: number | null;        // diesel PM ambient concentration (µg/m³)
-  respiratoryHI?: number | null;   // respiratory hazard index
-  // Legacy percentile fields — null when built from AirToxScreen source
-  cancerPctile?: number | null;
-  dieselPctile?: number | null;
-  trafficPctile?: number | null;
-  superfundPctile?: number | null;
-  wastePctile?: number | null;
-  wastewaterPctile?: number | null;
-  pm25Pctile?: number | null;
-  tractCount: number;
-  pop: number;
-  source?: string;   // 'airtoxscreen_2019' | 'ejscreen_2023'
-  asOf?: string;
 }
 
 // ─── RACIAL EQUITY ────────────────────────────────────────────────────────────

@@ -25,7 +25,7 @@ import { useMemo } from 'react';
 import { useSODA } from '../../hooks/useSODA';
 import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
-import { soqlIn, deptPopulation, CITY_POPULATION_2020, type Neighborhood } from '../../data/neighborhoods';
+import { soqlIn, deptPopulation, CITY_POPULATION_2020, DAYTIME_CENTERS, SMALL_POPULATION, type Neighborhood } from '../../data/neighborhoods';
 import { soqlDateRange, num, per1000, fmtRate, fmtDay } from '../../utils/soql';
 
 interface Props {
@@ -90,8 +90,6 @@ function callKind(code: string | undefined): CallKind {
 
 // Places where far more people are present during the day than live there,
 // so per-resident rates overstate the risk to any one person.
-const DAYTIME_CENTERS = new Set(['downtown', 'overtherhine', 'cuf', 'corryville', 'lowerpricehillqueensgate', 'campwashington', 'westend']);
-const SMALL_POPULATION = 2000;
 
 // ── Small pieces ─────────────────────────────────────────────────────────────
 

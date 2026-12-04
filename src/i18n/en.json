@@ -56,84 +56,47 @@
   },
   "explorer": {
     "title": "Neighborhood Explorer",
-    "description": "Compare Cincinnati neighborhoods based on what matters to you.",
-    "howCalculated": "How is this calculated?",
-    "dimensions": "Comparison Dimensions",
-    "allOff": "Toggle dimensions below to start comparing neighborhoods.",
-    "top5": "Top 5 Neighborhoods",
-    "noSelection": "Enable at least one dimension to see results.",
-    "weight": "Weight",
-    "stars": "{{n}} stars",
-    "score": "Score",
-    "rawData": "Raw data",
-    "dataSource": "Data source",
-    "notAvailable": "Not available ({{reason}})",
-    "insufficientData": "Insufficient data",
-    "moeNote": "Margin of error: ±{{moe}}",
-    "tractNote": "Census tract boundaries do not perfectly align with neighborhood boundaries. Ambiguous assignments are flagged.",
-    "colorblindToggle": "Colorblind-safe palette",
-    "yearSelector": "Census year",
-    "incomeSub": {
-      "label": "I am looking for:",
-      "lower": "Lower-cost areas",
-      "higher": "Higher-income areas"
-    },
     "dim": {
       "affordability": {
-        "label": "Affordability",
-        "description": "Rent burden rate (% paying >30% of income on housing) and median gross rent."
+        "label": "Rent",
+        "description": "Median monthly rent, including utilities, that renters here pay. Lower rent scores higher."
       },
       "income": {
-        "label": "Income Level",
-        "description": "Median household income. You choose whether higher or lower income areas score better."
-      },
-      "safety": {
-        "label": "Safety",
-        "description": "Crime incidents per 1,000 residents per year. Lower rate = higher score."
+        "label": "Household income",
+        "description": "Median household income. You choose whether higher or lower incomes score higher."
       },
       "transit": {
-        "label": "Transit Access",
-        "description": "Number of SORTA bus stops within 0.4 miles of the neighborhood centroid."
-      },
-      "investment": {
-        "label": "Neighborhood Investment",
-        "description": "Year-over-year change in building permit volume. Rising = improving trajectory."
-      },
-      "blight": {
-        "label": "Public Maintenance",
-        "description": "PLAP blight activity per square mile and proportion of inspections passing first attempt."
+        "label": "Frequent transit",
+        "description": "Share of residents within ¼ mile of a bus stop served about every 15 minutes on weekdays."
       },
       "parks": {
-        "label": "Park Access",
-        "description": "Total park acreage within 0.75 miles of the neighborhood centroid, per 1,000 residents. Source: CAGIS Parks and Greenspace."
-      },
-      "flood": {
-        "label": "Flood Risk",
-        "description": "Whether the neighborhood centroid falls in a FEMA Special Flood Hazard Area (100-year zone). Source: FEMA National Flood Hazard Layer."
+        "label": "Park land nearby",
+        "description": "Acres of public park land within ½ mile of the typical resident."
       },
       "food": {
-        "label": "Food Access",
-        "description": "% of neighborhood population living in a food desert tract (low income + supermarket >1 mile away). Source: USDA Food Access Research Atlas 2019."
+        "label": "Grocery access",
+        "description": "Share of residents in areas where many households have no car and live over ½ mile from a supermarket."
       },
-      "ej": {
-        "label": "Air & Environmental",
-        "description": "Cumulative air toxics cancer risk per neighborhood, from EPA AirToxScreen 2019 — the same underlying data that EJScreen uses for its cancer risk indicator. Measured in estimated lifetime cancer cases per million residents from inhalation of modeled air toxics. Also captures diesel particulate matter levels and respiratory hazard index. Neighborhoods with lower burden score higher. Source: EPA AirToxScreen 2019 via EPA ArcGIS feature service (confirmed live 2026)."
+      "air": {
+        "label": "Air toxics",
+        "description": "Estimated lifetime cancer risk from outdoor air toxics (EPA, 2019). Lower risk scores higher."
       },
-      "schools": {
-        "label": "School Quality",
-        "description": "CPS school performance data is not available via public API. For school information, visit the Ohio Dept. of Education report card."
+      "flood": {
+        "label": "Floodplain",
+        "description": "Share of residents living in FEMA's 1%-annual-chance (“100-year”) floodplain."
+      },
+      "crime": {
+        "label": "Reported crime",
+        "description": "Violent and property crimes reported to police in the past 12 months, per 1,000 residents."
+      },
+      "lots": {
+        "label": "Lot clean-up cases",
+        "description": "City cases about tall grass, litter or dumping on private property in the past 3 years, per 1,000 residents."
+      },
+      "permits": {
+        "label": "Building permit trend",
+        "description": "Change in building permit applications: the last 3 years compared with the 3 years before."
       }
-    },
-    "methodology": {
-      "title": "How neighborhoods are scored",
-      "body": "Each enabled dimension produces a score from 0–100 for every neighborhood, normalized across the city (100 = best in class, 0 = worst). The final composite score is the weighted average of all enabled dimension scores, using your star weights. Gray neighborhoods have insufficient data on one or more enabled dimensions. Ties are broken alphabetically.",
-      "formula": "Composite = Σ(dimension_score × star_weight) / Σ(star_weight)"
-    },
-    "caveats": {
-      "census": "Census ACS data is survey-based with margins of error. Small neighborhoods may have high uncertainty.",
-      "tracts": "Census tract boundaries do not align perfectly with Cincinnati's 52 neighborhoods. Where a tract spans multiple neighborhoods, data is attributed to the neighborhood containing the tract centroid.",
-      "crime": "Crime data uses approximate locations (privacy-skewed to block level). Rates per neighborhood are directionally accurate but not precise.",
-      "schools": "'School quality' is explicitly absent from this tool. See the Ohio Dept. of Education report card at reportcard.education.ohio.gov."
     }
   }
 }

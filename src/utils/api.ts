@@ -1,6 +1,6 @@
 import { resolveNeighborhoodKey } from '../data/neighborhoods';
 import { addressKey, soqlAddress, matchesAddress } from './address';
-import type { SODAQueryParams, OHGOIncident, OHGOCamera, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodEJStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
+import type { SODAQueryParams, OHGOIncident, OHGOCamera, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -114,22 +114,6 @@ export function distanceMiles(
       Math.cos((lat2 * Math.PI) / 180) *
       Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-/**
- * Calculate the centroid of a GeoJSON polygon ring (first ring of first poly).
- * Returns [lat, lng].
- */
-export function calculateCentroid(coordinates: number[][][]): [number, number] {
-  let sumLat = 0, sumLon = 0, count = 0;
-  for (const ring of coordinates) {
-    for (const [lon, lat] of ring) {
-      sumLat += lat;
-      sumLon += lon;
-      count++;
-    }
-  }
-  return [sumLat / count, sumLon / count];
 }
 
 /**
@@ -383,90 +367,6 @@ export async function fetchNearbyParks(lat: number, lng: number, radiusMiles = 0
         PARK_SIZE_ACRES: sqFeet > 0 ? (sqFeet / 43560).toFixed(1) : null,
       } as Record<string, unknown>;
     });
-  }
-}
-
-// ─── USDA Food Access Research Atlas (FARA 2019) ──────────────────────────────
-
-/**
- * FARA record for a single Hamilton County census tract.
- * Source: USDA ERS FARA_2019 MapServer Layer 1
- * (Low Income and Low Access at 1 and 10 miles — urban definition).
- */
-export interface FARARecord {
-  geoid: string;
-  lat: number | null;        // tract polygon centroid lat (from ArcGIS returnCentroid)
-  lon: number | null;        // tract polygon centroid lng
-  lila: number;              // 1 = food desert: low income AND low access (1mi/10mi)
-  lilaHalf: number;          // 1 = food desert at stricter 0.5mi threshold
-  lilaVehicle: number;       // 1 = low income + low vehicle access
-  lowIncome: number;         // 1 = low income tract
-  povertyRate: number;       // tract poverty rate (%)
-  medianFamilyIncome: number | null;
-  pop: number;               // POP2010
-  noVehicle: number;         // 1 = HUNVFlag (low vehicle access)
-}
-
-/**
- * Fetch food access data for all Hamilton County census tracts from the USDA
- * Food Access Research Atlas 2019 ArcGIS REST service.
- *
- * The service is a public ERS GIS endpoint with CORS enabled.
- * Hamilton County, OH = FIPS 39061 — all tract GEOIDs start with "39061".
- * Layer 1 = the feature layer (layer 0 is a group layer with no geometry/fields).
- */
-export async function fetchFARAHamilton(): Promise<FARARecord[]> {
-  const params = new URLSearchParams({
-    where: "GEOID10 LIKE '39061%'",
-    outFields: 'GEOID10,LILATracts_1And10,LILATracts_halfAnd10,LILATracts_Vehicle,LowIncomeTracts,PovertyRate,MedianFamilyIncome,POP2010,HUNVFlag',
-    f: 'json',
-    // Request geometry so we can compute each tract's centroid locally.
-    // This avoids the 2010-vs-2020 GEOID mismatch when joining with ACS 2022.
-    // returnCentroid=true is NOT supported on ArcGIS Server 12.0 (USDA ERS).
-    returnGeometry: 'true',
-    outSR: '4326',
-    resultRecordCount: '1000',
-  });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-  try {
-    const resp = await fetch(
-      `https://gisportal.ers.usda.gov/server/rest/services/FARA/FARA_2019/MapServer/1/query?${params.toString()}`,
-      { signal: controller.signal }
-    );
-    clearTimeout(timeout);
-    if (!resp.ok) throw new Error(`FARA HTTP ${resp.status}`);
-    const data = await resp.json();
-    if (data.error) throw new Error(data.error.message ?? 'FARA error');
-    return ((data.features ?? []) as any[]).map((f: any) => {
-    // Compute centroid from the first ring of the polygon geometry (esriGeometryPolygon).
-    // ArcGIS returns rings as [[lon, lat], ...] pairs in outSR=4326.
-    let lat: number | null = null;
-    let lon: number | null = null;
-    const rings: number[][] | undefined = f.geometry?.rings?.[0];
-    if (rings && rings.length > 0) {
-      let sumLat = 0, sumLon = 0;
-      for (const [x, y] of rings) { sumLon += x; sumLat += y; }
-      lat = sumLat / rings.length;
-      lon = sumLon / rings.length;
-    }
-    return ({
-      geoid: String(f.attributes.GEOID10),
-      lat,
-      lon,
-      lila: f.attributes.LILATracts_1And10 ?? 0,
-      lilaHalf: f.attributes.LILATracts_halfAnd10 ?? 0,
-      lilaVehicle: f.attributes.LILATracts_Vehicle ?? 0,
-      lowIncome: f.attributes.LowIncomeTracts ?? 0,
-      povertyRate: f.attributes.PovertyRate ?? 0,
-      medianFamilyIncome: f.attributes.MedianFamilyIncome ?? null,
-      pop: f.attributes.POP2010 ?? 0,
-      noVehicle: f.attributes.HUNVFlag ?? 0,
-    });
-  });
-  } catch {
-    clearTimeout(timeout);
-    throw new Error('FARA food access data unavailable');
   }
 }
 
@@ -765,35 +665,6 @@ export async function searchLeadByAddress(
   // LIKE is a substring match ("1600 %VINE%" also finds "1600 VINEYARD"): keep exact matches.
   const rows = key ? resp.data.filter((r) => matchesAddress(r.address, key)) : resp.data;
   return rows.slice(0, 10);
-}
-
-// ─── EPA EJScreen ─────────────────────────────────────────────────────────────
-
-/**
- * Pre-computed EPA EJScreen 2023 environmental justice indicators per neighborhood.
- * Built by `scripts/build_ejscreen.py` from the EJScreen 2023 tract-level CSV
- * (preserved by PEDP after EPA took down the REST API in February 2025).
- *
- * Returns {} if the build script hasn't been run yet — the Explorer degrades
- * gracefully (EJ dimension shows as unavailable).
- */
-let _ejCachePromise: Promise<Map<string, NeighborhoodEJStats>> | null = null;
-
-export async function fetchNeighborhoodEJStats(): Promise<Map<string, NeighborhoodEJStats>> {
-  if (_ejCachePromise) return _ejCachePromise;
-
-  _ejCachePromise = (async () => {
-    const resp = await fetch('/data/neighborhood_ejscreen.json');
-    if (!resp.ok) throw new Error(`EJScreen data file not found: HTTP ${resp.status}`);
-    const raw: Record<string, NeighborhoodEJStats> = await resp.json();
-    const result = new Map<string, NeighborhoodEJStats>();
-    for (const [key, value] of Object.entries(raw)) {
-      result.set(key, value);
-    }
-    return result;
-  })();
-
-  return _ejCachePromise;
 }
 
 // ─── Racial Equity ────────────────────────────────────────────────────────────
