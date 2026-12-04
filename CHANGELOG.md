@@ -8,7 +8,7 @@
 
 **Phase:** Go-live (pencils-down audit, December 2026)
 **Last updated:** 2026-12-04
-**Active focus:** Public launch. The audit's work is on branch `claude/stoic-lovelace-q1srm6` and reaches the live site only when merged into `main`. After merging, turn on the refresh workflow setting (`MAINTENANCE.md` §0). LICENSE is still the author's open decision. Hosting (Vercel) is interim.
+**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Turn on the refresh workflow setting (`MAINTENANCE.md` §0). LICENSE is still the author's open decision. Hosting (Vercel) is interim.
 **Live site:** https://cincinnati-civic-data.vercel.app
 **Build:** `npm run build` (tsc + Vite) passing
 
@@ -24,6 +24,9 @@ City datasets use at least four spellings for the same place ("MT. ADAMS", "MOUN
 
 ### Nearest-centroid tract mapping counted suburbs as City neighborhoods
 "Nearest neighborhood centroid within 5 miles" pulled Norwood, Cheviot, St. Bernard and other suburban tracts into City neighborhoods and averaged tract medians. Replaced by a population-weighted crosswalk from 2020 (and 2010) census blocks inside the SNA boundaries (`scripts/build_crosswalk.py`). Medians are recomputed from distribution bins. Some neighborhoods' tracts still mostly hold other people (California's one tract has 2,924 residents, 389 of them in California), so `tractFiguresFit()` keeps those 7 neighborhoods out of census-based rankings and the site says why.
+
+### Profiles equity chart no longer uses White residents as the baseline
+The old default view drew every group as a gap from White residents and colored "worse" in red. That framing makes White outcomes the norm and reads deficits into groups (Urban Institute, *Do No Harm Guide*). The "Compare groups" view now places each group's own value on one scale, with a solid line for all residents of the neighborhood and a dashed line for the whole city (`neighborhood_acs.json`, same ACS tables as the race figures). The Black–White income ratio is kept as one sentence because the Urban League's *State of Black Cincinnati* reports it that way and local readers know it. The Police tab still compares with White residents, because the question there is whether police treat groups differently.
 
 ### Formula errors found in the rebuild
 - Disability: "any disability" and "disability and poverty" used under-18 rows; rent burden counted the 25–29.9% bracket.

@@ -1,6 +1,6 @@
 # Cincinnati Civic Data Platform
 
-<img width="2484" height="1486" alt="image" src="https://github.com/user-attachments/assets/f7fb7fad-a254-4e45-928a-6fab3540f10f" />
+![The Avondale neighborhood profile: population, and median income, rent burden and poverty compared with the city](docs/screenshot.png)
 
 
 ## Project Overview

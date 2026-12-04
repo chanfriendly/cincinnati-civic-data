@@ -39,7 +39,7 @@ const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className="relative flex items-center gap-2 px-4 py-3.5 text-[14px] font-medium transition-colors whitespace-nowrap"
+                className="relative flex items-center gap-2 px-3 min-[1400px]:px-4 py-3.5 text-[14px] font-medium transition-colors whitespace-nowrap"
                 style={{
                   color: active ? '#1a1410' : '#6b5f55',
                   borderBottom: `2px solid ${active ? '#b34728' : 'transparent'}`,
@@ -48,7 +48,7 @@ const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {
                 aria-current={active ? 'page' : undefined}
               >
                 <span
-                  className="serif tnum text-[12px]"
+                  className="serif tnum text-[12px] hidden min-[1400px]:inline"
                   style={{ color: active ? '#b34728' : '#6b5f55', opacity: 0.8 }}
                 >
                   {tab.num}
