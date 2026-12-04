@@ -146,20 +146,6 @@ export interface OHGOIncident {
   roadStatus: string;
 }
 
-export interface OHGOCamera {
-  id: string;
-  lat: number;
-  lng: number;
-  location: string;
-  description: string;
-  views: Array<{
-    direction: string;
-    smallUrl: string;
-    largeUrl: string;
-    mainRoute: string;
-  }>;
-}
-
 export interface OHGOConstruction {
   id: string;
   lat: number;

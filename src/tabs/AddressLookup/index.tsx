@@ -27,9 +27,9 @@ import {
   distanceMiles,
   fetchZoning, zoningFamily, fetchFloodZone, fetchHistoricDistrict, fetchNearbyParks,
   fetchVotingPrecinct, type VotingPrecinct,
-  fetchOHGOIncidents, fetchOHGOCameras, fetchOHGOConstruction, ohgoEnabled,
+  fetchOHGOIncidents, fetchOHGOConstruction, ohgoEnabled,
 } from '../../utils/api';
-import type { OHGOIncident, OHGOCamera, OHGOConstruction, TabChange } from '../../types';
+import type { OHGOIncident, OHGOConstruction, TabChange } from '../../types';
 import { DataCard, EmptyState, DataAttribution, CivicCalendar } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 import { neighborhoodAt } from '../../utils/geo';
@@ -298,7 +298,6 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
 
   // ── OHGO traffic data (only when an OHGO key is configured) ──────────────────
   const [ohgoIncidents, setOhgoIncidents] = useState<OHGOIncident[]>([]);
-  const [ohgoCameras, setOhgoCameras] = useState<OHGOCamera[]>([]);
   const [ohgoConstruction, setOhgoConstruction] = useState<OHGOConstruction[]>([]);
   const [ohgoStatus, setOhgoStatus] = useState<Status>('idle');
 
@@ -308,11 +307,9 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
     setOhgoStatus('loading');
     Promise.all([
       fetchOHGOIncidents(lat, lng, 1),
-      fetchOHGOCameras(lat, lng, 1),
       fetchOHGOConstruction(lat, lng, 2),
-    ]).then(([incidents, cameras, construction]) => {
+    ]).then(([incidents, construction]) => {
       setOhgoIncidents(incidents);
-      setOhgoCameras(cameras);
       setOhgoConstruction(construction);
       setOhgoStatus('done');
     }).catch(() => setOhgoStatus('error'));
@@ -1022,34 +1019,6 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                   <DataAttribution source="OHGO — Ohio Dept. of Transportation" url="https://www.ohgo.com/" />
                 </DataCard>
 
-                <DataCard title="Nearby traffic cameras (1 mi)" loading={ohgoStatus === 'loading'} error={null}>
-                  {ohgoStatus === 'done' && ohgoCameras.length > 0 ? (
-                    <div className="space-y-3">
-                      {ohgoCameras.slice(0, 3).map((cam) => {
-                        const view = cam.views[0];
-                        return (
-                          <div key={cam.id}>
-                            <p className="text-sm font-medium mb-1" style={{ color: C.ink }}>
-                              {cam.location}{view?.direction ? ` — ${view.direction}` : ''}
-                            </p>
-                            {view?.smallUrl && view.smallUrl !== 'undefined' ? (
-                              <a href={view.largeUrl || view.smallUrl} target="_blank" rel="noopener noreferrer">
-                                <img src={view.smallUrl} alt={`Traffic camera: ${cam.location}`}
-                                  className="w-full rounded-md hover:opacity-90 transition-opacity"
-                                  style={{ border: `1px solid ${C.rule}` }} loading="lazy" />
-                              </a>
-                            ) : (
-                              <p className="text-xs italic" style={{ color: C.muted }}>No snapshot available</p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : ohgoStatus === 'done' ? (
-                    <EmptyState message="No traffic cameras within 1 mile" />
-                  ) : null}
-                  <DataAttribution source="OHGO — Ohio Dept. of Transportation" url="https://www.ohgo.com/" />
-                </DataCard>
               </div>
             </>
           )}

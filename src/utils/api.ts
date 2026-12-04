@@ -1,6 +1,6 @@
 import { resolveNeighborhoodKey } from '../data/neighborhoods';
 import { addressKey, soqlAddress, matchesAddress } from './address';
-import type { SODAQueryParams, OHGOIncident, OHGOCamera, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
+import type { SODAQueryParams, OHGOIncident, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -71,31 +71,6 @@ export async function fetchSODA<T>(
   return { data, lastUpdated };
 }
 
-// ─── AI (removed) ─────────────────────────────────────────────────────────────
-// The OpenRouter-backed callAI/callClaude helpers were removed in Jul 2026 —
-// no maintainer or funding for the AI features. If a future contributor wants to
-// restore them, the helpers, prompts, and UI live in git history (see CHANGELOG
-// Session 36) and the serverless proxy needs its /api/openrouter/ branch back.
-
-// ─── Census ───────────────────────────────────────────────────────────────────
-
-/**
- * Fetch ACS 5-Year data via the local proxy.
- * Key is injected server-side by the Vite dev proxy / Cloudflare Worker.
- */
-export async function fetchCensus(
-  year: number,
-  variables: string,
-  geoQuery: string
-): Promise<string[][]> {
-  const url = `/api/census/${year}/acs/acs5?get=${variables}&${geoQuery}`;
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Census API error: HTTP ${response.status}`);
-  }
-  return response.json();
-}
-
 // ─── Geo utilities ────────────────────────────────────────────────────────────
 
 /**
@@ -116,17 +91,6 @@ export function distanceMiles(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/**
- * Normalize a neighborhood name to title case for cross-dataset comparison.
- */
-export function normalizeNeighborhoodName(name: string): string {
-  return name
-    .toLowerCase()
-    .split(' ')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
-}
-
 // ─── Formatters ───────────────────────────────────────────────────────────────
 
 export function formatDate(dateString: string | Date | undefined | null): string {
@@ -138,22 +102,6 @@ export function formatDate(dateString: string | Date | undefined | null): string
     month: 'long',
     day: 'numeric',
   });
-}
-
-export function formatCurrency(
-  value: number | string | undefined,
-  opts: { decimals?: number; prefix?: string } = {}
-): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
-  if (num === undefined || num === null || isNaN(num as number)) return 'N/A';
-  const { decimals = 0, prefix = '$' } = opts;
-  return (
-    prefix +
-    (num as number).toLocaleString('en-US', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    })
-  );
 }
 
 export function formatPercent(value: number | string | undefined, decimals = 1): string {
@@ -424,26 +372,6 @@ export async function fetchOHGOIncidents(lat: number, lng: number, radiusMiles =
   }));
 }
 
-/** ODOT traffic cameras within radius — includes snapshot thumbnail URLs. */
-export async function fetchOHGOCameras(lat: number, lng: number, radiusMiles = 1): Promise<OHGOCamera[]> {
-  const raw = await fetchOHGOResource<any>('cameras', {
-    radius: `${lat},${lng},${radiusMiles}`,
-  });
-  return raw.map((r: any) => ({
-    id: String(r.Id ?? r.id ?? ''),
-    lat: parseFloat(String(r.Latitude ?? r.latitude ?? lat)),
-    lng: parseFloat(String(r.Longitude ?? r.longitude ?? lng)),
-    location: String(r.Location ?? r.location ?? ''),
-    description: String(r.Description ?? r.description ?? ''),
-    views: (r.CameraViews ?? r.camera_views ?? []).map((v: any) => ({
-      direction: String(v.Direction ?? v.direction ?? ''),
-      smallUrl: String(v.SmallUrl ?? v.small_url ?? ''),
-      largeUrl: String(v.LargeUrl ?? v.large_url ?? ''),
-      mainRoute: String(v.MainRoute ?? v.main_route ?? ''),
-    })),
-  }));
-}
-
 /** Active construction and work zones within radius. */
 export async function fetchOHGOConstruction(lat: number, lng: number, radiusMiles = 1): Promise<OHGOConstruction[]> {
   const raw = await fetchOHGOResource<any>('construction', {
@@ -546,11 +474,6 @@ export function fetchNeighborhoodAcs(): Promise<NeighborhoodAcsData> {
     };
   })();
   return _acsPromise;
-}
-
-/** Neighborhood ACS figures keyed by neighborhood key. */
-export async function fetchNeighborhoodCensusStats(): Promise<Map<string, NeighborhoodCensusStats>> {
-  return (await fetchNeighborhoodAcs()).neighborhoods;
 }
 
 // ─── Neighborhood Disability Stats ────────────────────────────────────────────

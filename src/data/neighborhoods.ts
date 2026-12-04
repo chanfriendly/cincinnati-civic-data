@@ -64,8 +64,6 @@ export const NEIGHBORHOODS: Neighborhood[] = (table.neighborhoods as Neighborhoo
   .slice()
   .sort((a, b) => a.name.localeCompare(b.name));
 
-export const NEIGHBORHOOD_NAMES: string[] = NEIGHBORHOODS.map((n) => n.name);
-
 /** Lowercase letters and digits only — must match sna_key() in scripts/sna_common.py. */
 export function neighborhoodKey(label: string | null | undefined): string {
   return (label ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
