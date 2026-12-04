@@ -105,7 +105,7 @@ function UrgencyBanner() {
         {[
           { value: '33,449', label: 'Lead or unknown lines still in use', sub: 'As of Aug 13, 2025' },
           { value: '~220', label: 'Children found with elevated blood lead each year', sub: 'Average, 2015–2024' },
-          { value: '37%', label: 'Children under 6 tested each year', sub: 'Average, 2015–2024 — so many cases go unfound' },
+          { value: '37%', label: 'Children under 6 tested each year', sub: 'Average, 2015–2024, so many cases are missed' },
           { value: '$0', label: 'Owner cost to replace a residential lead line', sub: 'City Council decision, Dec 2021' },
         ].map(({ value, label, sub }) => (
           <div key={label} className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
@@ -141,7 +141,7 @@ function ProgramCard({ stats, name, note, loading, error }: {
 }) {
   return (
     <DataCard
-      title={`Replacement program — ${name}`}
+      title={`Replacement program: ${name}`}
       loading={loading}
       error={error}
       attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: stats?.asOf ?? null, uid: 'b4xq-u3su' }}
@@ -149,14 +149,14 @@ function ProgramCard({ stats, name, note, loading, error }: {
       {!stats ? (
         <p className="text-[13px]" style={{ color: C.muted }}>
           GCWW's published program records list no properties in {name}. That does not mean the
-          neighborhood has no lead lines — check an address on{' '}
+          neighborhood has no lead lines. Check an address on{' '}
           <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>.
         </p>
       ) : (
         <div className="space-y-2">
           <div className="rounded-md px-3 py-2 text-[12px] mb-3" style={{ background: C.riverLight, borderLeft: `3px solid ${C.river}`, color: C.ink }}>
             <strong>What this counts:</strong> properties GCWW's private-side replacement program has
-            handled in {name} — not every service line in the neighborhood. A low number can mean
+            handled in {name}, not every service line in the neighborhood. A low number can mean
             few lead lines or little program activity so far.
           </div>
           <StatRow label="Replaced" value={stats.replaced} total={stats.total} barColor={C.hill}
@@ -165,7 +165,7 @@ function ProgramCard({ stats, name, note, loading, error }: {
             note="Contractor notified, owner accepted, or waiting on a quote or the owner's answer." />
           <StatRow label="Still lead, not replaced" value={stats.leadRemaining} total={stats.total} barColor={C.brick}
             note={'Marked "Do Not Replace" while the private side is still recorded as lead. The data does not say why.'} />
-          <StatRow label="Checked — not lead" value={stats.notLead} total={stats.total} barColor={C.muted}
+          <StatRow label="Checked, not lead" value={stats.notLead} total={stats.total} barColor={C.muted}
             note="Private side found to be copper or another non-lead material." />
           {stats.unknown > 0 && (
             <StatRow label="No status recorded" value={stats.unknown} total={stats.total} barColor={C.ochre} />
@@ -194,7 +194,7 @@ function ReplacementsByYearCard({ stats, name, loading }: {
 
   return (
     <DataCard
-      title={`Replacements by year — ${name}`}
+      title={`Replacements by year: ${name}`}
       loading={loading}
       error={null}
       attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: stats?.asOf ?? null, uid: 'b4xq-u3su' }}
@@ -268,8 +268,6 @@ function CityWideComparisonCard({ map, loading }: { map: Map<string, Neighborhoo
         City-wide in these records: <strong style={{ color: C.ink }}>{totals.replaced.toLocaleString()}</strong> replaced,{' '}
         <strong style={{ color: C.ink }}>{totals.inProgress.toLocaleString()}</strong> in progress, and{' '}
         <strong style={{ color: C.ink }}>{totals.leadRemaining.toLocaleString()}</strong> still lead and marked "Do Not Replace".
-        Counts reflect where the program has worked, not where lead lines are most common — compare
-        neighborhoods with that in mind.
       </p>
       <div style={{ height: Math.max(320, chartData.length * 20) }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -316,8 +314,7 @@ function AddressSearchCard() {
   return (
     <DataCard title="Look up an address" loading={false} error={null}>
       <p className="text-[13px] mb-4" style={{ color: C.muted }}>
-        Search GCWW's published program records. For every address in the city — including ones the
-        program hasn't reached — use{' '}
+        Search GCWW's program records. For any address, including ones the program hasn't reached, use{' '}
         <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>.
       </p>
 
@@ -353,7 +350,7 @@ function AddressSearchCard() {
           <div className="rounded-md p-4 text-[13px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
             <p className="font-semibold mb-1">No program records match "{searched}"</p>
             <p style={{ color: C.muted }}>
-              That does <strong>not</strong> mean the address is lead-free — only that the program
+              That does <strong>not</strong> mean the address is lead-free, only that the program
               hasn't recorded work there. Check{' '}
               <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>{' '}
               or call GCWW at <a href={`tel:${GCWW_PHONE}`} className="underline" style={link}>{GCWW_PHONE}</a>.
@@ -362,7 +359,7 @@ function AddressSearchCard() {
         ) : (
           <div className="space-y-3" aria-live="polite">
             <p className="text-[11px]" style={{ color: C.muted }}>
-              {results.length} record{results.length !== 1 ? 's' : ''}{results.length === 10 ? ' (first 10 — add a house number to narrow)' : ''}
+              {results.length} record{results.length !== 1 ? 's' : ''}{results.length === 10 ? ' (first 10; add a house number to narrow)' : ''}
             </p>
             {results.map((r, i) => {
               const tone = recordTone(r);
@@ -440,11 +437,11 @@ function ActionCard() {
           </p>
         </div>
         <div>
-          <p className="font-semibold">Get your water tested — free</p>
+          <p className="font-semibold">Free water testing</p>
           <p className="mt-0.5" style={{ color: C.muted }}>
             All Cincinnati residents can get a free water test kit from GCWW (
             <a href={GCWW_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>contact GCWW</a>).
-            Children under six should have a blood lead test at their checkups — only about a third do.
+            Children under six should get a blood lead test at their checkups.
           </p>
         </div>
         <div>
@@ -478,9 +475,8 @@ function DataGapsCard() {
         <div>
           <p className="font-semibold">Which lines in a neighborhood are still lead</p>
           <p className="mt-0.5" style={{ color: C.muted }}>
-            The open data covers properties GCWW's private-side program has handled (about 7,000 in
-            the city), not the 33,449 lead or unknown lines still in use. GCWW's map is the place to
-            check a specific address.
+            The open data covers about 7,000 properties the program has handled, not the 33,449 lead or
+            unknown lines still in use.
           </p>
         </div>
         <div>
@@ -490,13 +486,6 @@ function DataGapsCard() {
             <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>Health Department's 2024 report</a>{' '}
             maps testing and elevated blood lead rates by census tract (2015–2024 averages), but
             the table behind the maps isn't published in a downloadable form.
-          </p>
-        </div>
-        <div>
-          <p className="font-semibold">Lead inside the home</p>
-          <p className="mt-0.5" style={{ color: C.muted }}>
-            Interior plumbing, faucets, and lead paint in homes built before 1978 are separate — and
-            for children often larger — sources of lead exposure.
           </p>
         </div>
         <p className="text-[11px]" style={{ color: C.muted }}>

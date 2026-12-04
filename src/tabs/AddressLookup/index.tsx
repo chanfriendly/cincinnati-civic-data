@@ -495,8 +495,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             ))}
           </ul>
           <p className="text-xs mt-4" style={{ color: 'rgba(255,255,255,0.7)' }}>
-            From Cincinnati Open Data, Hamilton County CAGIS, FEMA, SORTA, HRSA and OpenStreetMap. Each section names
-            its source; most City records update daily and crime data weekly.
+            Most City records update daily; crime data weekly.
           </p>
         </div>
       )}
@@ -1025,13 +1024,12 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
 
       {/* ── Sources footnote ─────────────────────────────────────────────────── */}
       <p className="serif italic text-[12px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
-        Sources: Mapbox geocoding; City of Cincinnati neighborhood boundaries (SNA 2020); Cincinnati Open Data —
+        Sources: Mapbox geocoding; City of Cincinnati neighborhood boundaries (SNA 2020); Cincinnati Open Data:
         Reported Crime (t9kw-3jfx), Code Enforcement (cncm-znd6), Inspections &amp; Certificates (ivda-umw7), Private
         Lot Abatement Program (pk9w-99n6), Residential Tax Abatements (tkp7-yf64), GCWW Lead Service Line Replacement
-        (b4xq-u3su); Hamilton County CAGIS — zoning, historic districts, parks, school locations, voter precincts; FEMA
+        (b4xq-u3su); Hamilton County CAGIS (zoning, historic districts, parks, school locations, voter precincts); FEMA
         National Flood Hazard Layer; SORTA bus stops (GTFS); HRSA health center sites and OpenStreetMap
-        {ohgoEnabled ? '; OHGO — Ohio Dept. of Transportation (state roads only)' : ''}. Map tiles © OpenStreetMap
-        contributors, © CARTO.
+        {ohgoEnabled ? '; OHGO, Ohio Dept. of Transportation (state roads only)' : ''}.
       </p>
     </div>
   );

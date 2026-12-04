@@ -221,9 +221,8 @@ export default function ForceSection() {
           <HBars items={topPlaces} color={C.brick} />
           <Notes>
             <li>
-              Where force is used reflects where officers work and where encounters happen, including
-              downtown and nightlife areas that draw people from across the region. It is a record of police
-              actions, not a measure of the people who live in a neighborhood.
+              Force is used where officers work, including downtown and nightlife areas that draw people
+              from across the region. It describes police actions, not the people who live there.
             </li>
             {outside > 0 && <li>{outside} incidents have no neighborhood or were outside city limits.</li>}
           </Notes>

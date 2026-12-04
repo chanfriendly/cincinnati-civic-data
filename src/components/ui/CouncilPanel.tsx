@@ -345,8 +345,8 @@ const CouncilPanel: React.FC<CouncilPanelProps> = ({ compact = false }) => {
       <div className="space-y-3">
         <div className="bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
           <p className="text-xs text-blue-800 leading-snug">
-            <span className="font-semibold">Cincinnati's council is at-large</span> — all 9 members
-            are elected citywide and represent every resident, regardless of address.
+            <span className="font-semibold">Cincinnati's council is at-large:</span> all 9 members
+            are elected citywide and represent every resident.
           </p>
         </div>
 
@@ -390,9 +390,7 @@ const CouncilPanel: React.FC<CouncilPanelProps> = ({ compact = false }) => {
     <div className="space-y-4">
       <div className="bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
         <p className="text-sm text-blue-900 leading-snug">
-          <span className="font-semibold">Cincinnati's council is elected at-large.</span> All 9
-          members represent every resident citywide — there are no geographic districts. You can
-          contact any of them about issues in your neighborhood.
+          You can contact any council member about issues in your neighborhood.
         </p>
       </div>
 
@@ -444,7 +442,7 @@ const CouncilPanel: React.FC<CouncilPanelProps> = ({ compact = false }) => {
       </div>
 
       <DataAttribution
-        source={`Cincinnati City Council — Cincinnati.gov · Elected Nov 2025 · Term ends Dec ${_meta.term_end}`}
+        source={`Cincinnati City Council, Cincinnati.gov · Elected Nov 2025 · Term ends Dec ${_meta.term_end.slice(0, 4)}`}
         url={_meta.verify_url}
       />
     </div>

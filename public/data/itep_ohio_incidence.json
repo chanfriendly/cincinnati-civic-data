@@ -7,7 +7,7 @@
     "fetched_at": "2026-04-17"
   },
   "scope": "Effective Ohio STATE and LOCAL taxes as a share of family income. Includes state income tax, state and local sales taxes, and property taxes (direct and passed-through to renters). Does NOT include federal taxes.",
-  "modeling_note": "This is an ITEP incidence model for Ohio statewide. Cincinnati's mix of taxes (e.g. a higher flat local income tax than many Ohio cities) differs from the Ohio average. When applied to Cincinnati-specific income percentile thresholds, this should be treated as a reasonable estimate of the state+local tax burden pattern, not a measurement for any specific Cincinnati household.",
+  "modeling_note": "A statewide model. Cincinnati's mix of taxes differs from the Ohio average (its local income tax is higher than in many Ohio cities), so treat this as the general pattern, not a measurement for any household.",
   "groups": [
     {
       "id": "lowest_20",
@@ -73,11 +73,10 @@
       "effective_tax_rate_pct": 6.3
     }
   ],
-  "key_finding": "Ohio's state and local tax system is regressive: the lowest-income 20% of households pay more than twice the share of their income in state and local taxes (12.7%) that the top 1% pays (6.3%).",
+  "key_finding": "The lowest-income 20% of households pay 12.7% of their income; the top 1% pay 6.3%.",
   "caveats": [
-    "ITEP data reflects Ohio statewide averages. Cincinnati residents face a different mix than an Ohio county without a municipal income tax.",
-    "Federal taxes are NOT included. Adding federal incidence (which is progressive) produces a different overall picture. See CBO historical effective federal rates for national figures.",
-    "Property taxes are partially modeled as passed through to renters. The magnitude of pass-through is debated in the public finance literature.",
-    "These figures cover taxes only. Government benefits such as SNAP and housing assistance are not counted, and neither are federal tax credits such as the federal Earned Income Tax Credit, because federal taxes are outside this analysis."
+    "Federal taxes are not included. They are progressive, so adding them would change the overall picture. See CBO's historical effective federal tax rates for national figures.",
+    "Part of property taxes is assumed to be passed on to renters. Economists disagree on how much.",
+    "Taxes only: benefits such as SNAP and housing assistance, and federal credits such as the Earned Income Tax Credit, are not counted."
   ]
 }

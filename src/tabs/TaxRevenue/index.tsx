@@ -149,7 +149,7 @@ const RateHistorySection: React.FC<{
       <Lede>
         The rate is the same at every income level, and there is no exemption for low earners. It applies
         to earnings (wages, salaries and business profits), not to Social Security, pensions or investment
-        income. Section 3 shows how state and local taxes together fall on different incomes.
+        income.
       </Lede>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
@@ -248,9 +248,8 @@ const RateHistorySection: React.FC<{
             </div>
             <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
               City income tax only: state income tax, sales tax and property tax are not included. These
-              amounts assume every dollar of the household&rsquo;s income is earnings. The City doesn&rsquo;t
-              tax Social Security, pensions or investment income, so households with that kind of income,
-              including many retirees, pay less than shown. Residents who work in another city get credit
+              amounts assume all income is earnings, so households with retirement or investment income
+              pay less. Residents who work in another city get credit
               for that city&rsquo;s income tax, up to {current.rate_pct}%. Income levels are Census estimates
               for {acsYears(latestPercentiles.year)}. Rules:{' '}
               <a href="https://www.cincinnati-oh.gov/finance/frequently-asked-questions/" target="_blank"
@@ -332,11 +331,10 @@ const PercentilesSection: React.FC<{
         )}
       </PaintHeadline>
       <Lede>
-        Each line marks a point in the range of Cincinnati household incomes, from U.S. Census Bureau
-        American Community Survey 5-year estimates. In {acsYears(latest.year)}, the lowest-earning 20% of
-        households earned <strong>{fmtUSD(latest.p20 ?? 0)} or less</strong>, and the top 5% began{' '}
+        In {acsYears(latest.year)}, the lowest-earning 20% of households earned{' '}
+        <strong>{fmtUSD(latest.p20 ?? 0)} or less</strong>, and the top 5% began{' '}
         {latestP95Capped
-          ? <>somewhere <strong>above $250,000</strong> (the Census Bureau doesn&rsquo;t publish exact figures above that)</>
+          ? <>somewhere <strong>above $250,000</strong></>
           : <>at <strong>{fmtUSD(latest.p95 ?? 0)}</strong></>}.
       </Lede>
 
@@ -400,7 +398,7 @@ const PercentilesSection: React.FC<{
             </p>
             <p className="text-[12px] mt-1" style={{ color: C.muted }}>
               {latestP95Capped
-                ? <>At least {signed(p95Change)} over {span} years, in each year&rsquo;s dollars. The exact increase can&rsquo;t be measured because of the Census Bureau&rsquo;s $250,000 cap.</>
+                ? <>At least {signed(p95Change)} over {span} years, in each year&rsquo;s dollars.</>
                 : <>{signed(p95Change)} over {span} years, in each year&rsquo;s dollars.</>}
             </p>
           </div>
@@ -409,9 +407,8 @@ const PercentilesSection: React.FC<{
 
       <p className="text-[11px] mt-4 leading-relaxed" style={{ color: C.muted }}>
         <strong style={{ color: C.ink }}>About this data:</strong> ACS 5-year estimates pool five years of
-        surveys: &ldquo;{latest.year}&rdquo; on the chart means surveys from {acsYears(latest.year)}. Each
-        year&rsquo;s figures are in that year&rsquo;s dollars, not adjusted for inflation. Prices also rose over
-        this period, so gains after inflation are smaller than the changes shown.
+        surveys: &ldquo;{latest.year}&rdquo; on the chart means surveys from {acsYears(latest.year)}. Prices
+        rose too, so gains after inflation are smaller.
         {median != null && ' The median in the headline is from Census table B19013.'}{' '}
         <a href="https://censusreporter.org/tables/B19080/" target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           Source: ACS Table B19080
@@ -445,15 +442,9 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
         the effective rate of the highest.
       </PaintHeadline>
       <Lede>
-        This is the Institute on Taxation &amp; Economic Policy's <em>Who Pays? 7th Edition</em> (2024)
-        analysis of Ohio's state and local tax system — sales, property, and income taxes combined,
-        as a share of household income for each income group.
+        From the Institute on Taxation &amp; Economic Policy's <em>Who Pays?</em> (7th edition, 2024):
+        Ohio's state and local sales, property and income taxes as a share of income. {itep.key_finding}
       </Lede>
-
-      <div className="mt-4 rounded-md p-4" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-        <p className="text-[13px] font-semibold mb-1" style={{ color: C.ink }}>Key finding</p>
-        <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>{itep.key_finding}</p>
-      </div>
 
       <div className="w-full mt-6" style={{ height: 300 }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -498,7 +489,6 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
             {isCapped(latestPercentiles.p95)
               ? <>somewhere <strong>above $250,000</strong></>
               : <>at about <strong>{fmtUSD(latestPercentiles.p95 ?? 0)}</strong></>}.
-            {' '}<em style={{ color: C.muted }}>These are Ohio-wide incidence rates applied to Cincinnati incomes — a reasonable estimate, not a Cincinnati-specific measurement.</em>
           </p>
         </div>
       )}
@@ -517,7 +507,7 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
         <a href={itep.source.url} target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           {itep.source.name}
         </a>
-        {' '}— {itep.source.data_year_note.replace(/\.$/, '')}. If you need citable numbers for advocacy, cite ITEP directly, not this site.
+: {itep.source.data_year_note.replace(/\.$/, '')}. If you need citable numbers for advocacy, cite ITEP directly, not this site.
       </p>
     </section>
   )
@@ -823,16 +813,14 @@ const SpendingSection: React.FC = () => {
         <span style={{ color: C.river }}>what the city buys from contractors.</span>
       </PaintHeadline>
       <Lede>
-        Cincinnati's vendor payments, FY 2014–present, grouped by fund. These are procurement and
-        contracting dollars — the "what did the city buy?" side of the ledger.
+        Payments to vendors and contractors since FY 2014, grouped by fund.
       </Lede>
 
       <div className="mt-4">
         <EditorialCallout tone="warn" title="Payroll not included">
           <p>
-            This dataset contains vendor and contractor payments only. Personnel costs (salaries,
-            wages, benefits) — typically 60–70% of a city's operating budget — are not in this
-            dataset.
+            Salaries, wages and benefits are not in this data. They are most of the City's operating
+            budget.
           </p>
         </EditorialCallout>
       </div>
@@ -891,8 +879,8 @@ const SpendingSection: React.FC = () => {
           target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           qmwc-pyt8
         </a>
-        {' '}on the Open Data Portal, updated weekly. Fund groupings are deterministic string-match
-        categories, not official City of Cincinnati budget classifications.
+        {' '}on the Open Data Portal, updated weekly. Funds are grouped by words in their names,
+        not by the City's budget categories.
       </p>
     </section>
   )
@@ -952,11 +940,10 @@ const TaxRevenue: React.FC = () => {
           className="serif font-medium leading-none mt-2 mb-4"
           style={{ fontSize: 'clamp(36px, 5vw, 64px)', letterSpacing: '-0.02em', color: C.ink }}
         >
-          Who pays what — and what the city collects.
+          Who pays what, and what the City collects.
         </h1>
         <p className="serif leading-relaxed" style={{ fontSize: 17, color: C.ink, maxWidth: 700 }}>
-          Some of these numbers are direct measurements from public data; some are modeled estimates.
-          Each section is labeled so you know what you're looking at.
+          Each section is labeled by the kind of number it shows.
         </p>
 
         {/* Measured vs Modeled key */}
@@ -964,14 +951,13 @@ const TaxRevenue: React.FC = () => {
           <div className="flex items-start gap-3">
             <MeasuredTag />
             <span className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
-              Direct values from public data (rate history, city revenue, ACS percentile thresholds).
+              Taken directly from public data.
             </span>
           </div>
           <div className="flex items-start gap-3">
             <ModeledTag />
             <span className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
-              Estimates from a statewide model (ITEP) applied to Cincinnati incomes — not a measurement
-              of any specific household.
+              A statewide estimate (ITEP) applied to Cincinnati incomes.
             </span>
           </div>
         </div>
@@ -999,25 +985,23 @@ const TaxRevenue: React.FC = () => {
           What this page <em>doesn't</em> show
         </h2>
         <ul className="text-[13px] space-y-2.5 leading-relaxed list-disc pl-5" style={{ color: C.rule }}>
-          <li>Federal taxes. Including federal incidence (which is progressive) would change the overall picture significantly.</li>
-          <li>Property-tax burden for individual Cincinnati neighborhoods — rates vary by school district and jurisdiction inside city limits.</li>
-          <li>The effect of tax abatements on what residential and commercial property owners actually pay. Cincinnati's abatement data is in the Displacement tab but not yet joined to this view.</li>
-          <li>The 99th and 99.9th percentiles of Cincinnati income — not resolvable from public ACS data without microdata access.</li>
-          <li>Personnel costs — payroll, salaries, and benefits make up the majority of the city's operating budget but are not in the vendor-payments dataset (Section 5).</li>
-          <li>Spending by neighborhood — the City's Capital Improvement Plan Public Viewer shows where capital dollars land geographically; connecting that to resident need is a future goal.</li>
+          <li>Property tax by neighborhood. Rates vary by school district inside city limits.</li>
+          <li>How tax abatements change what property owners pay. Abatement data is on the Displacement tab but not linked here.</li>
+          <li>The top 1% of Cincinnati incomes. Public Census tables don't go that high.</li>
+          <li>Spending by neighborhood. The City's Capital Improvement Plan viewer shows where capital dollars go.</li>
         </ul>
       </section>
 
       <p className="text-[11px] mb-8 leading-relaxed" style={{ color: C.muted }}>
-        For the full list of data vintages, modeling assumptions, and known gaps across the site,
-        see the <strong style={{ color: C.ink }}>About &amp; Limitations</strong> tab.
+        Data years, assumptions and gaps for the whole site are on{' '}
+        <strong style={{ color: C.ink }}>Methodology &amp; Limits</strong>.
       </p>
 
       <p className="serif italic text-[12px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
         Sources: U.S. Census Bureau, American Community Survey 5-Year Estimates, Tables B19080 and B19013
         {percentiles && percentiles.years.length > 0 && ` (${percentiles.years[0].year}–${percentiles.years[percentiles.years.length - 1].year} releases)`};
-        ITEP <em>Who Pays?</em> 7th edition, Ohio state &amp; local incidence — statewide model applied as Cincinnati proxy, disclosed as modeled;
-        City of Cincinnati Finance Dept. — municipal income tax rate; Cincinnati Open Data — City of Cincinnati Revenue, all funds (a9hy-bv25);
+        ITEP <em>Who Pays?</em> 7th edition, Ohio state &amp; local incidence (statewide model);
+        City of Cincinnati Finance Dept. (income tax rate); Cincinnati Open Data: City of Cincinnati Revenue, all funds (a9hy-bv25);
         City Vendor Payments (qmwc-pyt8, FY 2014–present, vendor/procurement only).
       </p>
     </div>

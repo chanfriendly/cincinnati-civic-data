@@ -233,7 +233,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, comp
           ))}
         </div>
         <DataAttribution
-          source="Cincinnati Civic Organizations Directory — maintained by Cincinnati Civic Data"
+          source="Cincinnati Civic Organizations Directory (kept by this site)"
           url={SITE_URL}
         />
       </div>

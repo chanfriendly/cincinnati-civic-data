@@ -104,31 +104,31 @@ const VIEWS: ViewConfig[] = [
     id: 'overview',
     label: 'All Disabilities',
     icon: <IconAccessibility />,
-    description: 'Population-level disability demographics, poverty crosswalk, and earnings gap.',
+    description: 'Disability, poverty and earnings.',
   },
   {
     id: 'mobility',
     label: 'Mobility & Physical',
     icon: <IconMobility />,
-    description: 'Ambulatory difficulty, ADA paratransit coverage, and accessible transit.',
+    description: 'Walking difficulty and paratransit coverage.',
   },
   {
     id: 'vision',
     label: 'Vision',
     icon: <IconVision />,
-    description: 'Vision difficulty rates and infrastructure relevant to the visually impaired.',
+    description: 'Vision difficulty rates.',
   },
   {
     id: 'hearing',
     label: 'Hearing',
     icon: <IconHearing />,
-    description: 'Hearing difficulty rates and relevant community context.',
+    description: 'Hearing difficulty rates.',
   },
   {
     id: 'cognitive',
     label: 'Cognitive & Independent Living',
     icon: <IconCognitive />,
-    description: 'Cognitive difficulty and independent living difficulty rates.',
+    description: 'Cognitive and independent living difficulty rates.',
   },
 ];
 
@@ -293,7 +293,7 @@ function ParatransitCard({ nbKey }: { nbKey: string }) {
           </p>
           <p>
             This calculation uses the neighborhood's geographic center. Individual addresses near
-            the neighborhood boundary may have different coverage — use{' '}
+            the neighborhood boundary may have different coverage. Use{' '}
             <a
               href="https://www.go-metro.com/riding-metro/accessibility/access"
               target="_blank"
@@ -318,8 +318,8 @@ function ParatransitCard({ nbKey }: { nbKey: string }) {
           </div>
           <p>
             SORTA's GTFS feed includes a <code>wheelchair_boarding</code> field indicating which
-            stops have accessible boarding. Our current stops file was built without it — this
-            score currently reflects stop proximity only, not confirmed accessibility at each stop.
+            stops have accessible boarding. Our stops file was built without it, so this
+            score shows distance to a stop only, not whether the stop is accessible.
           </p>
           <p>
             <a
@@ -348,13 +348,13 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
   const gaps: Record<ImpairmentView, Gap[]> = {
     overview: [
       {
-        what: 'Real-time disability services directory — Ohio DODD maintains a provider directory but does not publish it as a queryable open dataset.',
+        what: 'Real-time disability services directory: Ohio DODD maintains a provider directory but does not publish it as a queryable open dataset.',
         who: 'Ohio Department of Developmental Disabilities',
         link: 'https://dodd.ohio.gov',
         linkLabel: 'dodd.ohio.gov',
       },
       {
-        what: 'SSA SSDI/SSI recipient counts by ZIP code — publicly reported in aggregate but not available as a real-time API.',
+        what: 'SSA SSDI/SSI recipient counts by ZIP code: publicly reported in aggregate but not available as a real-time API.',
         who: 'Social Security Administration',
         link: 'https://www.ssa.gov/policy/docs/statcomps/',
         linkLabel: 'SSA Annual Statistical Supplement',
@@ -362,21 +362,21 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
     ],
     mobility: [
       {
-        what: "Curb cut and sidewalk ramp inventory — Cincinnati has no published open dataset of ADA curb cuts. The city's ADA Transition Plan exists but condition data is not machine-readable.",
-        who: 'City of Cincinnati — ADA Coordinator & Public Services',
+        what: "Curb cut and sidewalk ramp inventory: Cincinnati has no published open dataset of ADA curb cuts. The city's ADA Transition Plan exists but condition data is not machine-readable.",
+        who: 'City of Cincinnati, ADA Coordinator & Public Services',
         link: 'https://www.cincinnati-oh.gov/ada/',
         linkLabel: 'Cincinnati ADA Office',
       },
       {
-        what: 'Sidewalk condition ratings — Hamilton County and the City of Cincinnati have not published a machine-readable sidewalk condition survey.',
+        what: 'Sidewalk condition ratings: Hamilton County and the City of Cincinnati have not published a machine-readable sidewalk condition survey.',
         who: 'Cincinnati City Council & Hamilton County Commissioners',
       },
       {
-        what: 'Accessible parking enforcement records — Available internally to the city but not published as open data.',
-        who: 'City of Cincinnati — Parking & Revenue',
+        what: 'Accessible parking enforcement records: Available internally to the city but not published as open data.',
+        who: 'City of Cincinnati, Parking & Revenue',
       },
       {
-        what: 'SORTA Access trip volume by neighborhood — SORTA collects operational data but does not publish ridership by neighborhood.',
+        what: 'SORTA Access trip volume by neighborhood: SORTA collects operational data but does not publish ridership by neighborhood.',
         who: 'SORTA Board of Trustees',
         link: 'https://www.go-metro.com/about/board-of-trustees/',
         linkLabel: 'SORTA Board contact',
@@ -384,39 +384,39 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
     ],
     vision: [
       {
-        what: 'Audible pedestrian signal (APS) locations — Cincinnati has no published inventory of intersections with audible walk signals.',
-        who: 'City of Cincinnati — Traffic Engineering',
+        what: 'Audible pedestrian signal (APS) locations: Cincinnati has no published inventory of intersections with audible walk signals.',
+        who: 'City of Cincinnati, Traffic Engineering',
         link: 'https://www.cincinnati-oh.gov/pworks/',
         linkLabel: 'Public Services Department',
       },
       {
-        what: 'Tactile (detectable warning) surface inventory — no open dataset exists for tactile paving at Cincinnati crosswalks.',
-        who: 'City of Cincinnati — ADA Coordinator',
+        what: 'Tactile (detectable warning) surface inventory: no open dataset exists for tactile paving at Cincinnati crosswalks.',
+        who: 'City of Cincinnati, ADA Coordinator',
         link: 'https://www.cincinnati-oh.gov/ada/',
         linkLabel: 'Cincinnati ADA Office',
       },
     ],
     hearing: [
       {
-        what: 'Visual alert infrastructure locations (visual fire alarms, TTY devices at public facilities) — no public dataset exists.',
-        who: 'City of Cincinnati — ADA Coordinator',
+        what: 'Visual alert infrastructure locations (visual fire alarms, TTY devices at public facilities): no public dataset exists.',
+        who: 'City of Cincinnati, ADA Coordinator',
         link: 'https://www.cincinnati-oh.gov/ada/',
         linkLabel: 'Cincinnati ADA Office',
       },
       {
-        what: 'ASL interpreter availability at city services — not published as open data.',
-        who: 'City of Cincinnati — Human Services',
+        what: 'ASL interpreter availability at city services: not published as open data.',
+        who: 'City of Cincinnati, Human Services',
       },
     ],
     cognitive: [
       {
-        what: 'Community mental health center locations and capacity — ADAMHS Board publishes a provider directory but not as a structured open dataset.',
+        what: 'Community mental health center locations and capacity: ADAMHS Board publishes a provider directory but not as a structured open dataset.',
         who: 'ADAMHS Board of Hamilton County',
         link: 'https://www.adamhs.org/',
         linkLabel: 'ADAMHS Board',
       },
       {
-        what: 'Group home and supported living facility locations — Ohio DODD maintains licensing data that is not published as open data.',
+        what: 'Group home and supported living facility locations: Ohio DODD maintains licensing data that is not published as open data.',
         who: 'Ohio Department of Developmental Disabilities',
         link: 'https://dodd.ohio.gov',
         linkLabel: 'Ohio DODD',
@@ -438,11 +438,10 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
         </span>
         <div>
           <h3 className="text-base font-bold" style={{ color: C.riverDeep }}>
-            This data should be public — here's how to make it happen
+            Data the City should publish
           </h3>
           <p className="text-sm mt-1" style={{ color: C.muted }}>
-            The gaps below represent real barriers for Cincinnati's disabled community.
-            Each one is a request that a resident, advocate, or council member can make right now.
+            Anyone can ask for these.
           </p>
         </div>
       </div>
@@ -554,7 +553,7 @@ function OverviewView({
 
       {/* By disability type */}
       <DataCard
-        title="Disability Types — Population Breakdown"
+        title="Disability types"
         attribution={{ datasetName: `${acsLabel(stats.dataYear)}, tables B18102–B18107 and C18108`, lastUpdated: null, uid: 'census-acs' }}
       >
         <div className="mb-3 text-xs rounded p-2" style={{ color: C.muted, background: C.limestone }}>
@@ -608,7 +607,7 @@ function MobilityView({
           <StatCallout
             value={ambulatoryPct !== null ? formatPercent(ambulatoryPct) : 'N/A'}
             label="ambulatory difficulty"
-            sub="mobility impairment — ACS B18105"
+            sub="mobility impairment (ACS B18105)"
           />
           <StatCallout
             value={stats.ambulatory.toLocaleString()}
@@ -825,11 +824,11 @@ function CognitiveView({ stats }: { stats: NeighborhoodDisabilityStats | null })
             <p className="font-medium text-xs" style={{ color: C.ink }}>Available now:</p>
             {[
               {
-                label: 'ADAMHS Board of Hamilton County — Community mental health services directory',
+                label: 'ADAMHS Board of Hamilton County: community mental health services directory',
                 href: 'https://www.adamhs.org/finding-help/',
               },
               {
-                label: 'Ohio Department of Developmental Disabilities — County board locator',
+                label: 'Ohio Department of Developmental Disabilities: county board locator',
                 href: 'https://dodd.ohio.gov/county-boards',
               },
               {
@@ -891,8 +890,7 @@ export default function Accessibility() {
       <div>
         <h1 className="text-2xl font-bold" style={{ color: C.riverDeep }}>Disability Access Resource Center</h1>
         <p className="mt-1 text-sm" style={{ color: C.muted }}>
-          Disability demographics, transit coverage, and infrastructure data for Cincinnati neighborhoods.
-          Use the impairment type selector to focus on what matters to you.
+          Census disability figures and bus access for each neighborhood.
         </p>
       </div>
 
@@ -905,13 +903,11 @@ export default function Accessibility() {
           <IconWarning />
         </span>
         <div>
-          <p className="text-sm font-semibold mb-1" style={{ color: C.ochre }}>This section has limited data — and that's part of the story</p>
+          <p className="text-sm font-semibold mb-1" style={{ color: C.ochre }}>Cincinnati publishes little disability data</p>
           <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
-            Cincinnati does not publish most disability-related infrastructure data as open data — no curb-cut
-            inventory, no audible pedestrian signal map, no accessible parking enforcement records. What you see
-            here is drawn from U.S. Census ACS demographics and SORTA's bus stop network. The gaps are documented
-            below in each view's <strong>"This data should be public"</strong> section, with specific agencies
-            you can contact to request it.
+            There is no open curb cut inventory, audible signal map or accessible parking record. This page
+            uses Census figures and SORTA's bus stops. The missing data, and who to ask for it, is listed at
+            the bottom.
           </p>
         </div>
       </div>

@@ -487,11 +487,8 @@ const CityScatterChart: React.FC<{
           <span style={{ color: C.brick }}>Top right:</span> more exposed residents and more investment than most.
         </h2>
         <p className="serif" style={{ fontSize: 16, lineHeight: 1.65, color: C.muted, maxWidth: 680 }}>
-          The horizontal axis is investment pressure: the change in building permits and the rate of
-          residential tax abatements over the last three years. The vertical axis is vulnerability:
-          rent burden and household income from the Census Bureau. Both are percentiles, so the dashed
-          lines mark the city median. Select a dot, a name in the list, or a row in the table below to
-          see a neighborhood&rsquo;s figures.
+          Investment covers the last three years. Both scores are percentiles, so the dashed lines are the
+          city median.
         </p>
       </div>
 
@@ -1108,10 +1105,10 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
           Where are residents most exposed<br className="hidden sm:block" /> to rising housing costs?
         </h1>
         <p className="text-[14px] leading-relaxed mb-5" style={{ color: C.muted, maxWidth: 680 }}>
-          Two scores for each neighborhood: how economically exposed its residents are (rent burden and
-          income) and how much investment pressure it is under (building permits and tax abatements).
-          Neighborhoods above the city median on both are where this index sees the highest risk of
-          displacement. It compares neighborhoods; it does not measure people moving out.
+          Two scores for each neighborhood: how exposed its residents are to rising costs (rent burden and
+          income) and how much investment is coming in (building permits and tax abatements). Above the
+          city median on both means the highest risk here. This compares neighborhoods. It does not
+          count people moving out.
         </p>
 
         {!isLoading && scoredRecords.length > 0 && (
@@ -1535,10 +1532,8 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
             Who receives the City&rsquo;s largest economic-development incentives
           </h2>
           <p className="serif mb-4" style={{ fontSize: 16, lineHeight: 1.65, color: C.muted, maxWidth: 680 }}>
-            Organizations ranked by the estimated value of the City incentives recorded for their projects:
-            tax abatements, tax-increment financing, grants, loans, job-creation tax credits and sales of City
-            land below market price. Developers, employers, nonprofits and public authorities all appear, and
-            they use these programs for different purposes.
+            Organizations ranked by the estimated value of City incentives for their projects. They include
+            developers, employers, nonprofits and public agencies, using the programs for different ends.
             {incentiveYears && <> The City&rsquo;s records cover approvals from {incentiveYears.first} to {incentiveYears.last}.</>}
           </p>
 
@@ -1640,12 +1635,9 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
             <div className="px-5 py-3" style={{ borderTop: `1px solid ${C.rule}` }}>
               <p className="text-xs" style={{ color: C.muted }}>
                 Source: City of Cincinnati Open Data, Commercial Economic Incentives (m76i-p5p9). Values are the
-                City&rsquo;s estimated program values at approval; loans are counted at their full amount although
-                they are repaid. The City&rsquo;s file repeats an incentive&rsquo;s full value on every parcel it
-                covers, so this table counts each incentive once, by project number. Names that differ only in
-                capitalization or punctuation, or that add the organization&rsquo;s initials in parentheses, are
-                combined; other spellings of the same organization, and affiliated companies, appear separately.
-                Showing the top 25.
+                City&rsquo;s estimates at approval, with loans at full value. Each incentive is counted once, by
+                project number. Names are combined only when they differ in capitalization, punctuation or added
+                initials, so some organizations appear more than once. Top 25 shown.
               </p>
             </div>
           </div>

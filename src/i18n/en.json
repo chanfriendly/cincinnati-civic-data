@@ -50,8 +50,8 @@
     "stops": "Stops",
     "useOfForce": "Use of force",
     "complaints": "Complaints",
-    "contextTitle": "Police records — read with context",
-    "contextBody": "This page shows what the City of Cincinnati publishes about police actions: who officers stop and what happens next, when they use force, and what happens to complaints about officers. Officers and investigators create these records. They show what was written down, not everything that happened, and a pattern in them does not on its own show why it happened.",
+    "contextTitle": "Police records: read with context",
+    "contextBody": "What the City publishes about police stops, use of force and complaints against officers. Officers and investigators write these records. They show what was written down, not everything that happened, and a pattern alone does not show why.",
     "crimeElsewhere": "Reported crime is on each neighborhood’s page under Neighborhoods, shown per resident."
   },
   "explorer": {

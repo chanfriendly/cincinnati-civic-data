@@ -255,3 +255,10 @@ plus the Vite build); both must pass, because Vercel runs the same build.
 General rule, from the project's history: **when a script or query fails, someone has
 probably hit it before. Read `CHANGELOG.md` before debugging from scratch, and add your own
 dead ends to it when you are done.**
+
+## 7. Open work worth knowing about
+
+- **Address to community council lookups.** Some blocks are claimed by more than one community council,
+  so any feature that maps an address to its council needs a point-in-polygon test that can return several
+  councils, not a match on one name. Nothing on the site does this yet. (This note used to sit on the
+  Methodology page.)

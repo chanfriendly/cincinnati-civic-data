@@ -166,15 +166,13 @@ const Limitations: React.FC = () => {
       <div className="mb-8">
         <h1 className="serif mb-2" style={{ fontSize: 28, fontWeight: 500, color: C.ink, letterSpacing: '-0.01em' }}>About, Methodology &amp; Known Limitations</h1>
         <p className="max-w-3xl leading-relaxed" style={{ color: C.muted }}>
-          Every civic data tool makes choices about which data to trust, how to aggregate it, and how to
-          present it. Those choices are never neutral. This page documents what we know, what we don&rsquo;t,
-          and where you should push back on our numbers.
+          How the numbers on this site are made, what they leave out, and where to push back.
         </p>
       </div>
 
       {/* What this site is / isn't */}
       <div className="mb-10 rounded-md p-6" style={{ background: C.riverDeep, color: C.paper }}>
-        <h2 className="serif mb-4" style={{ fontSize: 17, fontWeight: 500 }}>What this is &mdash; and what it isn&rsquo;t</h2>
+        <h2 className="serif mb-4" style={{ fontSize: 17, fontWeight: 500 }}>What this is and isn&rsquo;t</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
           <div>
             <p className="font-semibold mb-2">This site is</p>
@@ -182,7 +180,7 @@ const Limitations: React.FC = () => {
               <li>&bull; An independent collection of public civic data. Its code is public on GitHub.</li>
               <li>&bull; A starting point for research, organizing, and accountability.</li>
               <li>&bull; Opinionated about which data matters and how to present it honestly.</li>
-              <li>&bull; Community-maintained. Issues and pull requests welcome.</li>
+              <li>&bull; Open to contributions. Issues and pull requests are welcome.</li>
             </ul>
           </div>
           <div>
@@ -227,15 +225,9 @@ const Limitations: React.FC = () => {
         id="boundaries"
         Icon={MapIcon}
         iconStyle={{ background: C.riverLight, color: C.riverDeep }}
-        heading="Neighborhood boundaries &mdash; the most important caveat"
+        heading="Neighborhood boundaries: the most important caveat"
         subheading="Cincinnati has two competing definitions of &lsquo;neighborhood.&rsquo; They don&rsquo;t match."
       >
-        <div className="prose prose-sm max-w-none leading-relaxed mb-4" style={{ color: C.muted }}>
-          <p>
-            &ldquo;Neighborhood&rdquo; in Cincinnati means two different things depending on who&rsquo;s asking:
-          </p>
-        </div>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
           <div className="rounded-md p-4" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
             <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: C.muted }}>What we use (mostly)</p>
@@ -263,14 +255,12 @@ const Limitations: React.FC = () => {
           body={
             <>
               <p className="mb-2">
-                Oakley is a commonly-cited example: the SNA and Community Council boundary shapes are noticeably
-                different. For a block sitting near the edge of a neighborhood, those two definitions can produce
-                different numbers on this site than the ones a council member or city planner would quote.
+                Oakley is a common example: its two boundaries differ noticeably. Near the edge of a neighborhood,
+                this site&rsquo;s numbers can differ from the ones a council member or city planner would quote.
               </p>
               <p>
-                <strong>Practical consequence:</strong> if you are using this site to argue about funding allocations,
-                development approvals, or anything where the city&rsquo;s administrative boundary matters, verify the
-                specific block against the Community Council map before citing a figure.
+                If you are using a figure to argue about funding, development approvals or anything else tied to
+                council boundaries, check the block on the Community Council map first.
               </p>
             </>
           }
@@ -310,17 +300,6 @@ const Limitations: React.FC = () => {
           }
         />
 
-        <Caveat
-          title="Contested / shared areas need &lsquo;contains&rsquo; logic, not exact match."
-          severity="warn"
-          body={
-            <p>
-              Some blocks are claimed by more than one Community Council. Any future lookup that maps
-              address &rarr; Community Council correctly will need a spatial <code>contains</code> test, not a
-              string equality check. We&rsquo;ve deferred this work; it&rsquo;s documented here so it doesn&rsquo;t get forgotten.
-            </p>
-          }
-        />
       </Section>
 
       {/* ─── Section 2: Data vintages ──────────────────────────────────────── */}
@@ -368,17 +347,16 @@ const Limitations: React.FC = () => {
         Icon={DatabaseIcon}
         iconStyle={{ background: C.brickLight, color: C.brick }}
         heading="Known data gaps"
-        subheading="Things we can&rsquo;t currently show &mdash; and why."
+        subheading="What we can&rsquo;t show yet, and why."
       >
         <Caveat
           title="Air toxics figures are from 2019, and EPA&rsquo;s EJScreen is offline."
           severity="gap"
           body={
             <p>
-              The Air toxics measure in Map &amp; Compare uses EPA&rsquo;s AirToxScreen estimates for 2019, which are
-              modeled rather than measured. EPA has since published AirToxScreen estimates for 2020, which this
-              site has not switched to yet. EPA took its EJScreen tool, which combined air toxics with other
-              environmental burdens, offline in February 2025. Treat the air figures as a picture of 2019, not today.
+              The Air toxics measure in Map &amp; Compare uses EPA&rsquo;s modeled AirToxScreen estimates for 2019.
+              EPA has since published 2020 estimates, which this site hasn&rsquo;t switched to yet. EPA took EJScreen,
+              which combined air toxics with other burdens, offline in February 2025.
             </p>
           }
         />
@@ -388,9 +366,8 @@ const Limitations: React.FC = () => {
           severity="gap"
           body={
             <p>
-              The city&rsquo;s resident perceptions survey dataset (<code>gdf4-fqik</code>) has no neighborhood field. We
-              show the city-wide average with a clear disclaimer. We cannot break it down by neighborhood with the
-              current data release.
+              The City&rsquo;s survey data (<code>gdf4-fqik</code>) has no neighborhood field, so every profile shows
+              the same city-wide figures.
             </p>
           }
         />
@@ -400,9 +377,8 @@ const Limitations: React.FC = () => {
           severity="gap"
           body={
             <p>
-              Live traffic on this site comes from the Ohio Department of Transportation. It covers interstates and
-              state routes &mdash; not Cincinnati city streets. If a city-street incident isn&rsquo;t showing up, that&rsquo;s
-              coverage, not an error.
+              Live traffic comes from the Ohio Department of Transportation and covers interstates and state
+              routes, not city streets.
             </p>
           }
         />
@@ -412,9 +388,9 @@ const Limitations: React.FC = () => {
           severity="gap"
           body={
             <p>
-              Hamilton County eviction filings are available via Eviction Lab in aggregate, but tract-level eviction
-              data requires a partner (e.g. Legal Aid Society). We have chosen not to build this feature on aggregates
-              alone &mdash; it would hide the neighborhoods where displacement is concentrated.
+              Eviction Lab has county totals for Hamilton County, but tract-level data needs a partner such as
+              the Legal Aid Society. County totals alone would hide the neighborhoods where evictions concentrate,
+              so the site doesn&rsquo;t show them.
             </p>
           }
         />
@@ -424,8 +400,8 @@ const Limitations: React.FC = () => {
           severity="gap"
           body={
             <p>
-              First Street Foundation&rsquo;s property-level 30-year flood probability is behind a paid API. We show FEMA
-              flood zones (regulatory, current) but not individual-property climate-adjusted probability.
+              First Street Foundation&rsquo;s 30-year flood odds for each property sit behind a paid API. The site
+              shows FEMA&rsquo;s current flood zones instead.
             </p>
           }
         />
@@ -435,39 +411,21 @@ const Limitations: React.FC = () => {
           severity="info"
           body={
             <p>
-              The CDC PLACES <em>Short Sleep</em> measure counts adults who self-report sleeping fewer than 7 hours per
-              night — a behavioral indicator from the BRFSS survey. It is a meaningful proxy for sleep health burden,
-              but it is not a clinical diagnosis of obstructive sleep apnea (OSA). A neighborhood with high short-sleep
-              rates has a population that is sleep-deprived; it does not tell us how many have undiagnosed OSA. The
-              two overlap heavily but are not identical.
+              CDC PLACES counts adults who say they sleep under 7 hours a night. That says a neighborhood is short
+              on sleep, not how many people have obstructive sleep apnea. The two overlap but are not the same.
             </p>
           }
         />
 
         <Caveat
-          title="No neighborhood-level hospital readmission data exists publicly."
+          title="Sleep apnea and hospital readmission data are not public."
           severity="gap"
           body={
             <p>
-              The most direct measure of the problem the Aging &amp; Senior Health section describes — repeat
-              hospitalizations driven by untreated sleep-disordered breathing — would be hospital discharge and
-              readmission data broken down by ZIP code or census tract. That data exists at TriHealth, UC Health,
-              and Hamilton County Public Health, but none of it is released publicly at sub-county resolution.
-              A formal data-sharing agreement with any of these partners would unlock this entirely.
-            </p>
-          }
-        />
-
-        <Caveat
-          title="Sleep apnea diagnosis rates and CPAP prescription data are not public."
-          severity="gap"
-          body={
-            <p>
-              Medicare and Medicaid claims data contain sleep apnea diagnosis codes (ICD-10 G47.33) and CPAP
-              equipment claims (HCPCS E0601) that could be aggregated by county or ZIP. These files are available
-              to researchers under a CMS Data Use Agreement but are not publicly downloadable. Ohio ODJFS holds
-              Medicaid equivalents. Without a research partnership or DUA, this remains out of reach at any
-              sub-county geography.
+              Readmissions by ZIP code or tract exist at TriHealth, UC Health and Hamilton County Public Health
+              but aren&rsquo;t released. Sleep apnea diagnoses (ICD-10 G47.33) and CPAP claims (HCPCS E0601) are in
+              Medicare and Medicaid claims, which researchers can get only under a CMS data use agreement; Ohio
+              ODJFS holds the Medicaid side. A data-sharing agreement with any of them would open this up.
             </p>
           }
         />
@@ -498,9 +456,8 @@ const Limitations: React.FC = () => {
           severity="info"
           body={
             <p>
-              All 9 council members are elected citywide (&ldquo;at-large&rdquo;). There is no &ldquo;my council member&rdquo; based
-              on address. Every resident has the same 9 representatives. Contact info and direct links to their city
-              pages are below.
+              All 9 members are elected citywide (&ldquo;at-large&rdquo;), so every resident has the same 9
+              representatives. Their contact details are below.
             </p>
           }
         />
@@ -516,7 +473,7 @@ const Limitations: React.FC = () => {
         Icon={BotIcon}
         iconStyle={{ background: C.riverLight, color: C.riverDeep }}
         heading="AI on this site"
-        subheading="The site's AI features were removed in July 2026. Nothing you read here is generated by a language model."
+        subheading="Nothing on this site is generated by AI when you open it."
       >
         <Caveat
           title="AI-generated summaries and Q&A were removed in July 2026."
@@ -524,16 +481,13 @@ const Limitations: React.FC = () => {
           body={
             <>
               <p className="mb-2">
-                Earlier versions of this site included an AI-generated &ldquo;Plain English Summary&rdquo; in Address
-                Lookup, an AI Q&amp;A in the Police tab, and AI-written neighborhood blurbs in the Explorer, powered by
-                a language model via OpenRouter. They were removed because the project has no ongoing funding for AI
-                API costs and no maintainer to audit output quality &mdash; and an unaudited AI summary is worse than
-                no summary.
+                Earlier versions had an AI &ldquo;Plain English Summary&rdquo; in Address Lookup, an AI Q&amp;A on the
+                Police tab and AI neighborhood blurbs in the Explorer. They were removed because no one is funded to
+                pay for them or check what they say, and an unchecked AI summary is worse than none.
               </p>
               <p>
-                The feature code and prompts are preserved in the project&rsquo;s git history as a starting point for a
-                future maintainer who can commit to funding and reviewing it. Every chart and number on the site works
-                without it.
+                The code and prompts are in the project&rsquo;s git history for a future maintainer who can fund and
+                review them.
               </p>
             </>
           }
@@ -546,8 +500,7 @@ const Limitations: React.FC = () => {
             <p>
               Map &amp; Compare rankings, the Displacement Index, mortgage approval rates, HUD subsidy counts and lead
               service line figures involve no AI model. They are fixed calculations from the source data, and each
-              one&rsquo;s method is written out next to it. A machine-translated Spanish version existed but is
-              switched off &mdash; see the Language section below.
+              one&rsquo;s method is written out next to it.
             </p>
           }
         />
@@ -559,16 +512,15 @@ const Limitations: React.FC = () => {
         Icon={ScaleIcon}
         iconStyle={{ background: C.limestone, color: C.muted }}
         heading="Tax burden modeling"
-        subheading="The Tax &amp; Revenue tab reports effective tax rates by income percentile. Here&rsquo;s what&rsquo;s measured vs. modeled."
+        subheading="What is measured and what is modeled on the Tax &amp; Revenue tab."
       >
         <Caveat
           title="Cincinnati&rsquo;s local income tax rate is a measured fact."
           severity="info"
           body={
             <p>
-              Cincinnati charges a flat municipal income tax. Current rate: 1.8% (effective October 2020).
-              Previous rate: 2.1%. Because it is flat, the <em>nominal</em> local income-tax rate is the same
-              at every income level. The rate schedule is sourced directly from the city&rsquo;s Finance Department.
+              1.8% since October 2020 (2.1% before), from the City&rsquo;s Finance Department. It is flat, so the
+              rate is the same at every income level.
             </p>
           }
         />
@@ -578,12 +530,8 @@ const Limitations: React.FC = () => {
           severity="info"
           body={
             <p>
-              Totals of what Cincinnati collects by revenue type (income tax, property tax, fees, etc.) come from
-              the city&rsquo;s open revenue dataset (<code>a9hy-bv25</code>), fiscal year 2015 to the present. The
-              dataset records money coming in as negative amounts (accounting credits); the tab reverses the sign,
-              nets out refunds, and leaves out money moved between City funds and money borrowed through bonds and
-              notes. This shows how much the city takes in, not the distribution across taxpayers. The categories are
-              this site&rsquo;s groupings of revenue-line names, not the City&rsquo;s official budget categories.
+              From the City&rsquo;s revenue dataset (<code>a9hy-bv25</code>), FY 2015 to now, after refunds and without
+              transfers between City funds or borrowing. It shows how much the City takes in, not who pays it.
             </p>
           }
         />
@@ -593,9 +541,8 @@ const Limitations: React.FC = () => {
           severity="info"
           body={
             <p>
-              The dollar values that mark the 20th / 40th / 60th / 80th / 95th percentiles of Cincinnati household
-              income come from the U.S. Census ACS (table B19080) for Cincinnati as a place. These are survey-based
-              estimates with margins of error, but they are direct measurements.
+              The 20th to 95th percentiles of Cincinnati household income come from Census table B19080. They are
+              survey estimates with margins of error.
             </p>
           }
         />
@@ -606,35 +553,25 @@ const Limitations: React.FC = () => {
           body={
             <>
               <p className="mb-2">
-                We apply the Institute on Taxation &amp; Economic Policy&rsquo;s (ITEP) &ldquo;Who Pays? 7th Edition&rdquo;
-                (2024) Ohio state-and-local incidence analysis to Cincinnati&rsquo;s percentile thresholds. ITEP
-                models how sales, property, and income taxes fall across income quintiles &mdash; accounting for the
-                fact that higher earners spend a smaller share of income on sales-taxable goods, etc.
-              </p>
-              <p className="mb-2">
-                <strong>What this means:</strong> we are taking Ohio&rsquo;s statewide incidence profile and applying it
-                to Cincinnati&rsquo;s income distribution. Cincinnati is <em>not</em> identical to Ohio &mdash; city
-                taxpayers face different mix of property, sales, and local income taxes &mdash; so the numbers should
-                be read as a reasonable estimate, not a measurement of what a specific Cincinnati household pays.
+                ITEP&rsquo;s <em>Who Pays?</em> (7th edition, 2024) models how Ohio&rsquo;s sales, property and income
+                taxes fall on each income group. The site applies that statewide pattern to Cincinnati incomes, so
+                read it as an estimate, not what any Cincinnati household pays.
               </p>
               <p>
-                We surface these numbers because the alternative is to show only the flat local rate, which would
-                make the tax system look less regressive than it actually is. If you need defensible, citation-ready
-                numbers, cite the ITEP source directly, not this site.
+                It is shown because the flat local rate alone would make the tax system look less regressive than
+                it is. For citable numbers, cite ITEP, not this site.
               </p>
             </>
           }
         />
 
         <Caveat
-          title="The 99th and 99.9th percentiles of Cincinnati income are not publicly resolvable."
+          title="The top 1% of Cincinnati incomes can&rsquo;t be measured from public data."
           severity="gap"
           body={
             <p>
-              ACS summary tables top out at the 95th percentile. IRS Statistics of Income data by ZIP code has
-              coarse income bins at the top (&ldquo;$200k+&rdquo;) and suppresses low-count cells for privacy. We show
-              up to the top 5% threshold and note that the extreme top tail cannot be pinpointed from public data
-              without microdata access.
+              Census tables stop at the 95th percentile, and IRS ZIP code data lumps the top into &ldquo;$200k+&rdquo;.
+              The site shows up to where the top 5% begins.
             </p>
           }
         />
@@ -649,22 +586,20 @@ const Limitations: React.FC = () => {
         subheading="Guidance for community health assessments, coursework, and anything you plan to cite."
       >
         <Caveat
-          title="Some parts of a community assessment cannot come from this site — by design."
+          title="Some parts of a community assessment can&rsquo;t come from this site."
           severity="gap"
           body={
             <>
               <p className="mb-2">
                 Community health assessment frameworks (including the one used in nursing curricula) ask about a
                 neighborhood&rsquo;s <strong>history</strong>, its residents&rsquo; <strong>values and beliefs</strong>, and
-                <strong> residents&rsquo; own perceptions</strong> of their community. No public dataset captures these at
-                the neighborhood level &mdash; Cincinnati&rsquo;s Community Perceptions Survey is city-wide only, and we
-                deliberately do not fabricate proxies for qualitative dimensions.
+                <strong> residents&rsquo; own perceptions</strong> of their community. No public dataset captures these by
+                neighborhood, and the site doesn&rsquo;t invent stand-ins for them.
               </p>
               <p>
                 These must come from fieldwork: windshield surveys, key informant interviews, community council
-                meetings, and conversations with residents. Use this site to prepare for fieldwork and to check
-                quantitative claims &mdash; not to replace it. The Community &amp; Civic section of each Neighborhood
-                Profile lists the community council contacts where that fieldwork can start.
+                meetings, and conversations with residents. Use this site to prepare for fieldwork and check numbers,
+                not to replace it. Each Neighborhood Profile lists its community council, a good place to start.
               </p>
             </>
           }
@@ -675,13 +610,10 @@ const Limitations: React.FC = () => {
           severity="warn"
           body={
             <p>
-              CDC PLACES values are small-area statistical estimates derived from the BRFSS survey &mdash; appropriate
-              for screening and comparison, not for clinical or diagnostic claims about a neighborhood&rsquo;s residents.
-              Life expectancy (CDC USALEEP) reflects 2010&ndash;2015 &mdash; the only release of that project to date &mdash;
-              and single-tract neighborhoods are flagged as lower confidence. Combined measures on this site (Map
-              &amp; Compare rankings, the Senior Vulnerability Score, the Displacement Index) <em>rank neighborhoods
-              against each other within Cincinnati</em>; each explains its own method. None is a validated clinical
-              or policy instrument, and none should be cited as one.
+              CDC PLACES figures are survey-based estimates, fine for comparing neighborhoods but not for clinical
+              claims. Life expectancy (CDC USALEEP) is from 2010&ndash;2015, the project&rsquo;s only release. Map &amp;
+              Compare rankings and the Displacement Index rank neighborhoods against each other; neither is a
+              validated clinical or policy tool, and neither should be cited as one.
             </p>
           }
         />
@@ -692,19 +624,16 @@ const Limitations: React.FC = () => {
           body={
             <>
               <p className="mb-2">
-                Every section on this site names its source and vintage. For formal work, cite that primary source
-                (e.g. &ldquo;U.S. Census Bureau, ACS 5-Year Estimates, Table B19080&rdquo; or &ldquo;CDC PLACES, 2025
-                release&rdquo;), and cite this platform for the aggregation, neighborhood mapping, and any derived
-                scores you reference:
+                Cite the primary source named in each section (for example &ldquo;U.S. Census Bureau, ACS 5-Year
+                Estimates, Table B19080&rdquo;), and cite this site for the neighborhood figures and scores it derives:
               </p>
               <p className="rounded-md p-3 text-xs" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-                Cincinnati Civic Data Platform. <em>[Tab or section name]</em>. {SITE_URL}
+                Cincinnati Civic Data Platform. <em>[Tab or section name]</em>. {SITE_URL}{' '}
                 (accessed [date]). Underlying data: [primary source and vintage as shown in the section].
               </p>
               <p className="mt-2">
-                Because census figures are split between neighborhoods by where residents live (see the boundaries
-                section above), figures here can differ from analyses that use whole tracts or Community Council
-                boundaries. Note the method when precision matters.
+                Census figures here are split between neighborhoods by where residents live, so they can differ
+                from analyses that use whole tracts or council boundaries.
               </p>
             </>
           }

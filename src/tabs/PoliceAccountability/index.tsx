@@ -38,10 +38,10 @@ export default function PoliceAccountability() {
     <div className="px-8 py-2">
       <div className="rounded-md p-4 my-5" style={{ background: C.limestone, borderLeft: `3px solid ${C.river}` }}>
         <p className="text-[13px] font-semibold mb-1" style={{ color: C.riverDeep }}>
-          {t('police.contextTitle', 'Police records — read with context')}
+          {t('police.contextTitle', 'Police records: read with context')}
         </p>
         <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
-          {t('police.contextBody', 'This page shows what the City of Cincinnati publishes about police actions: who officers stop and what happens next, when they use force, and what happens to complaints about officers. Officers and investigators create these records. They show what was written down, not everything that happened, and a pattern in them does not on its own show why it happened.')}
+          {t('police.contextBody', 'What the City publishes about police stops, use of force and complaints against officers. Officers and investigators write these records. They show what was written down, not everything that happened, and a pattern alone does not show why.')}
         </p>
         <p className="text-[12px] mt-1.5 leading-relaxed" style={{ color: C.muted }}>
           {t('police.crimeElsewhere', 'Reported crime is on each neighborhood’s page under Neighborhoods, shown per resident.')}
@@ -86,7 +86,7 @@ export default function PoliceAccountability() {
       </section>
 
       <p className="serif italic text-[12px] pt-6 mt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
-        Sources: City of Cincinnati Open Data — CPD Contact Cards (unm9-wj3w), CPD Use of Force Incidents
+        Sources: City of Cincinnati Open Data: CPD Contact Cards (unm9-wj3w), CPD Use of Force Incidents
         (7mnm-yh6m), Citizen Complaint Authority Closed Complaints (ii65-eyg6). Population by race: U.S. Census
         Bureau, American Community Survey 5-year estimates (table B03002).
       </p>

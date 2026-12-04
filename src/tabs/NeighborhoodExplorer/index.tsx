@@ -124,8 +124,8 @@ export default function NeighborhoodExplorer({ onOpenProfile }: Props) {
           {t('explorer.title', 'Neighborhood Explorer')}
         </h1>
         <p className="mt-2 text-[14px]" style={{ color: C.ink }}>
-          Rank Cincinnati's 50 neighborhoods by the measures you choose. A ranking reflects only those measures;
-          every neighborhood has strengths and needs these numbers miss.
+          Rank Cincinnati's 50 neighborhoods by the measures you choose. A rank reflects only those measures,
+          not everything about a place.
         </p>
         <details className="mt-2">
           <summary className="text-[13px] cursor-pointer select-none hover:underline" style={{ color: C.river }}>
