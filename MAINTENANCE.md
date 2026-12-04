@@ -9,7 +9,7 @@
 
 ---
 
-## 0. One-time setup (the monthly refresh cannot work without it)
+## 0. One-time setup (the automated loop cannot work without it)
 
 1. **Let the workflow open pull requests.** GitHub → the repository → **Settings → Actions →
    General → Workflow permissions** → tick **"Allow GitHub Actions to create and approve pull
@@ -24,36 +24,88 @@
 
 ---
 
-## 1. The monthly automated refresh (the main loop)
+## 1. The automated loop (most months need no one)
 
-A GitHub Action, `.github/workflows/refresh-data.yml` ("Refresh static data"), runs on the
-**2nd of every month at 09:17 UTC**. It:
+Three automated pieces keep the data current. A person is needed only when one of them holds
+something back, and even then the Claude routine does the work and leaves a pull request.
+
+| What | When | Does |
+|---|---|---|
+| **Refresh static data** (`.github/workflows/refresh-data.yml`) | 2nd of each month, 09:17 UTC | Rebuilds `public/data`, checks it, publishes routine changes to `main` by itself, holds anything unusual in a pull request |
+| **Check live City datasets** (`.github/workflows/check-live-sources.yml`) | Mondays, 13:41 UTC | Asks every City dataset the site reads live whether it still answers and still updates; opens a `dataset-down` issue if not |
+| **Claude routine** "Civic data: handle held updates" (a scheduled task in the owner's Claude account) | Tuesdays, 14:37 Cincinnati time | If a held data pull request or a `dataset-down` issue is open, reviews it, does the fix on a branch and opens a pull request for the owner to merge. Otherwise stops at once |
+
+### What the monthly refresh does
 
 1. Runs `scripts/refresh_all.py`, which runs every build script in turn (list in §3). One
    script failing does not stop the others.
-2. Runs `scripts/validate_data.py`, which blocks the pull request if any file looks wrong:
-   missing neighborhoods, impossible percentages, empty downloads and similar.
-3. Opens or updates **one** pull request, **"data: monthly refresh"**, from the branch
-   `data/auto-refresh` with the label `data-refresh`.
-4. Marks the run as failed (red X) if any script failed. Files from the scripts that worked
-   are still in the pull request.
+2. Runs `scripts/validate_data.py`, which stops the run if any file looks broken: missing
+   neighborhoods, impossible percentages, empty downloads and similar.
+3. Runs `scripts/compare_data.py`, which compares the new files with what is live and decides:
+   - **none**: only the build dates (`asOf`) changed. Nothing happens.
+   - **publish**: routine change. Same data year, record counts steady, values moved modestly.
+     The workflow commits the files to `main` itself ("data: monthly refresh (published
+     automatically)"), and Vercel redeploys.
+   - **review**: a file is new or gone, its data year changed, it lost more than 5% of its
+     records or of its filled-in values, or more than 10% of its numbers moved over 30%. The
+     workflow opens or updates **one** pull request, **"data: monthly refresh"** (branch
+     `data/auto-refresh`, label `data-refresh`), whose description lists every reason.
+4. If any build script failed, the files from the scripts that worked go to the pull request
+   (never straight to `main`), and the run is marked failed (red X).
 
-**Expect a pull request every month.** Every file records the date it was built (`asOf`), so
-every run changes every file even when no source published anything new.
+The thresholds are at the top of `scripts/compare_data.py`. They were tested against a real
+rebuild (only build dates and a day of lead-line work changed, rated routine) and against
+simulated failures: half the bus stops vanishing, a third of a file turning to nulls, values
+doubling, and a new Census year. All four were held.
 
-### Reviewing the refresh pull request (about 5 minutes)
+**What automation cannot do.** The checks catch broken files and big swings. They cannot
+tell a plausible wrong number from a right one: that takes a person comparing one figure
+with its source.
 
-1. Open the pull request's **Files changed** tab.
-2. If a file's only change is its `asOf` date, nothing new was published. That is normal.
-3. Check that the other changes are plausible. You are guarding against upstream breakage, not
-   re-auditing the data:
+### Reviewing a held pull request (about 5 minutes)
+
+The Claude routine normally does this first and leaves its findings as a comment, plus a
+second pull request if page text must change. To do it yourself:
+
+1. Read the pull request's description: it says which files were held and why.
+2. Open **Files changed**. Check that the flagged changes are plausible. You are guarding
+   against upstream breakage, not re-auditing the data:
    - Values shift modestly (a new Census year moves incomes a few percent): fine.
    - A file went to `[]` or `{}`, became mostly `null`, or lost most of its neighborhoods
      (there should be 50): **do not merge.** An upstream source broke or changed. See §6.
-4. Open the workflow run linked in the pull request and check that every script succeeded.
+3. Open the workflow run linked in the description and check which scripts succeeded.
+4. **If a data year rolled over** (for example, Census 2020–2024 became 2021–2025), do §4.2
+   on the same branch, or merge the routine's companion pull request, before or with this one.
 5. Merge. Vercel redeploys `main` automatically; the site updates within a few minutes.
-6. **If a data year rolled over** (for example, Census 2020–2024 became 2021–2025), finish
-   with §4.2.
+
+### When a `dataset-down` issue opens
+
+The issue lists the dataset and what is wrong. A dataset that "no longer answers" was
+retired or renamed by the City: follow §4.3. One that "has not updated" may be a pause at the
+City's end: check data.cincinnati-oh.gov, and if it is a lasting stop, say so on the page
+(as the Police tab does for use of force) and add it to `KNOWN_STALE` in
+`scripts/check_live_sources.py`. Close the issue when the check passes again. When the
+City adds a dataset the site uses, add its ID to `DATASETS` in that script; the weekly report
+lists any ID in the code that the check does not cover.
+
+### The Claude routine
+
+A scheduled task in the owner's Claude account (listed with their other scheduled tasks, named
+"Civic data: handle held updates"). Each Tuesday it starts a fresh cloud session with this
+repository and:
+
+- stops at once if no `data-refresh` pull request and no `dataset-down` issue is open;
+- for a held data pull request: checks the flagged changes against this section, compares
+  a few figures with their sources, comments with a verdict, and for a new data year makes the
+  §4.2 changes on a branch and opens a pull request;
+- for a `dataset-down` issue: finds the replacement dataset and makes the §4.3 changes on a
+  branch, then opens a pull request;
+- never merges and never pushes to `main`. The owner merges, so every code change gets one
+  human look before it is public.
+
+It can be paused, edited or deleted from the scheduled tasks page. Its runs use the owner's
+Claude plan. If the project changes hands, the new maintainer sets up their own (the
+instructions it follows are this section and §4).
 
 ### Running the refresh by hand
 

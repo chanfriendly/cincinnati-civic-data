@@ -90,7 +90,7 @@ The site uses two kinds of data.
 
 **Live City records** (crime, police, permits, 311, code enforcement, lead lines, finances and more) are queried in the visitor's browser from [data.cincinnati-oh.gov](https://data.cincinnati-oh.gov) each time a page loads. They need no maintenance unless the City renames a dataset or a field.
 
-**Saved files** in `public/data/` hold figures that are slow or impossible to fetch live, mostly Census-tract statistics re-expressed for the City's 50 neighborhoods. A GitHub Action rebuilds them every month and opens a pull request for a person to review. **[MAINTENANCE.md](MAINTENANCE.md)** is the step-by-step runbook.
+**Saved files** in `public/data/` hold figures that are slow or impossible to fetch live, mostly Census-tract statistics re-expressed for the City's 50 neighborhoods. A GitHub Action rebuilds them every month and publishes routine changes by itself; anything unusual (a new data year, a big swing, lost records) is held in a pull request for review. A second Action checks every Monday that the City's live datasets still answer. **[MAINTENANCE.md](MAINTENANCE.md)** is the step-by-step runbook.
 
 ### How tract figures become neighborhood figures
 

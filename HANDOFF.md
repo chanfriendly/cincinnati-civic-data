@@ -73,11 +73,13 @@ pull-request setting above.
 > This section is the *when*. For the *how* — exact commands, per-dataset release cadences,
 > and a symptom→fix troubleshooting table — see **`MAINTENANCE.md`**.
 
-### Monthly (~5 minutes)
-- The **Refresh static data** GitHub Action runs on the 2nd and opens (or updates) one pull
-  request. Skim the diff (values plausible, nothing zeroed out, all 50 neighborhoods present)
-  and merge; merging redeploys the site. Most months only the build dates change, and that is
-  normal. Step by step: `MAINTENANCE.md` §1.
+### Monthly (usually nothing)
+- The **Refresh static data** GitHub Action runs on the 2nd. Routine changes go live by
+  themselves. Anything unusual (a new data year, a big swing, lost records, a failed script) is
+  held in a pull request; the weekly **Claude routine** reviews it and opens any follow-up pull
+  request. The maintainer's part is reading the routine's comment and merging, a few times a
+  year. A weekly check opens a `dataset-down` issue if a City dataset stops answering.
+  Details: `MAINTENANCE.md` §1.
 
 ### Quarterly (~30 minutes)
 - Click through each tab on the live site with the browser console open. The realistic

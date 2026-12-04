@@ -1,0 +1,52 @@
+name: Check live City datasets
+
+# Every Monday: asks each City dataset the site reads live for one row and its
+# last-update date (scripts/check_live_sources.py). If one no longer answers
+# or has stopped updating, opens an issue labelled "dataset-down" (or comments
+# on the open one), which GitHub emails to the repository owner. The monthly
+# Claude routine (MAINTENANCE.md §1) works on open dataset-down issues.
+
+on:
+  schedule:
+    - cron: '41 13 * * 1'   # Mondays, 13:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Check datasets
+        id: check
+        continue-on-error: true
+        run: |
+          python scripts/check_live_sources.py --report live-report.md
+          cat live-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update the issue
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '\nWorkflow run: %s\n' \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> live-report.md
+          gh label create dataset-down --color B34728 \
+            --description 'A City dataset the site reads live stopped answering or updating' 2>/dev/null || true
+          open=$(gh issue list --label dataset-down --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file live-report.md
+          else
+            gh issue create --title 'A City dataset stopped answering or updating' \
+              --label dataset-down --body-file live-report.md
+          fi
+          exit 1

@@ -1,10 +1,16 @@
 name: Refresh static data
 
-# Rebuilds every file in public/data from its upstream source, checks the
-# result, and opens (or updates) one pull request with the changes.
+# Rebuilds every file in public/data from its upstream source, checks it, then:
+#   - publishes it straight to main when the change is routine (same data
+#     year, record counts steady, values moved modestly), so Vercel redeploys
+#     with no one involved;
+#   - opens (or updates) one pull request, "data: monthly refresh", when
+#     anything needs a look: a new data year, a big shift, lost records, or a
+#     build script that failed (scripts/compare_data.py lists the reasons);
+#   - does nothing when only the build dates changed.
+# The monthly Claude routine (MAINTENANCE.md §1) picks up held pull requests.
 #
-# One-time repository setting this needs (otherwise the last step fails
-# after pushing the branch, which is what happened every month in 2026):
+# One-time repository setting this needs:
 #   Settings → Actions → General → Workflow permissions →
 #   ☑ "Allow GitHub Actions to create and approve pull requests"
 #
@@ -51,7 +57,25 @@ jobs:
       - name: Validate data
         run: python scripts/validate_data.py
 
+      # Sorts the result into none / publish / review against what is live.
+      - name: Compare with the live data
+        id: compare
+        run: |
+          python scripts/compare_data.py --report compare-report.md
+          printf '\nWorkflow run (which scripts succeeded): %s\n' \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> compare-report.md
+
+      - name: Publish routine changes to main
+        if: steps.build.outcome == 'success' && steps.compare.outputs.decision == 'publish'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git add public/data
+          git commit -m 'data: monthly refresh (published automatically)' -m "$(cat compare-report.md)"
+          git push origin HEAD:main
+
       - name: Open or update the data pull request
+        if: steps.build.outcome == 'failure' || steps.compare.outputs.decision == 'review'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: data/auto-refresh
@@ -60,19 +84,10 @@ jobs:
           commit-message: 'data: monthly refresh'
           labels: data-refresh
           add-paths: public/data/*
-          body: |
-            Automated monthly rebuild of `public/data` from upstream sources
-            (`scripts/refresh_all.py`), checked by `scripts/validate_data.py`.
-
-            See the workflow run's summary for which scripts succeeded:
-            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-
-            Review the diff before merging — merging redeploys the site.
-            Sources that publish once a year (Census ACS each December, CDC
-            PLACES, HMDA) will usually show no change between releases.
+          body-path: compare-report.md
 
       - name: Fail if any build script failed
         if: steps.build.outcome == 'failure'
         run: |
-          echo "One or more build scripts failed — see the 'Rebuild data' step. Files from the scripts that succeeded are in the pull request."
+          echo "One or more build scripts failed — see the 'Rebuild data' step. Files from the scripts that succeeded are in the pull request, held for review."
           exit 1
