@@ -6,10 +6,11 @@ import App from './App'
 import './index.css'
 import en from './i18n/en.json'
 import es from './i18n/es.json'
+import { initialLanguage } from './context/LanguageContext'
 
 i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, es: { translation: es } },
-  lng: localStorage.getItem('cincy-lang') ?? 'en',
+  lng: initialLanguage(),
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 })

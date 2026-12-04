@@ -1,5 +1,5 @@
 import React from 'react'
-import { useLanguage } from '../../context/LanguageContext'
+import { SPANISH_ENABLED, useLanguage } from '../../context/LanguageContext'
 
 interface HeaderProps {}
 
@@ -42,8 +42,9 @@ const Header: React.FC<HeaderProps> = () => {
           </div>
         </div>
 
-        {/* Nav links + language toggle */}
-        <nav className="flex items-center gap-5 text-[13px]" aria-label="Site navigation">
+        {/* Language toggle: hidden until the Spanish translation covers the site (see SPANISH_ENABLED) */}
+        {SPANISH_ENABLED && (
+        <nav className="flex items-center gap-5 text-[13px]" aria-label="Language">
           {/* Language toggle */}
           <div
             className="flex border rounded-sm overflow-hidden ml-2"
@@ -75,6 +76,7 @@ const Header: React.FC<HeaderProps> = () => {
             </button>
           </div>
         </nav>
+        )}
       </div>
     </header>
   )
