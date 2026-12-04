@@ -195,7 +195,7 @@ Ten measures defined in `src/tabs/NeighborhoodExplorer/dimensions.ts`, all from 
 
 The detailed history of completed work is in `PROGRESS.md` and `CHANGELOG.md`.
 
-- **License** — none chosen; legally all rights reserved. The author's decision (see `HANDOFF.md` §2). Don't add one unilaterally.
+- **License** — MIT for code (`LICENSE`), CC BY 4.0 for the site's text (`LICENSE-CONTENT.md`), chosen by the author in December 2026. Data stays under each source's terms.
 - **Refresh workflow setting** — must be turned on once (`MAINTENANCE.md` §0).
 - **Air toxics** — EPA has published AirToxScreen 2020 (block level); the site still uses 2019. A method change, not a URL change (`scripts/build_ejscreen.py`).
 - **Spanish** — translation is partial and machine-made; the switch stays hidden until a native speaker reviews it.

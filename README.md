@@ -184,10 +184,12 @@ The full, public list is on the site's **Methodology & Limits** page. The most i
 
 ## Contributing
 
+**Looking for a maintainer.** The author keeps the site running as best they can but is no longer actively developing it. If you'd like to take the project over, [open an issue](https://github.com/chanfriendly/cincinnati-civic-data/issues).
+
 Corrections and contributions are welcome:
 
 - **Report a data problem** with the form on the Methodology & Limits page, or open a [GitHub issue](https://github.com/chanfriendly/cincinnati-civic-data/issues).
 - **Code:** bug fixes, accessibility and mobile improvements are the priorities.
 - **Translation:** a native Spanish speaker's review is the only thing standing between the existing translation and a Spanish version of the site.
 
-**License:** none has been chosen yet. Until a `LICENSE` file is added, default copyright applies: anyone can read the code here, but no one else has permission to reuse it.
+**License:** the code is under the [MIT License](LICENSE); the site's written content is under [CC BY 4.0](LICENSE-CONTENT.md). The data belongs to its publishers, and each source's terms apply.

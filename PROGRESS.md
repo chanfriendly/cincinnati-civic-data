@@ -14,7 +14,9 @@
 
 **Where the detail is:** `CHANGELOG.md` → "December 2026 — Go-live audit" (failures and decisions) and the commit messages on branch `claude/stoic-lovelace-q1srm6`.
 
-**Still open:** merge the branch into `main` (nothing above is live until then); turn on the refresh workflow setting (`MAINTENANCE.md` §0); LICENSE decision; AirToxScreen 2020; Spanish review.
+**Since then:** merged into `main` and live; stale branches deleted; refresh workflow allowed to open pull requests; licensed MIT (code) and CC BY 4.0 (text); the feedback section now says the author is hands-off and invites someone to take the project over.
+
+**Still open:** remove unused Vercel keys; custom domain; confirm the 2 January 2027 refresh; AirToxScreen 2020; Spanish review.
 
 ---
 

@@ -19,11 +19,8 @@
 2. **Check the Census key secret.** Settings → **Secrets and variables → Actions** should list
    `CENSUS_API_KEY`. (It worked in a CI build on 3 December 2026.) Free key:
    <https://api.census.gov/data/key_signup.html>.
-3. **Delete the leftover branches** `data/auto-refresh-1` through `data/auto-refresh-7`
-   (GitHub → Branches). Each failed run left one behind. They hold files built by scripts
-   that have since been replaced. **Do not merge them.** Also delete `claude/fix-multiple-bugs-AC2ll`, an abandoned
-   March 2026 line with its own unrelated history; everything useful in it is already on `main`, and
-   merging it would bring back the removed AI feature.
+3. **Leftover branches.** Deleted in December 2026. If a failed run leaves a `data/auto-refresh-N`
+   branch behind again, delete it; don't merge it.
 
 ---
 

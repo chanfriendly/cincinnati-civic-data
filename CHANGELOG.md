@@ -8,7 +8,7 @@
 
 **Phase:** Go-live (pencils-down audit, December 2026)
 **Last updated:** 2026-12-04
-**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Check that the refresh workflow may open pull requests (`MAINTENANCE.md` §0); the 2 January 2027 run is the first that will show it. Stale branches still to delete by hand: `data/auto-refresh-1` to `-7` and `claude/fix-multiple-bugs-AC2ll` (§0 step 3). LICENSE is still the author's open decision. Hosting (Vercel) is interim.
+**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. The refresh workflow may now open pull requests and the stale branches are deleted; the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://cincinnati-civic-data.vercel.app
 **Build:** `npm run build` (tsc + Vite) passing
 
@@ -74,7 +74,7 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 ### Documentation drift caught in audit (Jul 2026)
 - **USALEEP vintage:** the Limitations tab `VINTAGE_ROWS` said "2015–2019" — the actual data (and script, and UI section) is **2010–2015**, the only USALEEP release to date. Fixed. Lesson: `VINTAGE_ROWS` is hand-maintained and must be bumped whenever a data file's vintage changes.
 - **OIS dataset UID:** README said `r6qu-muts`; the code (and CLAUDE.md) use **`r6q4-muts`**. Fixed in README.
-- **No LICENSE file exists.** The repo is public but legally all-rights-reserved. Do not add one unilaterally — open-source status is Christian's explicit open decision. Documented as the adoption blocker in `HANDOFF.md` §2.
+- **License (resolved December 2026).** There was no LICENSE until December 2026; the author then chose MIT for code and CC BY 4.0 for text (`HANDOFF.md` §2).
 
 ---
 

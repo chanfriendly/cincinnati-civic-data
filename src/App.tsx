@@ -182,6 +182,15 @@ const AppContent: React.FC = () => {
                 Source code on GitHub
               </a>
             </p>
+            <p className="leading-relaxed mt-2" style={{ color: '#6b5f55' }}>
+              Code:{' '}
+              <a href="https://github.com/chanfriendly/cincinnati-civic-data/blob/main/LICENSE" target="_blank"
+                rel="noopener noreferrer" className="hover:underline">MIT</a>
+              {' '}· Text:{' '}
+              <a href="https://github.com/chanfriendly/cincinnati-civic-data/blob/main/LICENSE-CONTENT.md" target="_blank"
+                rel="noopener noreferrer" className="hover:underline">CC BY 4.0</a>
+              {' '}· Data: each source&rsquo;s terms
+            </p>
           </div>
 
         </div>

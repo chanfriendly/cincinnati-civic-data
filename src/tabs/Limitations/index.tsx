@@ -745,8 +745,9 @@ const Limitations: React.FC = () => {
             Found something wrong? Have a source we&rsquo;re missing?
           </p>
           <p className="text-sm leading-relaxed mb-5" style={{ color: C.muted }}>
-            Use the form below — it takes about 2 minutes and goes straight to a spreadsheet we review regularly.
-            No account required.
+            Use the form below. It takes about 2 minutes and needs no account. I will maintain this site as
+            best I can, but I&rsquo;m at a point where I&rsquo;m hands off, so a report may wait a while
+            before it&rsquo;s read.
           </p>
 
           {/* Three contribution types */}
@@ -813,7 +814,11 @@ const Limitations: React.FC = () => {
 
         {/* Secondary options — for developers */}
         <div className="rounded-md p-5" style={{ background: C.ink, color: C.paper }}>
-          <p className="text-xs font-semibold uppercase tracking-wide mb-3" style={{ color: C.muted }}>Or reach the project on GitHub</p>
+          <p className="text-sm font-semibold mb-1">Interested in taking this project over?</p>
+          <p className="text-sm leading-relaxed mb-4" style={{ color: '#d8d0c4' }}>
+            Reach out by opening a GitHub issue. The code is free to reuse under the MIT License, and the
+            site&rsquo;s text under CC BY 4.0.
+          </p>
           <div className="flex flex-wrap gap-3 text-sm">
             <a
               href="https://github.com/chanfriendly/cincinnati-civic-data/issues"

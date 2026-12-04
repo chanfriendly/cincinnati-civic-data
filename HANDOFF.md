@@ -33,13 +33,15 @@ host must send every unknown path to `index.html` and should send the security h
 
 ---
 
-## 2. ⚠️ Blocking item for formal adoption: no license
+## 2. License (decided December 2026)
 
-The repository currently has **no LICENSE file**. Legally that means "all rights reserved" —
-a university cannot formally fork, redistribute, or build on it until a license is chosen.
-This is a deliberate open decision by the original author, not an oversight. Resolve it
-before (or as part of) any formal transfer. MIT or Apache-2.0 fit the project's stated
-non-commercial public-benefit spirit; the choice belongs to the author.
+The code is under the MIT License (`LICENSE`) and the site's written content under CC BY 4.0
+(`LICENSE-CONTENT.md`). A university or anyone else may fork, redistribute and build on it,
+keeping the copyright notice and crediting the text. The data belongs to its publishers; each
+source's terms apply.
+
+**The author is looking for someone to take the project over.** The site says so on the
+Methodology & Limits page; offers arrive as GitHub issues.
 
 ---
 
@@ -149,7 +151,7 @@ These are hand-curated — no script rebuilds them:
 
 | Item | Status |
 |------|--------|
-| LICENSE | **Missing — blocks formal adoption (§2)** |
+| LICENSE | MIT (code) and CC BY 4.0 (text), see §2 |
 | Spanish translations | Machine-generated and incomplete; the language switch is hidden until a native speaker reviews it |
 | Mobile QA | Phone layouts fixed and checked in December 2026; recheck after major changes |
 | AI features | **Removed Jul 2026** (no funding/maintainer). Code + prompts preserved in git history (CHANGELOG Session 36). Restore only with: sustained API funding, a named output-quality reviewer, and visible AI-generated disclosures — see the public Roadmap entry |
