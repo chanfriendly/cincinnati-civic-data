@@ -672,13 +672,13 @@ export async function fetchNeighborhoodHUDStats(): Promise<Map<string, Neighborh
 // ─── City Revenue (Socrata a9hy-bv25) ─────────────────────────────────────────
 
 /**
- * One row of aggregated Cincinnati revenue data — per fiscal year, per resource category.
+ * One row of aggregated Cincinnati revenue data — per fiscal year, per revenue line.
  * Raw dataset a9hy-bv25 is accounting-line-level; we aggregate server-side via SODA.
  */
 export interface CityRevenueRow {
   fiscal_year: string;      // e.g. "2024"
   resource_name: string;    // e.g. "CITY INCOME TAX"
-  total: number;            // sum of positive amounts in that fiscal_year + resource_name
+  total: number;            // net revenue in dollars, after refunds (see fetchCityRevenue)
 }
 
 /**
@@ -695,25 +695,54 @@ export type RevenueCategory =
   | 'Intergovernmental'
   | 'Investment Income'
   | 'Internal Transfers'
+  | 'Borrowing'
   | 'Other';
+
+/**
+ * Categories that are not revenue: money moved or charged between City funds and
+ * departments, and borrowed money (bond and note proceeds, which must be repaid).
+ * The Tax & Revenue tab leaves both out of its totals and says how much it left out.
+ */
+export function isNonRevenue(c: RevenueCategory): c is 'Internal Transfers' | 'Borrowing' {
+  return c === 'Internal Transfers' || c === 'Borrowing';
+}
 
 /**
  * Classify a raw Cincinnati revenue resource_name into one of our display buckets.
  *
  * This is an editable classifier, not an authoritative CAFR mapping. If a line
  * is miscategorized, fix it here — deterministic behavior beats cleverness.
+ * Rule order matters; each comment says why a rule sits where it does.
  */
 export function classifyRevenue(resourceName: string): RevenueCategory {
   const n = resourceName.toUpperCase();
+  // First, so "PREMIUM ON BOND/NOTES SOLD" can't fall through to a revenue bucket.
+  if ((n.includes('BOND') || n.includes('NOTES')) && (n.includes('PROCEEDS') || n.includes('PREMIUM'))) return 'Borrowing';
+  // Interfund transfers and charges between departments (overhead, labor, materials,
+  // fringe benefits, computer services). Before the CHARGE rule below.
+  if (n.includes('TRANSFER OF FUNDS') || n.includes('INTERDEPARTMENTAL') ||
+      n.includes('FRINGE BENEFIT REIMBUR') || n.includes('OVERHEAD CHARGES') ||
+      n.includes('DIRECT LABOR CHARGE') || n.includes('DIRECT MATERIAL CHARGE') ||
+      n.includes('CITY AGENCY CHARGES') || n.includes('INTERNAL SVC')) return 'Internal Transfers';
+  // Before income tax: "INCOME TAX-REAL PROPERTY" (resource code 8517) and
+  // "INCOME TAX-TANG PROPERTY" post to the funds that receive property tax (bond
+  // retirement, General Fund, TIF districts), not to the income-tax funds.
+  if (n.includes('REAL PROPERTY') || n.includes('TANG PROPERTY') ||
+      n.includes('REAL ESTATE TAX') || n.includes('PROPERTY TAX')) return 'Property Tax';
   if (n.includes('INCOME TAX') || n.includes('EARNINGS TAX')) return 'Income Tax';
-  if (n.includes('REAL ESTATE TAX') || n.includes('PROPERTY TAX')) return 'Property Tax';
   if (n.includes('WATER') || n.includes('SEWER') || n.includes('STORMWATER')) return 'Utility Charges';
-  if (n.includes('TRANSFER OF FUNDS') || n.includes('INTERDEPARTMENTAL')) return 'Internal Transfers';
-  if (n.includes('INTEREST') || n.includes('INVESTMENT')) return 'Investment Income';
+  if (n.includes('INTEREST') || n.includes('INVESTMENT') || n.includes('INVESTMN')) return 'Investment Income';
+  // Money from other governments, including state-collected taxes shared with the
+  // City (Local Government Fund, gasoline tax, casino tax).
   if (n.includes('STATE SHARE') || n.includes('FEDERAL') || n.includes('HAMILTON COUNTY') ||
+      n.includes('HAMCO') || n.includes('LOC GOVT FUND') || n.includes('OTHER GOVT') ||
+      n.includes('BD OF EDUCATION') || n.includes('GASOLINE TAX') || n.includes('CASINO TAX') ||
       n.includes('GRANT') || n.includes('INTERGOVERNMENTAL')) return 'Intergovernmental';
   if (n.includes('LICENSE') || n.includes('PERMIT') || n.includes('FINE') ||
       n.includes('FORFEIT') || n.includes('TICKET')) return 'Licenses, Fines & Permits';
+  // Smaller local taxes (hotel, short-term rental, admissions, cannabis) are taxes,
+  // not charges: keep "SHORT TERM RENTAL EXCISE TAX" away from the RENTAL rule.
+  if (n.includes(' TAX')) return 'Other';
   if (n.includes('PARKING') || n.includes('ADMISSION') || n.includes('CHARGE') ||
       n.includes('FEE') || n.includes('SALE') || n.includes('RENTAL')) return 'Charges for Services';
   return 'Other';
@@ -722,19 +751,22 @@ export function classifyRevenue(resourceName: string): RevenueCategory {
 /**
  * Fetch Cincinnati city revenue, server-aggregated by fiscal_year × resource_name.
  *
- * Returns positive-amount sums only (filters refunds / corrections). Orders by
- * fiscal_year desc, then total desc, so the largest recent categories are first.
+ * Sign convention: the City's financial system records revenue as a credit, so
+ * money coming in has a NEGATIVE amount and refunds and corrections are positive
+ * (FY2026: CITY INCOME TAX nets to about -$442M). We sum every amount and flip the
+ * sign, so `total` is net revenue after refunds. An earlier version kept only
+ * amount > 0, which selected the refunds and corrections (about 7% of the dollars)
+ * and showed income tax as ~3% of revenue.
  *
  * Dataset: https://data.cincinnati-oh.gov/Fiscal-Sustainability/City-of-Cincinnati-Revenue/a9hy-bv25
- * Coverage: FY 2014 to present, updated daily.
+ * Coverage: fiscal year 2015 (from July 2014) to present, updated daily.
  */
 export async function fetchCityRevenue(): Promise<CityRevenueRow[]> {
   type Row = { fiscal_year?: string; resource_name?: string; total?: string };
   const { data } = await fetchSODA<Row>('a9hy-bv25', {
     $select: 'fiscal_year, resource_name, sum(amount) as total',
-    $where: 'amount > 0',
     $group: 'fiscal_year, resource_name',
-    $order: 'fiscal_year DESC, total DESC',
+    $order: 'fiscal_year DESC, total ASC',
     $limit: 50000,
   });
 
@@ -742,8 +774,9 @@ export async function fetchCityRevenue(): Promise<CityRevenueRow[]> {
   for (const r of data) {
     const fy = (r.fiscal_year ?? '').trim();
     const name = (r.resource_name ?? '').trim();
-    const total = Number(r.total ?? 0);
-    if (!fy || !name || !Number.isFinite(total) || total <= 0) continue;
+    const total = -Number(r.total ?? 0);
+    // Lines that net to a refund in a year are kept so category totals stay net.
+    if (!fy || !name || !Number.isFinite(total) || total === 0) continue;
     out.push({ fiscal_year: fy, resource_name: name, total });
   }
   return out;

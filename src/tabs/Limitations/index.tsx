@@ -579,8 +579,11 @@ const Limitations: React.FC = () => {
           body={
             <p>
               Totals of what Cincinnati collects by revenue type (income tax, property tax, fees, etc.) come from
-              the city&rsquo;s open revenue dataset (<code>a9hy-bv25</code>), FY 2014&ndash;present. This shows
-              how much the city takes in, not the distribution across taxpayers.
+              the city&rsquo;s open revenue dataset (<code>a9hy-bv25</code>), fiscal year 2015 to the present. The
+              dataset records money coming in as negative amounts (accounting credits); the tab reverses the sign,
+              nets out refunds, and leaves out money moved between City funds and money borrowed through bonds and
+              notes. This shows how much the city takes in, not the distribution across taxpayers. The categories are
+              this site&rsquo;s groupings of revenue-line names, not the City&rsquo;s official budget categories.
             </p>
           }
         />
@@ -604,7 +607,7 @@ const Limitations: React.FC = () => {
             <>
               <p className="mb-2">
                 We apply the Institute on Taxation &amp; Economic Policy&rsquo;s (ITEP) &ldquo;Who Pays? 7th Edition&rdquo;
-                (October 2024) Ohio state-and-local incidence analysis to Cincinnati&rsquo;s percentile thresholds. ITEP
+                (2024) Ohio state-and-local incidence analysis to Cincinnati&rsquo;s percentile thresholds. ITEP
                 models how sales, property, and income taxes fall across income quintiles &mdash; accounting for the
                 fact that higher earners spend a smaller share of income on sales-taxable goods, etc.
               </p>

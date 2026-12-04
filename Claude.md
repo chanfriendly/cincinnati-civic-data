@@ -118,7 +118,7 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | Fire Incidents (including EMS) | `vnsz-a3wp` | Profiles |
 | Food Safety Program | `rg6p-b3h3` | Profiles |
 | GCWW Lead Service Line Replacement | `b4xq-u3su` | Lead Safety, Address Lookup |
-| City Revenue | `a9hy-bv25` | Tax & Revenue. `classifyRevenue()` in `api.ts` is a deterministic string match — **do not add AI/LLM classification** |
+| City Revenue | `a9hy-bv25` | Tax & Revenue. Revenue is recorded as **negative** amounts: sum and negate, never filter `amount > 0`. `classifyRevenue()` in `api.ts` is a deterministic string match — **do not add AI/LLM classification** |
 | Vendor payments ("Non negative amount data") | `qmwc-pyt8` | Tax & Revenue. Vendor/procurement only; payroll is not in this dataset |
 
 #### Other live sources

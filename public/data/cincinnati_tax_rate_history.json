@@ -12,7 +12,12 @@
       "effective_from": "2020-10-02",
       "effective_to": null,
       "rate_pct": 1.8,
-      "source_note": "Effective 10/02/2020. Reduction from 2.1% was enacted as part of Issue 7 (the 'Permanent Improvements' measure).",
+      "source_note": "Effective 10/02/2020, per the City Finance Department. The 0.3 percentage points removed were the City's earnings tax for Metro bus service. Cincinnati voters approved ending it (Issue 22, November 2019) if Hamilton County voters approved a sales tax for transit, which they did (Issue 7, May 2020).",
+      "context_sources": [
+        { "name": "WCPO: Issue 22 tax repeal explained (2019)", "url": "https://www.wcpo.com/news/transportation-development/move-up-cincinnati/issue-22-tax-repeal-what-it-is-and-what-some-say-it-will-mean-for-cincinnati-transit" },
+        { "name": "WCPO: Issue 7 in Hamilton County (2020)", "url": "https://www.wcpo.com/news/transportation-development/move-up-cincinnati/issue-7-in-hamilton-county-what-to-know-about-sales-tax-increase-for-transit-roads-and-bridges" },
+        { "name": "WVXU: Issue 7 transit levy passes (May 2020)", "url": "https://www.wosu.org/wvxu-stories/2020-05-14/issue-7-transit-sorta-levy-passes" }
+      ],
       "verified": true
     },
     {
