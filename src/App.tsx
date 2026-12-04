@@ -179,7 +179,7 @@ const AppContent: React.FC = () => {
               {' '}· {new Date().getFullYear()} ·{' '}
               <a href="https://github.com/chanfriendly/cincinnati-civic-data" target="_blank"
                 rel="noopener noreferrer" className="hover:underline">
-                Open source on GitHub
+                Source code on GitHub
               </a>
             </p>
           </div>
