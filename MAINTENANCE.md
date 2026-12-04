@@ -33,7 +33,7 @@ something back, and even then the Claude routine does the work and leaves a pull
 |---|---|---|
 | **Refresh static data** (`.github/workflows/refresh-data.yml`) | 2nd of each month, 09:17 UTC | Rebuilds `public/data`, checks it, publishes routine changes to `main` by itself, holds anything unusual in a pull request |
 | **Check live City datasets** (`.github/workflows/check-live-sources.yml`) | Mondays, 13:41 UTC | Asks every City dataset the site reads live whether it still answers and still updates; opens a `dataset-down` issue if not |
-| **Claude routine** "Civic data: handle held updates" (a scheduled task in the owner's Claude account) | Tuesdays, 14:37 Cincinnati time | If a held data pull request or a `dataset-down` issue is open, reviews it, does the fix on a branch and opens a pull request for the owner to merge. Otherwise stops at once |
+| **Claude routine** "Civic data: handle held updates" (a scheduled task in the owner's Claude account, run in a standing session) | Tuesdays, 14:37 Cincinnati time | If a held data pull request or a `dataset-down` issue is open, reviews it, does the fix on a branch and opens a pull request for the owner to merge. Otherwise stops at once |
 
 ### What the monthly refresh does
 
@@ -90,9 +90,11 @@ lists any ID in the code that the check does not cover.
 
 ### The Claude routine
 
-A scheduled task in the owner's Claude account (listed with their other scheduled tasks, named
-"Civic data: handle held updates"). Each Tuesday it starts a fresh cloud session with this
-repository and:
+A scheduled task in the owner's Claude account, named "Civic data: handle held updates". Each
+Tuesday it sends its instructions to one standing cloud session, "Civic data: weekly
+maintenance (scheduled)", which has this repository attached. (A task that starts a fresh
+session each week was tried first: those sessions had no access to the repository.) The
+session:
 
 - stops at once if no `data-refresh` pull request and no `dataset-down` issue is open;
 - for a held data pull request: checks the flagged changes against this section, compares
@@ -103,8 +105,10 @@ repository and:
 - never merges and never pushes to `main`. The owner merges, so every code change gets one
   human look before it is public.
 
-It can be paused, edited or deleted from the scheduled tasks page. Its runs use the owner's
-Claude plan. If the project changes hands, the new maintainer sets up their own (the
+Its reports appear in that session; GitHub emails the owner about the pull requests and
+comments it creates. The task can be paused, edited or deleted from the owner's scheduled
+tasks. If the standing session is ever archived, the task stops working: create a new session
+with this repository and point the task at it. Its runs use the owner's Claude plan. If the project changes hands, the new maintainer sets up their own (the
 instructions it follows are this section and §4).
 
 ### Running the refresh by hand
