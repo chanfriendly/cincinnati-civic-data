@@ -9,7 +9,7 @@
 **Phase:** Go-live (pencils-down audit, December 2026)
 **Last updated:** 2026-12-04
 **Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. The refresh workflow may now open pull requests and the stale branches are deleted; the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
-**Live site:** https://cincinnati-civic-data.vercel.app
+**Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
 
 ---

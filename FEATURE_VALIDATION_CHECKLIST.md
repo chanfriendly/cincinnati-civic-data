@@ -1,7 +1,7 @@
 # Feature Validation Checklist
 **For Claude Code — Live feature verification against the deployed site**
 
-Use this checklist to test each tab against the live site at **https://cincinnati-civic-data.vercel.app**.
+Use this checklist to test each tab against the live site at **https://www.cincycivicdata.org**.
 
 For each check: mark ✅ (works), ❌ (broken), or ⚠️ (partial/unclear).
 Open the browser Network tab while testing to catch silent API failures.
@@ -12,7 +12,7 @@ Open the browser Network tab while testing to catch silent API failures.
 
 ## Setup
 
-1. Open https://cincinnati-civic-data.vercel.app in Chrome or Firefox
+1. Open https://www.cincycivicdata.org in Chrome or Firefox
 2. Open DevTools → Network tab → filter by "XHR" or "Fetch"
 3. Open DevTools → Console tab to watch for JS errors
 

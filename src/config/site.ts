@@ -1,11 +1,12 @@
 /**
  * The site's public address, used wherever the site points to itself:
  * citations, attribution links and the pre-written email to the Clerk of
- * Council. When the site moves to its own domain, set VITE_SITE_URL in the
- * hosting settings (e.g. https://example.org) and rebuild; no code change.
+ * Council. The default is the site's own domain (registered December 2026
+ * through Vercel; the bare cincycivicdata.org redirects to www). To serve it
+ * from another address, set VITE_SITE_URL in the hosting settings and rebuild.
  */
 export const SITE_URL: string = (
-  (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || 'https://cincinnati-civic-data.vercel.app'
+  (import.meta.env.VITE_SITE_URL as string | undefined)?.trim() || 'https://www.cincycivicdata.org'
 ).replace(/\/+$/, '');
 
 /** SITE_URL without the scheme, for running text ("example.org"). */

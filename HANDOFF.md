@@ -53,6 +53,7 @@ Every external dependency, who holds it today, and what happens if it lapses:
 |------|---------|------|--------------|
 | GitHub repo `chanfriendly/cincinnati-civic-data` | Christian Glass (personal) | Free | Transfer to an org account for institutional continuity |
 | Vercel project (hosting + `*.vercel.app` domain + env vars) | Personal Vercel account | Free tier | Site goes down. Transfer the project or redeploy from repo (15 min) — or migrate to the institution's preferred host (§1) |
+| Domain `cincycivicdata.org` (registered through Vercel, DNS run by Vercel; the bare domain redirects to `www`) | Personal Vercel account | About $11 a year, auto-renew on; first renewal December 2027 | The address stops working and could be bought by someone else; the site still answers at cincinnati-civic-data.vercel.app. Transfer it with the Vercel project, or move it to another registrar |
 | `VITE_GEOCODING_API_KEY` (Mapbox) | Personal Mapbox account | Free tier (generous) | Address Lookup and Owner Search stop working |
 | `VITE_OHGO_API_KEY` (Ohio ODOT, optional) | Personal registration | Free | The traffic card is hidden |
 | `CENSUS_API_KEY` (GitHub Actions secret only; the website doesn't use it) | Personal registration | Free | Monthly Census rebuilds fail (the site keeps serving the last-built files) |

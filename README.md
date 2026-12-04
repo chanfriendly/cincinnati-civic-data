@@ -11,7 +11,7 @@ The data comes from the City of Cincinnati's open data portal, Hamilton County (
 
 The site is a static React app. It has no server of its own, no accounts and no analytics, and it does not use AI to generate any content.
 
-**Live site:** [cincinnati-civic-data.vercel.app](https://cincinnati-civic-data.vercel.app)
+**Live site:** [cincycivicdata.org](https://www.cincycivicdata.org)
 
 ---
 
@@ -60,7 +60,7 @@ All settings are build-time variables. Every `VITE_` value is compiled into the 
 | Variable | Needed? | What it does |
 |----------|---------|--------------|
 | `VITE_GEOCODING_API_KEY` | Recommended | Mapbox public token (`pk.…`) for the address searches. Add a URL restriction for the site's domain at [account.mapbox.com](https://account.mapbox.com/access-tokens). |
-| `VITE_SITE_URL` | Set when the domain changes | The site's public address, used in the citation, share links and the Clerk of Council email. Defaults to `https://cincinnati-civic-data.vercel.app`. |
+| `VITE_SITE_URL` | Only if the address changes | The site's public address, used in the citation, share links and the Clerk of Council email. Defaults to `https://www.cincycivicdata.org`. |
 | `VITE_OHGO_API_KEY` | Optional | OHGO key for live traffic incidents and work zones near an address. OHGO covers interstates and state routes only. |
 | `VITE_SOCRATA_APP_TOKEN` | Optional | Raises rate limits on data.cincinnati-oh.gov. Every dataset the site uses is public and works without one. |
 | `VITE_WORKER_URL` | Optional, unused | Address of the click counter in `worker/` (not deployed). See [worker/README.md](worker/README.md). |
@@ -75,11 +75,15 @@ The site is a static build. Vercel builds the production site from the `main` br
 1. In the Vercel project, open **Settings → Environment Variables** and set the `VITE_` variables above.
 2. A change to a variable takes effect only after the next deploy.
 
-**Moving to a custom domain**
+**Domain**
+
+The site's address is **www.cincycivicdata.org**, registered through Vercel in December 2026 (auto-renews yearly; Vercel runs its DNS). The bare `cincycivicdata.org` redirects to `www`, and `cincinnati-civic-data.vercel.app` still serves the site too. The address the site uses for itself is set in `src/config/site.ts`.
+
+To move to a different address:
 
 1. Add the domain under **Settings → Domains** and follow Vercel's DNS steps.
-2. Set `VITE_SITE_URL` to the new address (for example `https://example.org`) and redeploy.
-3. Add the new domain to the Mapbox token's URL restrictions, or address search will stop working on it.
+2. Set `VITE_SITE_URL` to the new address and redeploy, or change the default in `src/config/site.ts`, plus the canonical and `og:url` tags in `index.html`.
+3. If the Mapbox token has URL restrictions, add the new domain to them, or address search will stop working on it.
 4. Update the "Live site" link at the top of this README.
 
 ---

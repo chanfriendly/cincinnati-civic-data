@@ -4,7 +4,7 @@
 
 A React/TypeScript web application that puts public records about Cincinnati's 50 neighborhoods in one place, for residents, community councils, organizers, journalists and students.
 
-**Live site:** <https://cincinnati-civic-data.vercel.app> (the address is set once, in `src/config/site.ts` / `VITE_SITE_URL`)
+**Live site:** <https://www.cincycivicdata.org> (the address is set once, in `src/config/site.ts` / `VITE_SITE_URL`; cincinnati-civic-data.vercel.app also still serves it)
 **Stack:** Vite 5 + React 18 + TypeScript (strict) + Tailwind CSS + Leaflet + Recharts + i18next
 **Backend:** none. A static build on Vercel; every data request goes from the browser straight to a public API, or reads a file in `public/data/`.
 **Deploy:** Vercel builds production from the `main` branch.
@@ -181,7 +181,7 @@ Ten measures defined in `src/tabs/NeighborhoodExplorer/dimensions.ts`, all from 
 | Variable | Notes |
 |----------|-------|
 | `VITE_GEOCODING_API_KEY` | Mapbox public token (`pk.…`), restricted to the site's domain. Without it, the address searches are disabled |
-| `VITE_SITE_URL` | Public address of the site; defaults to the vercel.app address |
+| `VITE_SITE_URL` | Public address of the site; defaults to `https://www.cincycivicdata.org` |
 | `VITE_OHGO_API_KEY` | Optional; enables the traffic card |
 | `VITE_SOCRATA_APP_TOKEN` | Optional; raises rate limits only |
 | `VITE_WORKER_URL` | Optional; the click counter in `worker/` (not deployed) |
