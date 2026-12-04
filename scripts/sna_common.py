@@ -303,6 +303,51 @@ class Crosswalk:
                 return {k: v / total for k, v in parts.items()}
         return {}
 
+    def tract_share(self) -> dict[str, dict]:
+        """How well tract-level figures describe each neighborhood.
+
+        share: of the residents of the tracts a neighborhood's census figures
+        come from (each tract weighted by how many of the neighborhood's own
+        residents live in it), the percentage who live in the neighborhood.
+        A neighborhood made of whole tracts scores 100. California scores 13
+        on 2020 tracts: its one tract has 2,924 residents, 389 of them in
+        California and the rest outside the city, so the tract's median income
+        describes suburban households, not California's.
+
+        mostly: where most of the tracts' other residents live (another
+        neighborhood's key, or 'outside' the city); None when share is 100.
+        tracts: tracts holding at least 1% of the neighborhood's residents.
+        """
+        acc: dict[str, dict] = {}
+        for t in self.tracts.values():
+            pop = t['pop']
+            if pop <= 0:
+                continue
+            parts = {k: v for k, v in t['parts'].items() if v > 0}
+            outside = max(0.0, pop - sum(parts.values()))
+            for key, p in parts.items():
+                a = acc.setdefault(key, {'own': 0.0, 'n': 0.0, 'others': {}, 'parts': []})
+                a['own'] += p * p / pop
+                a['n'] += p
+                a['parts'].append(p)
+                others = [(k2, p2) for k2, p2 in parts.items() if k2 != key]
+                if outside > 0:
+                    others.append(('outside', outside))
+                for k2, p2 in others:
+                    a['others'][k2] = a['others'].get(k2, 0.0) + p * p2 / pop
+        out: dict[str, dict] = {}
+        for key, a in acc.items():
+            share = round(100 * a['own'] / a['n'])
+            mostly = None
+            if share < 100 and a['others']:
+                mostly = max(a['others'].items(), key=lambda kv: kv[1])[0]
+            out[key] = {
+                'share': share,
+                'mostly': mostly,
+                'tracts': sum(1 for p in a['parts'] if p >= 0.01 * a['n']),
+            }
+        return out
+
     def apportion_counts(self, tract_values: dict[str, dict[str, float | None]],
                          basis: str = 'pop') -> dict[str, dict[str, float]]:
         """Distribute tract counts to neighborhoods by population share.
@@ -368,6 +413,49 @@ class Crosswalk:
 
     def neighborhood_population(self, key: str) -> float:
         return self.neighborhoods.get(key, {}).get(f'population{self.vintage}', 0.0)
+
+
+def derived_table_fields() -> dict[str, dict]:
+    """Fields of src/data/neighborhoods.json that come from the crosswalk.
+
+    key -> {'population2020', 'tractShare': {'2020': {...}, '2010': {...}}}.
+    build_crosswalk.py writes them; validate_data.py checks they still match.
+    """
+    xw = {v: Crosswalk(v) for v in ('2020', '2010')}
+    shares = {v: xw[v].tract_share() for v in xw}
+    out = {}
+    for key, n in xw['2020'].neighborhoods.items():
+        out[key] = {
+            'population2020': n['population2020'],
+            'tractShare': {v: shares[v].get(key, {'share': 0, 'mostly': None, 'tracts': 0})
+                           for v in ('2020', '2010')},
+        }
+    return out
+
+
+def sync_neighborhood_table() -> int:
+    """Rewrite the crosswalk-derived fields of src/data/neighborhoods.json.
+
+    Returns the number of neighborhoods whose fields changed.
+    """
+    with open(NEIGHBORHOODS_PATH, encoding='utf-8') as f:
+        doc = json.load(f)
+    derived = derived_table_fields()
+    changed = 0
+    for row in doc['neighborhoods']:
+        d = derived.get(row['key'])
+        if d is None:
+            raise SystemExit(f"{row['key']} is in neighborhoods.json but not in the crosswalk")
+        before = (row.get('population2020'), row.get('tractShare'))
+        row['population2020'] = d['population2020']
+        row['tractShare'] = d['tractShare']
+        if before != (row['population2020'], row['tractShare']):
+            changed += 1
+    NEIGHBORHOODS_PATH.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    global _TABLE, _LABEL_INDEX
+    _TABLE = None
+    _LABEL_INDEX = None
+    return changed
 
 
 def median_from_bins(counts: list[float], edges: list[tuple[float, float | None]]

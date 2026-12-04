@@ -38,6 +38,8 @@ PIPELINE = [
     ('build_ejscreen', 'EPA AirToxScreen 2019'),
     ('build_hud', 'HUD Multifamily Assisted Properties'),
     ('build_parks', 'CAGIS Parks and Green Spaces'),
+    ('build_proximity', 'Census blocks + FEMA flood map (CAGIS) + CAGIS parks'),
+    ('build_food_access', 'USDA Food Access Research Atlas 2019'),
     ('build_lead', 'GCWW lead line replacements (City open data)'),
     ('build_transit', 'Metro (SORTA) GTFS'),
     ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),

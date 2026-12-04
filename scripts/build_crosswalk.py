@@ -41,7 +41,7 @@ from collections import defaultdict
 
 from sna_common import (
     CROSSWALK_PATH, SNA_BOUNDARIES_PATH, STATE_FIPS, COUNTY_FIPS,
-    http_get_json, log, snas_from_geojson, today, write_json,
+    http_get_json, log, snas_from_geojson, sync_neighborhood_table, today, write_json,
 )
 
 SNA_SOURCE_URL = (
@@ -281,6 +281,9 @@ def main() -> None:
     log(f'✓ Wrote {CROSSWALK_PATH.name}')
     for v in ('2020', '2010'):
         log(f"  {v}: city population {stats[v]['summary']['cityPopulation']:,}")
+
+    changed = sync_neighborhood_table()
+    log(f'✓ Updated population and tract shares in src/data/neighborhoods.json ({changed} changed)')
 
 
 if __name__ == '__main__':

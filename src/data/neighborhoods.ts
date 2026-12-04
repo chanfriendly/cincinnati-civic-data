@@ -18,6 +18,25 @@
  */
 import table from './neighborhoods.json';
 
+/** Census vintage of the tracts a figure comes from (ACS uses 2020 tracts; older sources 2010). */
+export type CensusVintage = '2020' | '2010';
+
+/**
+ * How well census-tract figures describe a neighborhood (written by
+ * scripts/build_crosswalk.py from the tract crosswalk).
+ */
+export interface TractShare {
+  /**
+   * Of the residents of the tracts this neighborhood's figures come from
+   * (weighted by where its own residents live), the percentage who live here.
+   */
+  share: number;
+  /** Where most of the others live: a neighborhood key, 'outside' the city, or null at 100. */
+  mostly: string | null;
+  /** Tracts holding at least 1% of this neighborhood's residents. */
+  tracts: number;
+}
+
 export interface Neighborhood {
   /** Stable key used by every file in public/data (lowercase letters/digits of the SNA name). */
   key: string;
@@ -38,6 +57,7 @@ export interface Neighborhood {
    * neighborhood with another one.
    */
   sharedDeptLabel?: string;
+  tractShare: Record<CensusVintage, TractShare>;
 }
 
 export const NEIGHBORHOODS: Neighborhood[] = (table.neighborhoods as Neighborhood[])
@@ -109,3 +129,49 @@ export function deptPopulation(n: Neighborhood): number {
 
 /** Total 2020 population of the 50 neighborhoods (the city). */
 export const CITY_POPULATION_2020 = NEIGHBORHOODS.reduce((s, n) => s + n.population2020, 0);
+
+/**
+ * Neighborhoods where far more people work, study or visit each day than
+ * live there. A rate per resident (reported crime, for example) overstates
+ * the risk to any one person in these places.
+ */
+export const DAYTIME_CENTERS: ReadonlySet<string> = new Set([
+  'downtown', 'overtherhine', 'cuf', 'corryville', 'lowerpricehillqueensgate', 'campwashington', 'westend',
+]);
+
+/**
+ * Below this many residents, a handful of records moves a per-resident rate a
+ * lot, and survey (ACS) estimates have wide margins of error.
+ */
+export const SMALL_POPULATION = 2000;
+
+/**
+ * Below this tract share, a neighborhood's census-tract figures mostly
+ * describe people who live somewhere else, so they are not ranked or compared
+ * as the neighborhood's own. On 2020 tracts that is California (87% of its
+ * tract's residents live outside the city), Linwood, English Woods, South
+ * Cumminsville, Paddock Hills, Columbia-Tusculum and East Westwood.
+ */
+export const TRACT_SHARE_MIN = 50;
+
+/** Whether census-tract figures of this vintage describe the neighborhood well enough to rank. */
+export function tractFiguresFit(n: Neighborhood, vintage: CensusVintage): boolean {
+  return n.tractShare[vintage].share >= TRACT_SHARE_MIN;
+}
+
+/**
+ * Plain-language caveat for a neighborhood whose census-tract figures mostly
+ * describe people who live elsewhere; null when the figures fit.
+ */
+export function tractShareNote(n: Neighborhood, vintage: CensusVintage): string | null {
+  const t = n.tractShare[vintage];
+  if (t.share >= TRACT_SHARE_MIN) return null;
+  const one = t.tracts <= 1;
+  const tracts = one ? 'a census tract' : 'census tracts';
+  const whose = one ? "that tract's" : "those tracts'";
+  const where = t.mostly === 'outside' || !t.mostly
+    ? `${one ? 'that extends' : 'that extend'} outside the city`
+    : `it shares mainly with ${getNeighborhood(t.mostly)?.name ?? 'a neighboring area'}`;
+  return `Census figures for ${n.name} come from ${tracts} ${where}; only ${t.share}% of ${whose} residents ` +
+    `live in ${n.name}. Read them as describing the wider area, not ${n.name} alone.`;
+}

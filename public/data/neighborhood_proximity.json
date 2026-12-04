@@ -1,0 +1,413 @@
+{
+  "meta": {
+    "sources": {
+      "residents": "U.S. Census Bureau, 2020 Census blocks (POP100), TIGERweb",
+      "floodplain": "FEMA Flood Insurance Rate Map for Hamilton County (DFIRM 39061C), via Hamilton County CAGIS",
+      "parks": "Hamilton County CAGIS, Parks and Green Spaces"
+    },
+    "method": "Each 2020 census block's residents are placed at the block's internal point. pctInFloodplain: share of residents whose block point lies in a Special Flood Hazard Area (1% annual chance). pctNearPark: share within ½ mile (805 m), straight line, of public park land. parkAcresNearby: acres of public park land within ½ mile of the average resident.",
+    "asOf": "2026-12-03"
+  },
+  "neighborhoods": {
+    "avondale": {
+      "name": "Avondale",
+      "population": 11345,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 30.8,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "bondhill": {
+      "name": "Bond Hill",
+      "population": 7002,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 13.4,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "california": {
+      "name": "California",
+      "population": 389,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 46.8,
+      "pctInFloodplain": 60.7,
+      "residentsInFloodplain": 236
+    },
+    "campwashington": {
+      "name": "Camp Washington",
+      "population": 1234,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 16.3,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "carthage": {
+      "name": "Carthage",
+      "population": 2781,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 45.9,
+      "pctInFloodplain": 13.2,
+      "residentsInFloodplain": 367
+    },
+    "clifton": {
+      "name": "Clifton",
+      "population": 8408,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 55.0,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "collegehill": {
+      "name": "College Hill",
+      "population": 15005,
+      "pctNearPark": 96.8,
+      "parkAcresNearby": 35.1,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "columbiatusculum": {
+      "name": "Columbia-Tusculum",
+      "population": 1523,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 63.3,
+      "pctInFloodplain": 1.6,
+      "residentsInFloodplain": 25
+    },
+    "corryville": {
+      "name": "Corryville",
+      "population": 4373,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 27.3,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "cuf": {
+      "name": "CUF",
+      "population": 20385,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 59.2,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "downtown": {
+      "name": "Downtown",
+      "population": 5835,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 29.1,
+      "pctInFloodplain": 16.1,
+      "residentsInFloodplain": 942
+    },
+    "eastend": {
+      "name": "East End",
+      "population": 1476,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 73.0,
+      "pctInFloodplain": 33.7,
+      "residentsInFloodplain": 498
+    },
+    "eastpricehill": {
+      "name": "East Price Hill",
+      "population": 15241,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 39.4,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "eastwalnuthills": {
+      "name": "East Walnut Hills",
+      "population": 4103,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 40.6,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "eastwestwood": {
+      "name": "East Westwood",
+      "population": 2458,
+      "pctNearPark": 82.0,
+      "parkAcresNearby": 39.8,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "englishwoodsnorthfairmount": {
+      "name": "English Woods",
+      "population": 361,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 11.3,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "evanston": {
+      "name": "Evanston",
+      "population": 8838,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 36.6,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "hartwell": {
+      "name": "Hartwell",
+      "population": 5162,
+      "pctNearPark": 87.0,
+      "parkAcresNearby": 16.4,
+      "pctInFloodplain": 4.4,
+      "residentsInFloodplain": 228
+    },
+    "hydepark": {
+      "name": "Hyde Park",
+      "population": 14193,
+      "pctNearPark": 94.8,
+      "parkAcresNearby": 29.6,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "kennedyheights": {
+      "name": "Kennedy Heights",
+      "population": 4855,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 34.2,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "linwood": {
+      "name": "Linwood",
+      "population": 705,
+      "pctNearPark": 98.4,
+      "parkAcresNearby": 107.2,
+      "pctInFloodplain": 59.9,
+      "residentsInFloodplain": 422
+    },
+    "lowerpricehillqueensgate": {
+      "name": "Lower Price Hill & Queensgate",
+      "population": 1070,
+      "pctNearPark": 99.5,
+      "parkAcresNearby": 14.5,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "madisonville": {
+      "name": "Madisonville",
+      "population": 9941,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 18.5,
+      "pctInFloodplain": 3.6,
+      "residentsInFloodplain": 362
+    },
+    "millvale": {
+      "name": "Millvale",
+      "population": 1965,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 17.2,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "mtadams": {
+      "name": "Mt. Adams",
+      "population": 1578,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 134.9,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "mtairy": {
+      "name": "Mt. Airy",
+      "population": 8666,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 140.9,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "mtauburn": {
+      "name": "Mt. Auburn",
+      "population": 5070,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 61.8,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "mtlookout": {
+      "name": "Mt. Lookout",
+      "population": 5173,
+      "pctNearPark": 99.1,
+      "parkAcresNearby": 45.7,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "mtwashington": {
+      "name": "Mt. Washington",
+      "population": 12026,
+      "pctNearPark": 86.9,
+      "parkAcresNearby": 37.9,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "northavondale": {
+      "name": "North Avondale",
+      "population": 3405,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 73.7,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "northfairmount": {
+      "name": "North Fairmount",
+      "population": 1590,
+      "pctNearPark": 84.6,
+      "parkAcresNearby": 32.4,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "northside": {
+      "name": "Northside",
+      "population": 8096,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 64.1,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 2
+    },
+    "oakley": {
+      "name": "Oakley",
+      "population": 11761,
+      "pctNearPark": 97.6,
+      "parkAcresNearby": 14.1,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "overtherhine": {
+      "name": "Over-the-Rhine",
+      "population": 5622,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 39.2,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "paddockhills": {
+      "name": "Paddock Hills",
+      "population": 1038,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 128.2,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "pendleton": {
+      "name": "Pendleton",
+      "population": 1088,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 51.0,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "pleasantridge": {
+      "name": "Pleasant Ridge",
+      "population": 8472,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 19.9,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "riverside": {
+      "name": "Riverside",
+      "population": 1257,
+      "pctNearPark": 39.0,
+      "parkAcresNearby": 9.8,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "riversidesedamsville": {
+      "name": "Sedamsville",
+      "population": 1256,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 162.2,
+      "pctInFloodplain": 2.7,
+      "residentsInFloodplain": 34
+    },
+    "rollhill": {
+      "name": "Roll Hill",
+      "population": 1918,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 71.0,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "roselawn": {
+      "name": "Roselawn",
+      "population": 6638,
+      "pctNearPark": 92.5,
+      "parkAcresNearby": 18.4,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "saylerpark": {
+      "name": "Sayler Park",
+      "population": 2825,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 40.6,
+      "pctInFloodplain": 3.4,
+      "residentsInFloodplain": 95
+    },
+    "southcumminsville": {
+      "name": "South Cumminsville",
+      "population": 702,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 28.0,
+      "pctInFloodplain": 3.0,
+      "residentsInFloodplain": 21
+    },
+    "southfairmount": {
+      "name": "South Fairmount",
+      "population": 2181,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 26.9,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "springgrovevillage": {
+      "name": "Spring Grove Village",
+      "population": 1916,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 17.7,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "walnuthills": {
+      "name": "Walnut Hills",
+      "population": 6344,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 58.5,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "westend": {
+      "name": "West End",
+      "population": 6824,
+      "pctNearPark": 100.0,
+      "parkAcresNearby": 31.4,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "westpricehill": {
+      "name": "West Price Hill",
+      "population": 17385,
+      "pctNearPark": 99.5,
+      "parkAcresNearby": 41.8,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "westwood": {
+      "name": "Westwood",
+      "population": 32080,
+      "pctNearPark": 93.3,
+      "parkAcresNearby": 56.7,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    },
+    "wintonhills": {
+      "name": "Winton Hills",
+      "population": 5684,
+      "pctNearPark": 78.8,
+      "parkAcresNearby": 21.2,
+      "pctInFloodplain": 0.0,
+      "residentsInFloodplain": 0
+    }
+  }
+}

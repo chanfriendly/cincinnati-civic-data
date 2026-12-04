@@ -1,5 +1,5 @@
 {
-  "_about": "Canonical list of Cincinnati's 50 Statistical Neighborhood Approximations (SNAs, 2020). key = lowercase letters/digits of the SNA name and is the key used by every file in public/data. labels = upper-case spellings City datasets use for the same place (311, permits, fire, code enforcement, police snaneighborhood, GCWW adminarea, tax abatement ccd_neigh). A label listed under two neighborhoods (NORTH AVONDALE - PADDOCK HILLS) is a combined area in the source data. population2020 = 2020 census count of the blocks inside the SNA (scripts/build_crosswalk.py). Read by src/data/neighborhoods.ts and scripts/sna_common.py.",
+  "_about": "Canonical list of Cincinnati's 50 Statistical Neighborhood Approximations (SNAs, 2020). key = lowercase letters/digits of the SNA name and is the key used by every file in public/data. labels = upper-case spellings City datasets use for the same place (311, permits, fire, code enforcement, police snaneighborhood, GCWW adminarea, tax abatement ccd_neigh). A label listed under two neighborhoods (NORTH AVONDALE - PADDOCK HILLS) is a combined area in the source data. population2020 = 2020 census count of the blocks inside the SNA (scripts/build_crosswalk.py). tractShare = for census-tract figures (2020 and 2010 tracts), the percentage of the residents of the tracts a neighborhood's figures come from who live in it; mostly = where most of the others live (a neighborhood key or outside the city). Below 50, tract figures mostly describe somewhere else. Both are written by scripts/build_crosswalk.py. Read by src/data/neighborhoods.ts and scripts/sna_common.py.",
   "neighborhoods": [
     {
       "key": "avondale",
@@ -9,7 +9,19 @@
       "population2020": 11345,
       "labels": [
         "AVONDALE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "bondhill",
@@ -20,7 +32,19 @@
       "labels": [
         "BOND HILL",
         "BONDHILL"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 2
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "california",
@@ -30,7 +54,19 @@
       "population2020": 389,
       "labels": [
         "CALIFORNIA"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 13,
+          "mostly": "outside",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 44,
+          "mostly": "outside",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "campwashington",
@@ -40,7 +76,19 @@
       "population2020": 1234,
       "labels": [
         "CAMP WASHINGTON"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "carthage",
@@ -50,7 +98,19 @@
       "population2020": 2781,
       "labels": [
         "CARTHAGE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "clifton",
@@ -60,7 +120,19 @@
       "population2020": 8408,
       "labels": [
         "CLIFTON"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        }
+      }
     },
     {
       "key": "collegehill",
@@ -71,7 +143,19 @@
       "labels": [
         "COLLEGE HILL",
         "COLLEGE HILLL"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 95,
+          "mostly": "outside",
+          "tracts": 5
+        },
+        "2010": {
+          "share": 94,
+          "mostly": "outside",
+          "tracts": 5
+        }
+      }
     },
     {
       "key": "columbiatusculum",
@@ -83,7 +167,19 @@
         "COLUMBIA TUSCULUM",
         "COLUMBIA-TUSCULUM",
         "COLUMBIA / TUSCULUM"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 40,
+          "mostly": "mtlookout",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 45,
+          "mostly": "mtlookout",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "corryville",
@@ -93,7 +189,19 @@
       "population2020": 4373,
       "labels": [
         "CORRYVILLE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 2
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "cuf",
@@ -109,7 +217,19 @@
         "CLIFTON/UNIVERSITY HEIGHTS",
         "CLIFTON HEIGHTS-UNIVERSITY HEIGHTS-FAIRVIEW"
       ],
-      "note": "CUF stands for Clifton Heights, University Heights and Fairview."
+      "note": "CUF stands for Clifton Heights, University Heights and Fairview.",
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 6
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 5
+        }
+      }
     },
     {
       "key": "downtown",
@@ -124,7 +244,19 @@
         "C. B. D. / RIVERFRONT",
         "CENTRAL BUSINESS DISTRICT"
       ],
-      "note": "Includes the Central Business District and the riverfront."
+      "note": "Includes the Central Business District and the riverfront.",
+      "tractShare": {
+        "2020": {
+          "share": 90,
+          "mostly": "westend",
+          "tracts": 2
+        },
+        "2010": {
+          "share": 90,
+          "mostly": "westend",
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "eastend",
@@ -134,7 +266,19 @@
       "population2020": 1476,
       "labels": [
         "EAST END"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "eastpricehill",
@@ -144,7 +288,19 @@
       "population2020": 15241,
       "labels": [
         "EAST PRICE HILL"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 5
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 5
+        }
+      }
     },
     {
       "key": "eastwalnuthills",
@@ -154,7 +310,19 @@
       "population2020": 4103,
       "labels": [
         "EAST WALNUT HILLS"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 91,
+          "mostly": "evanston",
+          "tracts": 3
+        },
+        "2010": {
+          "share": 90,
+          "mostly": "evanston",
+          "tracts": 3
+        }
+      }
     },
     {
       "key": "eastwestwood",
@@ -164,7 +332,19 @@
       "population2020": 2458,
       "labels": [
         "EAST WESTWOOD"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 40,
+          "mostly": "westwood",
+          "tracts": 2
+        },
+        "2010": {
+          "share": 40,
+          "mostly": "westwood",
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "englishwoodsnorthfairmount",
@@ -176,7 +356,19 @@
         "ENGLISH WOODS_NORTH FAIRMOUNT",
         "ENGLISH WOODS"
       ],
-      "note": "The City's statistical area for English Woods also includes part of North Fairmount."
+      "note": "The City's statistical area for English Woods also includes part of North Fairmount.",
+      "tractShare": {
+        "2020": {
+          "share": 19,
+          "mostly": "northfairmount",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 19,
+          "mostly": "northfairmount",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "evanston",
@@ -186,7 +378,19 @@
       "population2020": 8838,
       "labels": [
         "EVANSTON"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 88,
+          "mostly": "northavondale",
+          "tracts": 5
+        },
+        "2010": {
+          "share": 83,
+          "mostly": "northavondale",
+          "tracts": 5
+        }
+      }
     },
     {
       "key": "hartwell",
@@ -196,7 +400,19 @@
       "population2020": 5162,
       "labels": [
         "HARTWELL"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 89,
+          "mostly": "outside",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 89,
+          "mostly": "outside",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "hydepark",
@@ -206,7 +422,19 @@
       "population2020": 14193,
       "labels": [
         "HYDE PARK"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        }
+      }
     },
     {
       "key": "kennedyheights",
@@ -216,7 +444,19 @@
       "population2020": 4855,
       "labels": [
         "KENNEDY HEIGHTS"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 94,
+          "mostly": "outside",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 94,
+          "mostly": "outside",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "linwood",
@@ -226,7 +466,19 @@
       "population2020": 705,
       "labels": [
         "LINWOOD"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 18,
+          "mostly": "mtlookout",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "lowerpricehillqueensgate",
@@ -240,7 +492,19 @@
         "LOWER PRICE HILL",
         "QUEENSGATE"
       ],
-      "note": "The City publishes Lower Price Hill and Queensgate as one statistical area."
+      "note": "The City publishes Lower Price Hill and Queensgate as one statistical area.",
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "madisonville",
@@ -250,7 +514,19 @@
       "population2020": 9941,
       "labels": [
         "MADISONVILLE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 77,
+          "mostly": "outside",
+          "tracts": 5
+        },
+        "2010": {
+          "share": 82,
+          "mostly": "outside",
+          "tracts": 5
+        }
+      }
     },
     {
       "key": "millvale",
@@ -260,7 +536,19 @@
       "population2020": 1965,
       "labels": [
         "MILLVALE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 74,
+          "mostly": "southcumminsville",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 75,
+          "mostly": "southcumminsville",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "mtadams",
@@ -272,7 +560,19 @@
         "MT. ADAMS",
         "MOUNT ADAMS",
         "MT ADAMS"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "mtairy",
@@ -284,7 +584,19 @@
         "MT. AIRY",
         "MOUNT AIRY",
         "MT AIRY"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 88,
+          "mostly": "outside",
+          "tracts": 3
+        },
+        "2010": {
+          "share": 84,
+          "mostly": "outside",
+          "tracts": 3
+        }
+      }
     },
     {
       "key": "mtauburn",
@@ -296,7 +608,19 @@
         "MT. AUBURN",
         "MOUNT AUBURN",
         "MT AUBURN"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        }
+      }
     },
     {
       "key": "mtlookout",
@@ -308,7 +632,19 @@
         "MT. LOOKOUT",
         "MOUNT LOOKOUT",
         "MT LOOKOUT"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 82,
+          "mostly": "columbiatusculum",
+          "tracts": 2
+        },
+        "2010": {
+          "share": 85,
+          "mostly": "columbiatusculum",
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "mtwashington",
@@ -320,7 +656,19 @@
         "MT. WASHINGTON",
         "MOUNT WASHINGTON",
         "MT WASHINGTON"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 84,
+          "mostly": "outside",
+          "tracts": 4
+        },
+        "2010": {
+          "share": 84,
+          "mostly": "outside",
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "northavondale",
@@ -333,7 +681,19 @@
         "NORTH AVONDALE - PADDOCK HILLS"
       ],
       "note": "City department records (311, permits, fire, code enforcement, food safety) list North Avondale and Paddock Hills together, so figures from those sources cover both neighborhoods.",
-      "sharedDeptLabel": "NORTH AVONDALE - PADDOCK HILLS"
+      "sharedDeptLabel": "NORTH AVONDALE - PADDOCK HILLS",
+      "tractShare": {
+        "2020": {
+          "share": 60,
+          "mostly": "paddockhills",
+          "tracts": 2
+        },
+        "2010": {
+          "share": 55,
+          "mostly": "evanston",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "northfairmount",
@@ -343,7 +703,19 @@
       "population2020": 1590,
       "labels": [
         "NORTH FAIRMOUNT"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 81,
+          "mostly": "englishwoodsnorthfairmount",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 81,
+          "mostly": "englishwoodsnorthfairmount",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "northside",
@@ -353,7 +725,19 @@
       "population2020": 8096,
       "labels": [
         "NORTHSIDE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 3
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "oakley",
@@ -363,7 +747,19 @@
       "population2020": 11761,
       "labels": [
         "OAKLEY"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 96,
+          "mostly": "madisonville",
+          "tracts": 4
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "overtherhine",
@@ -375,7 +771,19 @@
         "OVER-THE-RHINE",
         "OVER THE RHINE",
         "OTR"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "paddockhills",
@@ -388,7 +796,19 @@
         "NORTH AVONDALE - PADDOCK HILLS"
       ],
       "note": "City department records (311, permits, fire, code enforcement, food safety) list North Avondale and Paddock Hills together, so figures from those sources cover both neighborhoods.",
-      "sharedDeptLabel": "NORTH AVONDALE - PADDOCK HILLS"
+      "sharedDeptLabel": "NORTH AVONDALE - PADDOCK HILLS",
+      "tractShare": {
+        "2020": {
+          "share": 30,
+          "mostly": "northavondale",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 16,
+          "mostly": "northavondale",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "pendleton",
@@ -398,7 +818,19 @@
       "population2020": 1088,
       "labels": [
         "PENDLETON"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "pleasantridge",
@@ -408,7 +840,19 @@
       "population2020": 8472,
       "labels": [
         "PLEASANT RIDGE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 95,
+          "mostly": "outside",
+          "tracts": 3
+        },
+        "2010": {
+          "share": 93,
+          "mostly": "outside",
+          "tracts": 3
+        }
+      }
     },
     {
       "key": "riverside",
@@ -418,7 +862,19 @@
       "population2020": 1257,
       "labels": [
         "RIVERSIDE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "rollhill",
@@ -431,7 +887,19 @@
         "VILLAGES AT ROLL HILL",
         "FAY APARTMENTS"
       ],
-      "note": "Formerly Fay Apartments, later the Villages at Roll Hill."
+      "note": "Formerly Fay Apartments, later the Villages at Roll Hill.",
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "roselawn",
@@ -441,7 +909,19 @@
       "population2020": 6638,
       "labels": [
         "ROSELAWN"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 95,
+          "mostly": "outside",
+          "tracts": 2
+        },
+        "2010": {
+          "share": 94,
+          "mostly": "outside",
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "saylerpark",
@@ -451,7 +931,19 @@
       "population2020": 2825,
       "labels": [
         "SAYLER PARK"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 2
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 2
+        }
+      }
     },
     {
       "key": "riversidesedamsville",
@@ -464,7 +956,19 @@
         "SEDAMSVILLE",
         "SEDAMSVILLE-RIVERSIDE"
       ],
-      "note": "The City's statistical area for Sedamsville also includes part of Riverside."
+      "note": "The City's statistical area for Sedamsville also includes part of Riverside.",
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "southcumminsville",
@@ -475,7 +979,19 @@
       "labels": [
         "SOUTH CUMMINSVILLE",
         "S. CUMMINSVILLE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 26,
+          "mostly": "millvale",
+          "tracts": 1
+        },
+        "2010": {
+          "share": 25,
+          "mostly": "millvale",
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "southfairmount",
@@ -485,7 +1001,19 @@
       "population2020": 2181,
       "labels": [
         "SOUTH FAIRMOUNT"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "springgrovevillage",
@@ -495,7 +1023,19 @@
       "population2020": 1916,
       "labels": [
         "SPRING GROVE VILLAGE"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        }
+      }
     },
     {
       "key": "walnuthills",
@@ -505,7 +1045,19 @@
       "population2020": 6344,
       "labels": [
         "WALNUT HILLS"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        },
+        "2010": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "westend",
@@ -515,7 +1067,19 @@
       "population2020": 6824,
       "labels": [
         "WEST END"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 91,
+          "mostly": "downtown",
+          "tracts": 4
+        },
+        "2010": {
+          "share": 92,
+          "mostly": "downtown",
+          "tracts": 4
+        }
+      }
     },
     {
       "key": "westpricehill",
@@ -525,7 +1089,19 @@
       "population2020": 17385,
       "labels": [
         "WEST PRICE HILL"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 92,
+          "mostly": "outside",
+          "tracts": 6
+        },
+        "2010": {
+          "share": 92,
+          "mostly": "outside",
+          "tracts": 6
+        }
+      }
     },
     {
       "key": "westwood",
@@ -535,7 +1111,19 @@
       "population2020": 32080,
       "labels": [
         "WESTWOOD"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 94,
+          "mostly": "eastwestwood",
+          "tracts": 8
+        },
+        "2010": {
+          "share": 93,
+          "mostly": "eastwestwood",
+          "tracts": 8
+        }
+      }
     },
     {
       "key": "wintonhills",
@@ -545,7 +1133,19 @@
       "population2020": 5684,
       "labels": [
         "WINTON HILLS"
-      ]
+      ],
+      "tractShare": {
+        "2020": {
+          "share": 100,
+          "mostly": null,
+          "tracts": 1
+        },
+        "2010": {
+          "share": 98,
+          "mostly": "outside",
+          "tracts": 2
+        }
+      }
     }
   ]
 }

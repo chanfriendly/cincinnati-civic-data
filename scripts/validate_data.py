@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import sys
 
-from sna_common import DATA_DIR, neighborhood_table
+from sna_common import DATA_DIR, derived_table_fields, neighborhood_table
 
 TABLE = neighborhood_table()
 KEYS = set(TABLE)
@@ -59,6 +59,22 @@ def check_range(name: str, data: dict, fields: list[str], lo: float, hi: float) 
 
 
 def main() -> int:
+    # ── Canonical neighborhood table vs. the crosswalk ──────────────────────
+    # population2020 and tractShare in src/data/neighborhoods.json are copied
+    # from the crosswalk by build_crosswalk.py; the app bundles that table.
+    try:
+        derived = derived_table_fields()
+    except SystemExit as e:
+        problems.append(f'neighborhoods.json: {e}')
+        derived = {}
+    for key, d in derived.items():
+        row = TABLE.get(key)
+        if row is None:
+            problems.append(f'neighborhoods.json: {key} is in the crosswalk but not the table')
+        elif row.get('population2020') != d['population2020'] or row.get('tractShare') != d['tractShare']:
+            problems.append(f'neighborhoods.json: {key} population or tract share is out of date '
+                            '(run scripts/build_crosswalk.py)')
+
     # ── ACS core file ────────────────────────────────────────────────────────
     acs = load('neighborhood_acs.json')
     if acs is not None:
@@ -151,6 +167,31 @@ def main() -> int:
         if not 3_000 <= total <= 12_000:
             problems.append(f'cagis_neighborhood_parks.json: {total:,.0f} acres of parks in total '
                             '(expected 3,000–12,000)')
+
+    food = load('neighborhood_food_access.json')
+    if food is not None:
+        nb = food.get('neighborhoods') if isinstance(food, dict) else None
+        if not isinstance(nb, dict):
+            problems.append('neighborhood_food_access.json: missing "neighborhoods" — run build_food_access.py')
+        else:
+            check_keys('neighborhood_food_access.json', nb, 50)
+            check_range('neighborhood_food_access.json', nb,
+                        ['pctLowAccess', 'pctLowAccessHalfMile', 'pctLowVehicleAccess'], 0, 100)
+
+    prox = load('neighborhood_proximity.json')
+    if prox is not None:
+        nb = prox.get('neighborhoods') if isinstance(prox, dict) else None
+        if not isinstance(nb, dict):
+            problems.append('neighborhood_proximity.json: missing "neighborhoods" — run build_proximity.py')
+        else:
+            check_keys('neighborhood_proximity.json', nb, 50)
+            check_range('neighborhood_proximity.json', nb, ['pctNearPark', 'pctInFloodplain'], 0, 100)
+            check_range('neighborhood_proximity.json', nb, ['parkAcresNearby'], 0, 2_000)
+            for key, rec in nb.items():
+                expected = TABLE.get(key, {}).get('population2020')
+                if expected and abs(rec.get('population', 0) - expected) > 50:
+                    problems.append(f'neighborhood_proximity.json: {key} population {rec.get("population")} '
+                                    f'does not match the 2020 census ({expected})')
 
     hud = load('hud_affordable_housing.json')
     if hud is not None:
