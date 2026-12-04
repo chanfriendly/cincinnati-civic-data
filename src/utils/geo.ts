@@ -68,3 +68,29 @@ export async function neighborhoodAt(lat: number, lng: number): Promise<Neighbor
   }
   return null;
 }
+
+/**
+ * Area-weighted center of a neighborhood's boundary as [lat, lng], or null if
+ * the neighborhood is not in the boundary file. Holes are ignored, which moves
+ * the point very little for these shapes.
+ */
+export async function neighborhoodCenter(key: string): Promise<[number, number] | null> {
+  const features = await loadBoundaries();
+  const f = features.find((x) => getNeighborhood(x.properties.SNA_NAME)?.key === key);
+  if (!f) return null;
+  const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  let area = 0, cx = 0, cy = 0;
+  for (const rings of polys) {
+    const ring = rings[0];
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [x0, y0] = ring[j];
+      const [x1, y1] = ring[i];
+      const cross = x0 * y1 - x1 * y0;
+      area += cross;
+      cx += (x0 + x1) * cross;
+      cy += (y0 + y1) * cross;
+    }
+  }
+  if (!area) return null;
+  return [cy / (3 * area), cx / (3 * area)];
+}

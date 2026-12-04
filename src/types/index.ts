@@ -206,6 +206,8 @@ export interface NeighborhoodDisabilityStats {
   disabilityTotal: number;
   /** With a disability AND income below federal poverty level — from C18130 */
   disabilityPoverty: number;
+  /** Last year of the ACS five-year estimate, e.g. "2024" for 2020–2024. */
+  dataYear?: string;
 }
 
 // ─── NEIGHBORHOOD EXPLORER ───────────────────────────────────────────────────

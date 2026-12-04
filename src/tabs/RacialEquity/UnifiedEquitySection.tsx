@@ -30,6 +30,7 @@ import {
 } from '../../utils/api';
 import type { NeighborhoodRacialEquityStats, NeighborhoodHMDAStats } from '../../types';
 import { DataCard } from '../../components/ui';
+import { getNeighborhood, tractShareNote } from '../../data/neighborhoods';
 import { C } from '../../components/ui/DesignAtoms';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -475,6 +476,9 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
   );
 
   const activeView = VIEWS.find(v => v.id === view)!;
+  // ACS and HMDA both use 2020 census tracts.
+  const nbRecord = getNeighborhood(neighborhood);
+  const fitNote = nbRecord ? tractShareNote(nbRecord, '2020') : null;
   const acsYears = acsData?.dataYear ? `${Number(acsData.dataYear) - 4}–${acsData.dataYear}` : 'latest';
   const hmdaYear = hmdaData?.year != null ? String(hmdaData.year) : 'latest year';
 
@@ -505,6 +509,9 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
         lastUpdated: acsData?.asOf ?? null,
       }}
     >
+      {fitNote && (
+        <p className="text-[13px] mb-3 leading-snug" style={{ color: C.brick }}>{fitNote}</p>
+      )}
       {groups && (
         <div>
           {/* View tab switcher */}
