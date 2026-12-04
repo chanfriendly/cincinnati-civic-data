@@ -3,9 +3,13 @@
  *
  * Merges RacialEquitySection (ACS) and MortgageLendingSection (HMDA) into one
  * component with three selectable views:
- *   A) Equity Gap Chart  — diverging bars from White Non-Hispanic baseline
- *   B) Profile Grid      — compact 4×4 matrix (groups × metrics)
- *   C) Opportunity Chain — income → homeownership → mortgage as linked stages
+ *   A) Compare groups — each group's actual value on one shared scale per
+ *                        measure, with all residents of the neighborhood and the
+ *                        city as reference lines. No group is the zero line and
+ *                        no color says "worse" (Urban Institute, Do No Harm Guide).
+ *   B) Profile Grid   — compact 4×4 matrix (groups × metrics), values only
+ *   C) Side by side   — the four measures together, with the Urban League's
+ *                        Black–White gap figures in text
  *
  * Terminology: "White Non-Hispanic (White NH)" on first prose use, then "White NH".
  * This follows AP Style / CFPB HMDA conventions.
@@ -20,15 +24,13 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip,
-  ResponsiveContainer, Cell, ReferenceLine,
-} from 'recharts';
-import {
+  fetchNeighborhoodAcs,
   fetchNeighborhoodRacialEquityStats,
   fetchNeighborhoodHMDAStats,
   stripNeighborhoodName,
 } from '../../utils/api';
 import type { NeighborhoodRacialEquityStats, NeighborhoodHMDAStats } from '../../types';
+import type { NeighborhoodCensusStats, CityCensusStats } from '../../utils/api';
 import { DataCard } from '../../components/ui';
 import { getNeighborhood, tractShareNote } from '../../data/neighborhoods';
 import { C } from '../../components/ui/DesignAtoms';
@@ -84,129 +86,125 @@ function buildGroups(
 
 const fmtIncome = (v: number | null) => v == null ? '—' : `$${(v / 1000).toFixed(0)}k`;
 const fmtPct    = (v: number | null) => v == null ? '—' : `${v.toFixed(1)}%`;
-const fmtGap    = (v: number, suffix: string) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}${suffix}`;
 
-// ── View A: Equity Gap Chart ──────────────────────────────────────────────────
-// Each metric shown as a mini diverging BarChart.
-// White NH = 0 (reference line). Red = worse, group color = better.
+// ── View A: Compare groups ────────────────────────────────────────────────────
+// One shared scale per measure. Each group is a dot at its actual value; thin
+// lines mark all residents of the neighborhood and the whole city. Colors only
+// identify groups, so nothing is painted as a verdict on a group of people.
 
-interface MetricDef {
+/** Figures for all residents, used as reference lines. */
+interface RefFigures { income: number | null; poverty: number | null; homeownership: number | null; }
+
+interface CompareMetric {
   key: string;
   label: string;
-  whiteRef: (w: GroupData) => number | null;
+  note: string;
   value: (g: GroupData) => number | null;
-  /** gap = value - white_ref, BUT for income: ¢ per $1 relative (not absolute $) */
-  gap: (g: GroupData, w: GroupData) => number | null;
-  fmtGap: (v: number) => string;
-  fmtRef: (w: GroupData) => string;
-  domain: [number, number];
-  /** true = positive gap means the group is BETTER than White NH */
-  betterPositive: boolean;
+  ref: (r: RefFigures) => number | null;
+  fmt: (v: number | null) => string;
+  /** Upper end of the scale before looking at the data. */
+  floorMax: number;
+  step: number;
 }
 
-const METRICS: MetricDef[] = [
-  {
-    key: 'income', label: 'Median Income',
-    whiteRef: w => w.income,
-    value:    g => g.income,
-    gap: (g, w) => (g.income != null && w.income != null && w.income > 0)
-      ? +((g.income / w.income * 100) - 100).toFixed(1) : null,
-    fmtGap: v => `${fmtGap(v, '¢')} per $1`,
-    fmtRef: w => `${fmtIncome(w.income)} (White NH)`,
-    domain: [-80, 25],
-    betterPositive: true,
-  },
-  {
-    key: 'poverty', label: 'Poverty Rate',
-    whiteRef: w => w.poverty,
-    value:    g => g.poverty,
-    gap: (g, w) => (g.poverty != null && w.poverty != null)
-      ? +(g.poverty - w.poverty).toFixed(1) : null,
-    fmtGap: v => `${fmtGap(v, 'pp')}`,
-    fmtRef: w => `${fmtPct(w.poverty)} (White NH) · higher is worse`,
-    domain: [-15, 35],
-    betterPositive: false, // positive = more poverty = worse
-  },
-  {
-    key: 'homeownership', label: 'Homeownership Rate',
-    whiteRef: w => w.homeownership,
-    value:    g => g.homeownership,
-    gap: (g, w) => (g.homeownership != null && w.homeownership != null)
-      ? +(g.homeownership - w.homeownership).toFixed(1) : null,
-    fmtGap: v => `${fmtGap(v, 'pp')}`,
-    fmtRef: w => `${fmtPct(w.homeownership)} (White NH)`,
-    domain: [-30, 20],
-    betterPositive: true,
-  },
-  {
-    key: 'mortgage', label: 'Mortgage Approval',
-    whiteRef: w => w.mortgageApproval,
-    value:    g => g.mortgageApproval,
-    gap: (g, w) => (g.mortgageApproval != null && w.mortgageApproval != null)
-      ? +(g.mortgageApproval - w.mortgageApproval).toFixed(1) : null,
-    fmtGap: v => `${fmtGap(v, 'pp')}`,
-    fmtRef: w => `${fmtPct(w.mortgageApproval)} (White applicants)`,
-    domain: [-35, 10],
-    betterPositive: true,
-  },
+const COMPARE_METRICS: CompareMetric[] = [
+  { key: 'income', label: 'Median household income', note: '', value: g => g.income, ref: r => r.income,
+    fmt: fmtIncome, floorMax: 100000, step: 25000 },
+  { key: 'poverty', label: 'Poverty rate', note: 'Share of people below the federal poverty line', value: g => g.poverty, ref: r => r.poverty,
+    fmt: fmtPct, floorMax: 40, step: 10 },
+  { key: 'homeownership', label: 'Homeownership rate', note: 'Share of households that own their home', value: g => g.homeownership, ref: r => r.homeownership,
+    fmt: fmtPct, floorMax: 100, step: 25 },
+  { key: 'mortgage', label: 'Mortgage approval rate', note: 'Applications approved (HMDA)', value: g => g.mortgageApproval, ref: () => null,
+    fmt: fmtPct, floorMax: 100, step: 25 },
 ];
 
-function GapView({ groups }: { groups: GroupData[] }) {
-  const white = groups.find(g => g.key === 'white')!;
-  const nonWhite = groups.filter(g => g.key !== 'white');
+function CompareView({ groups, here, city, acsYears, hmdaYear }: {
+  groups: GroupData[]; here: RefFigures; city: RefFigures; acsYears: string; hmdaYear: string;
+}) {
+  const white = groups.find(g => g.key === 'white');
+  const black = groups.find(g => g.key === 'black');
+  const cents = white?.income && black?.income ? Math.round(black.income / white.income * 100) : null;
 
   return (
     <div className="space-y-5">
-      <p className="text-xs" style={{ color: C.muted }}>
-        All gaps shown relative to{' '}<span className="font-medium" style={{ color: C.ink }}>{WHITE_NH_FULL}</span>{' '}
-        residents (center line = 0).{' '}
-        <span className="inline-flex items-center gap-1">
-          <span className="w-3 h-2.5 rounded-sm inline-block opacity-80" style={{ background: C.brick }} />
-          worse outcome than for White NH residents
-        </span>{' · '}
-        <span className="inline-flex items-center gap-1">
-          <span className="w-3 h-2.5 rounded-sm inline-block opacity-80" style={{ background: C.river }} />
-          better outcome than for White NH residents
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: C.muted }}>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block w-0 h-3.5" style={{ borderLeft: `2px solid ${C.ink}` }} /> All residents of this neighborhood
         </span>
-      </p>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block w-0 h-3.5" style={{ borderLeft: `2px dashed ${C.muted}` }} /> Citywide
+        </span>
+      </div>
 
-      {METRICS.map(m => {
-        const whiteVal = m.whiteRef(white);
-        const chartData = nonWhite
-          .map(g => ({ name: g.shortLabel, gap: m.gap(g, white), color: g.color }))
-          .filter(d => d.gap != null) as { name: string; gap: number; color: string }[];
-
-        if (chartData.length === 0) return null;
+      {COMPARE_METRICS.map(m => {
+        const vals = groups.map(m.value);
+        if (vals.every(v => v == null)) return null;
+        const refHere = m.ref(here);
+        const refCity = m.ref(city);
+        const top = Math.max(m.floorMax, ...[...vals, refHere, refCity].filter((v): v is number => v != null));
+        const max = Math.ceil(top / m.step) * m.step;
+        const pos = (v: number) => `${Math.min(100, (v / max) * 100)}%`;
+        const ticks = Array.from({ length: Math.round(max / m.step) + 1 }, (_, i) => i * m.step);
+        const year = m.key === 'mortgage' ? `HMDA ${hmdaYear}` : `ACS ${acsYears}`;
 
         return (
-          <div key={m.key} className="rounded-md p-3" style={{ background: C.limestone }}>
-            <div className="flex items-baseline justify-between mb-1">
-              <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: C.ink }}>{m.label}</span>
-              {whiteVal != null && (
-                <span className="text-xs" style={{ color: C.muted }}>{m.fmtRef(white)}</span>
-              )}
+          <figure key={m.key} className="m-0">
+            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 mb-1.5">
+              <span className="text-sm font-semibold" style={{ color: C.ink }}>{m.label}</span>
+              <span className="text-xs" style={{ color: C.muted }}>
+                {m.note ? `${m.note} · ` : ''}{year}
+                {refHere != null && ` · this neighborhood ${m.fmt(refHere)}`}
+                {refCity != null && ` · city ${m.fmt(refCity)}`}
+              </span>
+            </figcaption>
+            <div className="relative" role="list" aria-label={m.label}>
+              {groups.map(g => {
+                const v = m.value(g);
+                return (
+                  <div key={g.key} role="listitem" className="grid items-center gap-2 h-7"
+                       style={{ gridTemplateColumns: '68px minmax(0,1fr) 52px' }}
+                       aria-label={`${g.shortLabel}: ${v == null ? 'too few to estimate' : m.fmt(v)}`}>
+                    <span className="text-xs text-right" style={{ color: C.ink }}>{g.shortLabel}</span>
+                    <span className="relative h-full block">
+                      <span className="absolute left-0 right-0 top-1/2 h-px" style={{ background: C.rule }} />
+                      {refHere != null && <span className="absolute top-0 bottom-0" style={{ left: pos(refHere), borderLeft: `2px solid ${C.ink}`, opacity: 0.55 }} />}
+                      {refCity != null && <span className="absolute top-0 bottom-0" style={{ left: pos(refCity), borderLeft: `2px dashed ${C.muted}` }} />}
+                      {v != null && (
+                        <span className="absolute top-1/2 w-3.5 h-3.5 rounded-full"
+                              style={{ left: pos(v), transform: 'translate(-50%,-50%)', background: g.color, boxShadow: `0 0 0 2px ${C.paper}` }} />
+                      )}
+                    </span>
+                    <span className="text-xs font-semibold tabular-nums" style={{ color: v == null ? C.muted : C.ink }}>
+                      {v == null ? '—' : m.fmt(v)}
+                    </span>
+                  </div>
+                );
+              })}
+              {/* Scale */}
+              <div className="grid gap-2" style={{ gridTemplateColumns: '68px minmax(0,1fr) 52px' }}>
+                <span />
+                <span className="relative block h-4 text-[11px]" style={{ color: C.muted }}>
+                  {ticks.map((t, i) => (
+                    <span key={t} className="absolute top-0"
+                          style={{ left: pos(t), transform: i === 0 ? 'none' : i === ticks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>
+                      {m.key === 'income' ? (t === 0 ? '$0' : `$${t / 1000}k`) : `${t}%`}
+                    </span>
+                  ))}
+                </span>
+                <span />
+              </div>
             </div>
-            <ResponsiveContainer width="100%" height={chartData.length * 30 + 20}>
-              <BarChart data={chartData} layout="vertical" margin={{ left: 64, right: 64, top: 4, bottom: 4 }}>
-                <XAxis type="number" domain={m.domain} hide />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} width={60} />
-                <Tooltip
-                  formatter={(v: number) => [m.fmtGap(v), 'Gap from White NH']}
-                  contentStyle={{ fontSize: '12px' }}
-                />
-                <ReferenceLine x={0} stroke={C.muted} strokeWidth={1.5} />
-                <Bar dataKey="gap" radius={[2, 2, 2, 2]}
-                     label={{ position: 'right', fontSize: 11, formatter: (v: number) => m.fmtGap(v) }}>
-                  {chartData.map((d, i) => {
-                    const isGood = m.betterPositive ? d.gap >= 0 : d.gap <= 0;
-                    return <Cell key={i} fill={isGood ? d.color : C.brick} opacity={0.8} />;
-                  })}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          </figure>
         );
       })}
+
+      {cents != null && (
+        <p className="text-sm leading-relaxed" style={{ color: C.ink }}>
+          The median income of Black households here is <strong>{cents}¢ for every $1</strong> of
+          the median for {WHITE_NH_FULL} households, the measure the Urban League's{' '}
+          <i>State of Black Cincinnati</i> uses.
+        </p>
+      )}
     </div>
   );
 }
@@ -216,13 +214,11 @@ function GapView({ groups }: { groups: GroupData[] }) {
 // Cell shading = relative performance within each metric's range.
 
 function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: GroupData[]; hmdaSource: string | null; acsYears: string; hmdaYear: string }) {
-  const white = groups.find(g => g.key === 'white')!;
-
-  const rows: { label: string; note: string; getValue: (g: GroupData) => number | null; fmt: (v: number | null) => string; max: number; higherBetter: boolean; gapFmt: (gap: number) => string }[] = [
-    { label: 'Median Income',      note: `ACS ${acsYears}`, getValue: g => g.income,         fmt: fmtIncome, max: 120000, higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${(v/1000).toFixed(0)}k` },
-    { label: 'Poverty Rate',       note: `ACS ${acsYears}`, getValue: g => g.poverty,         fmt: fmtPct,    max: 60,     higherBetter: false, gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
-    { label: 'Homeownership',      note: `ACS ${acsYears}`, getValue: g => g.homeownership,   fmt: fmtPct,    max: 90,     higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
-    { label: 'Mortgage Approval',  note: `HMDA ${hmdaYear}`, getValue: g => g.mortgageApproval, fmt: fmtPct,  max: 100,    higherBetter: true,  gapFmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}pp` },
+  const rows: { label: string; note: string; getValue: (g: GroupData) => number | null; fmt: (v: number | null) => string; max: number }[] = [
+    { label: 'Median Income',      note: `ACS ${acsYears}`, getValue: g => g.income,         fmt: fmtIncome, max: 120000 },
+    { label: 'Poverty Rate',       note: `ACS ${acsYears}`, getValue: g => g.poverty,         fmt: fmtPct,    max: 60 },
+    { label: 'Homeownership',      note: `ACS ${acsYears}`, getValue: g => g.homeownership,   fmt: fmtPct,    max: 100 },
+    { label: 'Mortgage Approval',  note: `HMDA ${hmdaYear}`, getValue: g => g.mortgageApproval, fmt: fmtPct,  max: 100 },
   ];
 
   return (
@@ -230,7 +226,7 @@ function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: Group
       <p className="text-xs mb-3" style={{ color: C.muted }}>
         Scan across a row to compare groups on one metric.
         Scan down a column to see a group's full economic profile.
-        All gaps are relative to <span className="font-medium">{WHITE_NH_FULL}</span> residents.
+        Values are each group's own figures; no group is used as the baseline.
       </p>
       <p className="sm:hidden text-[11px] mb-2" style={{ color: C.muted }}>Swipe sideways to see every group.</p>
 
@@ -255,7 +251,6 @@ function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: Group
       {/* Metric rows */}
       <div className="space-y-1.5 mt-2">
         {rows.map(row => {
-          const whiteVal = row.getValue(white);
           return (
             <div key={row.label} className="grid gap-1.5 items-center" style={{ gridTemplateColumns: '110px repeat(4, 1fr)' }}>
               {/* Row label */}
@@ -266,24 +261,14 @@ function ProfileGrid({ groups, hmdaSource, acsYears, hmdaYear }: { groups: Group
               {/* Cells */}
               {groups.map(g => {
                 const val = row.getValue(g);
-                const isWhite = g.key === 'white';
-                const gap = val != null && whiteVal != null ? +(val - whiteVal).toFixed(1) : null;
-                const relPct = val != null ? Math.round((val / row.max) * 100) : 0;
-                const isGood = gap == null ? null : row.higherBetter ? gap >= 0 : gap <= 0;
-                const borderColor = isWhite ? C.rule : isGood ? g.color + '66' : '#e6c5b2';
+                const relPct = val != null ? Math.min(100, Math.round((val / row.max) * 100)) : 0;
 
                 return (
                   <div key={g.key} className="rounded-md p-2 text-center"
-                       style={{ background: isWhite ? C.limestone : isGood === true ? g.color + '18' : isGood === false ? C.brickLight : C.limestone, border: `1px solid ${borderColor}` }}>
-                    <div className="text-sm font-bold" style={{ color: isWhite ? C.ink : g.color }}>
+                       style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+                    <div className="text-sm font-bold" style={{ color: C.ink }}>
                       {row.fmt(val)}
                     </div>
-                    {!isWhite && gap != null && (
-                      <div className="text-xs mt-0.5" style={{ color: isGood ? C.hill : C.brick }}>
-                        {row.gapFmt(gap)}
-                      </div>
-                    )}
-                    {isWhite && <div className="text-xs mt-0.5" style={{ color: C.muted }}>baseline</div>}
                     {/* Mini bar */}
                     <div className="h-1 rounded mt-1.5 overflow-hidden" style={{ background: C.rule }}>
                       <div className="h-full rounded" style={{ width: `${relPct}%`, background: g.color, opacity: 0.7 }} />
@@ -414,8 +399,8 @@ function OpportunityChain({ groups, hmdaYear }: { groups: GroupData[]; hmdaYear:
           { label: 'Homeownership gap', value: hoGap != null ? `${hoGap > 0 ? '+' : ''}${hoGap}pp` : '—', note: 'White NH minus Black' },
           { label: 'Mortgage approval gap', value: mortGap != null ? `${mortGap.toFixed(1)}pp` : '—', note: 'White minus Black applicants' },
         ].map(stat => (
-          <div key={stat.label} className="rounded-md p-3 text-center" style={{ background: C.brickLight, border: '1px solid #e6c5b2' }}>
-            <div className="text-lg font-bold" style={{ color: C.river }}>{stat.value}</div>
+          <div key={stat.label} className="rounded-md p-3 text-center" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
+            <div className="text-lg font-bold" style={{ color: C.ink }}>{stat.value}</div>
             <div className="text-xs mt-0.5" style={{ color: C.muted }}>{stat.label}</div>
             <div className="text-xs" style={{ color: C.muted }}>{stat.note}</div>
           </div>
@@ -425,16 +410,25 @@ function OpportunityChain({ groups, hmdaYear }: { groups: GroupData[]; hmdaYear:
   );
 }
 
+/** All-resident figures for the reference lines (homeownership = 100 − renter share). */
+function refFigures(s: { medianHouseholdIncome: number | null; povertyRate: number | null; renterShare: number | null } | null): RefFigures {
+  return {
+    income: s?.medianHouseholdIncome ?? null,
+    poverty: s?.povertyRate ?? null,
+    homeownership: s?.renterShare != null ? +(100 - s.renterShare).toFixed(1) : null,
+  };
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 
 interface UnifiedEquitySectionProps {
   neighborhood: string;
 }
 
-type ViewMode = 'gap' | 'grid' | 'chain';
+type ViewMode = 'compare' | 'grid' | 'chain';
 
 const VIEWS: { id: ViewMode; label: string; desc: string }[] = [
-  { id: 'gap',   label: 'Compare gaps',   desc: 'Bars showing how each racial group\'s income, poverty, homeownership, and mortgage approval compare with White non-Hispanic residents of this neighborhood.' },
+  { id: 'compare', label: 'Compare groups', desc: 'Each group\'s own figure on one scale, with lines for all residents of this neighborhood and for the whole city.' },
   { id: 'grid',  label: 'Full breakdown', desc: 'Side-by-side grid of all four metrics across all racial groups — scan across a row to compare groups, or down a column to see one group\'s full profile.' },
   { id: 'chain', label: 'Side by side', desc: 'Income, poverty, homeownership and mortgage approval for each group in one view. These are separate measures; the data does not show how one leads to another.' },
 ];
@@ -445,7 +439,9 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
   const [loading, setLoading] = useState(true);
   const [acsNotBuilt, setAcsNotBuilt] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<ViewMode>('grid');
+  const [view, setView] = useState<ViewMode>('compare');
+  const [hereStats, setHereStats] = useState<NeighborhoodCensusStats | null>(null);
+  const [cityStats, setCityStats] = useState<CityCensusStats | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -465,6 +461,11 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
         if (map.size === 0) return;
         setHmdaData(map.get(key) ?? null);
       }),
+      // Reference lines only: the section still works if this file fails.
+      fetchNeighborhoodAcs().then(acs => {
+        setHereStats(acs.neighborhoods.get(key) ?? null);
+        setCityStats(acs.city);
+      }).catch(() => undefined),
     ])
       .catch(e => setError(String(e)))
       .finally(() => setLoading(false));
@@ -555,7 +556,9 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
           </div>
 
           {/* Active view */}
-          {view === 'gap'   && <GapView groups={groups} />}
+          {view === 'compare' && (
+            <CompareView groups={groups} here={refFigures(hereStats)} city={refFigures(cityStats)} acsYears={acsYears} hmdaYear={hmdaYear} />
+          )}
           {view === 'grid'  && <ProfileGrid groups={groups} hmdaSource={hmdaData?.source ?? null} acsYears={acsYears} hmdaYear={hmdaYear} />}
           {view === 'chain' && <OpportunityChain groups={groups} hmdaYear={hmdaYear} />}
 
@@ -563,10 +566,11 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
           <div className="mt-5 pt-4 text-xs space-y-1" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
             <p>
               Race groups follow Census B03002 categories.{' '}
-              <strong>{WHITE_NH_FULL}</strong> = White alone, not Hispanic or Latino —
-              the primary comparison group consistent with Urban League{' '}
+              <strong>{WHITE_NH_FULL}</strong> = White alone, not Hispanic or Latino. The charts show each
+              group's own figures against all residents and the city, rather than measuring every group
+              against one of them. The Black–White gap figures in the text follow the Urban League's{' '}
               <a href="https://ulgswo.org/state-of-black-cincinnati" target="_blank" rel="noopener noreferrer"
-                 className="underline" style={{ color: C.river }}>State of Black Cincinnati (2024)</a> framing.
+                 className="underline" style={{ color: C.river }}>State of Black Cincinnati (2024)</a>.
             </p>
             <p>
               Black, Asian and Hispanic follow the Census definitions (Black alone, Asian alone, Hispanic or
