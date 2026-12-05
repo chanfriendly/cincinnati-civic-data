@@ -1,14 +1,14 @@
 # CHANGELOG — Cincinnati Civic Data Platform
 
-> This file is the project's institutional memory for failures, decisions, and technical gotchas. Every session should begin by reading this file. `PROGRESS.md` is the narrative session log; this file is the *why-not* and *hard-won* reference. If you hit a dead end, document it here before pivoting — future sessions depend on it.
+> This file is the project's institutional memory for failures, decisions, and technical gotchas. Every session should begin by reading this file. It is the *why-not* and *hard-won* reference. If you hit a dead end, document it here before pivoting — future sessions depend on it.
 
 ---
 
 ## Current Status
 
 **Phase:** Go-live (pencils-down audit, December 2026)
-**Last updated:** 2026-12-04
-**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. The refresh workflow may now open pull requests and the stale branches are deleted; the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
+**Last updated:** 2026-12-05
+**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
 
@@ -206,52 +206,3 @@ The API infrastructure exists but the city has not enabled it. **Do not attempt 
 3. Cincinnati Open Data portal (`data.cincinnati-oh.gov`) — check if any legislative/ordinance datasets exist there.
 
 **At-large structure note:** Cincinnati City Council has no geographic districts. All 9 members are elected citywide. "Who represents me" cannot be address→district mapping — all 9 members represent every address. The feature should surface all 9 council members with contact info, framed as "these are your 9 representatives."
-
----
-
-## Session Log
-
-*High-level summary. See `PROGRESS.md` for full narrative of each session.*
-
-| Session | Date | Key Work |
-|---------|------|----------|
-| 1–10 | Early 2026 | Initial scaffold, 4 working tabs, API wiring, CAGIS cards, Socrata auth fixes |
-| 11 | Mar 2026 | Lead service line tracker (`LeadSafety` tab), `lead_service_lines.json` |
-| 12 | Mar 2026 | EPA EJScreen AirToxScreen integration, Explorer EJ dimension |
-| 13 | Mar 2026 | Racial equity metrics — `UnifiedEquitySection`, HMDA mortgage data |
-| 14 | Mar 2026 | Census ACS per-neighborhood wiring, dropdown fix, 311 service requests |
-| 15 | Mar 2026 | Pre-compute park acreage (`build_parks.py`), Explorer speed improvement |
-| 16 | Apr 2026 | Zoning Reform Tracker (Connected Communities), HUD affordable housing inventory |
-| 17 | Apr 2026 | HUD program type plain-English labels (`PROGRAM_LABELS` map) |
-| 18 | Apr 2026 | School proximity (Tab 1), transit equity gap analysis, neighborhood comparison tool |
-| 19 | Apr 2026 | CAGIS parks bug fix (layer 34 → 46), Address Lookup visualization redesign |
-| 20 | Apr 2026 | Mill Creek flood infrastructure context, Spanish AI-translation disclaimer |
-| 21 | Apr 2026 | Data accuracy audit, Explorer methodology tooltips rewritten for public, UX clarity pass |
-| 22 | Apr 2026 | Architecture principles codified: distill > display, data-to-action, Cincinnati-first, permanent > band-aid |
-| 23 | Apr 2026 | Accountability layer: CouncilPanel (all 9 at-large members), Roadmap accountability section, Legistar investigation |
-| 24 | Apr 2026 | Legistar Phase 2a: LegistarBridge with 3 deep links + pre-filled unlock mailto CTA |
-| 25 | Apr 2026 | Civic org directory: 19 orgs, 7 categories, CivicOrgsPanel (contextual + full), integrated into NeighborhoodProfiles and CouncilPanel |
-| 26 | Apr 2026 | Contextual orgs in Tab 1 (lead, blight, crime), lead service line card with neighborhood lookup, CivicCalendar public comment component |
-| 27 | Apr 2026 | Owner Activity tab rewrite (advocate/organizer use case, address-first flow, permit companyname as ownership proxy) |
-| 28 | Apr 2026 | Tax & Revenue transparency tab (rate history + ACS B19080 percentiles + ITEP Ohio modeled incidence + city revenue `a9hy-bv25`); dedicated Limitations & Methodology tab (SNA vs Community Council, Oakley example, centroid mapping, AI disclosures, data vintages) |
-| 29 | Apr 2026 | Phase 7a: Healthcare facilities (OSM, 458 facilities) + CDC PLACES health outcomes (41 neighborhoods, 10 measures) + HealthOutcomesSection + Healthcare amenities tab in Address Lookup |
-| 30 | Apr 2026 | Phase 7b: Community councils directory (52 entries, static JSON) + Voting precinct lookup (live CAGIS layer 44) + Recreation centers (24 CRC centers) + Expanded demographics + broadband (ACS C16001/B01001/B05002/B15003/B28002, 41 neighborhoods) |
-| 31 | Apr 2026 | Phase 7c: Life expectancy by neighborhood (CDC USALEEP 2010–2015, 41 neighborhoods, 63–87yr range) + LifeExpectancySection with city-range gradient bar + 23-year equity gap callout |
-| 32 | May 2026 | Editorial design system migration — Police Accountability tab: OIS section redesign (digit chips for small counts, CCIA context, Collaborative Agreement / 2014-2016 editorial callouts, legacy chart with officer race breakdown); Use of Force Leaflet map fix (direct fetch bypasses useSODA timing issue, AbortController cleanup); x-axis overlap fix (horizontal bar chart for Subjects by Race) |
-| 33 | May 2026 | Design system documentation — `DESIGN_SYSTEM.md` created (color tokens, typography scale, component patterns, Leaflet init pattern, Recharts chart templates, tab migration checklist). `CLAUDE.md` updated to reference it. Inspired by https://github.com/google-labs-code/design.md |
-| 36 | Jul 2026 | Production handoff audit (UC Nursing adoption): `HANDOFF.md` created; "For students & researchers" section in Limitations tab (fieldwork gaps, model-estimate caveats, citation guidance); fixed USALEEP vintage (2015–2019 → 2010–2015) and README OIS UID; LICENSE gap flagged as adoption blocker. **Then: all AI features removed** (no funding/maintainer) — Address Lookup summary, Police Q&A sub-tab, Explorer blurbs, `callAI`/`callClaude`, `/api/openrouter/` proxy branch; preserved in git history; Roadmap documents restoration conditions |
-| 34 | May 2026 | Housing Justice tab (formerly "Displacement") — renamed in nav, full C-token migration of `Displacement/index.tsx` (1,480 lines) and `ConnectedCommunitiesSection.tsx`: all old Tailwind color utilities replaced, phase colors remapped to C tokens, sub-nav migrated, serif/smallcaps headings applied, "Housing Justice" eyebrow added |
-
----
-
-## Next Steps
-
-*Current sprint priorities. See `CLAUDE.md` "Recommended Next Steps" for the full prioritized list.*
-
-1. **About/Limitations deduplication** (Phase 8, #32) — two nav entries for same page; consolidate
-2. **OIS legacy chart — color-coded bars** (Phase 8, #33) — 2001 bar = river, 2014–2016 bars = ochre, rest = muted
-3. **Neighborhoods Map & Compare + Print/Download** (Phase 8, #34) — layout rework + print brief + CSV export
-4. **Housing Justice tab rework** (Phase 8, #35) — editorial layout overhaul per Claude Design prototype
-5. **Lead Safety tab rework** (Phase 8, #36) — design system migration + editorial layout
-6. 🔄 Manual QA of CAGIS cards (Tab 1) with a Downtown and Hyde Park address
-7. 🔄 Mobile testing — Tabs 1 and 3 are primary mobile use cases

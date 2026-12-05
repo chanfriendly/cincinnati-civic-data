@@ -13,7 +13,6 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 ## Quick Reference
 
 - **Changelog (failures and decisions):** `CHANGELOG.md` — **read this first every session**
-- Progress log: `PROGRESS.md` — narrative session history (long; older entries describe code that has since changed)
 - **Brand Bible:** `BRAND_BIBLE.md` — editorial voice, color meaning, visualization philosophy, things to avoid. **Read before adding any visualization or section.**
 - **Design system:** `DESIGN_SYSTEM.md` — color tokens, typography, components. Read before touching any tab's visuals.
 - **Neighborhoods:** `src/data/neighborhoods.ts` + `neighborhoods.json` — the 50 neighborhoods, every spelling the City's datasets use, and how well census tracts fit each one. Every neighborhood lookup goes through it.
@@ -22,7 +21,6 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 - Tab components: `src/tabs/`
 - **Operational handoff:** `HANDOFF.md` — accounts and keys, maintenance calendar, what breaks first, transfer checklist
 - **Maintenance runbook:** `MAINTENANCE.md` — the monthly data refresh, per-dataset rebuild commands, manual procedures, troubleshooting
-- `CLAUDE_CODE_HANDOFF.md` — stale (March 2026), historical only
 
 ## Starting a Session
 
@@ -193,7 +191,7 @@ Ten measures defined in `src/tabs/NeighborhoodExplorer/dimensions.ts`, all from 
 
 ## Open Items (as of December 2026)
 
-The detailed history of completed work is in `PROGRESS.md` and `CHANGELOG.md`.
+The detailed history of completed work is in `CHANGELOG.md` and the git history.
 
 - **License** — MIT for code (`LICENSE`), CC BY 4.0 for the site's text (`LICENSE-CONTENT.md`), chosen by the author in December 2026. Data stays under each source's terms.
 - **Refresh workflow setting** — must be turned on once (`MAINTENANCE.md` §0).
