@@ -13,6 +13,7 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 ## Quick Reference
 
 - **Changelog (failures and decisions):** `CHANGELOG.md` — **read this first every session**
+- Progress log: `PROGRESS.md` — narrative session history, newest first (older entries describe code that has since changed). It ends with the December 2026 pencils-down note.
 - **Brand Bible:** `BRAND_BIBLE.md` — editorial voice, color meaning, visualization philosophy, things to avoid. **Read before adding any visualization or section.**
 - **Design system:** `DESIGN_SYSTEM.md` — color tokens, typography, components. Read before touching any tab's visuals.
 - **Neighborhoods:** `src/data/neighborhoods.ts` + `neighborhoods.json` — the 50 neighborhoods, every spelling the City's datasets use, and how well census tracts fit each one. Every neighborhood lookup goes through it.

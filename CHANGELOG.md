@@ -1,6 +1,6 @@
 # CHANGELOG — Cincinnati Civic Data Platform
 
-> This file is the project's institutional memory for failures, decisions, and technical gotchas. Every session should begin by reading this file. It is the *why-not* and *hard-won* reference. If you hit a dead end, document it here before pivoting — future sessions depend on it.
+> This file is the project's institutional memory for failures, decisions, and technical gotchas. Every session should begin by reading this file. `PROGRESS.md` is the narrative session log; this file is the *why-not* and *hard-won* reference. If you hit a dead end, document it here before pivoting — future sessions depend on it.
 
 ---
 

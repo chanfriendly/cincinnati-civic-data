@@ -174,5 +174,6 @@ These are hand-curated — no script rebuilds them:
 | `MAINTENANCE.md` | **Actually doing the maintenance** — refresh PR review, per-dataset rebuild commands and cadences, troubleshooting |
 | `Claude.md` | Instructions for AI coding sessions: architecture, dataset IDs, critical patterns |
 | `CHANGELOG.md` | Before touching anything — failures, dead ends, design decisions |
+| `PROGRESS.md` | Narrative history of every work session, ending with the pencils-down note |
 | `BRAND_BIBLE.md` / `DESIGN_SYSTEM.md` | Before adding or restyling any visualization |
 | `HANDOFF.md` (this file) | Operating, maintaining, or transferring the platform |
