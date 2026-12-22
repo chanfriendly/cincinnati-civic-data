@@ -29,7 +29,7 @@ import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 import { num } from '../../utils/soql';
 import {
-  CURRENT_YEAR, yearsSince, yearWhere, throughToday, pct, fmtPct, fmtTimestamp,
+  CURRENT_YEAR, yearsSince, yearWhere, yearNote, yearPhrase, throughToday, pct, fmtPct, fmtTimestamp,
   useCityPopulation, YearSelect, Tile, YearColumns, Notes, DataUnavailable, type CityPopulation,
 } from './shared';
 
@@ -153,7 +153,8 @@ export default function StopsSection() {
   const ratio = black?.rate && white?.rate ? black.rate / white.rate : null;
   const tableGroups = groups.filter((g) => g.n >= MIN_GROUP);
   const hiddenGroups = groups.filter((g) => g.n < MIN_GROUP).map((g) => g.label);
-  const latestDay = fmtTimestamp(latest.data[0]?.mx);
+  const latestTs = latest.data[0]?.mx;
+  const latestDay = fmtTimestamp(latestTs);
 
   // The file answered but holds no dated stops: say so rather than show zeros.
   if (trend.status === 'success' && years.length === 0) {
@@ -183,11 +184,11 @@ export default function StopsSection() {
     <div className="space-y-5">
       <YearSelect id="stops-year" label="Year" years={yearsSince(FIRST_DETAIL_YEAR)} value={year} onChange={setYear} />
 
-      <DataCard title="Who police stop" loading={byRace.loading || trend.loading} error={byRace.error || trend.error}>
+      <DataCard title="Who police stop" loading={byRace.loading || trend.loading || latest.loading} error={byRace.error || trend.error || latest.error}>
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Tile label="Stops" value={(thisYear?.value ?? 0).toLocaleString()}
-              note={year === CURRENT_YEAR && latestDay ? `through ${latestDay}` : `in ${year}`} />
+              note={yearNote(year, latestTs)} />
             <Tile label="People in those stops" value={total.toLocaleString()}
               note="each person counted once per stop" />
             <Tile label="Stops of Black people, per 1,000 Black residents"
@@ -198,8 +199,8 @@ export default function StopsSection() {
           {ratio != null && (
             <p className="serif text-[18px] leading-snug" style={{ color: C.ink }}>
               Relative to their share of residents, Black people were stopped{' '}
-              <strong style={{ color: C.brick }}>{ratio.toFixed(1)} times</strong> as often as white people in {year}
-              {year === CURRENT_YEAR ? ' so far' : ''}.
+              <strong style={{ color: C.brick }}>{ratio.toFixed(1)} times</strong> as often as white people in{' '}
+              {yearPhrase(year, latestTs)}.
             </p>
           )}
 
@@ -253,10 +254,10 @@ export default function StopsSection() {
         </div>
       </DataCard>
 
-      <DataCard title="What happened in the stop" loading={byRace.loading} error={byRace.error}>
+      <DataCard title="What happened in the stop" loading={byRace.loading || latest.loading} error={byRace.error || latest.error}>
         <div className="space-y-5">
           <p className="text-[12px]" style={{ color: C.muted }}>
-            The action recorded for each person, {year}{year === CURRENT_YEAR ? ' so far' : ''}. Groups with fewer
+            The action recorded for each person, {yearPhrase(year, latestTs)}. Groups with fewer
             than {MIN_GROUP} people in stops are left out
             {hiddenGroups.length > 0 ? ` (${hiddenGroups.join(', ')})` : ''}.
           </p>
@@ -338,9 +339,9 @@ export default function StopsSection() {
         </div>
       </DataCard>
 
-      <DataCard title="Stops per year" loading={trend.loading} error={trend.error}>
+      <DataCard title="Stops per year" loading={trend.loading || latest.loading} error={trend.error || latest.error}>
         <div className="space-y-4">
-          <YearColumns rows={years} color={C.river} selected={year} unit="stops" />
+          <YearColumns rows={years} color={C.river} selected={year} unit="stops" latest={latestTs} />
           <Notes>
             <li>
               Stops fell from {(years.find((r) => r.year === 2009)?.value ?? 0).toLocaleString()} in 2009 to
@@ -351,7 +352,7 @@ export default function StopsSection() {
             </li>
             <li>
               Counts stops (distinct report numbers), not people.
-              {latestDay && ` Latest record: ${latestDay}.`} The faded bar is the current year so far.
+              {latestDay && ` Latest record: ${latestDay}.`} A faded bar is an incomplete year.
             </li>
           </Notes>
           <DataAttribution source="CPD Contact Cards" uid={UID} />
