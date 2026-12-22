@@ -7,10 +7,31 @@
 ## Current Status
 
 **Phase:** Go-live (pencils-down audit, December 2026)
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-21
 **Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## December 2026 — Stroke in younger adults
+
+### Stroke by age: what does and does not work (Dec 2026)
+Checked while building `YoungStrokeSection`. Do not repeat these:
+- **CDC BRFSS (`dttw-5yxu`), Ohio stroke by age:** ages 18–24 are suppressed in every year from 2011 to 2025, and ages 25–34 in all but 2022. Not usable for young-adult stroke. High blood pressure by age **is** usable (odd-numbered years).
+- **CDC SMART BRFSS metro data (`j32a-sa6u`):** Cincinnati metro stroke prevalence has an overall figure only, with no age breakdown.
+- **CDC county stroke mortality (`7b9s-s8ck`):** starts at age 35 and measures deaths, not strokes.
+- **CDC PLACES `STROKE`:** all adults, no age split.
+- **Cincinnati Fire/EMS (`vnsz-a3wp`):** no patient age field. Dispatch codes are also not diagnoses.
+
+### Fire/EMS coding changed in August 2023
+`cfd_incident_type_group` and `incident_type_desc` are empty on most rows after August 2023, and `incident_type_id` changed format (`28C1` became `STROKE - 28C1 NOT ALERT`). A query on the old fields shows a **false drop**. For a continuous series, match both formats: `incident_type_id like '28%' or incident_type_id like 'STROKE - 28%'`.
+
+### Unresolved figure in Fisher et al. 2026
+The text gives the 2020 rate for ages 20–54 as 62.18 per 100,000, but Figure 1A plots about 64 and the Table 2 subtypes sum to 64.04. The site does **not** use this number: the headline uses ages 20–39 and the trend chart uses the ischemic rates in Table 2. Ask the authors before adding an all-stroke rate for ages 20–54.
+
+### `CompareBar` gained `baselineLabel`
+The caption under the thin bar was hardcoded to "city". It still defaults to "city" but can be overridden, e.g. `baselineLabel="was"` for then-versus-now comparisons.
 
 ---
 

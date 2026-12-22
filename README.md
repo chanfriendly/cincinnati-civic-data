@@ -124,6 +124,7 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `cincinnati_council.json` | Hand-curated from the City's website | — | Current City Council members |
 | `cincinnati_orgs.json` | Hand-curated | — | Civic and legal-aid organizations |
 | `cincinnati_tax_rate_history.json` | City Finance; ordinances | — | City income tax rates. **Never add a rate without a primary-source citation.** |
+| `regional_young_stroke.json` | Greater Cincinnati/N. Kentucky Stroke Study; CDC BRFSS | — | Regional stroke rates for ages 20–54, 1993/94–2020 (copied by hand) |
 | `itep_ohio_incidence.json` | ITEP *Who Pays?*, 7th edition | — | Modeled Ohio state and local tax shares by income group |
 
 `scripts/refresh_all.py` runs every build script and keeps going past failures; `scripts/validate_data.py` checks the results before anything reaches the site.

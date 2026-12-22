@@ -1,0 +1,50 @@
+{
+  "scope": "Greater Cincinnati/Northern Kentucky five-county region. NOT Cincinnati-only and NOT neighborhood-level.",
+  "asOf": "2026-12-21",
+  "source": {
+    "name": "Fisher et al., Stroke in the Young: Incidence, 30-Day Case Fatality Rates, and Risk Factors Over Time in a Population-Based Study. Neurology 2026;107(8):e218622",
+    "study": "Greater Cincinnati/Northern Kentucky Stroke Study (GCNKSS)",
+    "url": "https://doi.org/10.1212/WNL.0000000000218622",
+    "pmcid": "PMC13602273",
+    "definition": "Hospitalized first-ever strokes, physician-adjudicated; TIAs excluded. Rates per 100,000 person-years, standardized to the 2010 population."
+  },
+  "firstYear": "1993/94",
+  "latestYear": "2020",
+  "incidence": {
+    "_from": "Results text, 'Trends in Incidence Rates' (subgroups are eTable 4)",
+    "ages20to39": { "first": 12.08, "latest": 21.12, "trendP": 0.006 },
+    "ages40to54": { "first": 72.05, "latest": 124.74, "trendP": 0.02 },
+    "ages55plus": { "first": 618.78, "latest": 453.04, "trendP": 0.02 }
+  },
+  "ischemicAges20to54": {
+    "_from": "Table 2 (rate and 95% CI)",
+    "trendP": 0.02,
+    "points": [
+      { "label": "1993/94", "year": 1993.5, "rate": 23.83, "low": 20.07, "high": 27.58 },
+      { "label": "1999", "year": 1999.5, "rate": 28.89, "low": 24.80, "high": 32.98 },
+      { "label": "2005", "year": 2005.5, "rate": 43.64, "low": 38.58, "high": 48.69 },
+      { "label": "2010", "year": 2010.5, "rate": 48.33, "low": 43.01, "high": 53.64 },
+      { "label": "2015", "year": 2015.5, "rate": 41.65, "low": 36.69, "high": 46.62 },
+      { "label": "2020", "year": 2020.5, "rate": 47.28, "low": 41.98, "high": 52.57 }
+    ]
+  },
+  "patients20to54": {
+    "_from": "Table 1 (percent of stroke patients, not of the general population)",
+    "hypertension": { "first": 47.27, "latest": 60.29 },
+    "tobacco": { "first": 41.82, "latest": 47.06 },
+    "diabetes": { "first": 19.09, "latest": 25.49 },
+    "anySubstanceUse": { "first": 4.55, "latest": 40.20 }
+  },
+  "caseFatality30DayAges20to39": {
+    "_from": "Results text, 'Trends in Case Fatality Rates' (eTable 5)",
+    "first": 18.5,
+    "latest": 7.6
+  },
+  "ohioHighBloodPressure": {
+    "source": "CDC BRFSS Prevalence Data (dttw-5yxu), Ohio, by age group; self-reported, ever told by a health professional",
+    "url": "https://data.cdc.gov/d/dttw-5yxu",
+    "year": 2025,
+    "ages25to34": { "value": 16.59, "low": 13.18, "high": 20.0 },
+    "ages35to44": { "value": 23.7, "low": 20.07, "high": 27.33 }
+  }
+}
