@@ -175,10 +175,12 @@ interface CompareBarProps {
   format?: (x: number) => string
   tone?: BarTone
   unit?: string
+  baselineLabel?: string  // caption before the thin bar's value; e.g. "was" for then-vs-now
 }
 
 export const CompareBar: React.FC<CompareBarProps> = ({
   label, value, cityValue, max, format = (x) => x.toLocaleString(), tone = 'neutral', unit = '',
+  baselineLabel = 'city',
 }) => {
   const m = max ?? Math.max(value, cityValue) * 1.15
   const barColor = tone === 'negative' ? C.brick : tone === 'positive' ? C.hill : C.river
@@ -205,7 +207,7 @@ export const CompareBar: React.FC<CompareBarProps> = ({
           {format(value)}{unit}
         </div>
         <div className="tnum mt-1" style={{ fontSize: 10, color: C.muted }}>
-          city {format(cityValue)}{unit}
+          {baselineLabel} {format(cityValue)}{unit}
         </div>
       </div>
     </div>

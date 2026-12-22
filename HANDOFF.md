@@ -128,6 +128,7 @@ These are hand-curated — no script rebuilds them:
 | `public/data/cincinnati_council.json` | 9 council members + contacts | Elections, resignations |
 | `public/data/cincinnati_orgs.json` | 19 civic orgs directory | Annual spot-check |
 | `public/data/cincinnati_tax_rate_history.json` | Verified tax rates only — **never add a rate without a primary-source ordinance citation** | Council vote + referendum |
+| `public/data/regional_young_stroke.json` | Regional stroke rates by age, from a UC-led study | New study period published (about every 5 years) |
 | `src/tabs/Limitations/index.tsx` → `VINTAGE_ROWS` | Public data-vintages table | When data vintages roll |
 | `src/tabs/Roadmap/index.tsx` → `SECTIONS` | Public "Future Work" ideas (only unbuilt ideas appear) | Remove an idea once it is built or dropped |
 
