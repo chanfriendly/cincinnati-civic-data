@@ -26,14 +26,16 @@
 
 ## 1. The automated loop (most months need no one)
 
-Three automated pieces keep the data current. A person is needed only when one of them holds
-something back, and even then the Claude routine does the work and leaves a pull request.
+Three automated pieces keep the data current, and a fourth reminds you about the rest. Otherwise a
+person is needed only when something is held back, and even then the Claude routine does the work
+and leaves a pull request.
 
 | What | When | Does |
 |---|---|---|
 | **Refresh static data** (`.github/workflows/refresh-data.yml`) | 2nd of each month, 09:17 UTC | Rebuilds `public/data`, checks it, publishes routine changes to `main` by itself, holds anything unusual in a pull request |
 | **Check live City datasets** (`.github/workflows/check-live-sources.yml`) | Mondays, 13:41 UTC | Asks every City dataset the site reads live whether it still answers and still updates; opens a `dataset-down` issue if not |
 | **Claude routine** "Civic data: handle held updates" (a scheduled task in the owner's Claude account, run in a standing session) | Tuesdays, 14:37 Cincinnati time | If a held data pull request or a `dataset-down` issue is open, reviews it, does the fix on a branch and opens a pull request for the owner to merge. Otherwise stops at once |
+| **Remind about yearly updates** (`.github/workflows/yearly-reminder.yml`) | January 15, May 15 and October 15 | Opens a `yearly-update` issue with that month's checklist from `YEARLY_UPDATES.md`, assigned to the repository owner |
 
 ### What the monthly refresh does
 

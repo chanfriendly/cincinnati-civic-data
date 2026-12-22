@@ -1,0 +1,56 @@
+name: Remind about yearly updates
+
+# On January 15, May 15 and October 15: opens an issue labelled "yearly-update"
+# with that month's checklist from YEARLY_UPDATES.md, assigned to the
+# repository owner so GitHub notifies them.
+#
+# Run by hand, it only shows the checklist on the run's summary page. It opens
+# an issue only if you tick the box.
+
+on:
+  schedule:
+    - cron: '23 13 15 1,5,10 *'   # 13:23 UTC
+  workflow_dispatch:
+    inputs:
+      month:
+        description: Which list
+        type: choice
+        options: [January, May, October]
+      open:
+        description: Open the issue (otherwise only show it)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Write the checklist
+        run: |
+          month="${{ inputs.month }}"
+          month="${month:-$(date -u +%B)}"
+          echo "TITLE=Yearly updates: $month $(date -u +%Y)" >> "$GITHUB_ENV"
+          python3 scripts/yearly_reminder.py "$month" > reminder.md
+          cat reminder.md >> "$GITHUB_STEP_SUMMARY"
+          gh label create yearly-update --color C8861A --force \
+            --description 'Figures a person updates by hand (YEARLY_UPDATES.md)'
+
+      - name: Open the issue
+        if: github.event_name == 'schedule' || inputs.open
+        run: |
+          same=$(gh issue list --label yearly-update --state all --limit 50 --json title \
+            --jq "[.[] | select(.title == \"$TITLE\")] | length")
+          if [ "$same" != 0 ]; then echo "\"$TITLE\" already exists."; exit 0; fi
+          url=$(gh issue create --title "$TITLE" --label yearly-update --body-file reminder.md)
+          echo "$url"
+          # An organization cannot be assigned; the issue still stands.
+          gh issue edit "$url" --add-assignee "${{ github.repository_owner }}" || true

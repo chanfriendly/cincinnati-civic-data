@@ -4,6 +4,10 @@ The monthly refresh handles everything else (`MAINTENANCE.md` §1). This is the 
 what a person has to update. Work through it in three sittings, and change the "On the site
 now" column as you go, so the next person can see what is due.
 
+A GitHub issue with the month's checklist opens on January 15, May 15 and October 15
+(`.github/workflows/yearly-reminder.yml`). It is built from the tables below, so keep their
+three columns and the month headings.
+
 After each sitting:
 
 1. Re-read the headline and text of every section you touched. They are written for the
@@ -18,7 +22,7 @@ After each sitting:
 |---|---|---|
 | **Eviction filings** (Housing Justice) | 2021–2025, and 2026 to 19 December | Download the monthly Cincinnati census-tract file from <https://evictionlab.org/eviction-tracking/get-the-data/>, then run `python3 scripts/build_evictions.py <file>`. The site blocks scripts, so this cannot be automated. Don't commit the download. Also update the eviction figure in `FIGURES` in `src/tabs/Roadmap/index.tsx` |
 | **Water tests** (Citywide) | December 2025 to November 2026 | Copy the newest 12 monthly PFOA and PFOS results for both plants from the [Water Works PFAS table](https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/) into `citywide_manual.json`. Check whether treatment at the Bolton plant or the federal deadline has changed |
-| **Scheduled jobs still on** | On | GitHub → Actions: both workflows should show recent runs. GitHub switches off scheduled jobs in public repositories after 60 days without activity |
+| **Scheduled jobs still on** | Checked December 2026 | GitHub → Actions: the monthly refresh and the weekly dataset check should show recent runs, and none should say it is disabled. GitHub switches off scheduled jobs in public repositories after 60 days without activity |
 
 ## May
 
@@ -38,7 +42,6 @@ After each sitting:
 | **Organizations** (`cincinnati_orgs.json`) | Checked April 2026 | Check each phone number and website. Then change the "last checked" date in `src/tabs/NeighborhoodProfiles/index.tsx` |
 | **Phone numbers on Citywide and Eviction Filings** | Checked December 2026 | Call or check each one listed under "What you can do" and "If you get an eviction notice" |
 | **Schools** (`schools.json`) | No script | Spot-check for schools that opened or closed |
-| **New editions** | See the next table | Check each source once |
 
 ## Sources that rarely publish
 
