@@ -30,7 +30,7 @@ import { fetchSODA } from '../../utils/api';
 import { getNeighborhood } from '../../data/neighborhoods';
 import { num } from '../../utils/soql';
 import {
-  CURRENT_YEAR, yearsSince, yearWhere, throughToday, fmtTimestamp, pct, fmtPct,
+  CURRENT_YEAR, yearsSince, yearWhere, yearNote, yearPhrase, throughToday, fmtTimestamp, pct, fmtPct,
   YearSelect, Tile, HBars, YearColumns, Notes, DataUnavailable,
 } from './shared';
 
@@ -59,7 +59,7 @@ interface Point { lat_x?: string; lon_x?: string }
  * DataCard unmounts its children while loading, which would leave Leaflet
  * attached to a discarded element (the map then shows blank).
  */
-function IncidentMap({ year }: { year: number }) {
+function IncidentMap({ year, latest }: { year: number; latest?: string }) {
   const where = yearWhere('eventdate', year);
   const mapRef = useRef<HTMLDivElement>(null);
   const [mapCount, setMapCount] = useState<number | null>(null);
@@ -104,7 +104,7 @@ function IncidentMap({ year }: { year: number }) {
 
   return (
     <div className="page-paper rounded-md p-6 space-y-3">
-      <h3 className="smallcaps" style={{ color: C.muted }}>Map of incidents, {year}{year === CURRENT_YEAR ? ' so far' : ''}</h3>
+      <h3 className="smallcaps" style={{ color: C.muted }}>Map of incidents, {yearPhrase(year, latest)}</h3>
       <div
         ref={mapRef}
         role="region"
@@ -176,8 +176,9 @@ export default function ForceSection() {
     .filter((r) => r.t && r.t !== OUTSIDE)
     .slice(0, 10)
     .map((r) => ({ label: getNeighborhood(r.t)?.name ?? r.t!, value: num(r.n) }));
-  const latestDay = fmtTimestamp(latest.data[0]?.mx);
-  const latestMs = latest.data[0]?.mx ? Date.parse(latest.data[0].mx.slice(0, 10)) : NaN;
+  const latestTs = latest.data[0]?.mx;
+  const latestDay = fmtTimestamp(latestTs);
+  const latestMs = latestTs ? Date.parse(latestTs.slice(0, 10)) : NaN;
   const staleDays = Number.isFinite(latestMs) ? Math.floor((Date.now() - latestMs) / 86400000) : 0;
 
   const unusable = trend.status === 'success'
@@ -225,7 +226,7 @@ export default function ForceSection() {
         </div>
       )}
 
-      <DataCard title="Use of force" loading={severity.loading || trend.loading} error={severity.error || trend.error}>
+      <DataCard title="Use of force" loading={severity.loading || trend.loading || latest.loading} error={severity.error || trend.error || latest.error}>
         <div className="space-y-5">
           {noneThisYear ? (
             <DataUnavailable title={`The City's file has no records for ${year}`}>
@@ -235,7 +236,7 @@ export default function ForceSection() {
           <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Tile label="Incidents" value={total.toLocaleString()}
-              note={year === CURRENT_YEAR && latestDay ? `through ${latestDay}` : `in ${year}`} />
+              note={yearNote(year, latestTs)} />
             <Tile label="Most often" value={severityItems[0]?.label ?? '—'}
               note={severityItems[0] ? `most severe force in ${fmtPct(pct(severityItems[0].value, total))} of incidents` : undefined} />
             <Tile label="Incidents involving a firearm" value={firearm.toLocaleString()}
@@ -251,7 +252,7 @@ export default function ForceSection() {
 
           <div>
             <div className="smallcaps mb-2" style={{ color: C.muted }}>Incidents per year</div>
-            <YearColumns rows={years} color={C.brick} selected={year} unit="incidents" />
+            <YearColumns rows={years} color={C.brick} selected={year} unit="incidents" latest={latestTs} />
           </div>
 
           <Notes>
@@ -272,10 +273,10 @@ export default function ForceSection() {
         </div>
       </DataCard>
 
-      {!noneThisYear && <DataCard title="Where force was used" loading={places.loading} error={places.error}>
+      {!noneThisYear && <DataCard title="Where force was used" loading={places.loading || latest.loading} error={places.error || latest.error}>
         <div className="space-y-4">
           <p className="text-[12px]" style={{ color: C.muted }}>
-            Neighborhoods with the most incidents, {year}{year === CURRENT_YEAR ? ' so far' : ''}. Counts are not
+            Neighborhoods with the most incidents, {yearPhrase(year, latestTs)}. Counts are not
             adjusted for population.
           </p>
           <HBars items={topPlaces} color={C.brick} />
@@ -290,7 +291,7 @@ export default function ForceSection() {
         </div>
       </DataCard>}
 
-      {!noneThisYear && <IncidentMap year={year} />}
+      {!noneThisYear && <IncidentMap year={year} latest={latestTs} />}
     </div>
   );
 }

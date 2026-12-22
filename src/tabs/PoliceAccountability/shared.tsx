@@ -51,6 +51,29 @@ export function fmtTimestamp(ts: string | undefined): string | null {
     : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/**
+ * True when `year` is only partly covered: it is this year, or the file's last
+ * record (`latest`, a SODA timestamp) falls inside it before December 31. The
+ * City's files sometimes stop updating, so a past year is not always complete.
+ */
+export function isPartialYear(year: number, latest?: string): boolean {
+  if (year >= CURRENT_YEAR) return true;
+  const day = latest?.slice(0, 10);
+  return !!day && day >= `${year}-01-01` && day < `${year}-12-31`;
+}
+
+/** "through Dec 8, 2026" for a partly covered year, otherwise "in 2025". */
+export function yearNote(year: number, latest?: string): string {
+  const day = fmtTimestamp(latest);
+  return day && isPartialYear(year, latest) ? `through ${day}` : `in ${year}`;
+}
+
+/** For running text: "2025", "2026 so far" or "2026 (records end Dec 8, 2026)". */
+export function yearPhrase(year: number, latest?: string): string {
+  if (year >= CURRENT_YEAR) return `${year} so far`;
+  return isPartialYear(year, latest) ? `${year} (records end ${fmtTimestamp(latest)})` : String(year);
+}
+
 // ── City population by race ─────────────────────────────────────────────────
 
 export interface CityPopulation {
@@ -171,26 +194,27 @@ export function HBars({ items, color, valueLabel }: {
   );
 }
 
-/** Compact year-by-year columns, with the current year marked "so far". */
-export function YearColumns({ rows, color, selected, unit }: {
+/** Compact year-by-year columns. Partly covered years are faded; pass the file's last record as `latest`. */
+export function YearColumns({ rows, color, selected, unit, latest }: {
   rows: { year: number; value: number }[];
   color: string;
   selected?: number;
   unit: string;
+  latest?: string;
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <div>
       <div className="flex items-end gap-1" style={{ height: 120 }} role="img"
-        aria-label={rows.map((r) => `${r.year}: ${r.value.toLocaleString()} ${unit}`).join(', ')}>
+        aria-label={rows.map((r) => `${yearPhrase(r.year, latest)}: ${r.value.toLocaleString()} ${unit}`).join(', ')}>
         {rows.map((r) => (
           <div key={r.year} className="flex-1 flex flex-col justify-end items-center" style={{ height: '100%' }}
-            title={`${r.year}${r.year === CURRENT_YEAR ? ' (so far)' : ''}: ${r.value.toLocaleString()} ${unit}`}>
+            title={`${yearPhrase(r.year, latest)}: ${r.value.toLocaleString()} ${unit}`}>
             <div style={{
               height: `${Math.max(2, (r.value / max) * 100)}%`,
               width: '100%',
               background: r.year === selected ? C.ink : color,
-              opacity: r.year === CURRENT_YEAR ? 0.45 : 1,
+              opacity: isPartialYear(r.year, latest) ? 0.45 : 1,
               borderRadius: '2px 2px 0 0',
             }} />
           </div>

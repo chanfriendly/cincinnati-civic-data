@@ -14,6 +14,14 @@
 
 ---
 
+## 22 December 2026 — A stuck City file would have made 2026 look complete
+
+**Problem (caught before it showed):** The Police tab opens on last year, and only the current calendar year was labelled "so far". The City's contact card file (`unm9-wj3w`) has had no stops after 8 December 2026, so from 1 January the tab would have shown 2026 as a full year.
+**Fix:** `isPartialYear()` in `PoliceAccountability/shared.tsx` compares the year with the file's last record, not only with today's date. A past year that the file stops partway through is labelled "through Dec 8, 2026" and its bar is faded. Stops and use of force both use it.
+**Limit:** It only sees where the file ends. If the City resumes with January records and never fills in December, 2026 will read as complete.
+
+---
+
 ## 21 December 2026 — An emptied City file read as "0 uses of force"
 
 **Symptom:** The Police tab said there were 0 use-of-force incidents, 0 involving a firearm, in every year, with no warning.
