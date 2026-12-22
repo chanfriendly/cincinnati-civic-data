@@ -11,6 +11,12 @@
  * force was used on, although the City's methodology document describes those
  * fields. Records begin in late August 2019, so the yearly view starts in 2020.
  * A few records carry impossible future dates; every query stops at today.
+ *
+ * On 8 December 2026 the City cut the file to 7 records, none with a date. It
+ * still answers normally, so every dated query returned nothing and this page
+ * said "0 incidents". When the file has too few dated records to be the real
+ * one, the section now says the data is unavailable instead; it comes back on
+ * its own if the City restores the file.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -25,12 +31,14 @@ import { getNeighborhood } from '../../data/neighborhoods';
 import { num } from '../../utils/soql';
 import {
   CURRENT_YEAR, yearsSince, yearWhere, throughToday, fmtTimestamp, pct, fmtPct,
-  YearSelect, Tile, HBars, YearColumns, Notes,
+  YearSelect, Tile, HBars, YearColumns, Notes, DataUnavailable,
 } from './shared';
 
 const UID = '7mnm-yh6m';
 const FIRST_YEAR = 2020;
 const OUTSIDE = 'Unknown or Outside of City Limits';
+/** Fewer dated incidents than this since FIRST_YEAR means the file is broken, not that force is rare. */
+const MIN_DATED_INCIDENTS = 100;
 
 /** Plain-language glosses for the City's force categories. */
 const FORCE_GLOSS: Record<string, string> = {
@@ -55,6 +63,7 @@ function IncidentMap({ year }: { year: number }) {
   const where = yearWhere('eventdate', year);
   const mapRef = useRef<HTMLDivElement>(null);
   const [mapCount, setMapCount] = useState<number | null>(null);
+  const [mapFailed, setMapFailed] = useState(false);
   useEffect(() => {
     const el = mapRef.current;
     if (!el) return;
@@ -63,6 +72,7 @@ function IncidentMap({ year }: { year: number }) {
     addBasemap(map);
     const layer = L.layerGroup().addTo(map);
     setMapCount(null);
+    setMapFailed(false);
     fetchSODA<Point>(UID, {
       $select: 'lat_x, lon_x',
       $where: `${where} AND lat_x IS NOT NULL AND lon_x IS NOT NULL`,
@@ -82,7 +92,7 @@ function IncidentMap({ year }: { year: number }) {
         }
         setMapCount(n);
       })
-      .catch(() => { if (live) setMapCount(0); });
+      .catch(() => { if (live) setMapFailed(true); });
     // Leaflet measures its container on creation; re-measure after layout settles.
     const raf = requestAnimationFrame(() => map.invalidateSize());
     return () => {
@@ -101,6 +111,11 @@ function IncidentMap({ year }: { year: number }) {
         aria-label={`Map of approximate locations of use-of-force incidents in ${year}. The list above gives the same information by neighborhood.`}
         style={{ height: 380, width: '100%', position: 'relative', borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.rule}` }}
       />
+      {mapFailed && (
+        <p role="status" className="text-[12px]" style={{ color: C.brick }}>
+          Incident locations could not be loaded right now. An empty map does not mean there were no incidents.
+        </p>
+      )}
       <Notes>
         <li>
           Each dot is one incident at an approximate location: the City moves points to the block level
@@ -126,6 +141,9 @@ export default function ForceSection() {
   const latest = useSODA<{ mx?: string }>(UID, {
     $select: 'max(eventdate) as mx',
     $where: throughToday('eventdate', '2019-01-01'),
+  });
+  const fileSize = useSODA<{ n?: string; dated?: string }>(UID, {
+    $select: 'count(*) as n, count(eventdate) as dated',
   });
   const severity = useSODA<CountRow>(UID, {
     $select: 'highestseverityforcetypeused as t, count(distinct reportnumber) as n',
@@ -162,6 +180,40 @@ export default function ForceSection() {
   const latestMs = latest.data[0]?.mx ? Date.parse(latest.data[0].mx.slice(0, 10)) : NaN;
   const staleDays = Number.isFinite(latestMs) ? Math.floor((Date.now() - latestMs) / 86400000) : 0;
 
+  const unusable = trend.status === 'success'
+    && years.reduce((s, r) => s + r.value, 0) < MIN_DATED_INCIDENTS;
+  if (unusable) {
+    const size = fileSize.data[0];
+    return (
+      <DataCard title="Use of force">
+        <div className="space-y-4">
+          <DataUnavailable title="Use-of-force figures are not available right now">
+            <p>
+              The City&rsquo;s public use-of-force file no longer has the records needed to count incidents.
+              {size && ` It now holds ${num(size.n).toLocaleString()} record${num(size.n) === 1 ? '' : 's'}, ${num(size.dated) === 0 ? 'none' : `only ${num(size.dated).toLocaleString()}`} with a date.`}
+              {' '}This is a gap in what the City publishes. It does not mean police used no force.
+            </p>
+            <p>The figures will return here if the City restores the file.</p>
+          </DataUnavailable>
+          <Notes>
+            <li>
+              The City also no longer publishes its separate files on police shootings or on the race, sex and
+              age of the people force was used on. Its Reported Shootings file does not say whether an officer
+              fired, so it is not used here.
+            </li>
+            <li>
+              The Citizen Complaint Authority reviews police shootings and deaths in custody. Its closed cases
+              are under Complaints.
+            </li>
+          </Notes>
+          <DataAttribution source="CPD Use of Force Incidents" uid={UID} />
+        </div>
+      </DataCard>
+    );
+  }
+
+  const noneThisYear = severity.status === 'success' && total === 0;
+
   return (
     <div className="space-y-5">
       <YearSelect id="force-year" label="Year" years={yearsSince(FIRST_YEAR)} value={year} onChange={setYear} />
@@ -175,6 +227,12 @@ export default function ForceSection() {
 
       <DataCard title="Use of force" loading={severity.loading || trend.loading} error={severity.error || trend.error}>
         <div className="space-y-5">
+          {noneThisYear ? (
+            <DataUnavailable title={`The City's file has no records for ${year}`}>
+              <p>That is a gap in the file. It does not mean police used no force that year.</p>
+            </DataUnavailable>
+          ) : (
+          <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Tile label="Incidents" value={total.toLocaleString()}
               note={year === CURRENT_YEAR && latestDay ? `through ${latestDay}` : `in ${year}`} />
@@ -188,6 +246,8 @@ export default function ForceSection() {
             <div className="smallcaps mb-2" style={{ color: C.muted }}>Most severe force used in each incident</div>
             <HBars items={severityItems} color={C.brick} />
           </div>
+          </>
+          )}
 
           <div>
             <div className="smallcaps mb-2" style={{ color: C.muted }}>Incidents per year</div>
@@ -202,7 +262,7 @@ export default function ForceSection() {
             <li>
               The City's current data does not include the race, sex or age of the people force was used on.
               The earlier dataset that did (2021–2024) is no longer public, so this page cannot show who
-              force is used on.
+              force is used on. The City's separate file on police shootings is no longer public either.
             </li>
             <li>
               The City's records do not say whether force was within policy. Police shootings and deaths in
@@ -212,7 +272,7 @@ export default function ForceSection() {
         </div>
       </DataCard>
 
-      <DataCard title="Where force was used" loading={places.loading} error={places.error}>
+      {!noneThisYear && <DataCard title="Where force was used" loading={places.loading} error={places.error}>
         <div className="space-y-4">
           <p className="text-[12px]" style={{ color: C.muted }}>
             Neighborhoods with the most incidents, {year}{year === CURRENT_YEAR ? ' so far' : ''}. Counts are not
@@ -228,9 +288,9 @@ export default function ForceSection() {
           </Notes>
           <DataAttribution source="CPD Use of Force Incidents" uid={UID} />
         </div>
-      </DataCard>
+      </DataCard>}
 
-      <IncidentMap year={year} />
+      {!noneThisYear && <IncidentMap year={year} />}
     </div>
   );
 }

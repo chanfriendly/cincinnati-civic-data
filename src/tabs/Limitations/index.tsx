@@ -116,8 +116,8 @@ interface VintageRow {
 
 const VINTAGE_ROWS: VintageRow[] = [
   { source: 'Reported Crime (Cincinnati Police)',    usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: '2020–present',      refresh: 'Weekly (Mondays)',      notes: 'For privacy the City shortens addresses to the block ("8XX Poplar St") and moves map points within the block' },
-  { source: 'Police Contact Cards (stops)',          usedIn: 'Police Accountability',                                vintage: 'Recent years',      refresh: 'Daily',                 notes: '' },
-  { source: 'Police Use of Force',                   usedIn: 'Police Accountability',                                vintage: 'Recent years',      refresh: 'Daily, per the City',   notes: 'Last updated September 2026; the tab says when the City’s file falls behind. Dates in the future (one record is dated 2330) are left out' },
+  { source: 'Police Contact Cards (stops)',          usedIn: 'Police Accountability',                                vintage: '2009–present',      refresh: 'Daily, per the City',   notes: 'Replaced the separate traffic-stop and pedestrian-stop files in 2026. The detailed view starts in 2020; many earlier records have no reason or outcome' },
+  { source: 'Police Use of Force',                   usedIn: 'Police Accountability',                                vintage: 'Unavailable',       refresh: 'Daily, per the City',   notes: 'Since December 8, 2026 the City’s file has held only 7 records, none with a date, so no figures can be shown. They return if the City restores the file' },
   { source: 'Citizen Complaint Authority',           usedIn: 'Police Accountability',                                vintage: 'Closed complaints', refresh: 'Daily',                 notes: 'Only complaints whose investigation is closed' },
   { source: 'Building Permits',                      usedIn: 'Neighborhood Profiles, Housing Justice',               vintage: '2010–present',      refresh: 'Daily',                 notes: 'The City adds the neighborhood to new permits a few months late, so trend figures stop short of today. Trade permits are left out of investment totals' },
   { source: 'Code Enforcement',                      usedIn: 'Address Lookup, Housing Justice',                      vintage: '1999–present',      refresh: 'Daily',                 notes: 'The City’s file repeats some cases word for word; the site counts each case once' },
@@ -359,6 +359,20 @@ const Limitations: React.FC = () => {
               The Air toxics measure in Map &amp; Compare uses EPA&rsquo;s modeled AirToxScreen estimates for 2019.
               EPA has since published 2020 estimates, which this site hasn&rsquo;t switched to yet. EPA took EJScreen,
               which combined air toxics with other burdens, offline in February 2025.
+            </p>
+          }
+        />
+
+        <Caveat
+          title="Police use of force and police shootings can&rsquo;t be shown right now."
+          severity="gap"
+          body={
+            <p>
+              In 2026 the City closed public access to its older police files, including the ones on police shootings
+              and on the race, sex and age of people force was used on. Its replacement use-of-force file was cut to
+              7 undated records on December 8, 2026. The City&rsquo;s Reported Shootings file doesn&rsquo;t say
+              whether an officer fired, so the site doesn&rsquo;t use it as a stand-in. Closed Citizen Complaint
+              Authority cases, which include police shootings, are on the Police Accountability tab.
             </p>
           }
         />

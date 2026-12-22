@@ -197,6 +197,8 @@ export async function loadCrime(): Promise<Loaded> {
     const n = getNeighborhood(r.snaneighborhood);
     if (n) counts.set(n.key, (counts.get(n.key) ?? 0) + num(r.n));
   }
+  // An empty file would rank all 50 neighborhoods on zero crime; fail instead.
+  if (counts.size === 0) throw new Error('Reported Crime returned no offenses for the past 12 months');
   const rows: MetricRows = new Map();
   for (const n of NEIGHBORHOODS) {
     const c = counts.get(n.key) ?? 0;

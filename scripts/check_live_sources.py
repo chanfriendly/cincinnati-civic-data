@@ -55,7 +55,7 @@ DATASETS = {
 
 # Known and already explained on the site; reported, not raised again.
 KNOWN_STALE = {
-    '7mnm-yh6m': 'stopped updating in September 2026; the Police tab shows a notice',
+    '7mnm-yh6m': 'cut to 7 undated records on 8 December 2026; the Police tab says it is unavailable',
 }
 
 ID_RE = re.compile(r"""['"]([a-z0-9]{4}-[a-z0-9]{4})['"]""")

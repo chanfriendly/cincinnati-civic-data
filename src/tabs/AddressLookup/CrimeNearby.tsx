@@ -117,14 +117,19 @@ export function useNearbyCrime(point: { lat: number; lng: number } | null): Near
         && distanceMiles(lat, lng, r.lat, r.lng) <= CRIME_RADIUS_MILES);
   }, [q.data, lat, lng]);
 
+  // "No crimes were reported" is only true if the City's file covers the period.
+  const latestDay = latest.data[0]?.mx?.slice(0, 10) ?? null;
+  const noCoverage = latest.status === 'success' && (!latestDay || latestDay < start);
+
   return {
     offenses,
     // useSODA reports 'idle' on the render before its first fetch starts.
-    loading: !skip && (q.loading || q.status === 'idle'),
-    error: q.error,
+    loading: !skip && (q.loading || q.status === 'idle' || latest.loading || latest.status === 'idle'),
+    error: q.error ?? latest.error
+      ?? (noCoverage ? "The City's crime file has no records for the past 12 months, so no count can be shown." : null),
     start,
     end,
-    latest: latest.data[0]?.mx?.slice(0, 10) ?? null,
+    latest: latestDay,
   };
 }
 

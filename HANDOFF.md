@@ -87,7 +87,8 @@ pull-request setting above.
 - Click through each tab on the live site with the browser console open. The realistic
   failures are silent upstream changes — see §5.
 - Check that the City-data charts (crime, permits, police, revenue) show recent dates. The
-  use-of-force section shows its own notice when the City's file is more than 45 days old.
+  use-of-force section says it is unavailable while the City's file has no usable records, and
+  shows a notice when the file is more than 45 days old.
 
 ### Annually (~2 hours)
 - **After city elections (odd years, next: Nov 2027):** update
@@ -113,8 +114,8 @@ pull-request setting above.
    2026 (`MAINTENANCE.md` §4.3). The current dataset IDs are in `README.md` and `Claude.md`.
 3. **Upstream gaps the site already discloses:** EPA's EJScreen tool (offline since February
    2025; the site uses AirToxScreen 2019, and EPA has since published 2020); the Legistar
-   API (the City never opened it); the use-of-force dataset (stopped updating in September
-   2026).
+   API (the City never opened it); the use-of-force dataset (cut to 7 undated records on
+   8 December 2026).
 
 ---
 
