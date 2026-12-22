@@ -207,6 +207,20 @@ export function YearColumns({ rows, color, selected, unit }: {
   );
 }
 
+/**
+ * Shown in place of figures when the City's file answers but holds no usable
+ * records. An empty file must never read as "zero stops" or "zero force".
+ */
+export function DataUnavailable({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div role="status" className="rounded-md p-4 text-[13px] leading-relaxed space-y-2"
+      style={{ background: C.brickLight, border: `1px solid ${C.brickBorder}`, color: C.ink }}>
+      <p className="font-semibold">{title}</p>
+      {children}
+    </div>
+  );
+}
+
 export function Notes({ children }: { children: React.ReactNode }) {
   return (
     <ul className="text-[11px] space-y-1.5 list-disc pl-4 leading-relaxed" style={{ color: C.muted }}>

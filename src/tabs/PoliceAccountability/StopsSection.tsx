@@ -30,7 +30,7 @@ import { C } from '../../components/ui/DesignAtoms';
 import { num } from '../../utils/soql';
 import {
   CURRENT_YEAR, yearsSince, yearWhere, throughToday, pct, fmtPct, fmtTimestamp,
-  useCityPopulation, YearSelect, Tile, YearColumns, Notes, type CityPopulation,
+  useCityPopulation, YearSelect, Tile, YearColumns, Notes, DataUnavailable, type CityPopulation,
 } from './shared';
 
 const UID = 'unm9-wj3w';
@@ -154,6 +154,30 @@ export default function StopsSection() {
   const tableGroups = groups.filter((g) => g.n >= MIN_GROUP);
   const hiddenGroups = groups.filter((g) => g.n < MIN_GROUP).map((g) => g.label);
   const latestDay = fmtTimestamp(latest.data[0]?.mx);
+
+  // The file answered but holds no dated stops: say so rather than show zeros.
+  if (trend.status === 'success' && years.length === 0) {
+    return (
+      <DataCard title="Police stops">
+        <DataUnavailable title="Stop figures are not available right now">
+          <p>
+            The City&rsquo;s contact card file has no usable records at the moment. This is a gap in what the
+            City publishes. It does not mean police made no stops.
+          </p>
+        </DataUnavailable>
+      </DataCard>
+    );
+  }
+  if (byRace.status === 'success' && trend.status === 'success' && total === 0) {
+    return (
+      <div className="space-y-5">
+        <YearSelect id="stops-year" label="Year" years={yearsSince(FIRST_DETAIL_YEAR)} value={year} onChange={setYear} />
+        <DataUnavailable title={`The City's file has no stops for ${year}`}>
+          <p>That is a gap in the file. It does not mean police made no stops that year.</p>
+        </DataUnavailable>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

@@ -46,6 +46,7 @@ These guide every feature decision. When evaluating new work, run it through the
 > Full detail and rationale in `CHANGELOG.md`.
 
 - **City datasets get retired.** In June 2026 the City replaced every Police Department dataset the site used; the old IDs (`7aqy-xrv9`, `k59e-2pvf`, `ktgf-4sjh`, `jx3x-rh6i`, `748b-sht4`, `r6q4-muts` and others) now answer "authentication required". Don't reintroduce them.
+- **A City dataset can be emptied and still answer HTTP 200.** Error handling alone does not catch that. Never show a count, or feed a score, from a file with no records for the period city-wide; say the data is unavailable.
 - **Neighborhood spellings differ by dataset** ("MT. ADAMS", "Mount Adams", "OTR", joint labels such as "Hyde Park - Oakley"). Matching one spelling silently returns zero records. Always use `soqlIn()` / `resolveNeighborhoodKey()` from `src/data/neighborhoods.ts`.
 - **Never assign a tract to the nearest neighborhood center.** That pulled suburban tracts (Norwood, St. Bernard…) into City neighborhoods. Tract figures go through the census-block crosswalk (`scripts/build_crosswalk.py`).
 - **Some neighborhoods' census figures mostly describe other people** (California, Linwood, English Woods, South Cumminsville, Paddock Hills, Columbia-Tusculum, East Westwood). Use `tractFiguresFit()` / `tractShareNote()`; don't rank them on census measures.
@@ -102,7 +103,7 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 |---------|-----|---------|
 | CPD Reported Crime | `t9kw-3jfx` | Address Lookup, Profiles, Map & Compare |
 | CPD Contact Cards | `unm9-wj3w` | Police |
-| CPD Use of Force Incidents | `7mnm-yh6m` | Police (stopped updating September 2026; the section says so) |
+| CPD Use of Force Incidents | `7mnm-yh6m` | Police (**unusable since 8 December 2026**: 7 records, no dates; the section says figures are unavailable) |
 | CCA Closed Complaints | `ii65-eyg6` | Police |
 | Building Permits | `uhjb-xac9` | Housing Justice, Profiles, Map & Compare |
 | Residential Tax Abatements (Current) | `tkp7-yf64` | Housing Justice, Address Lookup, Profiles |
@@ -203,7 +204,7 @@ The detailed history of completed work is in `CHANGELOG.md` and the git history.
 
 ## Known Issues & Workarounds
 
-- **Use-of-force data is stale upstream** — the City's file stopped updating in September 2026; the Police tab shows a notice after 45 days.
+- **Use-of-force data is unusable upstream** — on 8 December 2026 the City cut `7mnm-yh6m` to 7 records with no `eventdate`. The Police tab says figures are unavailable and recovers on its own if the file is restored (`MIN_DATED_INCIDENTS` in `ForceSection.tsx`).
 - **Community Perceptions Survey** — no neighborhood field; shown as city-wide figures with a disclaimer.
 - **OHGO** covers interstates and state routes only, not City streets; the card says so.
 - **Crime locations are block-level** ("8XX POPLAR ST") by City policy; map points are approximate.

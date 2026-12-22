@@ -7,10 +7,25 @@
 ## Current Status
 
 **Phase:** Go-live (pencils-down audit, December 2026)
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-21
 **Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 21 December 2026 — An emptied City file read as "0 uses of force"
+
+**Symptom:** The Police tab said there were 0 use-of-force incidents, 0 involving a firearm, in every year, with no warning.
+**Cause:** On 8 December 2026 the City cut `7mnm-yh6m` to 7 records, none with an `eventdate`. The file still answers HTTP 200, so every dated query succeeded with no rows. The 45-day staleness notice depends on the latest date, so with no dates it never appeared. The weekly check passed too: it only asks whether any row comes back.
+**Fix:** An empty answer is now treated as missing data, not zero:
+- Use of force: fewer than 100 dated incidents since 2020 shows "not available right now"; a single year with no records says so; a failed map no longer reports "0 incidents have a location".
+- Stops, Profiles crime, Address Lookup crime: no records city-wide for the period shows "not available".
+- Map & Compare: `loadCrime()` throws when the file has no offenses, so crime drops out of the ranking.
+- `fetchSODA()` gives a plain sentence when the portal answers "must be logged in", instead of raw JSON. A bad app token is also a 403, so it checks the wording, not just the status.
+
+**Checked the same day:** the six retired police datasets still answer 403. Reported crime `t9kw-3jfx` is current (2020 on; every neighborhood label matches the table). Contact cards `unm9-wj3w` run from 2009 to 8 December 2026.
+**Not used:** Reported Shootings `dazd-t2f3` (2010 on, victims of any shooting) has no field for whether an officer fired, so it cannot replace the retired police-shootings file. Police Calls for Service `y8vb-stgi` is calls and self-initiated activity, not stops.
 
 ---
 

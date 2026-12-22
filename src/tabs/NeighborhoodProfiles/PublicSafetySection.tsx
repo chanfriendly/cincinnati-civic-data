@@ -45,6 +45,8 @@ const CATEGORY_LABEL: Record<string, string> = {
   'Personal/Other Theft': 'Other theft',
 };
 const OUTSIDE_CITY = 'Unknown / Outside City Limits';
+/** First day in the City's current crime file. */
+const CRIME_START = '2020-01-01';
 
 // ── Fire & EMS call kinds ────────────────────────────────────────────────────
 
@@ -211,6 +213,8 @@ export default function PublicSafetySection({ nb, startDate, endDate }: Props) {
   const loading = crime.loading || cityCrime.loading || fire.loading || cityFire.loading;
   const error = crime.error || cityCrime.error || fire.error || cityFire.error;
   const period = `${fmtDay(startDate)} – ${fmtDay(endDate)}`;
+  // No crime anywhere in the city means the file has no data for these dates.
+  const noCrimeData = cityCrime.status === 'success' && !cityCrime.data.some((r) => num(r.n) > 0);
   const daytime = DAYTIME_CENTERS.has(nb.key);
   const small = nb.population2020 < SMALL_POPULATION;
 
@@ -219,12 +223,22 @@ export default function PublicSafetySection({ nb, startDate, endDate }: Props) {
       <div className="space-y-6">
         <p className="text-[12px]" style={{ color: C.muted }}>{period}</p>
 
+        {noCrimeData && (
+          <p role="status" className="rounded-md p-3 text-[12px]" style={{ background: C.brickLight, border: `1px solid ${C.brickBorder}`, color: C.ink }}>
+            Crime figures are not available for these dates. The City&rsquo;s crime file has no records for them
+            anywhere in the city, which is a gap in the file and does not mean there was no crime.
+          </p>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {!noCrimeData && <>
           <RateTile label="Violent crime" count={c.violent} unit="offenses reported" rate={c.rate.violent} cityRate={c.city.violent} />
           <RateTile label="Property crime" count={c.property} unit="offenses reported" rate={c.rate.property} cityRate={c.city.property} />
+          </>}
           <RateTile label="Fire & EMS calls" count={f.total} unit="calls answered" rate={f.rate} cityRate={f.cityRate} />
         </div>
 
+        {!noCrimeData && <>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="smallcaps mb-2" style={{ color: C.muted }}>Violent offenses</div>
@@ -248,6 +262,7 @@ export default function PublicSafetySection({ nb, startDate, endDate }: Props) {
             things happen. That's why it's shown on its own.
           </p>
         </div>
+        </>}
 
         <div>
           <div className="smallcaps mb-2" style={{ color: C.muted }}>What fire & EMS calls were for</div>
@@ -277,6 +292,7 @@ export default function PublicSafetySection({ nb, startDate, endDate }: Props) {
           <li>
             Crime figures count offenses in police reports, by the date reported. One report can list more
             than one offense, so these are not counts of incidents or of people.
+            {startDate < CRIME_START && ' The City’s crime file starts January 1, 2020, so earlier dates add nothing to these counts.'}
           </li>
           <li>
             Only crimes reported to police appear here. Many are never reported, and how often people

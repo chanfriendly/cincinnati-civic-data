@@ -59,6 +59,12 @@ export async function fetchSODA<T>(
   if (!response.ok) {
     // Try to surface the error message Socrata returns (often includes helpful detail)
     const body = await response.text().catch(() => '');
+    // How the portal answers for a dataset the City has retired or made private.
+    // (A bad app token is also a 403, so check the wording, not just the status.)
+    if (/must be logged in|authentication.?required/i.test(body)) {
+      console.warn(`Dataset ${uid} is no longer public (HTTP ${response.status})`);
+      throw new Error(`The City no longer gives the public access to this data (dataset ${uid}), so it can't be shown here.`);
+    }
     throw new Error(
       `SODA API error for dataset ${uid}: HTTP ${response.status}${body ? ` — ${body.slice(0, 200)}` : ''}`
     );

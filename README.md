@@ -181,7 +181,7 @@ The full, public list is on the site's **Methodology & Limits** page. The most i
 
 - **Neighborhood figures from Census and CDC data are estimates.** They are built from tracts that cross neighborhood lines, and small neighborhoods have wide margins of error.
 - **Some sources are old.** Life expectancy is from 2010–2015, still the only neighborhood-level edition CDC has published. Air toxics are from 2019; EPA has since published 2020 estimates, which the site has not switched to yet (see `scripts/build_ejscreen.py`). Food access is from 2019.
-- **Police data shows what was recorded, not everything that happened.** Crime reports depend on what people report; stops and force reflect police activity. Use-of-force records can lag the City's other police data by months.
+- **Police data shows what was recorded, not everything that happened.** Crime reports depend on what people report; stops and force reflect police activity. The City's use-of-force file has been unusable since 8 December 2026 (7 records, no dates); the Police tab says so instead of showing zeros.
 - **Address-level crime locations are approximate.** The City publishes block-level addresses ("8XX POPLAR ST") to protect privacy.
 - **English only.** A partial Spanish translation exists in the code but is switched off until a native speaker can review it.
 
