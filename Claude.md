@@ -57,6 +57,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field. City-wide only.
+- **Stroke by age is regional only.** `YoungStrokeSection.tsx` covers five counties and reads the same on every profile. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
 
 ## Project Architecture

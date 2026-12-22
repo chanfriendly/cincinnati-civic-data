@@ -135,6 +135,8 @@ const VINTAGE_ROWS: VintageRow[] = [
   { source: 'Metro (SORTA) bus schedule (GTFS)',     usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: 'Schedule in effect Dec 2026 – Mar 2027', refresh: 'Saved copy, checked monthly', notes: '' },
   { source: 'CDC PLACES',                            usedIn: 'Neighborhood Profiles (Health, Aging & Senior Health)', vintage: '2025 release (2022–2023 survey data)', refresh: 'Saved copy, checked monthly', notes: 'Model-based estimates from the BRFSS survey, not clinical measurements. Tract figures split by where residents live' },
   { source: 'CDC USALEEP life expectancy',           usedIn: 'Neighborhood Profiles (Life Expectancy)',              vintage: '2010–2015',         refresh: 'Saved copy',            notes: 'The project’s only release. Flagged as lower confidence where one tract covers a neighborhood' },
+  { source: 'Greater Cincinnati/N. Kentucky Stroke Study', usedIn: 'Neighborhood Profiles (Stroke in younger adults)', vintage: '1993/94–2020',     refresh: 'Saved copy',            notes: 'Five-county region, not neighborhood-level. Copied by hand from Fisher et al., Neurology 2026' },
+  { source: 'CDC BRFSS (Ohio, by age)',              usedIn: 'Neighborhood Profiles (Stroke in younger adults)',     vintage: '2025',              refresh: 'Saved copy',            notes: 'High blood pressure; self-reported, statewide' },
   { source: 'USDA Food Access Research Atlas',       usedIn: 'Map & Compare (Grocery access)',                       vintage: '2019',              refresh: 'Saved copy',            notes: 'Stores that opened or closed since 2019 are not reflected' },
   { source: 'ITEP Who Pays? (Ohio, modeled)',        usedIn: 'Tax & Revenue',                                        vintage: '7th edition (2024)', refresh: 'Every few years',      notes: 'Statewide model applied to Cincinnati incomes as an estimate' },
   { source: 'City revenue and spending',             usedIn: 'Tax & Revenue',                                        vintage: 'FY 2014–present',   refresh: 'Daily',                 notes: 'Totals only; no per-payer breakdown' },
@@ -426,6 +428,20 @@ const Limitations: React.FC = () => {
               but aren&rsquo;t released. Sleep apnea diagnoses (ICD-10 G47.33) and CPAP claims (HCPCS E0601) are in
               Medicare and Medicaid claims, which researchers can get only under a CMS data use agreement; Ohio
               ODJFS holds the Medicaid side. A data-sharing agreement with any of them would open this up.
+            </p>
+          }
+        />
+
+        <Caveat
+          title="Stroke by age is only available for the whole region, and only through 2020."
+          severity="gap"
+          body={
+            <p>
+              The Greater Cincinnati/Northern Kentucky Stroke Study reports stroke by age for a five-county region, in
+              six separate years from 1993/94 to 2020. We found no public source that reports it by neighborhood or for
+              later years. CDC survey estimates of stroke among Ohio adults under 35 are withheld in most years because
+              too few cases are reported, and the City&rsquo;s Fire &amp; EMS data does not include patient age. The
+              neighborhood stroke figures on Profiles cover all adults.
             </p>
           }
         />
