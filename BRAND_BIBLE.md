@@ -39,7 +39,8 @@ Live tabs (as of May 2026):
 5. **Police** — traffic stops, use of force, OIS, with sub-tabs and AI Q&A.
 6. **Explorer** — disability prevalence and paratransit coverage by neighborhood.
 7. **Tax & Revenue** — income tax rate history, household income percentiles, modeled tax burden, city revenue/spend.
-8. **Methodology & Limits** — two sub-views: Limitations (methodology, disclosures, contribution form) and Roadmap.
+8. **Citywide** — eight topics that exist only for the whole city, county or region. To add one, take one out.
+9. **Methodology & Limits** — two sub-views: Limitations (methodology, disclosures, contribution form) and Roadmap.
 
 Keep the count to roughly this. We want **fewer, deeper** screens, not
 a navigation tree.

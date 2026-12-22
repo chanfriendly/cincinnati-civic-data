@@ -1,0 +1,58 @@
+{
+  "note": "Figures copied by hand from reports. scripts/build_citywide.py writes the others to citywide_trends.json.",
+  "asOf": "2026-12-22",
+  "infantDeaths": {
+    "area": "Hamilton County",
+    "_from": "Cradle Cincinnati 2025 annual report, pages 5 and 6 (periods); 2025 Year in Review (2023 rates and causes). 2025 is provisional.",
+    "unit": "deaths before age 1 per 1,000 live births",
+    "periods": [
+      { "label": "2010–14", "all": 9.5, "black": 16.0 },
+      { "label": "2015–19", "all": 9.0, "black": 17.7 },
+      { "label": "2020–24", "all": 6.9, "black": 12.1 },
+      { "label": "2025", "all": 9.3, "black": 21.0 }
+    ],
+    "rate2023": { "all": 5.5, "black": 9.0 },
+    "pretermDeaths": { "2023": 22, "2025": 41 }
+  },
+  "overdoseCounty": {
+    "_from": "Hamilton County records via WVXU (March 25, 2026) and Fox19 (December 3, 2026)",
+    "deaths2017": 570,
+    "deaths2025": 194,
+    "changeJanToSep2026Pct": 4
+  },
+  "homelessness": {
+    "area": "Hamilton County",
+    "_from": "HUD Continuum of Care reports, OH-500, 'Total Homeless Persons'. No 2016 report was found at HUD's address for it.",
+    "oneNight": [
+      { "year": 2015, "people": 1063 },
+      { "year": 2016, "people": null },
+      { "year": 2017, "people": 1162 },
+      { "year": 2018, "people": 1114 },
+      { "year": 2019, "people": 1082 },
+      { "year": 2020, "people": 1092 },
+      { "year": 2021, "people": 1016 },
+      { "year": 2022, "people": 1081 },
+      { "year": 2023, "people": 967 },
+      { "year": 2024, "people": 1031 },
+      { "year": 2025, "people": 1040 }
+    ],
+    "wholeYear2025": {
+      "_from": "Strategies to End Homelessness, Central Access Point page",
+      "people": 6821, "pctChildren": 23, "familiesFoundUnsheltered": 318, "householdsCalled": 4469, "pctPlaced": 51
+    }
+  },
+  "water": {
+    "_from": "Greater Cincinnati Water Works PFAS table dated 11/30/2026: the 12 monthly samples from December 2025 to November 2026, newest first, parts per trillion. 0 means not detected. The table dates the August 2026 samples 2011; their position shows they are 2026.",
+    "limit": 4.0,
+    "miller": {
+      "shareOfWaterPct": 88,
+      "pfoa": { "before": [6.5, 3.4, 5.3, 11, 5.6, 5.2, 2.3, 4.9, 2.4, 2.3, 3.8, 5.3], "after": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      "pfos": { "before": [0, 0, 0, 1.9, 0, 0, 0, 0, 0, 0, 0, 0], "after": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+    },
+    "bolton": {
+      "shareOfWaterPct": 12,
+      "pfoa": { "before": [8.3, 5.8, 4, 2.1, 4.6, 2.8, 3.6, 5.4, 4, 2.8, 6.4, 10.3], "after": [9.8, 3.1, 3.9, 2.1, 2.6, 0, 4.2, 2.5, 3.6, 4.4, 6, 10.6] },
+      "pfos": { "before": [4.4, 6.5, 7.3, 2.7, 5, 3.6, 5.6, 5.6, 6.5, 5.6, 7.9, 9.3], "after": [8.5, 5.2, 2.2, 3.2, 5, 3.9, 6, 3.6, 5.6, 6.8, 7.8, 10.6] }
+    }
+  }
+}

@@ -1,8 +1,7 @@
 /**
- * YoungStrokeSection — Stroke among adults ages 20–54 in Greater Cincinnati.
+ * StrokeTopic — Stroke among adults ages 20–54 in Greater Cincinnati.
  *
- * REGIONAL DATA. The source covers a five-county region, so this section takes
- * no `neighborhood` prop and reads the same on every profile. Do not add
+ * REGIONAL DATA. The source covers a five-county region. Do not add
  * neighborhood breakdowns: no public source reports stroke by age at that level,
  * and the CDC PLACES stroke measure covers all adults with no age split.
  *
@@ -12,8 +11,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { DataCard } from '../../components/ui';
-import { C, Chip, CompareBar, Lede, Span, Tag } from '../../components/ui/DesignAtoms';
+import { C, Chip, CompareBar, Span } from '../../components/ui/DesignAtoms';
+import Topic, { ExtLink } from './Topic';
 import strokeData from '../../../public/data/regional_young_stroke.json';
 
 const { incidence, ischemicAges20to54, patients20to54, caseFatality30DayAges20to39, ohioHighBloodPressure } = strokeData;
@@ -45,14 +44,6 @@ function Block({ label, children }: { label: string; children: React.ReactNode }
       <p className="smallcaps" style={{ color: C.muted }}>{label}</p>
       {children}
     </div>
-  );
-}
-
-function ExtLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-      {children}
-    </a>
   );
 }
 
@@ -117,49 +108,15 @@ function TrendLine() {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function YoungStrokeSection() {
+export default function StrokeTopic() {
   const { ages20to39, ages40to54, ages55plus } = incidence;
   const body = { color: C.ink, maxWidth: 680 };
 
-  return (
-    <DataCard title="Stroke in younger adults">
-      <div className="flex flex-wrap gap-2 mb-4">
-        <Tag tone="good">● Measured</Tag>
-        <Tag>Five-county region, not this neighborhood</Tag>
-      </div>
-
-      <h4
-        className="serif font-medium leading-tight mb-3"
-        style={{ fontSize: 26, color: C.ink, letterSpacing: '-0.01em', maxWidth: 740 }}
-      >
-        In {latestYear}, Greater Cincinnati adults in their 20s and 30s had strokes about{' '}
-        <Span color={C.brick}>{pctChange(ages20to39.first, ages20to39.latest)}% more often</Span>{' '}
-        than in the early 1990s.
-      </h4>
-      <Lede>
-        Hospitals recorded <Chip tone="warn">{whole(ages20to39.latest)} first strokes</Chip> for every 100,000
-        residents ages 20 to 39 that year, up from <Chip>{whole(ages20to39.first)} in {firstYear}</Chip>. Stroke at
-        this age is still uncommon, about 1 person in {oneIn(ages20to39.latest)} each year. But over the same years
-        the rate for people 55 and older{' '}
-        <Chip tone="good">fell by {Math.abs(pctChange(ages55plus.first, ages55plus.latest))}%</Chip>.
-      </Lede>
-
-      <Block label="First strokes per 100,000 residents a year">
-        <div className="mt-2" style={{ maxWidth: 740 }}>
-          <CompareBar
-            label="Ages 20–39" value={ages20to39.latest} cityValue={ages20to39.first}
-            max={SHARED_BAR_MAX} format={whole} tone="negative" baselineLabel="was"
-          />
-          <CompareBar
-            label="Ages 40–54" value={ages40to54.latest} cityValue={ages40to54.first}
-            max={SHARED_BAR_MAX} format={whole} baselineLabel="was"
-          />
-        </div>
-        <p className="text-xs mt-2" style={{ color: C.muted }}>
-          Thick bar: {latestYear}. Thin grey bar: {firstYear}.
-        </p>
-      </Block>
-
+  const more = (
+    <details className="mt-6">
+      <summary className="cursor-pointer select-none text-[14px] font-medium" style={{ color: C.riverDeep }}>
+        More about stroke: the trend since 1993, who is affected, and blood pressure
+      </summary>
       <Block label="Ischemic strokes per 100,000 residents ages 20–54">
         <Heading>Most of the increase came before 2010. The rate has stayed high since.</Heading>
         <p className="text-sm leading-relaxed" style={body}>
@@ -195,22 +152,7 @@ export default function YoungStrokeSection() {
         </div>
       </Block>
 
-      <div className="grid gap-4 mt-7" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' }}>
-        <div className="rounded-md p-5 text-[13px] leading-relaxed" style={{ background: C.brickLight, color: '#5e2411' }}>
-          <p className="smallcaps">Know the signs</p>
-          <h4 className="serif font-medium mt-1.5 mb-2" style={{ fontSize: 19 }}>Call 911 right away, at any age.</h4>
-          <ul className="list-disc pl-5 space-y-1 mb-2.5">
-            <li>Numbness or weakness in the face, arm or leg, especially on one side</li>
-            <li>Confusion, or trouble speaking or understanding</li>
-            <li>Trouble seeing</li>
-            <li>Dizziness, loss of balance or trouble walking</li>
-            <li>Severe headache with no known cause</li>
-          </ul>
-          <p>
-            Stroke signs start suddenly. Note the time they began. The most effective treatments depend on a diagnosis
-            within 3 hours. Do not drive to the hospital.
-          </p>
-        </div>
+      <div className="mt-7">
         <div className="rounded-md p-5 text-[13px] leading-relaxed" style={{ background: C.riverLight, color: C.riverDeep }}>
           <p className="smallcaps">Check your blood pressure</p>
           <h4 className="serif font-medium mt-1.5 mb-2" style={{ fontSize: 19, lineHeight: 1.3 }}>
@@ -228,38 +170,66 @@ export default function YoungStrokeSection() {
           </p>
         </div>
       </div>
+    </details>
+  );
 
-      <Block label="What this does not tell us">
-        <ul className="list-disc pl-5 mt-2 space-y-1.5 text-sm leading-relaxed" style={{ ...body, maxWidth: 700 }}>
-          <li>
-            <strong>Why it is happening.</strong> The study could not identify a cause. Records of substance use also
-            rose, from {whole(patients20to54.anySubstanceUse.first)}% of patients
-            to {whole(patients20to54.anySubstanceUse.latest)}%, mostly marijuana. The authors say better record-keeping
-            or screening could explain part of that.
-          </li>
-          <li>
-            <strong>What has happened since {latestYear}.</strong> That is the latest year studied, and the effect of
-            the pandemic on that year is unknown.
-          </li>
-          <li>
-            <strong>Differences between neighborhoods.</strong> We found no public source that reports stroke by both
-            age and neighborhood here.
-          </li>
-          <li>
-            <strong>Every community&rsquo;s experience.</strong> The study says its results do not represent Hispanic,
-            Asian or American Indian residents.
-          </li>
-        </ul>
-      </Block>
-
-      <p className="serif italic text-xs leading-relaxed mt-7 pt-4" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
-        Sources: Fisher et al., <ExtLink href={strokeData.source.url}>&ldquo;Stroke in the Young,&rdquo;</ExtLink>{' '}
-        Neurology, 2026 (Greater Cincinnati/Northern Kentucky Stroke Study; hospitalized first-ever strokes,{' '}
-        {firstYear}&ndash;{latestYear}). Madsen et al., <ExtLink href={RACE_STUDY_URL}>Neurology, 2024</ExtLink> (race).
-        CDC <ExtLink href={ohioHighBloodPressure.url}>BRFSS</ExtLink>, Ohio, {ohioHighBloodPressure.year} (blood
-        pressure, self-reported). CDC, <ExtLink href={STROKE_SIGNS_URL}>Signs and Symptoms of Stroke</ExtLink>. This
-        section is general information, not medical advice.
+  return (
+    <Topic
+      id="stroke" name="Stroke in younger adults" area="Five counties around Cincinnati"
+      headline={
+        <>
+          In {latestYear}, adults in their 20s and 30s had strokes about{' '}
+          <Span color={C.brick}>{pctChange(ages20to39.first, ages20to39.latest)}% more often</Span>{' '}
+          than in the early 1990s.
+        </>
+      }
+      chart={
+        <>
+          <p className="smallcaps" style={{ color: C.muted }}>First strokes per 100,000 residents a year</p>
+          <CompareBar
+            label="Ages 20–39" value={ages20to39.latest} cityValue={ages20to39.first}
+            max={SHARED_BAR_MAX} format={whole} tone="negative" baselineLabel="was"
+          />
+          <CompareBar
+            label="Ages 40–54" value={ages40to54.latest} cityValue={ages40to54.first}
+            max={SHARED_BAR_MAX} format={whole} baselineLabel="was"
+          />
+        </>
+      }
+      chartNote={<>Thick bar: {latestYear}. Thin grey bar: {firstYear}.</>}
+      more={more}
+      action={
+        <>
+          Call 911 right away, at any age, for sudden numbness or weakness on one side, trouble speaking, trouble seeing,
+          loss of balance, or a severe headache with no known cause. Note the time it began. See{' '}
+          <ExtLink href={STROKE_SIGNS_URL}>all the signs</ExtLink>.
+        </>
+      }
+      limits={
+        <>
+          Why it is happening: the study could not identify a cause. It also stops at {latestYear}, and its results do not
+          represent Hispanic, Asian or American Indian residents.
+        </>
+      }
+      source={
+        <>
+          Fisher et al., <ExtLink href={strokeData.source.url}>&ldquo;Stroke in the Young,&rdquo;</ExtLink> Neurology, 2026
+          (Greater Cincinnati/Northern Kentucky Stroke Study; hospitalized first-ever strokes). Madsen et al.,{' '}
+          <ExtLink href={RACE_STUDY_URL}>Neurology, 2024</ExtLink> (race). CDC{' '}
+          <ExtLink href={ohioHighBloodPressure.url}>BRFSS</ExtLink>, Ohio, {ohioHighBloodPressure.year} (blood pressure,
+          self-reported). General information, not medical advice.
+        </>
+      }
+    >
+      <p>
+        Hospitals recorded <Chip tone="warn">{whole(ages20to39.latest)} first strokes</Chip> for every 100,000 residents
+        ages 20 to 39 that year, up from <Chip>{whole(ages20to39.first)} in {firstYear}</Chip>. Stroke at this age is still
+        uncommon, about 1 person in {oneIn(ages20to39.latest)} each year.
       </p>
-    </DataCard>
+      <p>
+        Over the same years the rate for people 55 and older{' '}
+        <Chip tone="good">fell by {Math.abs(pctChange(ages55plus.first, ages55plus.latest))}%</Chip>.
+      </p>
+    </Topic>
   );
 }

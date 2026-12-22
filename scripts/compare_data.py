@@ -14,7 +14,7 @@ HEAD, i.e. what is live now) and sorts the refresh into one of three outcomes:
 A refresh is held for review when any file:
   - is new or was deleted;
   - changed its data year (year, dataYear, vintageLabel, source, or the bus
-    schedule's feedPeriod). A new year
+    schedule's feedPeriod), or a series in it gained a year. A new year
     is good news, but the page text quoting the old year must change with it
     (MAINTENANCE.md §4.2);
   - lost more than 5% of its records, or gained more than 25%;
@@ -109,6 +109,10 @@ def compare(old, new) -> list[str]:
                     if k in YEAR_KEYS and p in old_leaves and old_leaves[p][1] != v})
     if years:
         reasons.append('data year changed (' + '; '.join(years[:3]) + ')')
+
+    added = sorted({str(v) for p, (k, v) in new_leaves.items() if k == 'year' and p not in old_leaves})
+    if added:
+        reasons.append('new year added to a series (' + ', '.join(added) + '): re-read the page text')
 
     n_old, n_new = len(records(old)), len(records(new))
     if n_old and n_new < n_old * (1 - MAX_RECORD_LOSS):

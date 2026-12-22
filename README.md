@@ -21,11 +21,12 @@ The site is a static React app. It has no server of its own, no accounts and no 
 |-----|---------------|--------------|
 | **Address Lookup** | For any Cincinnati address: zoning district, historic district, FEMA flood zone, lead service line record, reported crime within ¼ mile, voting precinct, property records (code enforcement, inspections, City lot clean-ups, tax abatements), nearby schools, health care, bus stops and parks, upcoming public meetings, and (if an OHGO key is set) traffic incidents and work zones | City open data, CAGIS, FEMA, Metro (SORTA), HRSA, OpenStreetMap, OHGO |
 | **Neighborhoods** | **Profiles**: one printable page per neighborhood covering health, life expectancy, income and race, housing, public safety, 311 and City services, transit, development, food safety, community council and recreation centers. **Map & Compare**: a map that ranks neighborhoods on the measures *you* choose and weight, plus side-by-side comparison | Census ACS, CDC PLACES, CDC USALEEP, HMDA, HUD, City open data, Metro GTFS, USDA, EPA AirToxScreen, FEMA |
-| **Housing Justice** | **Displacement Index**: where housing pressure is building, by neighborhood. **Owner / Developer Search**: by address (code enforcement cases, permits and nearby City lot clean-ups) or by a company or organization name as it appears on building permits and City records. **Zoning Reform Tracker**: building permits before and after the Connected Communities zoning changes | City open data (permits, abatements, code enforcement, housing units, incentives), Census ACS |
+| **Housing Justice** | **Displacement Index**: where housing pressure is building, by neighborhood. **Eviction Filings**: cases filed per 100 renter households. **Owner / Developer Search**: by address (code enforcement cases, permits and nearby City lot clean-ups) or by a company or organization name as it appears on building permits and City records. **Zoning Reform Tracker**: building permits before and after the Connected Communities zoning changes | City open data (permits, abatements, code enforcement, housing units, incentives), Census ACS |
 | **Lead Safety** | Lead service line replacement progress by neighborhood, an address lookup, and what residents can do | Greater Cincinnati Water Works (GCWW), through City open data |
 | **Police Accountability** | Police contact cards (stops), use-of-force incidents, and closed Citizen Complaint Authority investigations | City open data (Cincinnati Police Department, CCA) |
 | **Disability Access** | Disability rates by type and neighborhood, paratransit coverage, and local support organizations | Census ACS, Metro (SORTA) |
 | **Tax & Revenue** | City income tax rate history, household income levels over time, who pays Ohio state and local taxes (modeled), and City revenue and vendor spending | City Finance, Census ACS, ITEP *Who Pays?*, City open data |
+| **Citywide** | Eight topics that exist only for the whole city, county or region: overdose deaths, stroke in younger adults, infant deaths, the jail, murder cases closed, homelessness, Metro buses and drinking water | Cradle Cincinnati, CDC, Vera Institute, FBI, HUD, FTA, GCWW |
 | **Methodology & Limits** | How each number is made, how current each dataset is, known gaps, guidance for students and researchers, how to report a problem, and ideas for future work | — |
 
 ---
@@ -95,7 +96,7 @@ The site uses two kinds of data.
 
 **Live City records** (crime, police, permits, 311, code enforcement, lead lines, finances and more) are queried in the visitor's browser from [data.cincinnati-oh.gov](https://data.cincinnati-oh.gov) each time a page loads. They need no maintenance unless the City renames a dataset or a field.
 
-**Saved files** in `public/data/` hold figures that are slow or impossible to fetch live, mostly Census-tract statistics re-expressed for the City's 50 neighborhoods. A GitHub Action rebuilds them every month and publishes routine changes by itself; anything unusual (a new data year, a big swing, lost records) is held in a pull request for review. A second Action checks every Monday that the City's live datasets still answer. **[MAINTENANCE.md](MAINTENANCE.md)** is the step-by-step runbook.
+**Saved files** in `public/data/` hold figures that are slow or impossible to fetch live, mostly Census-tract statistics re-expressed for the City's 50 neighborhoods. A GitHub Action rebuilds them every month and publishes routine changes by itself; anything unusual (a new data year, a big swing, lost records) is held in a pull request for review. A second Action checks every Monday that the City's live datasets still answer. **[MAINTENANCE.md](MAINTENANCE.md)** is the step-by-step runbook, and **[YEARLY_UPDATES.md](YEARLY_UPDATES.md)** lists everything a person has to update by hand.
 
 ### How tract figures become neighborhood figures
 
@@ -125,6 +126,9 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `cincinnati_orgs.json` | Hand-curated | — | Civic and legal-aid organizations |
 | `cincinnati_tax_rate_history.json` | City Finance; ordinances | — | City income tax rates. **Never add a rate without a primary-source citation.** |
 | `regional_young_stroke.json` | Greater Cincinnati/N. Kentucky Stroke Study; CDC BRFSS | — | Regional stroke rates for ages 20–54, 1993/94–2020 (copied by hand) |
+| `neighborhood_evictions.json` | Eviction Lab, Eviction Tracking System | `build_evictions.py` (by hand, yearly) | Eviction cases filed per year and per 100 renter households |
+| `citywide_trends.json` | Vera Institute, FTA, CDC, FBI | `build_citywide.py` | Jail population, bus ridership, overdose deaths, murder cases closed |
+| `citywide_manual.json` | Cradle Cincinnati, HUD, Strategies to End Homelessness, GCWW | — | Infant deaths, homelessness, PFAS tests (copied by hand) |
 | `itep_ohio_incidence.json` | ITEP *Who Pays?*, 7th edition | — | Modeled Ohio state and local tax shares by income group |
 
 `scripts/refresh_all.py` runs every build script and keeps going past failures; `scripts/validate_data.py` checks the results before anything reaches the site.

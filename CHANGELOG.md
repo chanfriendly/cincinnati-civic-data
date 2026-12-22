@@ -7,10 +7,31 @@
 ## Current Status
 
 **Phase:** Go-live (pencils-down audit, December 2026)
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-22
 **Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 22 December 2026 — Citywide tab and eviction filings
+
+**Eviction claim corrected.** The site said tract-level eviction data needed a partner. The Eviction Lab publishes it: monthly filings for all 226 Hamilton County tracts from 2020. The new Housing Justice sub-view splits filings with the same population weights as `renterHouseholds`, so the top and bottom of each rate describe the same people.
+- evictionlab.org answers 403 to scripts, so `build_evictions.py` takes a hand-downloaded file and is not in `refresh_all.py`.
+- 2020 is left out: 3,133 of 7,829 filings have the tract `bad_address`. From 2021 on it is 1–3%.
+- Reuse terms were not found. The owner decided to publish neighborhood estimates with full credit; the downloaded tract file is not in the repository.
+
+**Refresh.** `build_citywide.py` runs monthly. Two traps, both handled:
+- **FBI zeros:** its API answers 0, not null, for months nobody has reported. "Last calendar year" would have read 2026 as complete on 2 January. The script waits until September for a new year.
+- **`compare_data.py` missed new years:** it only noticed a year that *changed*, not one *added* to a series, so a headline could have gone stale with no review. An added year now holds the refresh.
+Everything updated by hand is now in one list, `YEARLY_UPDATES.md`.
+
+**Citywide tab.** Rules for what belongs there are at the top of `src/tabs/Citywide/index.tsx`. Stroke moved there from the 50 profiles.
+- **Water:** the PFAS table has two plants. Miller's treated water shows none; Bolton's averages above the federal limit. Reading only the first page gives the wrong story. The table dates the August 2026 samples 2011.
+- **Buses:** National Transit Database totals include paratransit and the streetcar. Filter `mode='MB'`.
+- **Overdoses:** CDC's sub-county file (`4day-mt2f`) has 49 areas in the county; only 9 are entirely inside the city, and most counts are shown as "1-9".
+- **Murders closed:** clearances can belong to earlier years' murders, so never draw them as a part of that year's total.
+- **Left out:** jobs and wages (the Cincinnati Chamber has a dashboard), turnout (available by precinct), pension (belongs on Tax & Revenue), power shutoffs (no current local figure).
 
 ---
 
@@ -40,7 +61,7 @@
 ## December 2026 — Stroke in younger adults
 
 ### Stroke by age: what does and does not work (Dec 2026)
-Checked while building `YoungStrokeSection`. Do not repeat these:
+Checked while building the stroke section (now `Citywide/StrokeTopic.tsx`). Do not repeat these:
 - **CDC BRFSS (`dttw-5yxu`), Ohio stroke by age:** ages 18–24 are suppressed in every year from 2011 to 2025, and ages 25–34 in all but 2022. Not usable for young-adult stroke. High blood pressure by age **is** usable (odd-numbered years).
 - **CDC SMART BRFSS metro data (`j32a-sa6u`):** Cincinnati metro stroke prevalence has an overall figure only, with no age breakdown.
 - **CDC county stroke mortality (`7b9s-s8ck`):** starts at age 35 and measures deaths, not strokes.
@@ -187,7 +208,7 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 - **Neighborhood outlines** are a static file (`public/data/sna_boundaries.geojson`, from `build_crosswalk.py`) since December 2026; the old live CAGIS URLs no longer exist.
 - **AI features removed (Jul 2026)** — the AI summary, Police Q&A, and Explorer blurbs no longer exist in the app. Code and prompts preserved in git history; see Session 36 entry for the restoration pointer and conditions.
 - **Spanish translations** are machine-generated and incomplete. The language switch is hidden (December 2026) until a native speaker reviews them.
-- **Eviction data** requires a data partner (Legal Aid Society). County totals from Eviction Lab are available but not integrated. Do not build without tract-level data.
+- **Eviction data** by neighborhood comes from the Eviction Lab's monthly tract file, downloaded by hand (December 2026). Data by building or landlord still needs a partner.
 - **First Street Foundation** (property-level flood probability) is a paid API — deferred indefinitely.
 
 ---

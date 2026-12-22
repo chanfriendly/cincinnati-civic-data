@@ -135,10 +135,18 @@ const VINTAGE_ROWS: VintageRow[] = [
   { source: 'Metro (SORTA) bus schedule (GTFS)',     usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: 'Schedule in effect Dec 2026 – Mar 2027', refresh: 'Saved copy, checked monthly', notes: '' },
   { source: 'CDC PLACES',                            usedIn: 'Neighborhood Profiles (Health, Aging & Senior Health)', vintage: '2025 release (2022–2023 survey data)', refresh: 'Saved copy, checked monthly', notes: 'Model-based estimates from the BRFSS survey, not clinical measurements. Tract figures split by where residents live' },
   { source: 'CDC USALEEP life expectancy',           usedIn: 'Neighborhood Profiles (Life Expectancy)',              vintage: '2010–2015',         refresh: 'Saved copy',            notes: 'The project’s only release. Flagged as lower confidence where one tract covers a neighborhood' },
-  { source: 'Greater Cincinnati/N. Kentucky Stroke Study', usedIn: 'Neighborhood Profiles (Stroke in younger adults)', vintage: '1993/94–2020',     refresh: 'Saved copy',            notes: 'Five-county region, not neighborhood-level. Copied by hand from Fisher et al., Neurology 2026' },
-  { source: 'CDC BRFSS (Ohio, by age)',              usedIn: 'Neighborhood Profiles (Stroke in younger adults)',     vintage: '2025',              refresh: 'Saved copy',            notes: 'High blood pressure; self-reported, statewide' },
+  { source: 'Greater Cincinnati/N. Kentucky Stroke Study', usedIn: 'Citywide (Stroke in younger adults)', vintage: '1993/94–2020',     refresh: 'Saved copy',            notes: 'Five-county region, not neighborhood-level. Copied by hand from Fisher et al., Neurology 2026' },
+  { source: 'CDC BRFSS (Ohio, by age)',              usedIn: 'Citywide (Stroke in younger adults)',     vintage: '2025',              refresh: 'Saved copy',            notes: 'High blood pressure; self-reported, statewide' },
   { source: 'USDA Food Access Research Atlas',       usedIn: 'Map & Compare (Grocery access)',                       vintage: '2019',              refresh: 'Saved copy',            notes: 'Stores that opened or closed since 2019 are not reflected' },
   { source: 'ITEP Who Pays? (Ohio, modeled)',        usedIn: 'Tax & Revenue',                                        vintage: '7th edition (2024)', refresh: 'Every few years',      notes: 'Statewide model applied to Cincinnati incomes as an estimate' },
+  { source: 'Eviction Lab, Eviction Tracking System', usedIn: 'Housing Justice (Eviction Filings)',                  vintage: '2021–December 2026', refresh: 'Saved copy, updated by hand', notes: 'Cases filed, by census tract; split between neighborhoods by where residents live' },
+  { source: 'Vera Institute, Incarceration Trends',  usedIn: 'Citywide (The jail)',                                  vintage: '2000–2024; by race to 2023', refresh: 'Saved copy, checked monthly',      notes: 'Hamilton County. Some years are estimates' },
+  { source: 'FTA National Transit Database',         usedIn: 'Citywide (Metro buses)',                               vintage: '2002–2025',         refresh: 'Saved copy, checked monthly',            notes: 'Buses only; the streetcar and Access paratransit are left out' },
+  { source: 'CDC county overdose deaths',            usedIn: 'Citywide (Overdose deaths)',                           vintage: '2019–2024',         refresh: 'Saved copy, checked monthly',            notes: 'Hamilton County residents. The county’s own counts differ' },
+  { source: 'FBI Crime Data Explorer',               usedIn: 'Citywide (Murder cases closed)',                       vintage: '2010–2025',         refresh: 'Saved copy, checked monthly',            notes: 'Reported by Cincinnati police. Cases closed can be from earlier years' },
+  { source: 'Cradle Cincinnati annual report',       usedIn: 'Citywide (Infant deaths)',                             vintage: '2010–2025',         refresh: 'Copied by hand, yearly', notes: 'Hamilton County. 2025 is provisional' },
+  { source: 'HUD one-night homeless counts',         usedIn: 'Citywide (Homelessness)',                              vintage: '2015–2025',         refresh: 'Copied by hand, yearly', notes: 'Hamilton County. Whole-year figures come from Strategies to End Homelessness' },
+  { source: 'GCWW PFAS test results',                usedIn: 'Citywide (Drinking water)',                            vintage: 'Dec 2025 – Nov 2026', refresh: 'Copied by hand',      notes: 'Monthly tests at both treatment plants, not at household taps' },
   { source: 'City revenue and spending',             usedIn: 'Tax & Revenue',                                        vintage: 'FY 2014–present',   refresh: 'Daily',                 notes: 'Totals only; no per-payer breakdown' },
 ]
 
@@ -400,13 +408,16 @@ const Limitations: React.FC = () => {
         />
 
         <Caveat
-          title="No tract-level eviction data."
-          severity="gap"
+          title="Eviction filings by neighborhood are estimates, and a filing is not always an eviction."
+          severity="warn"
           body={
             <p>
-              Eviction Lab has county totals for Hamilton County, but tract-level data needs a partner such as
-              the Legal Aid Society. County totals alone would hide the neighborhoods where evictions concentrate,
-              so the site doesn&rsquo;t show them.
+              The Eviction Lab counts cases filed in each census tract. The site splits those counts between
+              neighborhoods by where residents live, the same way it splits census figures. The counts do not show
+              how a case ended, who filed it or which building it was for, and one household can have several cases
+              in a year. 2020 is left out because about 40% of that year&rsquo;s cases had no usable address. Before
+              December 2026 this page said tract-level figures needed a partner. That was wrong: the Eviction Lab
+              publishes them.
             </p>
           }
         />

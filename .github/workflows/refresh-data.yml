@@ -15,6 +15,7 @@ name: Refresh static data
 #   ☑ "Allow GitHub Actions to create and approve pull requests"
 #
 # Secret: CENSUS_API_KEY (free key from https://api.census.gov/data/key_signup.html)
+# Optional secret: FBI_API_KEY (free key from https://api.data.gov/signup/)
 
 on:
   schedule:
@@ -50,6 +51,7 @@ jobs:
         continue-on-error: true
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          FBI_API_KEY: ${{ secrets.FBI_API_KEY }}   # optional; a shared key is used without it
         run: python scripts/refresh_all.py
 
       # Blocks the pull request if any file looks wrong (missing

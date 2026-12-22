@@ -12,7 +12,7 @@
 import type { TabId } from '../types';
 import { getNeighborhood } from '../data/neighborhoods';
 
-const TABS: TabId[] = ['address', 'neighborhoods', 'displacement', 'lead', 'police', 'accessibility', 'tax', 'about'];
+const TABS: TabId[] = ['address', 'neighborhoods', 'displacement', 'lead', 'police', 'accessibility', 'tax', 'citywide', 'about'];
 
 export interface Route {
   tab: TabId | null;

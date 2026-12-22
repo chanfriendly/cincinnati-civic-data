@@ -22,6 +22,7 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 - Tab components: `src/tabs/`
 - **Operational handoff:** `HANDOFF.md` — accounts and keys, maintenance calendar, what breaks first, transfer checklist
 - **Maintenance runbook:** `MAINTENANCE.md` — the monthly data refresh, per-dataset rebuild commands, manual procedures, troubleshooting
+- **Yearly updates:** `YEARLY_UPDATES.md` — everything no script keeps current, by month
 
 ## Starting a Session
 
@@ -58,7 +59,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field. City-wide only.
-- **Stroke by age is regional only.** `YoungStrokeSection.tsx` covers five counties and reads the same on every profile. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
+- **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
 
 ## Project Architecture
@@ -69,11 +70,12 @@ These guide every feature decision. When evaluating new work, run it through the
 |-----------|--------|------|---------------|
 | Address Lookup | `address` | `src/tabs/AddressLookup/` | Zoning, historic district, flood zone, lead line, crime within ¼ mile, precinct, property records, nearby places, meetings, optional OHGO traffic |
 | Neighborhoods | `neighborhoods` (default) | `src/tabs/Neighborhoods/` | Sub-views **Profiles** (`NeighborhoodProfiles/`) and **Map & Compare** (`NeighborhoodExplorer/`) |
-| Housing Justice | `displacement` | `src/tabs/Displacement/` | Sub-views **Displacement Index**, **Owner / Developer Search** (`OwnerActivity/`) and **Zoning Reform Tracker** (`ConnectedCommunitiesSection.tsx`) |
+| Housing Justice | `displacement` | `src/tabs/Displacement/` | Sub-views **Displacement Index**, **Eviction Filings** (`EvictionsSection.tsx`), **Owner / Developer Search** (`OwnerActivity/`) and **Zoning Reform Tracker** (`ConnectedCommunitiesSection.tsx`) |
 | Lead Safety | `lead` | `src/tabs/LeadSafety/` | GCWW replacement progress by neighborhood, address lookup, what residents can do |
 | Police Accountability | `police` | `src/tabs/PoliceAccountability/` | Contact cards (stops), use of force, CCA closed complaints |
 | Disability Access | `accessibility` | `src/tabs/Accessibility/` | Disability rates by type and neighborhood, paratransit coverage, support organizations |
 | Tax & Revenue | `tax` | `src/tabs/TaxRevenue/` | Income tax rate history, income levels, ITEP modeled tax shares, City revenue and vendor spending. Uses **Measured vs Modeled** badges |
+| Citywide | `citywide` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region: overdoses, stroke, infant deaths, jail, murder cases closed, homelessness, Metro buses, drinking water. Inclusion rules are at the top of `index.tsx`; keep it to eight |
 | Methodology & Limits | `about` | `src/tabs/About/` | Sub-views **Methodology & Limits** (`Limitations/`) and **Future Work** (`Roadmap/`) |
 
 The tab and neighborhood live in the URL hash (`src/utils/route.ts`), so links can be shared.
@@ -200,7 +202,7 @@ The detailed history of completed work is in `CHANGELOG.md` and the git history.
 - **Refresh workflow setting** — must be turned on once (`MAINTENANCE.md` §0).
 - **Air toxics** — EPA has published AirToxScreen 2020 (block level); the site still uses 2019. A method change, not a URL change (`scripts/build_ejscreen.py`).
 - **Spanish** — translation is partial and machine-made; the switch stays hidden until a native speaker reviews it.
-- **Eviction data** — do not build without a data partner (Legal Aid Society) and tract-level data.
+- **Eviction data** — filings by neighborhood come from the Eviction Lab's tract file (`scripts/build_evictions.py`, run by hand; the site blocks automated downloads). Published at the owner's decision (December 2026); no reuse terms were found, so keep the full credit line. By building or landlord still needs a partner.
 - **Account transfer** — per `HANDOFF.md` §3, pending an adoption decision.
 
 ## Known Issues & Workarounds

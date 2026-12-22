@@ -14,6 +14,7 @@ const DisplacementTab = React.lazy(() => import('./tabs/Displacement'))
 const Accessibility = React.lazy(() => import('./tabs/Accessibility'))
 const LeadSafety = React.lazy(() => import('./tabs/LeadSafety'))
 const TaxRevenue = React.lazy(() => import('./tabs/TaxRevenue'))
+const Citywide = React.lazy(() => import('./tabs/Citywide'))
 const About = React.lazy(() => import('./tabs/About'))
 
 const TabLoadingFallback: React.FC = () => (
@@ -85,6 +86,12 @@ const AppContent: React.FC = () => {
         return (
           <Suspense fallback={<TabLoadingFallback />}>
             <TaxRevenue />
+          </Suspense>
+        )
+      case 'citywide':
+        return (
+          <Suspense fallback={<TabLoadingFallback />}>
+            <Citywide />
           </Suspense>
         )
       case 'about':

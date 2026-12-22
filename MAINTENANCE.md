@@ -46,7 +46,7 @@ something back, and even then the Claude routine does the work and leaves a pull
    - **publish**: routine change. Same data year, record counts steady, values moved modestly.
      The workflow commits the files to `main` itself ("data: monthly refresh (published
      automatically)"), and Vercel redeploys.
-   - **review**: a file is new or gone, its data year changed, it lost more than 5% of its
+   - **review**: a file is new or gone, its data year changed, a series gained a year, it lost more than 5% of its
      records or of its filled-in values, or more than 10% of its numbers moved over 30%. The
      workflow opens or updates **one** pull request, **"data: monthly refresh"** (branch
      `data/auto-refresh`, label `data-refresh`), whose description lists every reason.
@@ -168,23 +168,13 @@ by hand"); GitHub's runners can reach every source.
 | `build_transit.py` | `sorta_stops.json`, `neighborhood_transit_equity.json` | Metro (SORTA) GTFS feed | With each service change, a few times a year |
 | `build_healthcare_facilities.py` | `healthcare_facilities.json` | HRSA health center sites, OpenStreetMap | Continuously |
 | `build_recreation_centers.py` | `recreation_centers.json` | Cincinnati Recreation Commission website | Rarely |
+| `build_citywide.py` | `citywide_trends.json` | Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders) | Each adds a year once a year. A new year is always held for review, because the Citywide headlines are written for the current values. If the FBI refuses the request, the saved murder figures are kept and the run shows a warning; an optional `FBI_API_KEY` secret (free, api.data.gov/signup) prevents that |
 
-### Rebuilt only by hand
+### Updated by hand
 
-| What | How | When |
-|---|---|---|
-| `sna_boundaries.geojson`, `tract_sna_crosswalk.json` (and the tract-fit figures in `src/data/neighborhoods.json`) | `python3 scripts/refresh_all.py --crosswalk` | Only when neighborhood boundaries or census geography change (next: 2030 Census). Slow. Everything else depends on it, so review the diff closely |
-| `schools.json` | No script. Built once from the CAGIS schools layer | Spot-check yearly. Writing a build script is a good first contribution |
-
-### Hand-curated (a person edits the JSON)
-
-| File | Update when | Source of truth |
-|---|---|---|
-| `cincinnati_council.json` | City elections (odd-year Novembers; next November 2027), resignations, leadership changes | cincinnati-oh.gov council pages |
-| `cincinnati_orgs.json` | Yearly spot-check (organizations close, numbers change) | Each organization's own site |
-| `cincinnati_tax_rate_history.json` | Only after a council vote and referendum (it will be news). **Never add a rate without a primary-source ordinance citation** | City Finance Department |
-| `regional_young_stroke.json` | When the Greater Cincinnati/Northern Kentucky Stroke Study publishes a new period (about every 5 years; latest is 2020). Ohio blood pressure figures: each new odd-numbered BRFSS year. **The headings in `YoungStrokeSection.tsx` are written for the current values, so re-read them after any change** | Fisher et al., Neurology 2026 (the file's `_from` keys name the table behind each value); CDC `dttw-5yxu` |
-| `itep_ohio_incidence.json` | When ITEP publishes a new *Who Pays?* edition | ITEP |
+Everything no script keeps current is in **`YEARLY_UPDATES.md`**, by month: eviction filings, the
+hand-copied Citywide figures, council members, organizations, tax rates, sources whose new
+editions need a script change, and the neighborhood boundaries.
 
 ### Live City data needs no refresh
 

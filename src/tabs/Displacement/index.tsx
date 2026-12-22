@@ -1,6 +1,6 @@
 /**
- * Housing Justice tab: the Displacement Index, the Owner / Developer Search
- * and the Zoning Reform Tracker.
+ * Housing Justice tab: the Displacement Index, eviction filings, the Owner /
+ * Developer Search and the Zoning Reform Tracker.
  *
  * The Displacement Index places each of the City's 50 neighborhoods on two
  * axes, scored as percentiles (see ./scoring.ts):
@@ -30,6 +30,7 @@ import {
 } from '../../data/neighborhoods'
 import { percentileRanks, axisScores, permitChange, MIN_PRIOR_PERMITS } from './scoring'
 import OwnerActivity from '../OwnerActivity'
+import EvictionsSection from './EvictionsSection'
 import ConnectedCommunitiesSection from './ConnectedCommunitiesSection'
 import CivicOrgsPanel from '../../components/ui/CivicOrgsPanel'
 import { C } from '../../components/ui/DesignAtoms'
@@ -813,7 +814,7 @@ function useLoad<T>(load: () => Promise<T>): Load<T> & { loading: boolean } {
 const PERMIT_LAG_MONTHS = 3
 
 const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
-  const [activeSection, setActiveSection] = useState<'displacement' | 'owner' | 'zoning'>('displacement')
+  const [activeSection, setActiveSection] = useState<'displacement' | 'evictions' | 'owner' | 'zoning'>('displacement')
 
   // Three-year windows ending today. The permit windows end PERMIT_LAG_MONTHS earlier: the City's permit
   // records get their neighborhood a few months late (in December 2026, none of October's had one), so
@@ -1066,6 +1067,7 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
         <div className="flex flex-wrap" role="tablist" aria-label="Housing Justice sections">
           {([
             { id: 'displacement', label: 'Displacement Index' },
+            { id: 'evictions',    label: 'Eviction Filings' },
             { id: 'owner',        label: 'Owner / Developer Search' },
             { id: 'zoning',       label: 'Zoning Reform Tracker' },
           ] as const).map(sec => (
@@ -1087,6 +1089,8 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
           ))}
         </div>
       </div>
+
+      {activeSection === 'evictions' && <EvictionsSection />}
 
       {activeSection === 'owner' && <OwnerActivity />}
 

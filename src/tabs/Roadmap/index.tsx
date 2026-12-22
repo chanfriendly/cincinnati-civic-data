@@ -119,10 +119,9 @@ const SECTIONS: RoadmapSection[] = [
       {
         title: 'Eviction filings by building and landlord',
         status: 'needs-partner',
-        description: 'Show where eviction cases are filed in Hamilton County, by building and by the landlord who filed, and how often.',
-        why: 'Landlords filed 13,601 eviction cases in Hamilton County in 2024, about one for every ten renter households (Eviction Lab figures, reported by WVXU in January 2025). Knowing which buildings see repeated filings could help legal aid reach tenants before a hearing. Court records name tenants, so this needs a partner who can make sure a map shows buildings and landlords, never tenants.',
-        dataSource: 'Hamilton County Municipal Court (no public bulk download); county totals from the Eviction Lab',
-        dataSourceUrl: 'https://www.wvxu.org/local-news/2025-01-13/hamilton-county-evictions-higher-pre-pandemic-national-average',
+        description: 'Housing Justice now shows eviction filings by neighborhood. This would add the building and the landlord who filed, and how often.',
+        why: 'Landlords file about nine cases a year for every 100 renter households in Cincinnati. Knowing which buildings see repeated filings could help legal aid reach tenants before a hearing. Court records name tenants, so this needs a partner who can make sure a map shows buildings and landlords, never tenants.',
+        dataSource: 'Hamilton County Municipal Court (no public bulk download)',
         tab: 'Housing Justice',
         relatedOrgs: ['Legal Aid Society of Greater Cincinnati', 'Cincinnati Bar Association Pro Bono Program'],
       },
@@ -301,7 +300,7 @@ const SECTIONS: RoadmapSection[] = [
       {
         title: 'Data held by community organizations',
         status: 'needs-partner',
-        description: 'Eviction filings, fair-housing complaints, shelter use and food pantry demand rarely reach open-data portals.',
+        description: 'How eviction cases end, fair-housing complaints, shelter use and food pantry demand rarely reach open-data portals.',
         why: 'Organizations that hold these records could change what a site like this can show. Any partnership would have to protect the people in those records first.',
         relatedOrgs: ['Legal Aid Society of Greater Cincinnati', 'Housing Opportunities Made Equal (HOME Cincy)', 'COHHIO'],
       },
@@ -388,10 +387,10 @@ const StatusKey: React.FC = () => (
 
 const FIGURES: Array<{ stat: string; label: string; source: string; url: string }> = [
   {
-    stat: '13,601',
-    label: 'eviction cases filed in Hamilton County in 2024, about one for every ten renter households',
-    source: 'Eviction Lab, via WVXU (Jan. 2025)',
-    url: 'https://www.wvxu.org/local-news/2025-01-13/hamilton-county-evictions-higher-pre-pandemic-national-average',
+    stat: '9',
+    label: 'eviction cases filed each year for every 100 renter households in Cincinnati, 2023–2025',
+    source: 'Eviction Lab and U.S. Census; this site’s estimate',
+    url: 'https://evictionlab.org/eviction-tracking/',
   },
   {
     stat: '33,449',

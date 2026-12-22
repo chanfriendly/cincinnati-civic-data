@@ -1,0 +1,431 @@
+{
+  "asOf": "2026-12-22",
+  "jail": {
+    "rateBasis": "per 100,000 residents ages 15 to 64",
+    "years": [
+      {
+        "year": 2000,
+        "people": 2093,
+        "blackRate": 1086,
+        "whiteRate": 162,
+        "capacity": 2465
+      },
+      {
+        "year": 2001,
+        "people": 1985,
+        "blackRate": 956,
+        "whiteRate": 169,
+        "capacity": 2465
+      },
+      {
+        "year": 2002,
+        "people": 1999,
+        "blackRate": 1007,
+        "whiteRate": 186,
+        "capacity": 2470
+      },
+      {
+        "year": 2003,
+        "people": 2124,
+        "blackRate": 1119,
+        "whiteRate": 207,
+        "capacity": 2470
+      },
+      {
+        "year": 2004,
+        "people": 2242,
+        "blackRate": 1146,
+        "whiteRate": 207,
+        "capacity": 2470
+      },
+      {
+        "year": 2005,
+        "people": 2319,
+        "blackRate": 1019,
+        "whiteRate": 246,
+        "capacity": 2472
+      },
+      {
+        "year": 2006,
+        "people": 2334,
+        "blackRate": 1014,
+        "whiteRate": 245,
+        "capacity": 2479
+      },
+      {
+        "year": 2007,
+        "people": 2273,
+        "blackRate": 974,
+        "whiteRate": 239,
+        "capacity": 2486
+      },
+      {
+        "year": 2008,
+        "people": 2144,
+        "blackRate": 994,
+        "whiteRate": 201,
+        "capacity": 2506
+      },
+      {
+        "year": 2009,
+        "people": 1855,
+        "blackRate": 736,
+        "whiteRate": 161,
+        "capacity": 1688
+      },
+      {
+        "year": 2010,
+        "people": 1635,
+        "blackRate": 724,
+        "whiteRate": 169,
+        "capacity": 1688
+      },
+      {
+        "year": 2011,
+        "people": 1635,
+        "blackRate": 686,
+        "whiteRate": 174,
+        "capacity": 1692
+      },
+      {
+        "year": 2012,
+        "people": 1616,
+        "blackRate": 641,
+        "whiteRate": 190,
+        "capacity": 1692
+      },
+      {
+        "year": 2013,
+        "people": 1674,
+        "blackRate": 576,
+        "whiteRate": 220,
+        "capacity": 1676
+      },
+      {
+        "year": 2014,
+        "people": 1745,
+        "blackRate": 742,
+        "whiteRate": 189,
+        "capacity": 1692
+      },
+      {
+        "year": 2015,
+        "people": 1619,
+        "blackRate": 629,
+        "whiteRate": 206,
+        "capacity": 1692
+      },
+      {
+        "year": 2016,
+        "people": 1711,
+        "blackRate": 640,
+        "whiteRate": 224,
+        "capacity": 1958
+      },
+      {
+        "year": 2017,
+        "people": 1698,
+        "blackRate": 662,
+        "whiteRate": 202,
+        "capacity": 1942
+      },
+      {
+        "year": 2018,
+        "people": 1637,
+        "blackRate": 634,
+        "whiteRate": 200,
+        "capacity": 1861
+      },
+      {
+        "year": 2019,
+        "people": 1796,
+        "blackRate": 591,
+        "whiteRate": 233,
+        "capacity": 2058
+      },
+      {
+        "year": 2020,
+        "people": 1279,
+        "blackRate": 512,
+        "whiteRate": 149,
+        "capacity": 2043
+      },
+      {
+        "year": 2021,
+        "people": 1292,
+        "blackRate": 530,
+        "whiteRate": 167,
+        "capacity": 2008
+      },
+      {
+        "year": 2022,
+        "people": 1164,
+        "blackRate": 542,
+        "whiteRate": 130,
+        "capacity": 1994
+      },
+      {
+        "year": 2023,
+        "people": 1136,
+        "blackRate": 518,
+        "whiteRate": 122,
+        "capacity": 2005
+      },
+      {
+        "year": 2024,
+        "people": 1138,
+        "blackRate": null,
+        "whiteRate": null,
+        "capacity": null
+      }
+    ]
+  },
+  "bus": {
+    "years": [
+      {
+        "year": 2002,
+        "trips": 25924884,
+        "serviceHours": 873479
+      },
+      {
+        "year": 2003,
+        "trips": 25647687,
+        "serviceHours": 878427
+      },
+      {
+        "year": 2004,
+        "trips": 25255848,
+        "serviceHours": 858946
+      },
+      {
+        "year": 2005,
+        "trips": 23303143,
+        "serviceHours": 834475
+      },
+      {
+        "year": 2006,
+        "trips": 22225066,
+        "serviceHours": 840035
+      },
+      {
+        "year": 2007,
+        "trips": 22717065,
+        "serviceHours": 834986
+      },
+      {
+        "year": 2008,
+        "trips": 21378386,
+        "serviceHours": 816884
+      },
+      {
+        "year": 2009,
+        "trips": 19169593,
+        "serviceHours": 802199
+      },
+      {
+        "year": 2010,
+        "trips": 16553696,
+        "serviceHours": 683430
+      },
+      {
+        "year": 2011,
+        "trips": 16690018,
+        "serviceHours": 692418
+      },
+      {
+        "year": 2012,
+        "trips": 17390350,
+        "serviceHours": 713214
+      },
+      {
+        "year": 2013,
+        "trips": 16769004,
+        "serviceHours": 717809
+      },
+      {
+        "year": 2014,
+        "trips": 16426147,
+        "serviceHours": 736720
+      },
+      {
+        "year": 2015,
+        "trips": 15964372,
+        "serviceHours": 731156
+      },
+      {
+        "year": 2016,
+        "trips": 15013274,
+        "serviceHours": 736542
+      },
+      {
+        "year": 2017,
+        "trips": 14265533,
+        "serviceHours": 734962
+      },
+      {
+        "year": 2018,
+        "trips": 13750630,
+        "serviceHours": 731941
+      },
+      {
+        "year": 2019,
+        "trips": 13244916,
+        "serviceHours": 724450
+      },
+      {
+        "year": 2020,
+        "trips": 7315465,
+        "serviceHours": 630330
+      },
+      {
+        "year": 2021,
+        "trips": 9600324,
+        "serviceHours": 721124
+      },
+      {
+        "year": 2022,
+        "trips": 9679228,
+        "serviceHours": 750343
+      },
+      {
+        "year": 2023,
+        "trips": 12902123,
+        "serviceHours": 803885
+      },
+      {
+        "year": 2024,
+        "trips": 13315628,
+        "serviceHours": 829081
+      },
+      {
+        "year": 2025,
+        "trips": 13175963,
+        "serviceHours": 889681
+      }
+    ]
+  },
+  "overdose": {
+    "years": [
+      {
+        "year": 2019,
+        "deaths": 359
+      },
+      {
+        "year": 2020,
+        "deaths": 369
+      },
+      {
+        "year": 2021,
+        "deaths": 394
+      },
+      {
+        "year": 2022,
+        "deaths": 337
+      },
+      {
+        "year": 2023,
+        "deaths": 316
+      },
+      {
+        "year": 2024,
+        "deaths": 197
+      }
+    ]
+  },
+  "murders": {
+    "years": [
+      {
+        "year": 2010,
+        "murders": 68,
+        "cleared": 35
+      },
+      {
+        "year": 2011,
+        "murders": 61,
+        "cleared": 30
+      },
+      {
+        "year": 2012,
+        "murders": 47,
+        "cleared": 23
+      },
+      {
+        "year": 2013,
+        "murders": 70,
+        "cleared": 25
+      },
+      {
+        "year": 2014,
+        "murders": 60,
+        "cleared": 35
+      },
+      {
+        "year": 2015,
+        "murders": 67,
+        "cleared": 45
+      },
+      {
+        "year": 2016,
+        "murders": 59,
+        "cleared": 28
+      },
+      {
+        "year": 2017,
+        "murders": 72,
+        "cleared": 40
+      },
+      {
+        "year": 2018,
+        "murders": 58,
+        "cleared": 32
+      },
+      {
+        "year": 2019,
+        "murders": 67,
+        "cleared": 28
+      },
+      {
+        "year": 2020,
+        "murders": 95,
+        "cleared": 44
+      },
+      {
+        "year": 2021,
+        "murders": 91,
+        "cleared": 47
+      },
+      {
+        "year": 2022,
+        "murders": 74,
+        "cleared": 54
+      },
+      {
+        "year": 2023,
+        "murders": 68,
+        "cleared": 34
+      },
+      {
+        "year": 2024,
+        "murders": 69,
+        "cleared": 44
+      },
+      {
+        "year": 2025,
+        "murders": 66,
+        "cleared": 45
+      }
+    ],
+    "periods": [
+      {
+        "label": "2010–2019",
+        "city": 51,
+        "unitedStates": 58
+      },
+      {
+        "label": "2021–2025",
+        "city": 61,
+        "unitedStates": 56
+      }
+    ]
+  }
+}

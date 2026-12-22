@@ -15,7 +15,8 @@ const TABS: Array<{ id: TabId; num: string; label: string }> = [
   { id: 'police',        num: '05', label: 'Police Accountability' },
   { id: 'accessibility', num: '06', label: 'Disability Access'    },
   { id: 'tax',           num: '07', label: 'Tax & Revenue'        },
-  { id: 'about',         num: '08', label: 'Methodology & Limits' },
+  { id: 'citywide',      num: '08', label: 'Citywide'             },
+  { id: 'about',         num: '09', label: 'Methodology & Limits' },
 ]
 
 const TabNav: React.FC<TabNavProps> = ({ activeTab, onTabChange }) => {

@@ -36,7 +36,6 @@ import TransitEquitySection from './TransitEquitySection';
 import HealthOutcomesSection from './HealthOutcomesSection';
 import LifeExpectancySection from './LifeExpectancySection';
 import SeniorHealthSection from './SeniorHealthSection';
-import YoungStrokeSection from './YoungStrokeSection';
 import ExpandedDemographicsSection from './ExpandedDemographicsSection';
 import CommunityCouncilSection from './CommunityCouncilSection';
 import RecreationCentersSection from './RecreationCentersSection';
@@ -360,7 +359,6 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
               <LifeExpectancySection neighborhood={nb.name} />
               <HealthOutcomesSection neighborhood={nb.name} />
               <SeniorHealthSection neighborhood={nb.name} />
-              <YoungStrokeSection />
             </div>
           </Section>
 

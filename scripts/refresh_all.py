@@ -15,6 +15,8 @@ Scripts that only change when their source publishes a new edition are still
 run: they are cheap, and running them proves the source is still reachable.
 build_crosswalk.py is run only with --crosswalk, because neighborhood
 boundaries and census blocks change once a decade and the run is slow.
+build_evictions.py is not here: its source blocks automated downloads.
+Everything updated by hand is in YEARLY_UPDATES.md.
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ PIPELINE = [
     ('build_transit', 'Metro (SORTA) GTFS'),
     ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),
     ('build_recreation_centers', 'Cincinnati Recreation Commission website + City permit locations'),
+    ('build_citywide', 'Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders)'),
 ]
 TIMEOUT_SECONDS = 20 * 60
 

@@ -90,16 +90,9 @@ pull-request setting above.
   use-of-force section says it is unavailable while the City's file has no usable records, and
   shows a notice when the file is more than 45 days old.
 
-### Annually (~2 hours)
-- **After city elections (odd years, next: Nov 2027):** update
-  `public/data/cincinnati_council.json` by hand from cincinnati-oh.gov.
-- Spot-check `public/data/cincinnati_orgs.json`: contacts change and organizations close.
-  (Community council details come live from the City's directory.)
-- Review the data-vintages table in `src/tabs/Limitations/index.tsx` (`VINTAGE_ROWS`) —
-  when the monthly action pulls a new ACS/PLACES/HMDA year, the table's vintage strings
-  need a matching manual bump.
-- Check whether Cincinnati's income tax rate changed (would require a council vote +
-  referendum — it will be news) → `public/data/cincinnati_tax_rate_history.json`.
+### Yearly (three sittings: January, May and October)
+- Work through **`YEARLY_UPDATES.md`**. It lists everything no script keeps current, what is on
+  the site now and how to update it.
 
 ---
 
@@ -121,14 +114,11 @@ pull-request setting above.
 
 ## 6. Files that only a human can update
 
-These are hand-curated — no script rebuilds them:
+The full list, with sources and timing, is in **`YEARLY_UPDATES.md`**. Two code files also need a
+person:
 
 | File | What it is | Update trigger |
 |------|-----------|----------------|
-| `public/data/cincinnati_council.json` | 9 council members + contacts | Elections, resignations |
-| `public/data/cincinnati_orgs.json` | 19 civic orgs directory | Annual spot-check |
-| `public/data/cincinnati_tax_rate_history.json` | Verified tax rates only — **never add a rate without a primary-source ordinance citation** | Council vote + referendum |
-| `public/data/regional_young_stroke.json` | Regional stroke rates by age, from a UC-led study | New study period published (about every 5 years) |
 | `src/tabs/Limitations/index.tsx` → `VINTAGE_ROWS` | Public data-vintages table | When data vintages roll |
 | `src/tabs/Roadmap/index.tsx` → `SECTIONS` | Public "Future Work" ideas (only unbuilt ideas appear) | Remove an idea once it is built or dropped |
 
@@ -162,7 +152,7 @@ These are hand-curated — no script rebuilds them:
 | Mobile QA | Phone layouts fixed and checked in December 2026; recheck after major changes |
 | AI features | **Removed Jul 2026** (no funding/maintainer). Code + prompts preserved in git history (CHANGELOG Session 36). Restore only with: sustained API funding, a named output-quality reviewer, and visible AI-generated disclosures — see the public Roadmap entry |
 | Hosting | Vercel is interim (§1) — long-term home is the adopting institution's decision |
-| Eviction data | Blocked — needs a data partner (Legal Aid Society); do not build without tract-level data |
+| Eviction data | Filings by neighborhood are on Housing Justice; updated by hand (`YEARLY_UPDATES.md`). By building or landlord still needs a partner |
 | Air toxics | Site uses EPA AirToxScreen 2019; EPA has published 2020 at census-block level. Switching is a method change (`scripts/build_ejscreen.py`) |
 | Refresh workflow setting | Must be turned on once (`MAINTENANCE.md` §0) |
 

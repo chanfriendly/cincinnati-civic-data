@@ -237,6 +237,24 @@ def main() -> int:
     if stops is not None and (not isinstance(stops, list) or len(stops) < 1_000):
         problems.append('sorta_stops.json: fewer than 1,000 stops')
 
+    # ── Citywide tab and evictions ───────────────────────────────────────────
+    trends = load('citywide_trends.json')
+    if trends is not None:
+        # section: (field, lowest and highest plausible value for any year, fewest years)
+        limits = {'jail': ('people', 500, 4_000, 20), 'bus': ('trips', 3_000_000, 40_000_000, 20),
+                  'overdose': ('deaths', 50, 1_000, 6), 'murders': ('murders', 20, 200, 15)}
+        for section, (field, lo, hi, fewest) in limits.items():
+            rows = (trends.get(section) or {}).get('years') or []
+            if len(rows) < fewest:
+                problems.append(f'citywide_trends.json: {section} has {len(rows)} years (expected {fewest} or more)')
+            check_range(f'citywide_trends.json ({section})', {str(r.get('year')): r for r in rows}, [field], lo, hi)
+
+    evict = load('neighborhood_evictions.json')
+    if evict is not None:
+        nb = evict.get('neighborhoods') or {}
+        check_keys('neighborhood_evictions.json', nb, 50)
+        check_range('neighborhood_evictions.json', nb, ['ratePer100Renters'], 0, 100)
+
     if problems:
         print(f'✗ {len(problems)} problem(s):')
         for p in problems:
