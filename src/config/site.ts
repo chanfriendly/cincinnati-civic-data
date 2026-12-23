@@ -18,7 +18,7 @@ export const SITE_HOST: string = SITE_URL.replace(/^https?:\/\//, '');
  * It asks for public benefit and makes no promise that this site will use the feed.
  */
 export const LEGISTAR_REQUEST_MAILTO: string =
-  'mailto:councilclerk@cincinnati-oh.gov' +
+  'mailto:clerkofcouncil@cincinnati-oh.gov' +
   '?subject=' + encodeURIComponent('Request: public access to the Legistar Web API') +
   '&body=' + encodeURIComponent(
     'Dear Clerk of Council,\n\n' +

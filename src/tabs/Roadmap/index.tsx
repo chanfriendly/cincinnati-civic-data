@@ -191,10 +191,11 @@ const SECTIONS: RoadmapSection[] = [
       },
       {
         title: 'Street safety and crashes',
-        status: 'open-question',
+        status: 'idea',
         description: 'Map bike lanes, crossings and traffic-calming work beside crashes that injured people walking or cycling.',
-        why: 'Crash records by street would show where people on foot and on bikes are hurt, and whether safety work reaches those streets.',
-        dataSource: 'CAGIS bike facilities + ODOT crash data',
+        why: 'The City now publishes every reported crash since 2012, with the block, how badly people were hurt and whether they were walking. Beside the City’s list of street-safety projects, that could show whether the work reaches the streets where people are hurt.',
+        dataSource: 'City of Cincinnati reported traffic crashes and Vision Zero projects; CAGIS bike facilities',
+        dataSourceUrl: 'https://data.cincinnati-oh.gov/d/7iz8-ecuw',
       },
     ],
   },
@@ -208,7 +209,7 @@ const SECTIONS: RoadmapSection[] = [
       {
         title: 'More public meetings, matched to the issue',
         status: 'idea',
-        description: 'Address Lookup lists upcoming City Council meetings. This would add Planning Commission and zoning hearings, budget hearings and utility notices, matched to the neighborhood and topic you are looking at.',
+        description: 'Address Lookup says when City Council, the Planning Commission and the Zoning Board of Appeals usually meet. This would list actual dates and agenda items, budget hearings and utility notices, matched to the neighborhood and topic you are looking at.',
         why: 'People often hear about a hearing after it happens. Someone looking at lead lines on their block should be one click from the next meeting where they can raise it.',
         dataSource: 'City Council calendar (Legistar), City Planning Commission and zoning hearing notices, MSD public notices',
         dataSourceUrl: 'https://cincinnatioh.legistar.com/Calendar.aspx',
@@ -236,7 +237,7 @@ const SECTIONS: RoadmapSection[] = [
         description: 'Tax & Revenue shows citywide spending by fund. This would show what the City spends in each neighborhood on services such as code enforcement, parks, street repair and recreation.',
         why: 'The budget and capital plan are published, but not by neighborhood. Spending by place would show whether a neighborhood’s conditions reflect less investment, or investment that is not working.',
         dataSource: 'City of Cincinnati budget and capital plan documents',
-        dataSourceUrl: 'https://www.cincinnati-oh.gov/finance/budget-financial-reporting/',
+        dataSourceUrl: 'https://www.cincinnati-oh.gov/budget/',
         tab: 'Tax & Revenue',
       },
       {
@@ -393,10 +394,10 @@ const FIGURES: Array<{ stat: string; label: string; source: string; url: string 
     url: 'https://evictionlab.org/eviction-tracking/',
   },
   {
-    stat: '33,449',
-    label: 'lead or unknown water service lines still in use in Cincinnati as of August 2025',
-    source: 'Cincinnati Health Department, 2024 Lead Annual Report',
-    url: 'https://www.cincinnati-oh.gov/sites/health/assets/2024-LEAD-ANNUAL-REPORT.pdf',
+    stat: '30,995',
+    label: 'lead or unknown water service lines still in use in Cincinnati as of June 2026',
+    source: 'Cincinnati Health Department, 2025 Lead Annual Report',
+    url: 'https://www.cincinnati-oh.gov/sites/health/assets/2025-LEAD-ANNUAL-REPORT-.pdf',
   },
   {
     stat: '$31,520',

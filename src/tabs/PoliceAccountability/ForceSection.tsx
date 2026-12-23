@@ -15,8 +15,9 @@
  * On 8 December 2026 the City cut the file to 7 records, none with a date. It
  * still answers normally, so every dated query returned nothing and this page
  * said "0 incidents". When the file has too few dated records to be the real
- * one, the section now says the data is unavailable instead; it comes back on
- * its own if the City restores the file.
+ * one, the section shows yearly totals copied from the City's dashboard
+ * (src/data/forceDashboard.ts) and says the map and neighborhood list are
+ * unavailable; those come back on their own if the City restores the file.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -28,7 +29,9 @@ import { DataCard, DataAttribution } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 import { fetchSODA } from '../../utils/api';
 import { getNeighborhood } from '../../data/neighborhoods';
-import { num } from '../../utils/soql';
+import { num, fmtDay } from '../../utils/soql';
+import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from '../../data/forceDashboard';
+import ForceByRace from './ForceByRace';
 import {
   CURRENT_YEAR, yearsSince, yearWhere, yearNote, yearPhrase, throughToday, fmtTimestamp, pct, fmtPct,
   YearSelect, Tile, HBars, YearColumns, Notes, DataUnavailable,
@@ -185,31 +188,52 @@ export default function ForceSection() {
     && years.reduce((s, r) => s + r.value, 0) < MIN_DATED_INCIDENTS;
   if (unusable) {
     const size = fileSize.data[0];
+    const last = FORCE_DASHBOARD[FORCE_DASHBOARD.length - 1];
+    const before = FORCE_DASHBOARD[FORCE_DASHBOARD.length - 2];
     return (
+      <div className="space-y-5">
       <DataCard title="Use of force">
-        <div className="space-y-4">
-          <DataUnavailable title="Use-of-force figures are not available right now">
+        <div className="space-y-5">
+          <p className="serif text-[18px] leading-snug" style={{ color: C.ink }}>
+            Police recorded <strong>{before.incidents.toLocaleString()} use-of-force incidents</strong> in {before.year},
+            and {last.incidents.toLocaleString()} in {yearPhrase(last.year, FORCE_DASHBOARD_COPIED)}.
+          </p>
+          <div>
+            <div className="smallcaps mb-2" style={{ color: C.muted }}>Incidents per year</div>
+            <YearColumns rows={FORCE_DASHBOARD.map((r) => ({ year: r.year, value: r.incidents }))} color={C.brick}
+              unit="incidents" latest={FORCE_DASHBOARD_COPIED} />
+          </div>
+          <DataUnavailable title="Neighborhood figures and the map are not available right now">
             <p>
               The City&rsquo;s public use-of-force file no longer has the records needed to count incidents.
               {size && ` It now holds ${num(size.n).toLocaleString()} record${num(size.n) === 1 ? '' : 's'}, ${num(size.dated) === 0 ? 'none' : `only ${num(size.dated).toLocaleString()}`} with a date.`}
-              {' '}This is a gap in what the City publishes. It does not mean police used no force.
+              {' '}The yearly totals here were copied from the City&rsquo;s dashboard on {fmtDay(FORCE_DASHBOARD_COPIED)} instead.
             </p>
-            <p>The figures will return here if the City restores the file.</p>
+            <p>
+              The map and neighborhood list will return if the City restores the file. Until then,{' '}
+              <a href={FORCE_DASHBOARD_URL} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.river }}>the
+              City&rsquo;s dashboard</a> has its own map.
+            </p>
           </DataUnavailable>
           <Notes>
             <li>
-              The City also no longer publishes its separate files on police shootings or on the race, sex and
-              age of the people force was used on. Its Reported Shootings file does not say whether an officer
-              fired, so it is not used here.
+              An incident is one police report, and can involve more than one person. The City&rsquo;s records do
+              not say whether force was within policy.
+            </li>
+            <li>
+              The City no longer publishes its separate file on police shootings. Its Reported Shootings file does
+              not say whether an officer fired, so it is not used here.
             </li>
             <li>
               The Citizen Complaint Authority reviews police shootings and deaths in custody. Its closed cases
               are under Complaints.
             </li>
           </Notes>
-          <DataAttribution source="CPD Use of Force Incidents" uid={UID} />
+          <DataAttribution source="City of Cincinnati, CincyInsights Use of Force dashboard" url={FORCE_DASHBOARD_URL} />
         </div>
       </DataCard>
+      <ForceByRace />
+      </div>
     );
   }
 
@@ -261,9 +285,8 @@ export default function ForceSection() {
               the most severe; force used on several people in one incident counts once.
             </li>
             <li>
-              The City's current data does not include the race, sex or age of the people force was used on.
-              The earlier dataset that did (2021–2024) is no longer public, so this page cannot show who
-              force is used on. The City's separate file on police shootings is no longer public either.
+              This file does not say who force was used on; the City&rsquo;s dashboard does (see below). The
+              City&rsquo;s separate file on police shootings is no longer public.
             </li>
             <li>
               The City's records do not say whether force was within policy. Police shootings and deaths in
@@ -272,6 +295,8 @@ export default function ForceSection() {
           </Notes>
         </div>
       </DataCard>
+
+      <ForceByRace />
 
       {!noneThisYear && <DataCard title="Where force was used" loading={places.loading || latest.loading} error={places.error || latest.error}>
         <div className="space-y-4">

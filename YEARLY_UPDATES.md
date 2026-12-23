@@ -22,6 +22,9 @@ After each sitting:
 |---|---|---|
 | **Eviction filings** (Housing Justice) | 2021–2025, and 2026 to 19 December | Download the monthly Cincinnati census-tract file from <https://evictionlab.org/eviction-tracking/get-the-data/>, then run `python3 scripts/build_evictions.py <file>`. The site blocks scripts, so this cannot be automated. Don't commit the download. Also update the eviction figure in `FIGURES` in `src/tabs/Roadmap/index.tsx` |
 | **Water tests** (Citywide) | December 2025 to November 2026 | Copy the newest 12 monthly PFOA and PFOS results for both plants from the [Water Works PFAS table](https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/) into `citywide_manual.json`. Check whether treatment at the Bolton plant or the federal deadline has changed |
+| **Use of force, yearly totals and race** (Police Accountability) | 2020 to 22 December 2026 | Copy the yearly tables from the City's [Use of Force dashboard](https://insights.cincinnati-oh.gov/stories/s/Use-Of-Force/rvb3-v7gq/) into `src/data/forceDashboard.ts`, including the last year again now that it is complete. Each year's race counts must add up to `people` |
+| **City Council** (Methodology) | Checked December 2026 | **January 2027:** Ashlee Young takes Meeka Owens's seat. Update the member and `change_note` in `cincinnati_council.json` from the City's [Council List](https://www.cincinnati-oh.gov/council/contact-us/council-list/) |
+| **Public meeting times** (Address Lookup) | Checked December 2026 | Compare `src/components/ui/CivicCalendar.tsx` with the City's Council List, [Planning Commission](https://www.cincinnati-oh.gov/planning/cpc/) and [Zoning Board of Appeals](https://www.cincinnati-oh.gov/buildings/hearings-appeals/zoning-board-of-appeals/) pages |
 | **Scheduled jobs still on** | Checked December 2026 | GitHub → Actions: the monthly refresh and the weekly dataset check should show recent runs, and none should say it is disabled. GitHub switches off scheduled jobs in public repositories after 60 days without activity |
 
 ## May
@@ -38,8 +41,8 @@ After each sitting:
 |---|---|---|
 | **CDC PLACES** (Profiles) | 2025 release | Each release has a new dataset ID. Find it on data.cdc.gov and change `PLACES_DATASET` in `scripts/build_health_outcomes.py` |
 | **Zoning Reform Tracker** (Housing Justice) | Through June 2026 | Add July 2026 to June 2027 to the periods in `ConnectedCommunitiesSection.tsx`. Wait until October because the City files permits late |
-| **Lead figures** (Lead Safety, Future Work, equity section) | Health Department 2024 report; Water Works, August 2026 | Look for a newer [Lead Annual Report](https://www.cincinnati-oh.gov/health/). Update `src/tabs/LeadSafety/index.tsx` and `FIGURES` in `src/tabs/Roadmap/index.tsx` |
-| **Organizations** (`cincinnati_orgs.json`) | Checked April 2026 | Check each phone number and website. Then change the "last checked" date in `src/tabs/NeighborhoodProfiles/index.tsx` |
+| **Lead figures** (Lead Safety, Future Work, equity section) | Health Department 2025 report; Water Works, August 2026 | Look for a newer [Lead Annual Report](https://www.cincinnati-oh.gov/health/). Update `src/tabs/LeadSafety/index.tsx` and `FIGURES` in `src/tabs/Roadmap/index.tsx` |
+| **Organizations** (`cincinnati_orgs.json`) and the groups listed on Disability Access | Checked December 2026 | Check each phone number and website. Then change the "last checked" date in `src/tabs/NeighborhoodProfiles/index.tsx` |
 | **Phone numbers on Citywide and Eviction Filings** | Checked December 2026 | Call or check each one listed under "What you can do" and "If you get an eviction notice" |
 | **Schools** (`schools.json`) | No script | Spot-check for schools that opened or closed |
 

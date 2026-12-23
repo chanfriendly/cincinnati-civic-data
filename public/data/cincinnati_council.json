@@ -1,17 +1,18 @@
 {
   "_meta": {
-    "description": "Cincinnati City Council members — elected Nov 4, 2025 for the 2026–2027 term.",
-    "last_updated": "2026-04-10",
+    "description": "Cincinnati City Council members, 2026–2027 term: elected Nov 4, 2025, with later appointments noted in change_note.",
+    "last_updated": "2026-12-22",
     "election_year": 2025,
     "term_start": "2026-01",
     "term_end": "2027-12",
     "structure": "at-large",
     "note": "Cincinnati elects all 9 council members citywide. There are no geographic districts — every Cincinnati resident is represented by all 9 members.",
     "clerk_phone": "513-352-3246",
-    "clerk_email": "councilclerk@cincinnati-oh.gov",
+    "clerk_email": "clerkofcouncil@cincinnati-oh.gov",
     "council_url": "https://www.cincinnati-oh.gov/council/",
     "verify_url": "https://www.cincinnati-oh.gov/council/council-members/",
-    "photo_note": "The Cincinnati city website does not publish profile photos in its HTML. photo_url is null for all members until an official source is identified."
+    "photo_note": "The Cincinnati city website does not publish profile photos in its HTML. photo_url is null for all members until an official source is identified.",
+    "change_note": "Gabe Davis was appointed in late 2026 to the seat Seth Walsh left after being elected state treasurer. Meeka Owens leaves in early January 2027 to become a Hamilton County commissioner; Ashlee Young has been named to that seat."
   },
   "members": [
     {
@@ -21,46 +22,6 @@
       "email": "jan-michele.kearney@cincinnati-oh.gov",
       "phone": "513-352-5205",
       "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-jan-michele-lemon-kearney/",
-      "photo_url": null,
-      "committees": []
-    },
-    {
-      "id": "albi",
-      "name": "Anna Albi",
-      "title": "Councilmember",
-      "email": "anna.albi@cincinnati-oh.gov",
-      "phone": null,
-      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-anna-albi/",
-      "photo_url": null,
-      "committees": []
-    },
-    {
-      "id": "cramerding",
-      "name": "Jeff Cramerding",
-      "title": "Councilmember",
-      "email": "jeff.cramerding@cincinnati-oh.gov",
-      "phone": null,
-      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-jeff-cramerding/",
-      "photo_url": null,
-      "committees": []
-    },
-    {
-      "id": "james",
-      "name": "Ryan James",
-      "title": "Councilmember",
-      "email": "ryan.james@cincinnati-oh.gov",
-      "phone": null,
-      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-ryan-james/",
-      "photo_url": null,
-      "committees": []
-    },
-    {
-      "id": "jeffreys",
-      "name": "Mark Jeffreys",
-      "title": "Councilmember",
-      "email": "mark.jeffreys@cincinnati-oh.gov",
-      "phone": null,
-      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-mark-jeffreys/",
       "photo_url": null,
       "committees": []
     },
@@ -75,11 +36,61 @@
       "committees": []
     },
     {
+      "id": "albi",
+      "name": "Anna Albi",
+      "title": "Councilmember",
+      "email": "anna.albi@cincinnati-oh.gov",
+      "phone": "513-352-5280",
+      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-anna-albi/",
+      "photo_url": null,
+      "committees": []
+    },
+    {
+      "id": "cramerding",
+      "name": "Jeff Cramerding",
+      "title": "Councilmember",
+      "email": "jeff.cramerding@cincinnati-oh.gov",
+      "phone": "513-352-3640",
+      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-jeff-cramerding/",
+      "photo_url": null,
+      "committees": []
+    },
+    {
+      "id": "davis",
+      "name": "Gabe Davis",
+      "title": "Councilmember",
+      "email": "gabe.davis@cincinnati-oh.gov",
+      "phone": "513-352-5232",
+      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-gabe-davis/",
+      "photo_url": null,
+      "committees": []
+    },
+    {
+      "id": "james",
+      "name": "Ryan James",
+      "title": "Councilmember",
+      "email": "ryan.james@cincinnati-oh.gov",
+      "phone": "513-352-5210",
+      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-ryan-james/",
+      "photo_url": null,
+      "committees": []
+    },
+    {
+      "id": "jeffreys",
+      "name": "Mark Jeffreys",
+      "title": "Councilmember",
+      "email": "mark.jeffreys@cincinnati-oh.gov",
+      "phone": "513-352-3464",
+      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-mark-jeffreys/",
+      "photo_url": null,
+      "committees": []
+    },
+    {
       "id": "nolan",
       "name": "Evan Nolan",
       "title": "Councilmember",
       "email": "evan.nolan@cincinnati-oh.gov",
-      "phone": null,
+      "phone": "513-352-5243",
       "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-evan-nolan/",
       "photo_url": null,
       "committees": []
@@ -89,18 +100,8 @@
       "name": "Meeka Owens",
       "title": "Councilmember",
       "email": "meeka.owens@cincinnati-oh.gov",
-      "phone": null,
+      "phone": "513-352-3466",
       "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-meeka-owens/",
-      "photo_url": null,
-      "committees": []
-    },
-    {
-      "id": "walsh",
-      "name": "Seth Walsh",
-      "title": "Councilmember",
-      "email": "seth.walsh@cincinnati-oh.gov",
-      "phone": null,
-      "website": "https://www.cincinnati-oh.gov/council/council-members/council-member-seth-walsh/",
       "photo_url": null,
       "committees": []
     }

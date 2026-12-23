@@ -567,7 +567,7 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
             <p>
               Race groups follow Census B03002 categories.{' '}
               <strong>{WHITE_NH_FULL}</strong> = White alone, not Hispanic or Latino. The Black–White gap figures in the text follow the Urban League's{' '}
-              <a href="https://ulgswo.org/state-of-black-cincinnati" target="_blank" rel="noopener noreferrer"
+              <a href="https://www.ulgso.org/blackcincinnati" target="_blank" rel="noopener noreferrer"
                  className="underline" style={{ color: C.river }}>State of Black Cincinnati (2024)</a>.
             </p>
             <p>

@@ -295,7 +295,7 @@ function ParatransitCard({ nbKey }: { nbKey: string }) {
             This calculation uses the neighborhood's geographic center. Individual addresses near
             the neighborhood boundary may have different coverage. Use{' '}
             <a
-              href="https://www.go-metro.com/riding-metro/accessibility/access"
+              href="https://www.go-metro.com/access-paratransit/"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: C.river }}
@@ -378,7 +378,7 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
       {
         what: 'SORTA Access trip volume by neighborhood: SORTA collects operational data but does not publish ridership by neighborhood.',
         who: 'SORTA Board of Trustees',
-        link: 'https://www.go-metro.com/about/board-of-trustees/',
+        link: 'https://www.go-metro.com/about/sorta-board/',
         linkLabel: 'SORTA Board contact',
       },
     ],
@@ -386,8 +386,8 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
       {
         what: 'Audible pedestrian signal (APS) locations: Cincinnati has no published inventory of intersections with audible walk signals.',
         who: 'City of Cincinnati, Traffic Engineering',
-        link: 'https://www.cincinnati-oh.gov/pworks/',
-        linkLabel: 'Public Services Department',
+        link: 'https://www.cincinnati-oh.gov/dote/',
+        linkLabel: 'Department of Transportation & Engineering',
       },
       {
         what: 'Tactile (detectable warning) surface inventory: no open dataset exists for tactile paving at Cincinnati crosswalks.',
@@ -410,10 +410,10 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
     ],
     cognitive: [
       {
-        what: 'Community mental health center locations and capacity: ADAMHS Board publishes a provider directory but not as a structured open dataset.',
-        who: 'ADAMHS Board of Hamilton County',
-        link: 'https://www.adamhs.org/',
-        linkLabel: 'ADAMHS Board',
+        what: 'Community mental health center locations and capacity: no structured open dataset exists.',
+        who: 'Hamilton County Mental Health and Recovery Services Board',
+        link: 'https://www.hcmhrsb.org/',
+        linkLabel: 'Mental Health and Recovery Services Board',
       },
       {
         what: 'Group home and supported living facility locations: Ohio DODD maintains licensing data that is not published as open data.',
@@ -476,7 +476,7 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
         <p className="font-semibold" style={{ color: C.ink }}>Want to help fill these gaps?</p>
         <div className="flex flex-wrap gap-3">
           <a
-            href="https://www.cincinnati-oh.gov/citycouncil/"
+            href="https://www.cincinnati-oh.gov/council/"
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
@@ -749,13 +749,13 @@ function HearingView({ stats }: { stats: NeighborhoodDisabilityStats | null }) {
         <div className="text-sm space-y-3" style={{ color: C.ink }}>
           {[
             {
-              name: 'Hearing, Speech & Deaf Center of Greater Cincinnati',
-              url: 'https://www.hsdcgc.org',
+              name: 'Hearing Speech + Deaf Center of Greater Cincinnati',
+              url: 'https://hearingspeechdeaf.org/',
               desc: 'Provides audiological, speech-language, and Deaf services across the Greater Cincinnati region.',
             },
             {
               name: 'Ohio School for the Deaf Alumni Association',
-              url: 'https://www.ohioschoolforthedeaf.org',
+              url: 'https://osdaa.com/',
               desc: 'Community connection and advocacy for the Deaf community in Ohio.',
             },
           ].map((org) => (
@@ -824,8 +824,8 @@ function CognitiveView({ stats }: { stats: NeighborhoodDisabilityStats | null })
             <p className="font-medium text-xs" style={{ color: C.ink }}>Available now:</p>
             {[
               {
-                label: 'ADAMHS Board of Hamilton County: community mental health services directory',
-                href: 'https://www.adamhs.org/finding-help/',
+                label: 'Hamilton County Mental Health and Recovery Services Board: get help',
+                href: 'https://www.hcmhrsb.org/bottom-callouts/get-help-find-answers/',
               },
               {
                 label: 'Ohio Department of Developmental Disabilities: county board locator',
@@ -833,7 +833,7 @@ function CognitiveView({ stats }: { stats: NeighborhoodDisabilityStats | null })
               },
               {
                 label: 'Hamilton County DD Services',
-                href: 'https://hcdd.org',
+                href: 'https://www.hamiltonddsohio.gov/',
               },
             ].map((r) => (
               <a

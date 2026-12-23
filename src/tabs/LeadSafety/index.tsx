@@ -12,9 +12,9 @@
  *   - b4xq-u3su queried live for the address search.
  *
  * Every figure in the banner is quoted from a cited source:
- *   - Cincinnati Health Department, 2024 Lead Annual Report:
- *     52,129 lead/unknown lines inventoried in 2017; 33,449 still active or
- *     unknown as of Aug 13, 2025; average of 220 children a year with
+ *   - Cincinnati Health Department, 2025 Lead Annual Report:
+ *     52,129 lead/unknown lines inventoried in 2017; 30,995 still active or
+ *     unknown as of June 3, 2026; average of 220 children a year with
  *     elevated blood lead (2015–2024); 36.843% of children under six tested;
  *     City Council voted in Dec 2021 to cover all costs of replacing
  *     residential lead service lines; free water test kits from GCWW.
@@ -34,7 +34,7 @@ import {
   GCWW_MAP_URL, GCWW_CONTACT_URL, GCWW_PHONE, materialLabel, statusLabel, recordTone, scopeLabel,
 } from '../../utils/lead';
 
-const CHD_REPORT_URL = 'https://www.cincinnati-oh.gov/sites/health/assets/2024-LEAD-ANNUAL-REPORT.pdf';
+const CHD_REPORT_URL = 'https://www.cincinnati-oh.gov/sites/health/assets/2025-LEAD-ANNUAL-REPORT-.pdf';
 const GCWW_MILESTONE_URL = 'https://www.cincinnati-oh.gov/water/news/gcww-marks-major-milestones-in-lead-replacement/';
 const DATASET_URL = 'https://data.cincinnati-oh.gov/d/b4xq-u3su';
 
@@ -97,15 +97,15 @@ function UrgencyBanner() {
       </div>
       <p className="text-[13px] leading-relaxed mb-5" style={{ color: C.muted, maxWidth: 720 }}>
         A service line is the pipe that carries water from the main under the street into a building.
-        In 2017 GCWW counted 52,129 lead or unknown-material lines. By August 2025, 36% had been
+        In 2017 GCWW counted 52,129 lead or unknown-material lines. By June 2026, about 40% had been
         replaced or confirmed not to be lead. GCWW says it has replaced more than 10,000 lead lines
         since its first replacement in February 2018.
       </p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { value: '33,449', label: 'Lead or unknown lines still in use', sub: 'As of Aug 13, 2025' },
-          { value: '~220', label: 'Children found with elevated blood lead each year', sub: 'Average, 2015–2024' },
-          { value: '37%', label: 'Children under 6 tested each year', sub: 'Average, 2015–2024, so many cases are missed' },
+          { value: '30,995', label: 'Lead or unknown lines still in use', sub: 'As of June 3, 2026' },
+          { value: '~220', label: 'Children found with elevated blood lead each year', sub: 'Average, 2015–2025' },
+          { value: '36%', label: 'Children under 6 tested each year', sub: 'Average, 2015–2025, so many cases are missed' },
           { value: '$0', label: 'Owner cost to replace a residential lead line', sub: 'City Council decision, Dec 2021' },
         ].map(({ value, label, sub }) => (
           <div key={label} className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
@@ -118,7 +118,7 @@ function UrgencyBanner() {
       <p className="text-[11px] mt-4" style={{ color: C.muted }}>
         Sources:{' '}
         <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>
-          Cincinnati Health Department, 2024 Lead Annual Report
+          Cincinnati Health Department, 2025 Lead Annual Report
         </a>
         ;{' '}
         <a href={GCWW_MILESTONE_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>
@@ -475,7 +475,7 @@ function DataGapsCard() {
         <div>
           <p className="font-semibold">Which lines in a neighborhood are still lead</p>
           <p className="mt-0.5" style={{ color: C.muted }}>
-            The open data covers about 7,000 properties the program has handled, not the 33,449 lead or
+            The open data covers about 7,000 properties the program has handled, not the 30,995 lead or
             unknown lines still in use.
           </p>
         </div>
@@ -483,8 +483,8 @@ function DataGapsCard() {
           <p className="font-semibold">Children's blood lead levels by neighborhood</p>
           <p className="mt-0.5" style={{ color: C.muted }}>
             The{' '}
-            <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>Health Department's 2024 report</a>{' '}
-            maps testing and elevated blood lead rates by census tract (2015–2024 averages), but
+            <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>Health Department's 2025 report</a>{' '}
+            maps testing and elevated blood lead rates by census tract (2015–2025 averages), but
             the table behind the maps isn't published in a downloadable form.
           </p>
         </div>

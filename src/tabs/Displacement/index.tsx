@@ -95,7 +95,7 @@ const PHASE_SYNTHESIS: Record<DisplacementPhase, PhaseSynthesis> = {
     interpretation:
       'One of the two scores cannot be computed reliably for this neighborhood, so it is not placed on the chart. The figures that are available are shown below.',
     action:
-      'Your community council may know things the City\'s data does not capture. The Neighborhood Profiles tab shows the data available for this neighborhood.',
+      'Your community council may know things the City\'s data does not capture. The Neighborhoods tab shows the data available for this neighborhood.',
     orgCategories: ['housing-eviction'],
     bgColor: C.limestone, borderColor: C.rule, textColor: C.muted,
   },

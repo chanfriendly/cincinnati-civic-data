@@ -87,8 +87,8 @@ pull-request setting above.
 - Click through each tab on the live site with the browser console open. The realistic
   failures are silent upstream changes — see §5.
 - Check that the City-data charts (crime, permits, police, revenue) show recent dates. The
-  use-of-force section says it is unavailable while the City's file has no usable records, and
-  shows a notice when the file is more than 45 days old.
+  use-of-force section shows only yearly totals, copied by hand from the City's dashboard,
+  while the City's file has no usable records. It shows a notice when the file is more than 45 days old.
 
 ### Yearly (three sittings: January, May and October)
 - A GitHub issue opens on the 15th of each of those months with the checklist.

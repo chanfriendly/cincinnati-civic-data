@@ -147,7 +147,7 @@ const VINTAGE_ROWS: VintageRow[] = [
   { source: 'Cradle Cincinnati annual report',       usedIn: 'Citywide (Infant deaths)',                             vintage: '2010–2025',         refresh: 'Copied by hand, yearly', notes: 'Hamilton County. 2025 is provisional' },
   { source: 'HUD one-night homeless counts',         usedIn: 'Citywide (Homelessness)',                              vintage: '2015–2025',         refresh: 'Copied by hand, yearly', notes: 'Hamilton County. Whole-year figures come from Strategies to End Homelessness' },
   { source: 'GCWW PFAS test results',                usedIn: 'Citywide (Drinking water)',                            vintage: 'Dec 2025 – Nov 2026', refresh: 'Copied by hand',      notes: 'Monthly tests at both treatment plants, not at household taps' },
-  { source: 'City revenue and spending',             usedIn: 'Tax & Revenue',                                        vintage: 'FY 2014–present',   refresh: 'Daily',                 notes: 'Totals only; no per-payer breakdown' },
+  { source: 'City revenue and spending',             usedIn: 'Tax & Revenue',                                        vintage: 'Revenue FY 2015–present; vendor payments FY 2014–present', refresh: 'Daily', notes: 'Totals only; no per-payer breakdown' },
 ]
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -220,7 +220,13 @@ const Limitations: React.FC = () => {
             ['i18n',       'Language'],
             ['contribute', 'Report issues'],
           ].map(([id, label]) => (
+            // The app keeps the open tab in the URL hash, so letting the browser follow
+            // "#gaps" would leave this page. Scroll instead.
             <a key={id} href={`#${id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+              }}
               className="px-2.5 py-1 rounded-full transition-colors"
               style={{ background: C.paper, border: `1px solid ${C.rule}`, color: C.ink }}
             >
@@ -347,7 +353,8 @@ const Limitations: React.FC = () => {
         <p className="text-xs mt-3 leading-relaxed" style={{ color: C.muted }}>
           &ldquo;Live&rdquo;, &ldquo;Daily&rdquo; and &ldquo;Weekly&rdquo; sources are read from the publisher each time you open
           a page, so they are as current as the publisher&rsquo;s file. A &ldquo;saved copy&rdquo; is stored with the site:
-          each month it is rebuilt from the source, checked, and published once a maintainer approves the update.
+          most are rebuilt from the source each month and checked. Routine changes publish automatically; unusual ones
+          wait for a person to review them. A few copies, such as evictions and water tests, are updated by hand once a year.
         </p>
       </Section>
 
@@ -372,13 +379,13 @@ const Limitations: React.FC = () => {
         />
 
         <Caveat
-          title="Police use of force and police shootings can&rsquo;t be shown right now."
+          title="Police use of force has no neighborhood figures right now, and police shootings aren&rsquo;t shown."
           severity="gap"
           body={
             <p>
-              In 2026 the City closed public access to its older police files, including the ones on police shootings
-              and on the race, sex and age of people force was used on. Its replacement use-of-force file was cut to
-              7 undated records on December 8, 2026. The City&rsquo;s Reported Shootings file doesn&rsquo;t say
+              In 2026 the City closed public access to its older police files, including the one on police shootings. Its
+              replacement use-of-force file was cut to 7 undated records on December 8, 2026, so the yearly totals and
+              the race of people force was used on are copied by hand from the City&rsquo;s dashboard. The City&rsquo;s Reported Shootings file doesn&rsquo;t say
               whether an officer fired, so the site doesn&rsquo;t use it as a stand-in. Closed Citizen Complaint
               Authority cases, which include police shootings, are on the Police Accountability tab.
             </p>

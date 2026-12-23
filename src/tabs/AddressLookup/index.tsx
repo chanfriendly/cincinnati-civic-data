@@ -488,7 +488,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
               'Parks and bus stops within ½ mile',
               'Schools and health care within 1 mile',
               'Voting precinct and polling place',
-              'Upcoming public meetings',
+              'When City Council and zoning boards meet',
               ...(ohgoEnabled ? ['Traffic incidents on state roads'] : []),
             ].map((item) => (
               <li key={item}>{item}</li>
@@ -944,7 +944,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
 
           <div className="rounded-md shadow-sm p-6" style={{ background: C.paper }}>
             <div className="flex items-baseline justify-between mb-1">
-              <h3 className="text-lg font-semibold" style={{ color: C.ink }}>Upcoming public meetings</h3>
+              <h3 className="text-lg font-semibold" style={{ color: C.ink }}>When the City meets</h3>
               <a href="https://cincinnatioh.legistar.com/Calendar.aspx" target="_blank" rel="noopener noreferrer"
                 className="text-xs hover:underline shrink-0 ml-3" style={{ color: C.river }}>
                 Full calendar →
@@ -953,7 +953,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             <p className="text-xs mb-4" style={{ color: C.muted }}>
               City Council and its committees take public comment on zoning, development, policing, housing and the budget.
             </p>
-            <CivicCalendar weeksAhead={8} />
+            <CivicCalendar />
           </div>
 
           {/* ── Traffic (only when an OHGO key is configured) ───────────── */}

@@ -443,7 +443,9 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
       </PaintHeadline>
       <Lede>
         From the Institute on Taxation &amp; Economic Policy's <em>Who Pays?</em> (7th edition, 2024):
-        Ohio's state and local sales, property and income taxes as a share of income. {itep.key_finding}
+        Ohio's state and local sales, property and income taxes as a share of income. {itep.key_finding} These figures are from before Ohio moved to a
+        flat 2.75% state income tax in 2026, which ended the higher rate on income above $100,000. They are
+        ITEP&rsquo;s newest full set for Ohio as of December 2026.
       </Lede>
 
       <div className="w-full mt-6" style={{ height: 300 }}>
@@ -986,7 +988,7 @@ const TaxRevenue: React.FC = () => {
         </h2>
         <ul className="text-[13px] space-y-2.5 leading-relaxed list-disc pl-5" style={{ color: C.rule }}>
           <li>Property tax by neighborhood. Rates vary by school district inside city limits.</li>
-          <li>How tax abatements change what property owners pay. Abatement data is on the Displacement tab but not linked here.</li>
+          <li>How tax abatements change what property owners pay. Abatement data is on the Housing Justice tab but not linked here.</li>
           <li>The top 1% of Cincinnati incomes. Public Census tables don't go that high.</li>
           <li>Spending by neighborhood. The City's Capital Improvement Plan viewer shows where capital dollars go.</li>
         </ul>

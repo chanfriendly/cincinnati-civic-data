@@ -57,6 +57,8 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Building permits derived view:** `tsjj-dcaf` has no queryable columns. Use `uhjb-xac9`.
 - **City files repeat rows.** Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats an incentive's full value on every parcel it covers (count each incentive once).
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
+- **Check CincyInsights before saying the City doesn't publish something.** Its dashboards (insights.cincinnati-oh.gov) hold figures the downloadable files leave out, such as the race of people police used force on.
+- **Never compute public meeting dates from a pattern.** The old calendar listed meetings on holidays and Council at the wrong hour. `CivicCalendar.tsx` gives usual times and links to official schedules.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field. City-wide only.
 - **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
@@ -106,7 +108,7 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 |---------|-----|---------|
 | CPD Reported Crime | `t9kw-3jfx` | Address Lookup, Profiles, Map & Compare |
 | CPD Contact Cards | `unm9-wj3w` | Police |
-| CPD Use of Force Incidents | `7mnm-yh6m` | Police (**unusable since 8 December 2026**: 7 records, no dates; the section says figures are unavailable) |
+| CPD Use of Force Incidents | `7mnm-yh6m` | Police (**unusable since 8 December 2026**: 7 records, no dates; yearly totals and race are copied by hand from the City's dashboard into `src/data/forceDashboard.ts`) |
 | CCA Closed Complaints | `ii65-eyg6` | Police |
 | Building Permits | `uhjb-xac9` | Housing Justice, Profiles, Map & Compare |
 | Residential Tax Abatements (Current) | `tkp7-yf64` | Housing Justice, Address Lookup, Profiles |
@@ -207,7 +209,7 @@ The detailed history of completed work is in `CHANGELOG.md` and the git history.
 
 ## Known Issues & Workarounds
 
-- **Use-of-force data is unusable upstream** — on 8 December 2026 the City cut `7mnm-yh6m` to 7 records with no `eventdate`. The Police tab says figures are unavailable and recovers on its own if the file is restored (`MIN_DATED_INCIDENTS` in `ForceSection.tsx`).
+- **Use-of-force data is unusable upstream** — on 8 December 2026 the City cut `7mnm-yh6m` to 7 records with no `eventdate`. The Police tab shows yearly totals and race copied from the City's CincyInsights dashboard (`src/data/forceDashboard.ts`, updated each January); the map and neighborhood list return on their own if the file is restored (`MIN_DATED_INCIDENTS` in `ForceSection.tsx`).
 - **Community Perceptions Survey** — no neighborhood field; shown as city-wide figures with a disclaimer.
 - **OHGO** covers interstates and state routes only, not City streets; the card says so.
 - **Crime locations are block-level** ("8XX POPLAR ST") by City policy; map points are approximate.

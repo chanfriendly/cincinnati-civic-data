@@ -469,6 +469,8 @@ export interface CincinnatiCouncil {
     council_url: string;
     verify_url: string;
     photo_note: string;
+    /** Seats that changed hands since the election; shown under the member list */
+    change_note?: string;
   };
   members: CouncilMember[];
 }

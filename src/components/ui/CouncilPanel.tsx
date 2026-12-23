@@ -220,14 +220,14 @@ const LegistarBridge: React.FC<LegistarBridgeProps> = ({ compact = false }) => {
     },
     {
       label: 'Meeting calendar',
-      sub: 'Upcoming council & committee meetings',
+      sub: 'Agendas and minutes, council and committees',
       href: 'https://cincinnatioh.legistar.com/Calendar.aspx',
       Icon: CalendarIcon,
     },
     {
-      label: 'Meeting minutes & video',
-      sub: 'Past meeting records and recordings',
-      href: 'https://cincinnatioh.legistar.com/DepartmentDetail.aspx?ID=28923&GUID=5D0B8ED4-4C4B-4BE2-812D-4AE3640DECB0',
+      label: 'Meeting videos',
+      sub: 'Recordings of past meetings',
+      href: 'https://www.cincinnati-oh.gov/council/council-meeting-videos/',
       Icon: SpeakerIcon,
     },
   ]
@@ -408,6 +408,9 @@ const CouncilPanel: React.FC<CouncilPanelProps> = ({ compact = false }) => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {regularMembers.map(m => <MemberCard key={m.id} member={m} />)}
         </div>
+        {_meta.change_note && (
+          <p className="text-xs text-gray-600 mt-2 leading-relaxed">{_meta.change_note}</p>
+        )}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">

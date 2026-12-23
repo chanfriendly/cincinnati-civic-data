@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Curated directory of Cincinnati civic organizations, surfaced contextually alongside relevant data. Maintained by hand — no API will replace local knowledge of who works on what in this city.",
-    "last_updated": "2026-04-12",
+    "last_updated": "2026-12-22",
     "categories": {
       "housing-eviction": "Housing & Eviction",
       "environmental-health": "Environmental Health",
@@ -16,7 +16,7 @@
       "organizing": "Organizing & Advocacy — builds community power for systemic change",
       "both": "Direct Service + Organizing"
     },
-    "note": "Verified April 2026. Some contact details may change — always confirm on the org's website before referring residents."
+    "note": "Verified December 2026, except where phone is null. Some contact details may change — always confirm on the org's website before referring residents."
   },
   "organizations": [
     {
@@ -44,7 +44,7 @@
       "id": "otr-community-housing",
       "name": "Over-the-Rhine Community Housing",
       "website": "https://www.otrch.org/",
-      "phone": "513-621-5775",
+      "phone": "513-381-1171",
       "email": null,
       "mission": "If you want to stay in OTR or nearby neighborhoods as rents rise, OTRCH maintains permanently affordable rental units. Contact them about availability or to get on a waiting list.",
       "categories": ["housing-eviction", "economic-development"],
@@ -54,22 +54,12 @@
       "id": "price-hill-will",
       "name": "Price Hill Will",
       "website": "https://pricehillwill.org/",
-      "phone": "513-661-1968",
+      "phone": "513-251-3800",
       "email": null,
       "mission": "If you live in Price Hill and need housing rehab help, local resource connections, or want to get involved in shaping your neighborhood — Price Hill Will runs community programs and organizing.",
       "categories": ["housing-eviction", "economic-development", "civic-engagement"],
       "service_type": "both",
       "neighborhoods": ["eastpricehill", "westpricehill", "lowerpricehillqueensgate"]
-    },
-    {
-      "id": "communities-act-now",
-      "name": "Communities Act Now (CAN)",
-      "website": "https://www.cincycan.org",
-      "phone": null,
-      "email": null,
-      "mission": "If your neighborhood is facing buyouts, displacement, predatory lending, or biased policing, CAN organizes collective neighborhood responses. Join a member network to add your voice to the fight.",
-      "categories": ["housing-eviction", "economic-development", "police-accountability"],
-      "service_type": "organizing"
     },
     {
       "id": "cincinnati-caa",
@@ -95,9 +85,9 @@
       "id": "cincinnati-health-lead",
       "name": "Cincinnati Health Department Lead Poisoning Prevention",
       "website": "https://www.cincinnati-oh.gov/health/chd-programs/lead-poisoning-prevention/",
-      "phone": "513-357-7400",
+      "phone": "513-357-7420",
       "email": null,
-      "mission": "If you have a child under 6, call for a free blood lead test and free water filters. They can also coordinate lead abatement for your home at no cost.",
+      "mission": "If you have a child under 6, call about blood lead testing. If your home was built before 1978, ask whether you qualify for free or low-cost work to remove lead hazards.",
       "categories": ["environmental-health"],
       "service_type": "direct_service"
     },
@@ -155,7 +145,7 @@
       "id": "sustainable-cincy",
       "name": "Sustainable Cincy",
       "website": "https://www.sustainablecincy.org/",
-      "phone": "513-951-8994",
+      "phone": "513-951-7249",
       "email": "hello@sustainablecincy.org",
       "mission": "If you want Cincinnati to invest in better transit, safer streets, or walkable neighborhoods, Sustainable Cincy coordinates regional advocacy campaigns. Sign up for action alerts to weigh in on key decisions.",
       "categories": ["transit-equity", "environmental-health"],
@@ -175,7 +165,7 @@
       "id": "lisc-cincinnati",
       "name": "LISC Cincinnati",
       "website": "https://www.lisc.org/greater-cincinnati/",
-      "phone": "513-621-0900",
+      "phone": null,
       "email": null,
       "mission": "If your community organization needs capital or technical assistance for housing development or neighborhood projects, LISC provides lending and support to CDCs and developers in underserved Cincinnati neighborhoods.",
       "categories": ["economic-development", "housing-eviction"],

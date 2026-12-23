@@ -9,7 +9,8 @@
  * file (r6q4-muts) — now returns "authentication required": the City replaced
  * them in mid-2026 with Contact Cards (unm9-wj3w) and Use of Force Incidents
  * (7mnm-yh6m). The new releases have no separate police-shootings dataset and
- * no demographics for people force was used on; the sections say so.
+ * no demographics for people force was used on. Race comes from the City's
+ * dashboard, copied by hand (src/data/forceDashboard.ts).
  *
  * Reported crime is deliberately not on this tab. It is on each neighborhood
  * profile, as rates per resident with the caveats crime data needs.

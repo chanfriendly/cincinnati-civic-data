@@ -14,6 +14,29 @@
 
 ---
 
+## 22 December 2026 — Accuracy pass over the whole site
+
+**We said the City didn't publish something it does.** The Police tab said use-of-force figures were unavailable and that the race of people force was used on was no longer public. Only the downloadable file is broken. The City's CincyInsights dashboard still shows yearly totals and race, as pictures of tables no script can read. The totals are now copied by hand (`src/data/forceDashboard.ts`), and only the map and neighborhood list are described as missing. **Lesson:** check insights.cincinnati-oh.gov before writing "the City does not publish".
+
+**Meeting times were wrong.** Address Lookup listed City Council at 6:30 PM (it meets at 2:00 PM) and the Zoning Board of Appeals on third Mondays (third Thursdays). Dates were computed from a pattern, so they also fell on holidays: the next "first Friday" was New Year's Day. `CivicCalendar.tsx` now gives usual times and links to official schedules. The federal housing grant comment window was dropped because no City page confirmed it.
+
+**Other corrections**
+- Council: Gabe Davis replaced Seth Walsh; Ashlee Young is due to replace Meeka Owens in January. Missing office phones added. The Clerk's address was `councilclerk@`; the City publishes `clerkofcouncil@`.
+- Lead: moved to the Health Department's 2025 report (30,995 lines, 40.5% resolved, as of 3 June 2026).
+- Taxes: ITEP's totals predate Ohio's 2026 flat income tax. The page now says so. No newer Ohio set was found.
+- Organizations: four phone numbers replaced with the ones on each group's own site. LISC lists no local number, so ours was removed. Communities Act Now was removed because its website is disconnected.
+- Fourteen dead links replaced, mostly from the City's and Metro's site redesigns.
+- Methodology said a maintainer approves every refresh. Routine ones publish automatically.
+- Methodology's jump links (`#gaps` and so on) sent readers to the Neighborhoods tab, because the app reads the hash as a tab name. They now scroll. Never use a bare `#id` link on this site.
+
+**Checked and still right:** all 19 live City datasets answer; CDC PLACES (2025), HMDA (2025), ACS 2020–2024, ITEP 7th edition and USALEEP are the newest editions. ACS 2021–2025 is due in January 2027. The city income tax is still 1.8% (a 2026 increase was proposed and shelved).
+
+**New City data, not used yet**
+- Reported traffic crashes `7iz8-ecuw` (2012 on, with neighborhood, severity and pedestrians). Future Work's street-safety idea now points to it.
+- Deaths by neighborhood and cause `ispn-jcx7` and `is66-d39q` (2010–2023). Counts under 10 are hidden: 132 of 152 neighborhood overdose rows for 2020–2023. The Citywide tab's reason for not splitting overdoses holds.
+
+---
+
 ## 22 December 2026 — Citywide tab and eviction filings
 
 **Eviction claim corrected.** The site said tract-level eviction data needed a partner. The Eviction Lab publishes it: monthly filings for all 226 Hamilton County tracts from 2020. The new Housing Justice sub-view splits filings with the same population weights as `renterHouseholds`, so the top and bottom of each rate describe the same people.

@@ -455,7 +455,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
             <PaintHeadline>Building permits, tax abatements and private-lot clean-ups.</PaintHeadline>
             <Lede>
               Construction and property upkeep for the dates you pick. These counts don't show who benefits or
-              whether residents are being pushed out. The Displacement tab looks at that.
+              whether residents are being pushed out. The Housing Justice tab looks at that.
             </Lede>
             <div className="mt-8">
               <DevelopmentSection nb={nb} startDate={range.start} endDate={range.end} />
@@ -489,7 +489,7 @@ export default function NeighborhoodProfiles({ onViewMap }: NeighborhoodProfiles
           <Section num={9} eyebrow="Resources & Organizations">
             <PaintHeadline>Local organizations that work on these issues.</PaintHeadline>
             <Lede>
-              These groups work across the city, not just here. Contact details were last checked in April 2026,
+              These groups work across the city, not just here. Contact details were last checked in December 2026,
               so confirm them before you reach out.
             </Lede>
             <div className="mt-8 page-paper rounded-md p-6">
