@@ -44,6 +44,8 @@ After each sitting:
 | **Lead figures** (Lead Safety, Future Work, equity section) | Health Department 2025 report; Water Works, August 2026 | Look for a newer [Lead Annual Report](https://www.cincinnati-oh.gov/health/). Update `src/tabs/LeadSafety/index.tsx` and `FIGURES` in `src/tabs/Roadmap/index.tsx` |
 | **Organizations** (`cincinnati_orgs.json`) and the groups listed on Disability Access | Checked December 2026 | Check each phone number and website. Then change the "last checked" date in `src/tabs/NeighborhoodProfiles/index.tsx` |
 | **Phone numbers on Citywide and Eviction Filings** | Checked December 2026 | Call or check each one listed under "What you can do" and "If you get an eviction notice" |
+| **"The City doesn't publish this" claims** (Methodology, Disability Access, Police) | Checked December 2026 | Open the City's list of [dashboards](https://insights.cincinnati-oh.gov/browse) and [datasets](https://data.cincinnati-oh.gov/browse?sortBy=newest) and compare new ones with the gaps listed on Methodology & Limits and at the bottom of Disability Access. In 2026 the site said use-of-force figures were gone while a City dashboard still showed them |
+| **Payroll total** (Tax & Revenue) | FY 2026: $761 million, 37% of spending | Dataset `55e3-bbia`: add up object codes starting 71 and 75 for the finished fiscal year, and divide by all spending that year. Update `src/tabs/TaxRevenue/index.tsx` |
 | **Schools** (`schools.json`) | No script | Spot-check for schools that opened or closed |
 
 ## Sources that rarely publish

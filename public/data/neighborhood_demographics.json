@@ -15,7 +15,7 @@
     "broadbandPct": 85.8,
     "noInternetPct": 10.8,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "bondhill": {
     "name": "Bond Hill",
@@ -33,7 +33,7 @@
     "broadbandPct": 89.9,
     "noInternetPct": 8.9,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "california": {
     "name": "California",
@@ -51,7 +51,7 @@
     "broadbandPct": 95.2,
     "noInternetPct": 4.0,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "campwashington": {
     "name": "Camp Washington",
@@ -69,7 +69,7 @@
     "broadbandPct": 96.7,
     "noInternetPct": 3.3,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "carthage": {
     "name": "Carthage",
@@ -87,7 +87,7 @@
     "broadbandPct": 81.2,
     "noInternetPct": 6.5,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "clifton": {
     "name": "Clifton",
@@ -105,7 +105,7 @@
     "broadbandPct": 92.5,
     "noInternetPct": 4.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "collegehill": {
     "name": "College Hill",
@@ -123,7 +123,7 @@
     "broadbandPct": 86.0,
     "noInternetPct": 9.6,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "columbiatusculum": {
     "name": "Columbia-Tusculum",
@@ -141,7 +141,7 @@
     "broadbandPct": 98.3,
     "noInternetPct": 1.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "corryville": {
     "name": "Corryville",
@@ -159,7 +159,7 @@
     "broadbandPct": 92.9,
     "noInternetPct": 3.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "cuf": {
     "name": "CUF",
@@ -177,7 +177,7 @@
     "broadbandPct": 92.6,
     "noInternetPct": 2.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "downtown": {
     "name": "Downtown",
@@ -195,7 +195,7 @@
     "broadbandPct": 91.6,
     "noInternetPct": 3.4,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "eastend": {
     "name": "East End",
@@ -213,7 +213,7 @@
     "broadbandPct": 95.0,
     "noInternetPct": 2.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "eastpricehill": {
     "name": "East Price Hill",
@@ -231,7 +231,7 @@
     "broadbandPct": 86.4,
     "noInternetPct": 12.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "eastwalnuthills": {
     "name": "East Walnut Hills",
@@ -249,7 +249,7 @@
     "broadbandPct": 97.7,
     "noInternetPct": 2.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "eastwestwood": {
     "name": "East Westwood",
@@ -267,7 +267,7 @@
     "broadbandPct": 87.8,
     "noInternetPct": 11.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "englishwoodsnorthfairmount": {
     "name": "English Woods",
@@ -285,7 +285,7 @@
     "broadbandPct": 89.2,
     "noInternetPct": 5.1,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "evanston": {
     "name": "Evanston",
@@ -303,7 +303,7 @@
     "broadbandPct": 92.4,
     "noInternetPct": 6.5,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "hartwell": {
     "name": "Hartwell",
@@ -321,7 +321,7 @@
     "broadbandPct": 88.7,
     "noInternetPct": 4.6,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "hydepark": {
     "name": "Hyde Park",
@@ -339,7 +339,7 @@
     "broadbandPct": 96.3,
     "noInternetPct": 1.4,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "kennedyheights": {
     "name": "Kennedy Heights",
@@ -357,7 +357,7 @@
     "broadbandPct": 84.0,
     "noInternetPct": 13.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "linwood": {
     "name": "Linwood",
@@ -375,7 +375,7 @@
     "broadbandPct": 98.3,
     "noInternetPct": 1.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "lowerpricehillqueensgate": {
     "name": "Lower Price Hill & Queensgate",
@@ -393,7 +393,7 @@
     "broadbandPct": 87.9,
     "noInternetPct": 7.4,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "madisonville": {
     "name": "Madisonville",
@@ -411,7 +411,7 @@
     "broadbandPct": 86.9,
     "noInternetPct": 7.6,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "millvale": {
     "name": "Millvale",
@@ -429,7 +429,7 @@
     "broadbandPct": 82.0,
     "noInternetPct": 2.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "mtadams": {
     "name": "Mt. Adams",
@@ -447,7 +447,7 @@
     "broadbandPct": 98.2,
     "noInternetPct": 1.8,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "mtairy": {
     "name": "Mt. Airy",
@@ -465,7 +465,7 @@
     "broadbandPct": 84.6,
     "noInternetPct": 9.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "mtauburn": {
     "name": "Mt. Auburn",
@@ -483,7 +483,7 @@
     "broadbandPct": 92.2,
     "noInternetPct": 5.3,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "mtlookout": {
     "name": "Mt. Lookout",
@@ -501,7 +501,7 @@
     "broadbandPct": 98.7,
     "noInternetPct": 1.0,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "mtwashington": {
     "name": "Mt. Washington",
@@ -519,7 +519,7 @@
     "broadbandPct": 92.4,
     "noInternetPct": 5.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "northavondale": {
     "name": "North Avondale",
@@ -537,7 +537,7 @@
     "broadbandPct": 83.2,
     "noInternetPct": 13.5,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "northfairmount": {
     "name": "North Fairmount",
@@ -555,7 +555,7 @@
     "broadbandPct": 89.2,
     "noInternetPct": 5.1,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "northside": {
     "name": "Northside",
@@ -573,7 +573,7 @@
     "broadbandPct": 88.7,
     "noInternetPct": 5.9,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "oakley": {
     "name": "Oakley",
@@ -591,7 +591,7 @@
     "broadbandPct": 94.8,
     "noInternetPct": 3.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "overtherhine": {
     "name": "Over-the-Rhine",
@@ -609,7 +609,7 @@
     "broadbandPct": 82.5,
     "noInternetPct": 7.4,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "paddockhills": {
     "name": "Paddock Hills",
@@ -627,7 +627,7 @@
     "broadbandPct": 83.7,
     "noInternetPct": 12.9,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "pendleton": {
     "name": "Pendleton",
@@ -645,7 +645,7 @@
     "broadbandPct": 91.8,
     "noInternetPct": 5.9,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "pleasantridge": {
     "name": "Pleasant Ridge",
@@ -663,7 +663,7 @@
     "broadbandPct": 96.0,
     "noInternetPct": 3.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "riverside": {
     "name": "Riverside",
@@ -681,7 +681,7 @@
     "broadbandPct": 94.4,
     "noInternetPct": 4.9,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "riversidesedamsville": {
     "name": "Sedamsville",
@@ -699,7 +699,7 @@
     "broadbandPct": 77.0,
     "noInternetPct": 22.4,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "rollhill": {
     "name": "Roll Hill",
@@ -717,7 +717,7 @@
     "broadbandPct": 84.1,
     "noInternetPct": 13.6,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "roselawn": {
     "name": "Roselawn",
@@ -735,7 +735,7 @@
     "broadbandPct": 78.2,
     "noInternetPct": 16.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "saylerpark": {
     "name": "Sayler Park",
@@ -753,7 +753,7 @@
     "broadbandPct": 93.8,
     "noInternetPct": 5.5,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "southcumminsville": {
     "name": "South Cumminsville",
@@ -771,7 +771,7 @@
     "broadbandPct": 82.0,
     "noInternetPct": 2.2,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "southfairmount": {
     "name": "South Fairmount",
@@ -789,7 +789,7 @@
     "broadbandPct": 86.5,
     "noInternetPct": 8.3,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "springgrovevillage": {
     "name": "Spring Grove Village",
@@ -807,7 +807,7 @@
     "broadbandPct": 87.6,
     "noInternetPct": 10.8,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "walnuthills": {
     "name": "Walnut Hills",
@@ -825,7 +825,7 @@
     "broadbandPct": 80.9,
     "noInternetPct": 15.3,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "westend": {
     "name": "West End",
@@ -843,7 +843,7 @@
     "broadbandPct": 87.7,
     "noInternetPct": 7.7,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "westpricehill": {
     "name": "West Price Hill",
@@ -861,7 +861,7 @@
     "broadbandPct": 88.9,
     "noInternetPct": 7.6,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "westwood": {
     "name": "Westwood",
@@ -879,7 +879,7 @@
     "broadbandPct": 89.2,
     "noInternetPct": 8.3,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "wintonhills": {
     "name": "Winton Hills",
@@ -897,6 +897,6 @@
     "broadbandPct": 75.6,
     "noInternetPct": 14.8,
     "dataYear": "2024",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   }
 }

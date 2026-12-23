@@ -748,7 +748,7 @@ const MethodologyNote: React.FC<{
             <div>
               <p className="font-semibold mb-1">Pressure: where investment is rising</p>
               <ul className="list-disc list-inside space-y-0.5 ml-1">
-                <li><strong>Change in building permits</strong>: building permits applied for in three years compared with the three years before, both ending {PERMIT_LAG_MONTHS} months ago because the City adds the neighborhood to new permits a few months late. Plumbing, HVAC and other trade permits are left out. A neighborhood with fewer than {MIN_PRIOR_PERMITS} building permits in the earlier period gets no change figure, and its pressure score uses abatements alone.</li>
+                <li><strong>Change in building permits</strong>: building permits (each permit number counted once) applied for in three years compared with the three years before, both ending {PERMIT_LAG_MONTHS} months ago because the City adds the neighborhood to new permits a few months late. Plumbing, HVAC and other trade permits are left out. A neighborhood with fewer than {MIN_PRIOR_PERMITS} building permits in the earlier period gets no change figure, and its pressure score uses abatements alone.</li>
                 <li><strong>Residential tax abatements</strong> the City approved in the last three years, per 1,000 residents. Abatements reduce property taxes on new or renovated homes for 8 to 15 years.</li>
               </ul>
             </div>
@@ -761,6 +761,12 @@ const MethodologyNote: React.FC<{
                 exposed than 80% of scored neighborhoods. Above 50 on both: <em>vulnerable and under
                 pressure</em>; vulnerability only: <em>vulnerable, less pressure</em>; pressure only:{' '}
                 <em>pressure, less vulnerable</em>; neither: <em>less vulnerable, less pressure</em>.
+              </p>
+              <p className="mt-1">
+                <strong>Read the groups as rough.</strong> In December 2026 we rebuilt the index three other reasonable
+                ways: more weight on permits, more weight on abatements, and a higher minimum number of permits. Each
+                one moved 3 to 8 of the 43 scored neighborhoods into a different group. Neighborhoods near 50 on either
+                score, and small ones with few permits, move most easily.
               </p>
             </div>
             <div>
@@ -836,7 +842,7 @@ const DisplacementTab: React.FC<DisplacementTabProps> = ({ onTabChange }) => {
 
   const permits = useLoad(async () => {
     const q = (where: string) => fetchSODA<CountRow>('uhjb-xac9', {
-      $select: 'neighborhood, count(*) as n',
+      $select: 'neighborhood, count(distinct permitnum) as n',
       $where: `permittypemapped = 'Building' AND ${where}`,
       $group: 'neighborhood',
       $limit: 500,

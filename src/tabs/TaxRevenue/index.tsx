@@ -821,8 +821,10 @@ const SpendingSection: React.FC = () => {
       <div className="mt-4">
         <EditorialCallout tone="warn" title="Payroll not included">
           <p>
-            Salaries, wages and benefits are not in this data. They are most of the City's operating
-            budget.
+            This file covers payments to vendors, not salaries, wages or benefits. Those came to about $761 million
+            in fiscal year 2026, or 37% of everything the City spent. The City lists them in{' '}
+            <a href="https://data.cincinnati-oh.gov/d/55e3-bbia" target="_blank" rel="noopener noreferrer"
+              className="underline">Expenses by Object Code</a> (codes starting with 71 and 75).
           </p>
         </EditorialCallout>
       </div>

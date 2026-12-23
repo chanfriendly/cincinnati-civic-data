@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { C } from '../../components/ui/DesignAtoms';
-import { fetchNeighborhoodRacialEquityStats } from '../../utils/api';
+import { fetchNeighborhoodAcs } from '../../utils/api';
 import { soqlDateRange, localDay } from '../../utils/soql';
 
 /** Today, YYYY-MM-DD, in the visitor's time zone. */
@@ -91,29 +91,25 @@ export interface CityPopulation {
 }
 
 /**
- * The city's population by race and ethnicity: the sum over the 50
- * neighborhoods of the ACS 5-year estimates in neighborhood_racial_equity.json
- * (census table B03002), so it matches every other race figure on the site.
+ * The city's population by race and ethnicity, as the Census Bureau publishes
+ * it for Cincinnati (ACS 5-year, table B03002). Adding up the 50 neighborhoods
+ * instead comes close, but shifts the rates slightly.
  */
 export function useCityPopulation(): CityPopulation | null {
   const [pop, setPop] = useState<CityPopulation | null>(null);
   useEffect(() => {
     let live = true;
-    fetchNeighborhoodRacialEquityStats()
-      .then((map) => {
-        if (!live || map.size === 0) return;
-        const sum = { total: 0, black: 0, white: 0, hispanic: 0, asian: 0 };
-        let year: string | undefined;
-        for (const s of map.values()) {
-          sum.total += s.totalPop ?? 0;
-          sum.black += s.popBlack ?? 0;
-          sum.white += s.popWhiteNH ?? 0;
-          sum.hispanic += s.popHispanic ?? 0;
-          sum.asian += s.popAsian ?? 0;
-          year = year ?? s.dataYear;
-        }
-        const y = Number(year);
-        setPop({ ...sum, period: Number.isFinite(y) && y > 2000 ? `${y - 4}–${y}` : null });
+    fetchNeighborhoodAcs()
+      .then(({ city, meta }) => {
+        if (!live || !city?.raceTotal) return;
+        setPop({
+          total: city.raceTotal,
+          black: city.popBlack,
+          white: city.popWhiteNH,
+          hispanic: city.popHispanic,
+          asian: city.popAsian,
+          period: meta ? `${meta.year - 4}–${meta.year}` : null,
+        });
       })
       .catch(() => { /* the stops card shows counts without rates */ });
     return () => { live = false; };

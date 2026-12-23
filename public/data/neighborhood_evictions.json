@@ -8,38 +8,38 @@
       2024,
       2025
     ],
-    "asOf": "2026-12-22"
+    "asOf": "2026-12-23"
   },
   "city": {
     "years": [
       {
         "year": 2021,
-        "filings": 6408
+        "filings": 6418
       },
       {
         "year": 2022,
-        "filings": 8040
+        "filings": 8054
       },
       {
         "year": 2023,
-        "filings": 7934
+        "filings": 7948
       },
       {
         "year": 2024,
-        "filings": 8267
+        "filings": 8280
       },
       {
         "year": 2025,
-        "filings": 7356
+        "filings": 7368
       }
     ],
     "yearToDate": {
       "year": 2026,
-      "filings": 7497
+      "filings": 7507
     },
-    "filingsPerYear": 7852,
+    "filingsPerYear": 7865,
     "renterHouseholds": 85948,
-    "ratePer100Renters": 9.1
+    "ratePer100Renters": 9.2
   },
   "county": {
     "years": [
@@ -82,9 +82,9 @@
       "ratePer100Renters": 10.9
     },
     "california": {
-      "filingsPerYear": 0,
+      "filingsPerYear": 1,
       "renterHouseholds": 8,
-      "ratePer100Renters": 5.0
+      "ratePer100Renters": 7.8
     },
     "campwashington": {
       "filingsPerYear": 37,
@@ -109,7 +109,7 @@
     "columbiatusculum": {
       "filingsPerYear": 6,
       "renterHouseholds": 241,
-      "ratePer100Renters": 2.5
+      "ratePer100Renters": 2.4
     },
     "corryville": {
       "filingsPerYear": 41,
@@ -122,9 +122,9 @@
       "ratePer100Renters": 5.8
     },
     "downtown": {
-      "filingsPerYear": 187,
+      "filingsPerYear": 191,
       "renterHouseholds": 3297,
-      "ratePer100Renters": 5.7
+      "ratePer100Renters": 5.8
     },
     "eastend": {
       "filingsPerYear": 11,
@@ -137,29 +137,29 @@
       "ratePer100Renters": 10.5
     },
     "eastwalnuthills": {
-      "filingsPerYear": 44,
+      "filingsPerYear": 43,
       "renterHouseholds": 1034,
-      "ratePer100Renters": 4.3
+      "ratePer100Renters": 4.2
     },
     "eastwestwood": {
-      "filingsPerYear": 139,
+      "filingsPerYear": 160,
       "renterHouseholds": 928,
-      "ratePer100Renters": 15.0
+      "ratePer100Renters": 17.2
     },
     "englishwoodsnorthfairmount": {
-      "filingsPerYear": 13,
+      "filingsPerYear": 17,
       "renterHouseholds": 170,
-      "ratePer100Renters": 7.5
+      "ratePer100Renters": 10.1
     },
     "evanston": {
-      "filingsPerYear": 124,
+      "filingsPerYear": 105,
       "renterHouseholds": 1344,
-      "ratePer100Renters": 9.2
+      "ratePer100Renters": 7.8
     },
     "hartwell": {
-      "filingsPerYear": 189,
+      "filingsPerYear": 191,
       "renterHouseholds": 1400,
-      "ratePer100Renters": 13.5
+      "ratePer100Renters": 13.6
     },
     "hydepark": {
       "filingsPerYear": 64,
@@ -167,14 +167,14 @@
       "ratePer100Renters": 2.4
     },
     "kennedyheights": {
-      "filingsPerYear": 67,
+      "filingsPerYear": 68,
       "renterHouseholds": 978,
-      "ratePer100Renters": 6.9
+      "ratePer100Renters": 7.0
     },
     "linwood": {
       "filingsPerYear": 3,
       "renterHouseholds": 119,
-      "ratePer100Renters": 2.3
+      "ratePer100Renters": 2.4
     },
     "lowerpricehillqueensgate": {
       "filingsPerYear": 46,
@@ -182,14 +182,14 @@
       "ratePer100Renters": 13.8
     },
     "madisonville": {
-      "filingsPerYear": 118,
+      "filingsPerYear": 116,
       "renterHouseholds": 2749,
-      "ratePer100Renters": 4.3
+      "ratePer100Renters": 4.2
     },
     "millvale": {
-      "filingsPerYear": 75,
+      "filingsPerYear": 70,
       "renterHouseholds": 658,
-      "ratePer100Renters": 11.4
+      "ratePer100Renters": 10.7
     },
     "mtadams": {
       "filingsPerYear": 3,
@@ -197,9 +197,9 @@
       "ratePer100Renters": 0.5
     },
     "mtairy": {
-      "filingsPerYear": 550,
+      "filingsPerYear": 553,
       "renterHouseholds": 2328,
-      "ratePer100Renters": 23.6
+      "ratePer100Renters": 23.7
     },
     "mtauburn": {
       "filingsPerYear": 101,
@@ -212,19 +212,19 @@
       "ratePer100Renters": 1.5
     },
     "mtwashington": {
-      "filingsPerYear": 163,
+      "filingsPerYear": 169,
       "renterHouseholds": 2436,
-      "ratePer100Renters": 6.7
+      "ratePer100Renters": 6.9
     },
     "northavondale": {
-      "filingsPerYear": 55,
+      "filingsPerYear": 73,
       "renterHouseholds": 608,
-      "ratePer100Renters": 9.0
+      "ratePer100Renters": 12.1
     },
     "northfairmount": {
-      "filingsPerYear": 57,
+      "filingsPerYear": 52,
       "renterHouseholds": 517,
-      "ratePer100Renters": 10.9
+      "ratePer100Renters": 10.1
     },
     "northside": {
       "filingsPerYear": 166,
@@ -232,9 +232,9 @@
       "ratePer100Renters": 8.7
     },
     "oakley": {
-      "filingsPerYear": 143,
+      "filingsPerYear": 145,
       "renterHouseholds": 3818,
-      "ratePer100Renters": 3.7
+      "ratePer100Renters": 3.8
     },
     "overtherhine": {
       "filingsPerYear": 185,
@@ -244,7 +244,7 @@
     "paddockhills": {
       "filingsPerYear": 19,
       "renterHouseholds": 193,
-      "ratePer100Renters": 9.7
+      "ratePer100Renters": 9.8
     },
     "pendleton": {
       "filingsPerYear": 37,
@@ -282,9 +282,9 @@
       "ratePer100Renters": 7.6
     },
     "southcumminsville": {
-      "filingsPerYear": 27,
+      "filingsPerYear": 32,
       "renterHouseholds": 295,
-      "ratePer100Renters": 9.1
+      "ratePer100Renters": 10.7
     },
     "southfairmount": {
       "filingsPerYear": 108,
@@ -302,19 +302,19 @@
       "ratePer100Renters": 7.6
     },
     "westend": {
-      "filingsPerYear": 276,
+      "filingsPerYear": 273,
       "renterHouseholds": 2852,
-      "ratePer100Renters": 9.7
+      "ratePer100Renters": 9.6
     },
     "westpricehill": {
-      "filingsPerYear": 467,
+      "filingsPerYear": 469,
       "renterHouseholds": 3465,
       "ratePer100Renters": 13.5
     },
     "westwood": {
-      "filingsPerYear": 1257,
+      "filingsPerYear": 1236,
       "renterHouseholds": 9798,
-      "ratePer100Renters": 12.8
+      "ratePer100Renters": 12.6
     },
     "wintonhills": {
       "filingsPerYear": 114,

@@ -372,7 +372,7 @@ function DataGapsCard({ view }: { view: ImpairmentView }) {
         who: 'Cincinnati City Council & Hamilton County Commissioners',
       },
       {
-        what: 'Accessible parking enforcement records: Available internally to the city but not published as open data.',
+        what: 'Accessible parking tickets: we found no public dataset of tickets for parking in accessible spaces. We have not confirmed what records the City keeps.',
         who: 'City of Cincinnati, Parking & Revenue',
       },
       {

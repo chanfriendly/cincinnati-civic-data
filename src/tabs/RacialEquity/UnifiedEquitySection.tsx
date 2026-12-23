@@ -573,10 +573,10 @@ export default function UnifiedEquitySection({ neighborhood }: UnifiedEquitySect
             <p>
               Black, Asian and Hispanic follow the Census definitions (Black alone, Asian alone, Hispanic or
               Latino of any race). Median incomes are recomputed from each group's household income
-              distribution in the neighborhood's census tracts, apportioned by 2020 block population. All of
+              distribution in the neighborhood's census tracts, apportioned by 2020 census blocks. All of
               these are survey estimates with margins of error, which are wide for small groups. "—" means
               fewer than 100 households (income, homeownership) or 250 people (poverty) of that group live
-              here, too few for a usable estimate.
+              here, or the survey is too unsure how many do (a standard error above 30%).
             </p>
             {hmdaData && (
               <p>

@@ -432,6 +432,12 @@ export interface CityCensusStats {
   renterShare: number | null;
   rentBurdenRate: number | null;
   severeRentBurdenRate: number | null;
+  /** Residents by race and ethnicity (table B03002): the base of the police rates. */
+  raceTotal: number;
+  popBlack: number;
+  popWhiteNH: number;
+  popAsian: number;
+  popHispanic: number;
 }
 
 export interface AcsMeta {

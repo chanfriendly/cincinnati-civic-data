@@ -55,12 +55,12 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Socrata auth header:** an `X-App-Token` header causes a CORS 403. Send `$$app_token` as a query parameter.
 - **SODA key encoding:** never percent-encode `$where`, `$limit` and other keys. Only values get `encodeURIComponent`.
 - **Building permits derived view:** `tsjj-dcaf` has no queryable columns. Use `uhjb-xac9`.
-- **City files repeat rows.** Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats an incentive's full value on every parcel it covers (count each incentive once).
+- **City files repeat rows.** Police contact cards repeat many people (22% of 2025 stops list the driver twice), so `StopsSection.tsx` counts stops per race, never rows. A building permit number can have several rows: use `count(distinct permitnum)`. Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats an incentive's full value on every parcel it covers (count each incentive once).
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
 - **Check CincyInsights before saying the City doesn't publish something.** Its dashboards (insights.cincinnati-oh.gov) hold figures the downloadable files leave out, such as the race of people police used force on.
 - **Never compute public meeting dates from a pattern.** The old calendar listed meetings on holidays and Council at the wrong hour. `CivicCalendar.tsx` gives usual times and links to official schedules.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
-- **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field. City-wide only.
+- **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
 - **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
 
@@ -163,7 +163,7 @@ Everything uses the City's 50 Statistical Neighborhood Approximations. `resolveN
 
 ### Census figures for neighborhoods
 
-Tract values are apportioned to neighborhoods by where residents live (2020 census blocks; 2010 blocks for sources on 2010 tracts). Medians are recomputed from distribution bins, not averaged. Small samples are suppressed. When a neighborhood's tracts mostly hold people who live elsewhere, say so next to the figure and don't rank it.
+Tract values are apportioned to neighborhoods by where residents live (2020 census blocks; 2010 blocks for sources on 2010 tracts). Medians are recomputed from distribution bins, not averaged. Small samples are suppressed, and so are race figures whose base has a standard error above 30% (`MAX_REL_ERROR` in `build_acs.py`). When a rate has a filing or event count on top and households below, split both with the same weights (`'hu'`). When a neighborhood's tracts mostly hold people who live elsewhere, say so next to the figure and don't rank it.
 
 ### Wording on sensitive data
 

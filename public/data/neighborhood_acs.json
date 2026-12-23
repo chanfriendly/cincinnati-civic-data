@@ -5,7 +5,7 @@
     "vintageLabel": "ACS 5-year 2020–2024",
     "method": "Tract estimates apportioned to Statistical Neighborhood Approximations with 2020 census-block population weights; medians recomputed from apportioned distribution bins.",
     "cityGeography": "Census place 39-15000 (Cincinnati city)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-23"
   },
   "city": {
     "population": 311224,
@@ -15,7 +15,12 @@
     "povertyRate": 25.5,
     "renterShare": 60.2,
     "rentBurdenRate": 50.1,
-    "severeRentBurdenRate": 28.5
+    "severeRentBurdenRate": 28.5,
+    "raceTotal": 311224,
+    "popBlack": 112931,
+    "popWhiteNH": 149930,
+    "popAsian": 8154,
+    "popHispanic": 18909
   },
   "neighborhoods": {
     "avondale": {

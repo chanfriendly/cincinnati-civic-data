@@ -27,7 +27,8 @@ Method
   tract medians, which is not a valid way to combine medians.
 * Small-sample protection: race-specific figures are withheld (null) when the
   neighborhood has fewer than MIN_HOUSEHOLDS households or MIN_PERSONS people
-  of that group. Five-year ACS estimates for small groups in small areas carry
+  of that group, or when the size of the group is itself too uncertain
+  (MAX_REL_ERROR). Five-year ACS estimates for small groups in small areas carry
   margins of error large enough to mislead.
 
 Fixes relative to the previous scripts
@@ -58,6 +59,12 @@ CITY_PLACE_FIPS = '15000'  # Cincinnati city, Ohio
 
 MIN_HOUSEHOLDS = 100  # race-specific income and homeownership
 MIN_PERSONS = 250     # race-specific poverty rate
+# Race-specific figures are also withheld when the survey is too unsure how many
+# people or households of that group live there: standard error above 30% of the
+# estimate. Without this, Camp Washington showed a Black median income of
+# $102,000 resting on 138 households, give or take 126.
+MAX_REL_ERROR = 0.30
+MOE_TO_SE = 1.645     # the Census Bureau publishes 90% margins of error
 
 
 def v(table: str, start: int, end: int) -> list[str]:
@@ -142,12 +149,17 @@ HU_VARS = (
     + [f'B19001{s}_{i:03d}E' for s, _ in RACE_GROUPS.values() for i in range(1, 18)]
 )
 
+# Margins of error for the size of each race group (bases of the race figures)
+RACE_BASES = {f'{t}{s}_001': basis for s, _ in RACE_GROUPS.values()
+              for t, basis in (('B19001', 'hu'), ('B25003', 'hu'), ('B17001', 'pop'))}
+
 # City-wide figures straight from the Census "place" geography, so the site's
 # city comparison numbers match what the Census Bureau publishes for Cincinnati.
 CITY_VARS = [
     'B01003_001E', 'B19013_001E', 'B25064_001E', 'B01002_001E',
     'B17001_001E', 'B17001_002E', 'B25003_001E', 'B25003_003E',
-] + v('B25070', 1, 11)
+    'B03002_001E',
+] + [p for _, p in RACE_GROUPS.values()] + v('B25070', 1, 11)
 
 
 def s(rec: dict, cols: list[str]) -> float:
@@ -172,7 +184,27 @@ def fetch_city(year: int) -> dict:
         'renterShare': pct(rec['B25003_003E'], rec['B25003_001E']),
         'rentBurdenRate': pct(s(rec, v('B25070', 7, 10)), computed),
         'severeRentBurdenRate': pct(rec['B25070_010E'], computed),
+        # Denominators for the police rates by race
+        'raceTotal': int(rec['B03002_001E'] or 0),
+        **{f'pop{group}': int(rec[var] or 0) for group, (_, var) in RACE_GROUPS.items()},
     }
+
+
+def base_errors(xw: Crosswalk, moe: dict) -> dict[str, dict[str, float]]:
+    """Margin of error of each race group's size in each neighborhood: the root
+    of the summed squares of the tract margins, each scaled by the tract's share."""
+    out: dict[str, dict[str, float]] = {}
+    for geoid, rec in moe.items():
+        for base, basis in RACE_BASES.items():
+            m = rec.get(f'{base}M') or 0.0
+            for key, w in xw.share(geoid, basis).items():
+                dest = out.setdefault(key, {})
+                dest[base] = dest.get(base, 0.0) + (m * w) ** 2
+    return {k: {b: x ** 0.5 for b, x in r.items()} for k, r in out.items()}
+
+
+def reliable(estimate: float, moe: float) -> bool:
+    return estimate > 0 and moe / MOE_TO_SE / estimate <= MAX_REL_ERROR
 
 
 def main() -> None:
@@ -190,6 +222,10 @@ def main() -> None:
 
     pop_part = xw.apportion_counts({g: {k: r.get(k) for k in POP_VARS} for g, r in data.items()}, 'pop')
     hu_part = xw.apportion_counts({g: {k: r.get(k) for k in HU_VARS} for g, r in data.items()}, 'hu')
+
+    log('→ Fetching margins of error for the race figures…')
+    moe = fetch_acs_tracts([f'{b}M' for b in RACE_BASES], year)
+    errors = base_errors(xw, {g: r for g, r in moe.items() if g in tracts})
 
     log('→ Fetching city-wide figures (Census place 39-15000)…')
     city = fetch_city(year)
@@ -283,19 +319,23 @@ def main() -> None:
             'popAsian': int(round(p.get('B03002_006E', 0.0))),
             'popHispanic': int(round(p.get('B03002_012E', 0.0))),
         }
+        err = errors.get(key, {})
         for group, (sfx, _) in RACE_GROUPS.items():
             households = h.get(f'B19001{sfx}_001E', 0.0)
             bins = [h.get(f'B19001{sfx}_{i:03d}E', 0.0) for i in range(2, 18)]
             race[f'households{group}'] = int(round(households))
             race[f'medIncome{group}'] = (
                 round_or_none(median_from_bins(bins, INCOME_EDGES), -2)
-                if households >= MIN_HOUSEHOLDS else None)
+                if households >= MIN_HOUSEHOLDS
+                and reliable(households, err.get(f'B19001{sfx}_001', 0.0)) else None)
             pov_den = p.get(f'B17001{sfx}_001E', 0.0)
             race[f'povertyRate{group}'] = (
-                pct(p.get(f'B17001{sfx}_002E'), pov_den) if pov_den >= MIN_PERSONS else None)
+                pct(p.get(f'B17001{sfx}_002E'), pov_den) if pov_den >= MIN_PERSONS
+                and reliable(pov_den, err.get(f'B17001{sfx}_001', 0.0)) else None)
             ten_den = h.get(f'B25003{sfx}_001E', 0.0)
             race[f'homeownerRate{group}'] = (
-                pct(h.get(f'B25003{sfx}_002E'), ten_den) if ten_den >= MIN_HOUSEHOLDS else None)
+                pct(h.get(f'B25003{sfx}_002E'), ten_den) if ten_den >= MIN_HOUSEHOLDS
+                and reliable(ten_den, err.get(f'B25003{sfx}_001', 0.0)) else None)
         race_out[key] = race
 
     acs_doc = {
@@ -305,7 +345,8 @@ def main() -> None:
             'vintageLabel': label,
             'method': (
                 'Tract estimates apportioned to Statistical Neighborhood Approximations '
-                'with 2020 census-block population weights; medians recomputed from '
+                'with 2020 census-block weights (population for people, housing units for '
+                'households); medians recomputed from '
                 'apportioned distribution bins.'
             ),
             'cityGeography': 'Census place 39-15000 (Cincinnati city)',

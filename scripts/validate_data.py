@@ -94,6 +94,10 @@ def main() -> int:
             if not city_pop or abs(total - city_pop) / city_pop > 0.05:
                 problems.append(f'neighborhood_acs.json: neighborhoods add up to {total:,} '
                                 f'but the city total is {city_pop:,} (more than 5% apart)')
+            groups = [city.get(f'pop{g}') or 0 for g in ('Black', 'WhiteNH', 'Asian', 'Hispanic')]
+            if not all(groups) or sum(groups) > (city.get('raceTotal') or 0):
+                problems.append('neighborhood_acs.json: city population by race is missing or adds up to '
+                                'more than the total (the police rates divide by it)')
             check_range('neighborhood_acs.json (city)', {'city': city},
                         ['povertyRate', 'renterShare', 'rentBurdenRate'], 0, 100)
 

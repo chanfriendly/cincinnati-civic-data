@@ -4,7 +4,7 @@
  * Data: public/data/neighborhood_evictions.json, written by
  * scripts/build_evictions.py from a file downloaded by hand from the Eviction
  * Lab. Filings by census tract are split between neighborhoods by where
- * residents live, so neighborhood figures are estimates.
+ * homes are, so neighborhood figures are estimates.
  *
  * Neighborhoods whose census tracts mostly hold other people, and those with
  * few renters, are listed but not ranked. Never show landlords, buildings or

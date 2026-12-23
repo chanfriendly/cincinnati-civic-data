@@ -7,10 +7,31 @@
 ## Current Status
 
 **Phase:** Go-live (pencils-down audit, December 2026)
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 **Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 23 December 2026 — Recalculated the sensitive numbers from raw data
+
+Each figure below was rebuilt with separate code, from the original source where one could be reached.
+
+**Wrong, now fixed**
+- **Police stops counted people twice.** The City's notes say one row is one person in one stop. In 2025, 5,109 of 24,020 rows are exact copies and 3,688 of 16,535 stops list two drivers. The page called rows "people". It now counts stops, once for each race recorded in them. 2025: 96 per 1,000 Black residents and 33 per 1,000 white residents, 2.9 times (was 142, 44 and 3.2). The gap shrank because stops of Black people list more people on average, not because of the exact copies: removing only those leaves it at 3.2. Both are shown.
+- **Eviction rates mixed two weightings.** Filings were split by population and renters by housing units. Both now use housing units. East Westwood 15.0 → 17.2, North Avondale 9.0 → 12.1, Evanston 9.2 → 7.8. The city (9.1 → 9.2) and the highest neighborhood (Mt. Airy) hardly moved.
+- **Income by race for very small groups.** Camp Washington showed a Black median income of $102,000 from 138 households, plus or minus 126. `build_acs.py` now also withholds a race figure when the standard error of its base is above 30%. That removes 4 of 40 Black medians, 4 of 47 white, and most Hispanic and Asian ones.
+- **Police rates used a summed population.** They now use the Census Bureau's own city figures. The 2025 use-of-force gap goes from 7.4 to 7.3 times.
+- **Building permits with several rows counted more than once** (about 3%) in the Displacement Index and Map & Compare. Each number now counts once. Zoning Reform Tracker still counts rows: repeats are spread evenly over its three years.
+
+**Right:** Displacement Index scores matched the live page for all 43 neighborhoods before the permit fix, and the spot-checked ones after it. County mortgage approval by race matched the federal tool exactly. Neighborhood poverty, homeownership and population by race matched. Crime, fire/EMS and code enforcement files do not have the repeat problem.
+
+**The Displacement Index groups are rough.** After the permit fix, three other reasonable versions (permits or abatements weighted two to one, or a minimum of 40 earlier permits instead of 20) moved 5, 8 and 3 of 43 neighborhoods to another group. The permit fix itself moved 5: Corryville and East Price Hill into "vulnerable and under pressure" (both at 51), Northside into pressure only, Pleasant Ridge and Sedamsville out of it. Sedamsville fell from 73 to 24 because it sits at the 20-permit minimum. The method note now says the groups are rough.
+
+**Four claims reworded:** the survey does have six districts, which the City doesn't define; payroll is public (`55e3-bbia`); Medicare publishes readmissions by hospital and county; and we don't know what accessible-parking ticket records the City keeps. Never surface `wmj4-ygbf`, which lists employees by name with salaries.
+
+**Not checked:** neighborhood-level mortgage rates were not rebuilt, only the county's. Most Disability Access gaps rest on searches; the City's ADA coordinator could confirm them.
 
 ---
 
@@ -39,7 +60,7 @@
 
 ## 22 December 2026 — Citywide tab and eviction filings
 
-**Eviction claim corrected.** The site said tract-level eviction data needed a partner. The Eviction Lab publishes it: monthly filings for all 226 Hamilton County tracts from 2020. The new Housing Justice sub-view splits filings with the same population weights as `renterHouseholds`, so the top and bottom of each rate describe the same people.
+**Eviction claim corrected.** The site said tract-level eviction data needed a partner. The Eviction Lab publishes it: monthly filings for all 226 Hamilton County tracts from 2020. The new Housing Justice sub-view splits filings between neighborhoods the way `renterHouseholds` is split (corrected 23 December).
 - evictionlab.org answers 403 to scripts, so `build_evictions.py` takes a hand-downloaded file and is not in `refresh_all.py`.
 - 2020 is left out: 3,133 of 7,829 filings have the tract `bad_address`. From 2021 on it is 1–3%.
 - Reuse terms were not found. The owner decided to publish neighborhood estimates with full credit; the downloaded tract file is not in the repository.

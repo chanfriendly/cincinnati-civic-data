@@ -12,8 +12,8 @@ from https://evictionlab.org/eviction-tracking/get-the-data/ and run:
     python3 scripts/build_evictions.py ~/Downloads/cincinnati_monthly.csv
 
 Do not commit the downloaded file. Filings are split between neighborhoods with
-the same population weights as the renter-household counts (build_acs.py), so a
-rate's top and bottom describe the same people. 2020 is left out: about 40% of
+the same housing-unit weights as the renter-household counts (build_acs.py), so a
+rate's top and bottom describe the same homes. 2020 is left out: about 40% of
 that year's filings have no usable address.
 """
 
@@ -59,7 +59,9 @@ def main() -> int:
     # The file's newest year is still under way unless it was updated after December.
     full = [y for y in sorted(county) if y < updated[:4]]
     rate_years = full[-RATE_YEARS:]
-    placed = crosswalk.apportion_counts({g: dict(c) for g, c in tracts.items()})
+    # Housing-unit weights, the same basis build_acs.py uses for renterHouseholds.
+    # Mixing bases put East Westwood's rate at 15.0 instead of 17.2.
+    placed = crosswalk.apportion_counts({g: dict(c) for g, c in tracts.items()}, 'hu')
     acs = json.loads((DATA_DIR / 'neighborhood_acs.json').read_text(encoding='utf-8'))
     renters = {k: v['renterHouseholds'] for k, v in acs['neighborhoods'].items()}
 

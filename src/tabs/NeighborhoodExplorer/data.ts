@@ -213,7 +213,7 @@ export async function loadCrime(): Promise<Loaded> {
 
 export async function loadPermits(): Promise<Loaded> {
   const query = (start: string, end: string) => fetchSODA<{ neighborhood?: string; n?: string }>('uhjb-xac9', {
-    $select: 'neighborhood, count(*) as n',
+    $select: 'neighborhood, count(distinct permitnum) as n',
     $where: soqlDateRange('applieddate', start, end),
     $group: 'neighborhood',
     $limit: 500,

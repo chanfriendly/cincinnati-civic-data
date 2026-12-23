@@ -116,8 +116,8 @@ interface VintageRow {
 
 const VINTAGE_ROWS: VintageRow[] = [
   { source: 'Reported Crime (Cincinnati Police)',    usedIn: 'Address Lookup, Neighborhood Profiles, Map & Compare', vintage: '2020–present',      refresh: 'Weekly (Mondays)',      notes: 'For privacy the City shortens addresses to the block ("8XX Poplar St") and moves map points within the block' },
-  { source: 'Police Contact Cards (stops)',          usedIn: 'Police Accountability',                                vintage: '2009–present',      refresh: 'Daily, per the City',   notes: 'Replaced the separate traffic-stop and pedestrian-stop files in 2026. The detailed view starts in 2020; many earlier records have no reason or outcome' },
-  { source: 'Police Use of Force',                   usedIn: 'Police Accountability',                                vintage: 'Unavailable',       refresh: 'Daily, per the City',   notes: 'Since December 8, 2026 the City’s file has held only 7 records, none with a date, so no figures can be shown. They return if the City restores the file' },
+  { source: 'Police Contact Cards (stops)',          usedIn: 'Police Accountability',                                vintage: '2009–present',      refresh: 'Daily, per the City',   notes: 'Replaced the separate traffic-stop and pedestrian-stop files in 2026. The file repeats many people, so the site counts stops, not people. The detailed view starts in 2020; many earlier records have no reason or outcome' },
+  { source: 'Police Use of Force',                   usedIn: 'Police Accountability',                                vintage: '2020–December 2026', refresh: 'Copied by hand',        notes: 'Yearly totals and race come from the City’s dashboard. The downloadable file has held only 7 records since December 8, 2026, so there is no map or neighborhood count' },
   { source: 'Citizen Complaint Authority',           usedIn: 'Police Accountability',                                vintage: 'Closed complaints', refresh: 'Daily',                 notes: 'Only complaints whose investigation is closed' },
   { source: 'Building Permits',                      usedIn: 'Neighborhood Profiles, Housing Justice',               vintage: '2010–present',      refresh: 'Daily',                 notes: 'The City adds the neighborhood to new permits a few months late, so trend figures stop short of today. Trade permits are left out of investment totals' },
   { source: 'Code Enforcement',                      usedIn: 'Address Lookup, Housing Justice',                      vintage: '1999–present',      refresh: 'Daily',                 notes: 'The City’s file repeats some cases word for word; the site counts each case once' },
@@ -139,7 +139,7 @@ const VINTAGE_ROWS: VintageRow[] = [
   { source: 'CDC BRFSS (Ohio, by age)',              usedIn: 'Citywide (Stroke in younger adults)',     vintage: '2025',              refresh: 'Saved copy',            notes: 'High blood pressure; self-reported, statewide' },
   { source: 'USDA Food Access Research Atlas',       usedIn: 'Map & Compare (Grocery access)',                       vintage: '2019',              refresh: 'Saved copy',            notes: 'Stores that opened or closed since 2019 are not reflected' },
   { source: 'ITEP Who Pays? (Ohio, modeled)',        usedIn: 'Tax & Revenue',                                        vintage: '7th edition (2024)', refresh: 'Every few years',      notes: 'Statewide model applied to Cincinnati incomes as an estimate' },
-  { source: 'Eviction Lab, Eviction Tracking System', usedIn: 'Housing Justice (Eviction Filings)',                  vintage: '2021–December 2026', refresh: 'Saved copy, updated by hand', notes: 'Cases filed, by census tract; split between neighborhoods by where residents live' },
+  { source: 'Eviction Lab, Eviction Tracking System', usedIn: 'Housing Justice (Eviction Filings)',                  vintage: '2021–December 2026', refresh: 'Saved copy, updated by hand', notes: 'Cases filed, by census tract; split between neighborhoods by where homes are' },
   { source: 'Vera Institute, Incarceration Trends',  usedIn: 'Citywide (The jail)',                                  vintage: '2000–2024; by race to 2023', refresh: 'Saved copy, checked monthly',      notes: 'Hamilton County. Some years are estimates' },
   { source: 'FTA National Transit Database',         usedIn: 'Citywide (Metro buses)',                               vintage: '2002–2025',         refresh: 'Saved copy, checked monthly',            notes: 'Buses only; the streetcar and Access paratransit are left out' },
   { source: 'CDC county overdose deaths',            usedIn: 'Citywide (Overdose deaths)',                           vintage: '2019–2024',         refresh: 'Saved copy, checked monthly',            notes: 'Hamilton County residents. The county’s own counts differ' },
@@ -397,8 +397,12 @@ const Limitations: React.FC = () => {
           severity="gap"
           body={
             <p>
-              The City&rsquo;s survey data (<code>gdf4-fqik</code>) has no neighborhood field, so every profile shows
-              the same city-wide figures.
+              The City&rsquo;s survey data (<code>gdf4-fqik</code>) does not record neighborhoods, so every profile shows
+              the same city-wide figures. It does group answers into six numbered districts of about 200 people each,
+              but neither the data nor the{' '}
+              <a href="https://www.cincinnati-oh.gov/manager/community-survey/" target="_blank" rel="noopener noreferrer"
+                className="underline">survey report</a>{' '}
+              says where the districts are. The police use five, so these are something else.
             </p>
           }
         />
@@ -420,7 +424,7 @@ const Limitations: React.FC = () => {
           body={
             <p>
               The Eviction Lab counts cases filed in each census tract. The site splits those counts between
-              neighborhoods by where residents live, the same way it splits census figures. The counts do not show
+              neighborhoods by where homes are, the same way it splits census household figures. The counts do not show
               how a case ended, who filed it or which building it was for, and one household can have several cases
               in a year. 2020 is left out because about 40% of that year&rsquo;s cases had no usable address. Before
               December 2026 this page said tract-level figures needed a partner. That was wrong: the Eviction Lab
@@ -452,14 +456,18 @@ const Limitations: React.FC = () => {
         />
 
         <Caveat
-          title="Sleep apnea and hospital readmission data are not public."
+          title="No public sleep apnea or hospital readmission data for neighborhoods."
           severity="gap"
           body={
             <p>
-              Readmissions by ZIP code or tract exist at TriHealth, UC Health and Hamilton County Public Health
-              but aren&rsquo;t released. Sleep apnea diagnoses (ICD-10 G47.33) and CPAP claims (HCPCS E0601) are in
-              Medicare and Medicaid claims, which researchers can get only under a CMS data use agreement; Ohio
-              ODJFS holds the Medicaid side. A data-sharing agreement with any of them would open this up.
+              Medicare publishes readmission results{' '}
+              <a href="https://data.cms.gov/provider-data/dataset/9n3s-kdb3" target="_blank" rel="noopener noreferrer"
+                className="underline">for each hospital</a>{' '}
+              and rates{' '}
+              <a href="https://data.cms.gov/mmd-population/map.html" target="_blank" rel="noopener noreferrer"
+                className="underline">for each county</a>, but a hospital&rsquo;s patients come from all over the region, so
+              neither describes a neighborhood. We found no public count of sleep apnea diagnoses in Cincinnati at any
+              level. Both would have to come from hospital or insurance records, shared under an agreement.
             </p>
           }
         />

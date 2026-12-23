@@ -3,10 +3,16 @@
  *
  * Source: CPD Contact Cards (Cincinnati Open Data unm9-wj3w), which since mid-2026
  * combines the City's former traffic-stop and pedestrian-stop datasets.
- * Following the City's methodology notes:
- *   - each row is one person in one stop, so "person stops" counts a person
- *     once per stop (someone stopped twice counts twice), while distinct
- *     report numbers count stops;
+ * Counting: the City's notes say each row is one person in one stop, but the
+ * file repeats people. In 2025, 5,109 of 24,020 rows were word-for-word copies
+ * and 22% of stops listed two drivers (99.9% of those pairs were the same
+ * race). Identical passengers can be two real people, so rows can't be safely
+ * de-duplicated into a count of people. This section therefore counts STOPS: a
+ * stop counts once for each race recorded in it, with the most serious action
+ * recorded for anyone of that race. Never go back to count(*) as "people": in
+ * 2025 that put the Black–white gap at 3.2 instead of 2.9.
+ *
+ * Also from the City's methodology notes:
  *   - a stop's recorded action (warning, citation, arrest) is not a charge,
  *     conviction or court outcome;
  *   - race is as recorded on the contact card.
@@ -35,29 +41,48 @@ import {
 
 const UID = 'unm9-wj3w';
 const FIRST_DETAIL_YEAR = 2020;
-const MIN_GROUP = 200; // smallest group shown in the outcome and reason tables
+const MIN_GROUP = 200; // fewest stops for a group to appear in the outcome and reason tables
 
-interface YearRow { y?: string; stops?: string; people?: string }
+interface YearRow { y?: string; stops?: string }
 interface RaceRow {
-  subjectrace?: string;
-  n?: string;
+  race?: string;
+  n?: string;       // stops with at least one person of this race
+  records?: string; // rows in the City's file, repeats included
   arrest?: string; cite?: string; warn?: string; none?: string;
   r_traffic?: string; r_equip?: string; r_suspect?: string; r_offense?: string; r_other?: string;
 }
 
-const RACE_SELECT = [
-  'subjectrace',
+/** 1 if any record in the stop (for this race) matches the condition. */
+const any = (condition: string, name: string) => `max(case(${condition},1,true,0)) as ${name}`;
+
+/** Two steps: one row per stop and race, then totals per race. */
+const raceQuery = (where: string) => [
+  'select reportnumber',
+  "case(subjectrace in ('Black','White','Hispanic','Asian'),subjectrace,true,'Other') as race",
+  'count(*) as records',
+  any("primaryactiontaken like '%ARREST%'", 'a'),
+  any("primaryactiontaken like 'CITATION%'", 'c'),
+  any("primaryactiontaken='WARNING'", 'w'),
+  any("primaryactiontaken='NONE'", 'z'),
+  any("reasonsforstop like '%Traffic%'", 't'),
+  any("reasonsforstop like '%Equipment%'", 'e'),
+  any("reasonsforstop like '%Suspect Vehicle%' OR reasonsforstop like '%Stolen Vehicle%'", 's'),
+  any("reasonsforstop like '%Offense%'", 'f'),
+  any("reasonsforstop like '%Other%'", 'o'),
+].join(', ') + ` where ${where} group by reportnumber, race |> ` + [
+  'select race',
   'count(*) as n',
-  "sum(case(primaryactiontaken like '%ARREST%',1,true,0)) as arrest",
-  "sum(case(primaryactiontaken like 'CITATION%' AND primaryactiontaken not like '%ARREST%',1,true,0)) as cite",
-  "sum(case(primaryactiontaken='WARNING',1,true,0)) as warn",
-  "sum(case(primaryactiontaken='NONE',1,true,0)) as none",
-  "sum(case(reasonsforstop like '%Traffic%',1,true,0)) as r_traffic",
-  "sum(case(reasonsforstop like '%Equipment%',1,true,0)) as r_equip",
-  "sum(case(reasonsforstop like '%Suspect Vehicle%' OR reasonsforstop like '%Stolen Vehicle%',1,true,0)) as r_suspect",
-  "sum(case(reasonsforstop like '%Offense%',1,true,0)) as r_offense",
-  "sum(case(reasonsforstop IS NULL OR reasonsforstop like '%Other%',1,true,0)) as r_other",
-].join(', ');
+  'sum(records) as records',
+  'sum(a) as arrest',
+  'sum(case(a=0 AND c=1,1,true,0)) as cite',
+  'sum(case(a=0 AND c=0 AND w=1,1,true,0)) as warn',
+  'sum(case(a=0 AND c=0 AND w=0 AND z=1,1,true,0)) as none',
+  'sum(t) as r_traffic',
+  'sum(e) as r_equip',
+  'sum(s) as r_suspect',
+  'sum(f) as r_offense',
+  'sum(case(o=1 OR (t=0 AND e=0 AND s=0 AND f=0),1,true,0)) as r_other',
+].join(', ') + ' group by race limit 20';
 
 type PopKey = keyof Pick<CityPopulation, 'black' | 'white' | 'hispanic' | 'asian'>;
 const GROUPS: { value: string; label: string; pop: PopKey | null }[] = [
@@ -97,7 +122,7 @@ export default function StopsSection() {
   const pop = useCityPopulation();
 
   const trend = useSODA<YearRow>(UID, {
-    $select: 'date_extract_y(eventdate) as y, count(distinct reportnumber) as stops, count(*) as people',
+    $select: 'date_extract_y(eventdate) as y, count(distinct reportnumber) as stops',
     $where: throughToday('eventdate', '2009-01-01'),
     $group: 'y',
     $order: 'y',
@@ -108,35 +133,19 @@ export default function StopsSection() {
     $where: throughToday('eventdate', '2009-01-01'),
   });
   const byRace = useSODA<RaceRow>(UID, {
-    $select: RACE_SELECT,
-    $where: yearWhere('eventdate', year),
-    $group: 'subjectrace',
-    $limit: 20,
+    $query: raceQuery(yearWhere('eventdate', year)),
   });
 
   const years = useMemo(
     () => (trend.data ?? [])
-      .map((r) => ({ year: num(r.y), value: num(r.stops), people: num(r.people) }))
+      .map((r) => ({ year: num(r.y), value: num(r.stops) }))
       .filter((r) => r.year >= 2009),
     [trend.data],
   );
   const thisYear = years.find((r) => r.year === year);
 
   const groups: Group[] = useMemo(() => {
-    const rows = new Map<string, RaceRow>();
-    for (const r of byRace.data) {
-      const known = GROUPS.find((g) => g.value === r.subjectrace && g.value !== 'Other');
-      const key = known ? known.value : 'Other';
-      const prev = rows.get(key);
-      if (!prev) { rows.set(key, { ...r }); continue; }
-      // fold "Other, Unknown, or Not Listed" and blank race together
-      const merged: RaceRow = { ...prev };
-      for (const k of Object.keys(r) as (keyof RaceRow)[]) {
-        if (k === 'subjectrace') continue;
-        merged[k] = String(num(prev[k]) + num(r[k]));
-      }
-      rows.set(key, merged);
-    }
+    const rows = new Map(byRace.data.map((r) => [r.race, r]));
     return GROUPS.flatMap((g) => {
       const row = rows.get(g.value);
       if (!row || num(row.n) === 0) return [];
@@ -145,12 +154,15 @@ export default function StopsSection() {
     });
   }, [byRace.data, pop]);
 
-  const total = groups.reduce((s, g) => s + g.n, 0);
+  const stops = thisYear?.value ?? 0;
   const black = groups.find((g) => g.label === 'Black');
   const white = groups.find((g) => g.label === 'White');
   const hispanicRecorded = groups.some((g) => g.label === 'Hispanic or Latino');
-  const otherShare = pct(groups.find((g) => g.pop === null && g.label.startsWith('Other'))?.n ?? 0, total);
+  const otherShare = pct(groups.find((g) => g.pop === null)?.n ?? 0, stops);
   const ratio = black?.rate && white?.rate ? black.rate / white.rate : null;
+  // The same gap counted from every record in the file, for the note on method.
+  const recordRatio = black?.pop && white?.pop && num(white.row.records) > 0
+    ? (num(black.row.records) / black.pop) / (num(white.row.records) / white.pop) : null;
   const tableGroups = groups.filter((g) => g.n >= MIN_GROUP);
   const hiddenGroups = groups.filter((g) => g.n < MIN_GROUP).map((g) => g.label);
   const latestTs = latest.data[0]?.mx;
@@ -169,7 +181,7 @@ export default function StopsSection() {
       </DataCard>
     );
   }
-  if (byRace.status === 'success' && trend.status === 'success' && total === 0) {
+  if (byRace.status === 'success' && trend.status === 'success' && groups.length === 0) {
     return (
       <div className="space-y-5">
         <YearSelect id="stops-year" label="Year" years={yearsSince(FIRST_DETAIL_YEAR)} value={year} onChange={setYear} />
@@ -187,13 +199,12 @@ export default function StopsSection() {
       <DataCard title="Who police stop" loading={byRace.loading || trend.loading || latest.loading} error={byRace.error || trend.error || latest.error}>
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Tile label="Stops" value={(thisYear?.value ?? 0).toLocaleString()}
+            <Tile label="Stops" value={stops.toLocaleString()}
               note={yearNote(year, latestTs)} />
-            <Tile label="People in those stops" value={total.toLocaleString()}
-              note="each person counted once per stop" />
             <Tile label="Stops of Black people, per 1,000 Black residents"
-              value={black?.rate != null ? black.rate.toFixed(0) : '—'}
-              note={white?.rate != null ? `White: ${white.rate.toFixed(0)} per 1,000 white residents` : undefined} />
+              value={black?.rate != null ? black.rate.toFixed(0) : '—'} />
+            <Tile label="Stops of white people, per 1,000 white residents"
+              value={white?.rate != null ? white.rate.toFixed(0) : '—'} />
           </div>
 
           {ratio != null && (
@@ -206,12 +217,12 @@ export default function StopsSection() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-[12px]">
-              <caption className="sr-only">People in police stops by race, {year}, compared with the city's population</caption>
+              <caption className="sr-only">Police stops by race of the people stopped, {year}, compared with the city's population</caption>
               <thead>
                 <tr style={{ borderBottom: `2px solid ${C.rule}` }}>
                   <th scope="col" className="text-left py-2 pr-3 font-semibold" style={{ color: C.ink }}>Race or ethnicity (as recorded)</th>
-                  <th scope="col" className="text-right py-2 px-2 font-semibold" style={{ color: C.ink }}>People in stops</th>
-                  <th scope="col" className="text-right py-2 px-2 font-semibold" style={{ color: C.ink }}>Share of people in stops</th>
+                  <th scope="col" className="text-right py-2 px-2 font-semibold" style={{ color: C.ink }}>Stops</th>
+                  <th scope="col" className="text-right py-2 px-2 font-semibold" style={{ color: C.ink }}>Share of stops</th>
                   <th scope="col" className="text-right py-2 px-2 font-semibold" style={{ color: C.ink }}>Share of residents</th>
                   <th scope="col" className="text-right py-2 pl-2 font-semibold" style={{ color: C.ink }}>Per 1,000 residents</th>
                 </tr>
@@ -221,7 +232,7 @@ export default function StopsSection() {
                   <tr key={g.label} style={{ borderBottom: `1px solid ${C.rule}` }}>
                     <th scope="row" className="text-left py-2 pr-3 font-medium" style={{ color: C.ink }}>{g.label}</th>
                     <td className="text-right py-2 px-2 tnum" style={{ color: C.ink }}>{g.n.toLocaleString()}</td>
-                    <td className="text-right py-2 px-2 tnum" style={{ color: C.ink }}>{fmtPct(pct(g.n, total))}</td>
+                    <td className="text-right py-2 px-2 tnum" style={{ color: C.ink }}>{fmtPct(pct(g.n, stops))}</td>
                     <td className="text-right py-2 px-2 tnum" style={{ color: C.muted }}>
                       {g.pop && pop ? fmtPct(pct(g.pop, pop.total)) : '—'}
                     </td>
@@ -236,12 +247,18 @@ export default function StopsSection() {
 
           <Notes>
             <li>
+              This counts stops, not people. A stop with a Black driver and a white passenger counts once in
+              each row, so shares can add up to a little more than 100%. The City&rsquo;s file is meant to have one
+              record per person, but it repeats many of them: in 2025, about 1 in 5 stops listed the driver
+              twice.{recordRatio != null && ` Counting every record would make the ${year} gap ${recordRatio.toFixed(1)} times.`}
+            </li>
+            <li>
               Residents are an imperfect baseline. Many people stopped do not live in Cincinnati, and stops
               happen most where officers are assigned, which follows calls for service and reported crime. A
               gap between groups is a reason to look closer; on its own it neither proves nor rules out bias.
             </li>
             <li>
-              Race is as recorded on the contact card. {fmtPct(otherShare)} of people in stops are listed as
+              Race is as recorded on the contact card. {fmtPct(otherShare)} of stops include someone listed as
               other, unknown or not recorded.
               {!hispanicRecorded && ` In ${year} the City's records do not list Hispanic or Latino as a separate group, so Hispanic people are counted under another race, while the population figures count them separately.`}
             </li>
@@ -257,8 +274,8 @@ export default function StopsSection() {
       <DataCard title="What happened in the stop" loading={byRace.loading || latest.loading} error={byRace.error || latest.error}>
         <div className="space-y-5">
           <p className="text-[12px]" style={{ color: C.muted }}>
-            The action recorded for each person, {yearPhrase(year, latestTs)}. Groups with fewer
-            than {MIN_GROUP} people in stops are left out
+            The most serious action recorded for anyone of that group in the stop, {yearPhrase(year, latestTs)}.
+            Groups with fewer than {MIN_GROUP} stops are left out
             {hiddenGroups.length > 0 ? ` (${hiddenGroups.join(', ')})` : ''}.
           </p>
           <div className="space-y-3">
@@ -297,7 +314,7 @@ export default function StopsSection() {
             <div className="smallcaps mb-2" style={{ color: C.muted }}>Reason recorded for the stop</div>
             <div className="overflow-x-auto">
               <table className="w-full text-[12px]">
-                <caption className="sr-only">Share of people in stops by recorded reason and race, {year}</caption>
+                <caption className="sr-only">Share of stops by recorded reason and race, {year}</caption>
                 <thead>
                   <tr style={{ borderBottom: `2px solid ${C.rule}` }}>
                     <th scope="col" className="text-left py-2 pr-3 font-semibold" style={{ color: C.ink, width: '36%' }}>Reason</th>
