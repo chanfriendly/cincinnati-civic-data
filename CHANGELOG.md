@@ -14,6 +14,75 @@
 
 ---
 
+## 25 December 2026 — Records missing at an address, and two more stories
+
+### Wrong before, fixed
+
+- **Code enforcement cases were missing at about three addresses in ten.** The City's file (`cncm-znd6`) leaves out the
+  first digit from 1 to 9 that has a zero after it, and that zero. 2408 HIGHLAND AV is "28 HIGHLAND AV", 2000 RADCLIFF DR has
+  no number, and 119 W 70TH ST is "119 W TH ST". It does this in every year from 2012 on. The spot on the map is right, so
+  `src/tabs/AddressLookup/cutNumbers.ts` finds the building on the county's list of addresses. We tried 19 addresses. The 14
+  with a cut number went from no cases to between 2 and 258, and the other 5 didn't change. **Nobody has told the City yet.**
+- **To test a City file for this,** count the house numbers that hold a digit and then a zero. It's 2% in this file and 29% to
+  43% in the ten others that have house numbers. `check_facts.mjs --live` runs that test every month, because the address page
+  tells people about it. When the City repairs the file, take that paragraph out. The code can stay.
+- **An address stopped at 200 cases.** It said "200 or more", and its count of open ones came from the newest 200 only. The
+  limit is now 1,000 rows. The busiest address has 439 cases, with 5 open where the page said 3.
+- **Older tax breaks were missing, or shown at the wrong house.** About 245 of the 4,470 in `6ck4-ukva` have no spot on the
+  map, or a default one downtown, so looking near the building missed them. They are now found by address, and kept when the
+  neighborhood written on them fits. About 175 more show, at about 88 addresses. One house no longer shows 19 that belong to
+  new houses two miles away.
+- **Rising costs counted tax breaks up to today.** The City adds them months late. The page now counts from three years ago to
+  the newest date in the file, and prints both dates. No neighborhood changed group, and none moved more than 2 points.
+- **"Who owns a building" said the houses of public bodies are left out.** Only the housing authority's are. About 100 others,
+  which belong to the Port, the county's land bank, the City, the state or the federal government, are in the count.
+- **"That is how a code enforcement case starts."** An inspector can open one without a report.
+- **On paper, a short table split over two pages ran into the heading after it.** Tables of up to 15 rows now stay whole.
+- **Search found nothing for "evictions", "overdoses" or "owners".** It knew only the singular. It now tries both. And "hyde
+  park" listed a question about parks above the neighborhood, so pressing Enter opened the wrong page. A neighborhood's full
+  name now finds that neighborhood.
+- **One file that didn't load blanked the whole site.** Every update renames the site's files, and Vercel answers a request for
+  an old one with the front page. So a tab opened before an update went blank at the next click. `LoadGuard` now keeps the menu
+  and the rest of the page, says what didn't load, and offers to try again.
+
+### The front page
+
+"Every number says how sure we are" is gone, because a legend isn't worth space on the front page. Every topic page still
+labels its figures, and About explains the labels. The four stories have the space, two by two. In the list of questions under
+them, homelessness took the place of evictions, so that nothing there repeats a story.
+
+### Two more stories
+
+- **Who owns the city's houses?** (`#story/company-houses`) Companies and organizations own 17% of houses, from 30% of those
+  worth less than $50,000 to 7% of those worth $500,000 or more. It comes from the county's list and the City's code cases.
+  `scripts/build_company_houses.py` counts them again each month.
+- **Where do eviction cases come from?** (`#story/evictions`) From October 2025 through September 2026, 57 addresses had 1,878
+  of the city's 7,666 cases, about a quarter. The addresses come from the Eviction Lab's list of the 100 buildings in the county
+  with the most cases. Its page says "All rights reserved", and nobody has asked the Lab yet. The author decided to publish with
+  full credit. If the Lab objects, the last table in `YEARLY_UPDATES.md` says how to take the story down.
+- **That list stays out of the repository.** It has addresses, landlords' names and coordinates. `scripts/build_eviction_addresses.py`
+  reads it from a download, by hand, and keeps only counts. The story names the housing authority, which is public, and no other
+  landlord, no address and no tenant. `validate_data.py` fails if anything but a count is in the file.
+
+What writing them taught us:
+
+- **A gap between two neighborhoods can rest on one landlord and a few years.** This file used to say landlords in Winton Hills
+  file a fifth as many cases as in Mt. Airy. That holds for 2023 to 2025 only. Winton Hills had about 268 a year from 2012 to
+  2016, 64 in 2023, and 319 in 2026 by mid-December. Two public housing complexes had 64% of the latest year's. In Mt. Airy, one
+  complex went from 285 cases to 84, and that is 201 of the neighborhood's 211 fewer.
+- **Eviction cases don't simply follow poverty.** For every 100 renter households there are about 4 a year where poverty is
+  under 10%, 12 where it is 20% to 40%, and 8 where it is higher, or 10 without the two neighborhoods by the university.
+- **Compare a company's house with similar ones.** In three years, 28% of companies' houses had a complaint about trash or tall
+  grass, and 8% of those whose owner lives there. Beside houses of about the same value and size in the same neighborhood it
+  is 28% and 15%.
+- **Read the law itself.** Our first sentence on the new federal law said it stops large investors from buying houses. The
+  statute (42 U.S.C. 19521) has wide exceptions, and it counts one- and two-family houses anywhere, so the county's list can't
+  show everyone it covers.
+- **A file's date isn't the date of the last record in it.** The Lab's file is dated December 19, and the newest cases in it can be
+  days older. The pages say "mid-December".
+
+---
+
 ## 25 December 2026 — A second story: who gets a tax break for a house
 
 `#story/tax-breaks`. `scripts/build_tax_breaks.py` makes its data, and the notes at the top of that script say what each
@@ -143,13 +212,13 @@ a capital C still means the City government.
 ### Which other topics could carry a story
 
 Checked on 25 December 2026 against what makes the life expectancy story work: one gap anyone can feel, a map, an obvious
-explanation that fails, and something a reader can do. Tax breaks for houses came first, and that story is built (above). The
-rest, in order:
+explanation that fails, and something a reader can do. Tax breaks for houses came first. The first two in this table are built
+too (above):
 
 | Topic | What the data shows | What is missing |
 |---|---|---|
-| Evictions | Winton Hills has about as many renters as Mt. Airy and twice the poverty, and landlords there file a fifth as many cases | Who files. The last full count by landlord covers 2014 to 2017 |
-| Company-owned houses | 17% of houses. Three in four of those last changed hands in 2018 or later | The county's list holds only each house's latest sale, so a house that a company bought and sold again is gone. The Auditor's yearly transfer files (2017 on) have every sale. They also have people's names |
+| Evictions | 57 addresses had a quarter of a year's cases | Nobody publishes who files the rest: the last full count by landlord covers 2014 to 2017 |
+| Company-owned houses | 17% of houses, and about 30% of the cheapest | It can't show when companies bought, because the county's list holds only each house's latest sale. The Auditor's yearly transfer files (2017 on) have every sale. They also have people's names |
 | Police stops | From 61,753 in 2009 to 16,535 in 2025. For every stop of a white person there were 1.5 of a Black person, and now 2.2 | **Don't publish that trend yet.** It jumps from 1.7 to 2.4 in 2020, the year the City changed its records. The City has to say whether the jump is real |
 
 - The county's parcel service refuses eight requests at once. Four work, and take about two minutes.
@@ -478,7 +547,7 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 - **Neighborhood outlines** are a static file (`public/data/sna_boundaries.geojson`, from `build_crosswalk.py`) since December 2026; the old live CAGIS URLs no longer exist.
 - **AI features removed (Jul 2026)** — the AI summary, Police Q&A, and Explorer blurbs no longer exist in the app. Code and prompts preserved in git history; see Session 36 entry for the restoration pointer and conditions.
 - **Spanish translations** are machine-generated and incomplete. The language switch is hidden (December 2026) until a native speaker reviews them.
-- **Eviction data** by neighborhood comes from the Eviction Lab's monthly tract file, downloaded by hand (December 2026). Data by building or landlord still needs a partner.
+- **Eviction data** by neighborhood comes from the Eviction Lab's monthly tract file, downloaded by hand (December 2026). The Lab also lists the 100 buildings in the county with the most cases. All buildings, or any count by landlord, still need a partner.
 - **First Street Foundation** (property-level flood probability) is a paid API — deferred indefinitely.
 
 ---
@@ -516,10 +585,10 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 | Food Safety | `rg6p-b3h3` | Per-violation rows; read statuses carefully ("Not In Compliance" is a violation) |
 | Private Lot Abatement Program | `pk9w-99n6` | Lot clean-ups, **not** "problem landlords". Date field `sr_recd_date`; no generic `date`. One row per visit: count `distinct sr_number_key` |
 | Fire & EMS | `vnsz-a3wp` | Dispatch codes need grouping into plain call types |
-| Tax Abatements | `tkp7-yf64`, `6ck4-ukva` | Two files: since November 2023, and before. Their own spellings ("Mount Adams", "OTR"). The older one's longitude is text, and it has only application dates |
+| Tax Abatements | `tkp7-yf64`, `6ck4-ukva` | Two files: since November 2023, and before. Their own spellings ("Mount Adams", "OTR"). The older one's longitude is text, it has only application dates, and some of its addresses are a mailing address or sit on a default spot downtown |
 | City spending | `55e3-bbia` | Every dollar, payroll included. Not `qmwc-pyt8`, which is vendor payments only |
 | Reported crime | `t9kw-3jfx` | One row per kind of offense: count `distinct reportnumber` |
-| Code Enforcement | `cncm-znd6` | Repeats some cases word for word: de-duplicate |
+| Code Enforcement | `cncm-znd6` | **Cuts house numbers:** 2408 is written "28". Match through `src/tabs/AddressLookup/cutNumbers.ts`. Repeats some cases word for word: de-duplicate |
 | Commercial Economic Incentives | `m76i-p5p9` | Repeats an incentive's full value on every parcel: count each incentive once |
 | Community Perceptions | `gdf4-fqik` | No neighborhood field: city-wide only |
 | CAGIS Parks | layer 46 | Layer 34 was removed; use 46. Area field is in square feet |

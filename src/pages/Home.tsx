@@ -8,6 +8,7 @@
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import CityMap, { CITY_CROP } from '../components/v2/CityMap';
+import LoadGuard from '../components/ui/LoadGuard';
 import SearchBox from '../components/v2/SearchBox';
 import { NEIGHBORHOODS, getNeighborhood } from '../data/neighborhoods';
 import { TOPICS } from '../data/topics';
@@ -22,8 +23,8 @@ const DOORS = [
   { to: '#topics', name: 'The whole city', about: 'Questions about policing, evictions, taxes, overdoses and buses, each with an answer.' },
 ];
 
-/** On the front page: one from each group, the ones people ask about most. */
-const FRONT = ['evictions', 'overdoses', 'stops', 'lead', 'tax', 'buses'];
+/** On the front page: some from each group, the ones people ask about most. Nothing the stories above already answer. */
+const FRONT = ['homelessness', 'overdoses', 'stops', 'lead', 'tax', 'buses'];
 const frontTopics = FRONT.map((id) => TOPICS.find((t) => t.id === id)!);
 
 /** The neighborhood being pointed at: its name, its size and what stands out there. */
@@ -94,9 +95,11 @@ export default function Home() {
         </nav>
       </section>
 
-      <Suspense fallback={<div style={{ minHeight: 900 }} />}>
-        <HomeFacts />
-      </Suspense>
+      <LoadGuard what="The stories">
+        <Suspense fallback={<div className="home-wait" />}>
+          <HomeFacts />
+        </Suspense>
+      </LoadGuard>
 
       <section className="band" aria-labelledby="home-topics">
         <div className="wrap">

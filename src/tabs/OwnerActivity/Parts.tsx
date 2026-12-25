@@ -32,8 +32,8 @@ export function NextSteps() {
         <div>
           <h3>Something needs fixing</h3>
           <p>
-            Tell the City at 311 or <a className="link whitespace-nowrap" href="tel:513-765-1212">513-765-1212</a>. That is how
-            a code enforcement case starts. If you rent and have a low income, the{' '}
+            Tell the City at 311 or <a className="link whitespace-nowrap" href="tel:513-765-1212">513-765-1212</a>. A report
+            can start a code enforcement case. If you rent and have a low income, the{' '}
             <Out href="https://lascinti.org/">Legal Aid Society</Out> can help for free:{' '}
             <a className="link whitespace-nowrap" href="tel:513-241-9400">513-241-9400</a>.
           </p>

@@ -7,8 +7,9 @@
  *   - money coming in: the change in building permits (uhjb-xac9, three years
  *     against the three before, both ending PERMIT_LAG_MONTHS ago because the
  *     City assigns neighborhoods to new permits a few months late) and
- *     residential tax abatements approved in the last three years per 1,000
- *     residents (tkp7-yf64).
+ *     residential tax abatements approved since three years ago per 1,000
+ *     residents (tkp7-yf64). The City adds those months late, so the count
+ *     stops at the newest application in the file.
  * City records are matched to neighborhoods through src/data/neighborhoods.ts,
  * which knows every spelling the City's datasets use.
  */
@@ -19,6 +20,7 @@ import {
 } from '../../data/neighborhoods';
 import { fetchSODA } from '../../utils/api';
 import { localDay, num, uniqueBy } from '../../utils/soql';
+import { houseNumbers } from '../AddressLookup/cutNumbers';
 import { MIN_PRIOR_PERMITS, axisScores, percentileRanks, permitChange } from './scoring';
 
 /** Months the permit comparison stops short of today, while the City assigns neighborhoods to new permits. */
@@ -47,11 +49,14 @@ export interface Costs {
   abatementRate: number | null;
 }
 
-export interface CityCosts { permitChange: number | null; abatementRate: number; permitsTo: string }
+export interface CityCosts { permitChange: number | null; abatementRate: number; permitsTo: string; breaksFrom: string; breaksTo: string }
 
 interface CountRow { neighborhood?: string; ccd_neigh?: string; n?: string }
+interface BreakRow { ccd_neigh?: string; city_approval_date?: string; date_added?: string }
 
+/** Some City files write dates as 20260624. */
 const compact = (day: string) => day.replace(/-/g, '');
+const dashed = (day: string) => day.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
 
 /** Three-year windows. The permit windows end PERMIT_LAG_MONTHS earlier. */
 function windows() {
@@ -76,14 +81,16 @@ export async function loadCosts(): Promise<{ places: Costs[]; city: CityCosts }>
     $group: 'neighborhood',
     $limit: 500,
   })).data;
-  const [recent, before, breaks] = await Promise.all([
+  const [recent, before, approved] = await Promise.all([
     permits(w.permitsFrom, w.permitsTo),
     permits(w.permitsBefore, w.permitsFrom),
-    // City approval dates are stored as text, YYYYMMDD.
-    fetchSODA<CountRow>('tkp7-yf64', {
-      $select: 'ccd_neigh, count(*) as n', $where: `city_approval_date >= '${compact(w.since)}'`, $group: 'ccd_neigh', $limit: 500,
-    }).then((r) => r.data),
+    fetchSODA<BreakRow>('tkp7-yf64', { $select: 'ccd_neigh, city_approval_date, date_added', $limit: 50_000 }).then((r) => r.data),
   ]);
+  // Approvals newer than the newest application are a few stragglers, so counting them would favor the places they are in.
+  const newest = approved.reduce((day, r) => (r.date_added && r.date_added > day ? r.date_added : day), '');
+  const breaks: CountRow[] = approved
+    .filter(({ city_approval_date: day = '' }) => day >= compact(w.since) && day <= newest)
+    .map((r) => ({ ccd_neigh: r.ccd_neigh, n: '1' }));
   if (!sum(recent) || !sum(before) || !sum(breaks)) throw new Error('One of the City’s files came back empty, so the scores can’t be worked out.');
 
   const tally = (rows: CountRow[], places: (r: CountRow) => Neighborhood[]) => {
@@ -124,14 +131,14 @@ export async function loadCosts(): Promise<{ places: Costs[]; city: CityCosts }>
       const s = stretched.get(b.nb.key) ?? null, m = money.get(b.nb.key) ?? null;
       return { ...b, stretched: s, money: m, group: groupOf(s, m) };
     }),
-    city: { permitChange: permitChange(sum(recent), sum(before)), abatementRate: (sum(breaks) / people) * 1000, permitsTo: w.permitsTo },
+    city: { permitChange: permitChange(sum(recent), sum(before)), abatementRate: (sum(breaks) / people) * 1000, permitsTo: w.permitsTo, breaksFrom: w.since, breaksTo: dashed(newest) },
   };
 }
 
 // ── Records shown for one neighborhood, not scored ───────────────────────────
 
 export interface RemovalRow { address?: string; units_removed?: string; permit_description?: string; issued_date?: string }
-export interface DemolitionRow { number_key?: string; full_address?: string; data_status_display?: string; entered_date?: string }
+interface DemolitionRow { number_key?: string; full_address?: string; latitude?: string; longitude?: string; data_status_display?: string; entered_date?: string }
 
 /** Statuses of City demolition cases that have not yet ended (cncm-znd6). */
 const OPEN_DEMOLITIONS = ['INHAZARD', 'NUISANCE', 'CONTINUD', 'ADMNSTAY', 'OUTTOBID', 'CONTRACT'];
@@ -146,12 +153,14 @@ export async function loadBuildings(nb: Neighborhood) {
       $limit: 500,
     }),
     fetchSODA<DemolitionRow>('cncm-znd6', {
-      $select: 'number_key, full_address, data_status_display, entered_date',
+      $select: 'number_key, full_address, latitude, longitude, data_status_display, entered_date',
       $where: `comp_type_desc = 'Code Enforcement - Demolitions' AND data_status IN (${OPEN_DEMOLITIONS.map((s) => `'${s}'`).join(',')}) AND ${soqlIn('neighborhood', nb)}`,
       $order: 'entered_date DESC',
       $limit: 200,
     }),
   ]);
-  // The City's code enforcement file repeats some cases word for word.
-  return { removed: removed.data, demolitions: uniqueBy(demolitions.data, (d) => d.number_key) };
+  // The City's code enforcement file repeats some cases word for word, and cuts some house numbers short.
+  const cases = uniqueBy(demolitions.data, (d) => d.number_key);
+  const numbers = await houseNumbers(cases);
+  return { removed: removed.data, demolitions: cases.map((d) => ({ ...d, ...numbers.get(d)! })) };
 }

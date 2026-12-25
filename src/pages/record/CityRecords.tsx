@@ -2,13 +2,15 @@
  * The City's own records for one neighborhood, over dates the reader picks.
  * Every figure is added up on the City's server from all the records in range.
  *
- * Three things this page has to get right:
+ * What this page has to get right:
  *   - A City file can answer normally and be empty. Crime is checked against
  *     the whole city, so a gap in the file never reads as "no crime".
  *   - "Part 2" offenses are kept apart from the rest, because many are
  *     recorded when police stop or arrest someone.
  *   - The City fills in the neighborhood on a permit months late, so recent
  *     permits are undercounted. The share still blank is shown.
+ *   - It adds whole tax breaks months late. The date of the newest application
+ *     says how far that file has got.
  */
 
 import { useState, type ReactNode } from 'react';
@@ -324,28 +326,36 @@ function TaxBreaks({ nb, dates }: PartProps) {
     $where: `city_approval_date >= '${day(dates.start)}' AND city_approval_date <= '${day(dates.end)}'`,
     $group: 'ccd_neigh', $limit: 500,
   });
+  const upTo = useCityFile<{ day?: string }>(TAX, { $select: 'max(date_added) as day' });
   return (
     <RecordPart
       title="Tax breaks for building or fixing up a home"
       says="The City can excuse an owner from property tax on the value that a new home or a renovation adds, for a set number of years."
     >
-      <Ready files={[file]}>
+      <Ready files={[file, upTo]}>
         {() => {
+          const newest = isoDay(upTo.data![0]?.day?.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'));
+          const late = newest !== null && dates.end > newest && `The City adds tax breaks to its file months late. The newest application in it is from ${fmtDay(newest)}.`;
           const mine = file.data!.map((r) => ({ r, places: neighborhoodsForJointLabel(r.ccd_neigh) })).filter((x) => x.places.some((p) => p.key === nb.key));
           const add = (f: (x: (typeof mine)[number]) => number) => mine.reduce((s, x) => s + f(x), 0);
           const n = add((x) => num(x.r.n)), fresh = add((x) => num(x.r.fresh)), joint = add((x) => (x.places.length > 1 ? num(x.r.n) : 0));
-          if (n === 0) return <p className="record-say">{dates.end < '2023-11-01' ? 'The City’s file can’t say. It starts in November 2023.' : 'None approved for these dates.'}</p>;
+          if (n === 0) {
+            return <p className="record-say">{dates.end < '2023-11-01' ? 'The City’s file can’t say. It starts in November 2023.' : late ? `None listed yet for these dates. ${late}` : 'None approved for these dates.'}</p>;
+          }
           return (
-            <p className="record-say">
-              {count(n)} approved: {list([
-                ...(fresh ? [some(fresh, 'new home', 'new homes')] : []), ...(n > fresh ? [some(n - fresh, 'renovation', 'renovations')] : []),
-              ])}, with {money(add((x) => num(x.r.cost)))} of construction reported.
-              {joint > 0 && ` The City lists ${count(joint)} of them under two neighborhoods at once.`}
-            </p>
+            <>
+              <p className="record-say">
+                {count(n)} approved: {list([
+                  ...(fresh ? [some(fresh, 'new home', 'new homes')] : []), ...(n > fresh ? [some(n - fresh, 'renovation', 'renovations')] : []),
+                ])}, with {money(add((x) => num(x.r.cost)))} of construction reported.
+                {joint > 0 && ` The City lists ${count(joint)} of them under two neighborhoods at once.`}
+              </p>
+              {late && <p className="fine">This count is low. {late}</p>}
+            </>
           );
         }}
       </Ready>
-      <p className="fine">The City’s file starts in November 2023. It doesn’t say who can afford the homes.</p>
+      <p className="fine">The City’s file holds only applications made since November 2023. It doesn’t say who can afford the homes.</p>
       <p className="source-line">Source: <Out href={dataset(TAX)}>City of Cincinnati, residential tax abatements</Out>.</p>
     </RecordPart>
   );

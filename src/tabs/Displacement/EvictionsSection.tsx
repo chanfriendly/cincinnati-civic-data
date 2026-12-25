@@ -19,7 +19,7 @@ import Point from '../../components/v2/Point';
 import RankBars from '../../components/v2/RankBars';
 import { NEIGHBORHOODS, tractFiguresFit } from '../../data/neighborhoods';
 import { count, list } from '../../facts/words';
-import { fmtDay } from '../../utils/soql';
+import { fmtDay, partOfMonth } from '../../utils/soql';
 import { Columns } from '../Citywide/charts';
 
 interface NeighborhoodFilings {
@@ -51,13 +51,7 @@ const toDate = city.yearToDate;
 /** The last four full years, for "has stayed between". */
 const recent = city.years.slice(-4);
 const hundred = (n: number) => count(Math.round(n / 100) * 100);
-/** "mid-December 2026", from the day the source last updated its file. */
-const soFar = (() => {
-  const [year, month, day] = meta.sourceUpdated.split('-').map(Number);
-  const part = day <= 10 ? 'early' : day <= 20 ? 'mid' : 'late';
-  const name = new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'long' });
-  return `${part === 'mid' ? 'mid-' : `${part} `}${name} ${year}`;
-})();
+const soFar = partOfMonth(meta.sourceUpdated);
 
 export default function EvictionsSection() {
   const [all, setAll] = useState(false);
@@ -108,6 +102,7 @@ export default function EvictionsSection() {
               Neighborhood figures are estimates. Cases are reported by census tract, and some tracts cross neighborhood
               lines. A few large apartment complexes can raise a whole neighborhood’s rate.
             </p>
+            <p><a className="btn" href="#story/evictions">Read the story: where eviction cases come from</a></p>
           </div>
           <div>
             <RankBars

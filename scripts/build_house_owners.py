@@ -17,8 +17,9 @@ County Parcels - Open Data" and updated every quarter
 
 What counts as a house: the Auditor's land use codes 510 to 535, buildings with
 one, two or three homes. Condominiums and apartment buildings are not in it.
-Neither are houses that belong to a public body, such as the housing authority:
-the Auditor gives those a code of their own.
+Neither are the housing authority's houses, which the Auditor gives a code of
+their own. About 100 houses that belong to other public bodies are in it, most of
+them the Port's, and count as an organization's.
 
 What counts as a company: the owner's name holds a word such as LLC, INC,
 CHURCH or AUTHORITY. The words and the rule are in src/data/companyWords.json,
@@ -150,13 +151,13 @@ def place(row: dict) -> tuple[str, str] | None:
     return f"{num} {(way or '')[:1]} {ORDINALS.get(word, word)} {zip5}", m[1] if m else ''
 
 
-def fetch() -> list[dict]:
+def fetch(fields: str = FIELDS) -> list[dict]:
     total = http_get_json(f'{LAYER}/query', {'where': IN_CITY, 'returnCountOnly': 'true', 'f': 'json'})['count']
     log(f'  {total:,} rows')
 
     def page(offset: int) -> list[dict]:
         got = http_get_json(f'{LAYER}/query', {
-            'where': IN_CITY, 'outFields': FIELDS, 'returnGeometry': 'false', 'returnCentroid': 'true', 'outSR': 4326,
+            'where': IN_CITY, 'outFields': fields, 'returnGeometry': 'false', 'returnCentroid': 'true', 'outSR': 4326,
             'orderByFields': 'OBJECTID', 'resultOffset': offset, 'resultRecordCount': BATCH, 'f': 'json'}, timeout=120)
         if 'features' not in got:
             raise RuntimeError(f"County parcels: {got.get('error')}")
@@ -185,7 +186,8 @@ def is_office(street: str, second: str) -> bool:
     return bool(codes) and all(300 <= c < 500 or 600 <= c < 700 for c in codes)
 
 
-def largest(companies: list[dict]) -> list[dict]:
+def by_address(companies: list[dict]) -> dict[tuple[str, str], list[dict]]:
+    """Companies' houses, put together where the tax bills go to the same address."""
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in companies:
         where = place(r)
@@ -196,6 +198,11 @@ def largest(companies: list[dict]) -> list[dict]:
         others = [k for k in groups if k[0] == key[0] and k[1]]
         if len(others) == 1:
             groups[others[0]] += groups.pop(key)
+    return groups
+
+
+def largest(companies: list[dict]) -> list[dict]:
+    groups = by_address(companies)
     out = []
     for (_, unit), rows in sorted(groups.items(), key=lambda g: (-len(g[1]), g[0]))[:LARGEST]:
         street, second, _ = Counter(m for m in map(mail, rows) if m[1] or not unit).most_common(1)[0][0]

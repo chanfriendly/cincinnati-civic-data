@@ -133,9 +133,11 @@ function Houses({ data }: { data: HouseOwners }) {
           </p>
           <p className="fine">
             A house here is a building with one, two or three homes. The city has {count(data.city.houses)}. Condos and apartment
-            buildings aren’t counted, and neither are houses that belong to a public body such as the housing authority. We leave out{' '}
+            buildings aren’t counted, and neither are the housing authority’s houses, which the county lists separately. Houses
+            that belong to the Port, the county’s land bank or the City are in the count. We leave out{' '}
             {list(few)}, which have fewer than {ENOUGH} houses.
           </p>
+          <p><a className="btn" href="#story/company-houses">Read the story: who owns the city’s houses</a></p>
         </div>
         <div>
           <RankBars

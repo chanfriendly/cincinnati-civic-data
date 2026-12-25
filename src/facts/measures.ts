@@ -24,6 +24,7 @@ import lifeFile from '../../public/data/neighborhood_life_expectancy.json';
 import proximityFile from '../../public/data/neighborhood_proximity.json';
 import centerFile from '../../public/data/recreation_centers.json';
 import breakFile from '../../public/data/tax_breaks.json';
+import companyFile from '../../public/data/company_houses.json';
 import transitFile from '../../public/data/neighborhood_transit_equity.json';
 import { NEIGHBORHOODS, type Neighborhood } from '../data/neighborhoods';
 import type { NeighborhoodHUDStats } from '../types';
@@ -82,6 +83,7 @@ const people = census.neighborhoods as unknown as Record<string, CensusRow>;
 const nearby = proximityFile.neighborhoods as ByKey<{ pctNearPark: number; parkAcresNearby: number; pctInFloodplain: number; residentsInFloodplain: number }>;
 const food = foodFile.neighborhoods as ByKey<{ pctNearSupermarket: number | null; pctLowVehicleAccess: number | null }>;
 const breaks = breakFile.neighborhoods as Record<string, { homes: number; breaks: number; buildings: number; value: number }>;
+const owned = companyFile.neighborhoods as Record<string, { houses: number; company: number; livesThere: number; elsewhere: number }>;
 const transit: ByKey<(typeof transitFile)[number]> = Object.fromEntries(transitFile.map((t) => [t.key, t]));
 
 const KEYS = NEIGHBORHOODS.map((n) => n.key);
@@ -405,6 +407,7 @@ function endingSoon(key: string): string | null {
 /** With fewer houses and condos than this, a rate for every 100 of them means little. */
 const MIN_HOMES = 100;
 const cityBreaks = (breakFile.city.breaks / breakFile.city.homes) * 100;
+const cityOwned = (companyFile.city.company / companyFile.city.houses) * 100;
 
 const home: StaticMeasure[] = [
   {
@@ -522,6 +525,31 @@ const home: StaticMeasure[] = [
           ? `The neighborhood has ${pct(homes)} of the city’s houses and condos, and got ${b.value > 0 ? pct(value) : 'none'} of the value left untaxed.`
           : null,
         caveat: b.buildings < b.breaks * 0.8 ? `Those breaks are in ${count(b.buildings)} buildings. Each condo gets its own, so one large project can move this a lot.` : null,
+      };
+    },
+  },
+  {
+    // Not listed on the neighborhood pages. The story of who owns the city's houses uses it, and so can a meeting sheet.
+    id: 'companyHouses', question: 'home', label: 'Houses owned by a company', source: 'companyHouses', kind: 'counted',
+    values: table((k) => (owned[k].company / owned[k].houses) * 100), city: cityOwned,
+    format: (v) => `${pct(v)} of houses`, short: pct,
+    better: null, minGap: 3, canStandOut: false, listed: false,
+    method: 'The county lists an owner for every house. We count a name as a company’s or an organization’s when it holds a word such as LLC, INC or CHURCH, and as a person’s when it’s unclear.',
+    limits: [
+      'It doesn’t show who lives in the house, what they pay, or whether it’s empty.',
+      'Houses here are buildings with one, two or three homes. Condos and apartment buildings aren’t counted.',
+    ],
+    deciders: ['councilHousing'],
+    notRanked: (key) => owned[key].houses < MIN_HOMES,
+    roughBecause: (nb) => (owned[nb.key].houses < MIN_HOMES ? `The county lists only ${count(owned[nb.key].houses)} houses here, so this says little about the neighborhood.` : null),
+    claims: { higher: '', lower: '' },
+    say: ({ nb, v, compare }) => {
+      const { houses, company, livesThere, elsewhere } = owned[nb.key];
+      return {
+        sentence: company === 0
+          ? `None of the ${count(houses)} houses here belong to a company or an organization. In the city as a whole ${pct(cityOwned)} do.`
+          : `Of the ${count(houses)} houses here, ${count(company)} belong to a company or an organization, or ${pct(v)}. ${againstCity(compare, pct(cityOwned), pct(v))}`,
+        detail: `${pct((livesThere / houses) * 100)} belong to someone who lives in them, and ${pct((elsewhere / houses) * 100)} to a person with another address.`,
       };
     },
   },

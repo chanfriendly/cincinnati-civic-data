@@ -277,6 +277,23 @@ def main() -> int:
         if len(owners.get('largest') or []) < 10 or people:
             problems.append(f'house_owners.json: the largest addresses are incomplete, or {len(people)} names read as people’s')
 
+    whose = load('company_houses.json')
+    if whose is not None:
+        name, kinds = 'company_houses.json', ('livesThere', 'elsewhere', 'company')
+        nb, city, bands, by = (whose.get(f) or {} for f in ('neighborhoods', 'city', 'byValue', 'owners'))
+        check_keys(name, nb, 50)
+        if any(sum(r[k] for k in kinds) != r['houses'] for r in [city, *nb.values()]):
+            problems.append(f'{name}: the three kinds of owner do not add up to the houses')
+        if owners is not None and abs(city['houses'] - owners['city']['houses']) > 0.01 * city['houses']:
+            problems.append(f'{name}: {city["houses"]:,} houses, but house_owners.json has {owners["city"]["houses"]:,}. '
+                            'Run build_house_owners.py first, then build_company_houses.py')
+        if len(bands) != 7 or any(not 0 < b['company'] <= b['houses'] or b['housesAway'] > b['houses'] for b in bands):
+            problems.append(f'{name}: a step in value is missing or has more company houses than houses')
+        if sum(int(size) * n for size, n in by['sizes'].items()) != by['houses'] or by['houses'] < 0.95 * city['company']:
+            problems.append(f'{name}: the addresses do not add up to the houses companies own')
+        shares = {f'{kind} ({group})': whose['cases'][kind][group] for kind in ('litter', 'building') for group in ('all', 'alike')}
+        check_range(name, shares, list(kinds), 1, 60)
+
     breaks = load('tax_breaks.json')
     if breaks is not None:
         nb, city, groups = breaks.get('neighborhoods') or {}, breaks.get('city') or {}, breaks.get('groups') or {}
@@ -394,6 +411,18 @@ def main() -> int:
         nb = evict.get('neighborhoods') or {}
         check_keys('neighborhood_evictions.json', nb, 50)
         check_range('neighborhood_evictions.json', nb, ['ratePer100Renters'], 0, 100)
+
+    filed = load('eviction_addresses.json')
+    if filed is not None:
+        name, nb = 'eviction_addresses.json', filed.get('neighborhoods') or {}
+        check_keys(name, nb, 50)
+        # The Lab's list has addresses and landlords. None of that belongs on the site.
+        if any(set(r) != {'cases', 'listed'} or not all(isinstance(n, int) for n in (r['cases'], *r['listed'])) for r in nb.values()):
+            problems.append(f'{name}: something other than a count is in it. It must not hold an address or a name')
+        elif abs(sum(r['cases'] for r in nb.values()) - filed['cityCases']) > 25:  # each neighborhood is rounded
+            problems.append(f'{name}: the neighborhoods do not add up to the city')
+        elif any(sum(r['listed']) > r['cases'] + 1 for r in nb.values()):
+            problems.append(f'{name}: a neighborhood has more cases at the listed addresses than in all')
 
     if problems:
         print(f'✗ {len(problems)} problem(s):')

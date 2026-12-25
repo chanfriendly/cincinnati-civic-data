@@ -1,41 +1,108 @@
-/** The part of the front door that needs the data: the story's opening, and what the labels mean. */
+/** The part of the front door that needs the data: the four stories, each with a picture of what it found. */
 
-import { CERTAINTY_WORDS, CertaintyMark } from '../components/v2/Certainty';
+import React from 'react';
 import Strip from '../components/v2/Strip';
-import { STORY } from '../data/topics';
+import { STORY, TOPICS, type Topic } from '../data/topics';
 import { fact } from '../facts/facts';
+import { count, pct } from '../facts/words';
+import { EAST } from './story/breaks';
+import { BANDS, CHEAPEST } from './story/companyHouses';
+import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
+import { blocksIn, houses } from './story/shapes';
 
-export default function HomeFacts() {
-  const low = fact('life', 'avondale')!, high = fact('life', 'hydepark')!;
+const story = (id: string) => TOPICS.find((t) => t.id === id)!;
+
+function Teaser({ story: { id, question, answer, to }, title, children }: { story: Topic; title: string; children: React.ReactNode }) {
+  return (
+    <section className="home-story" aria-labelledby={`home-${id}`}>
+      <h2 id={`home-${id}`} className="heading">{question}</h2>
+      <p className="lead">{answer}</p>
+      <div>
+        <p className="home-story-title">{title}</p>
+        {children}
+      </div>
+      <p><a className="btn btn-main" href={`#${to}`} aria-label={`Read the story: ${question}`}>Read the story</a></p>
+    </section>
+  );
+}
+
+/** Shares of the whole city. Each bar is all of it, and the dark part is the share. */
+function Shares({ rows, note }: { rows: Array<[share: number, of: string]>; note: string }) {
   return (
     <>
-      <section className="band band-paper" aria-labelledby="home-story">
-        <div className="wrap home-story">
-          <div>
-            <h2 id="home-story" className="heading">{STORY.question}</h2>
-            <p className="lead" style={{ marginTop: 14 }}>{STORY.answer}</p>
-            <p style={{ marginTop: 20 }}><a className="btn btn-main" href="#story">Read the story</a></p>
-          </div>
-          <div>
-            <p style={{ fontWeight: 600, fontSize: 15 }}>Life expectancy. Each mark is a neighborhood.</p>
-            <Strip fact={low} also={high} />
-          </div>
-        </div>
-      </section>
-
-      <section className="band" aria-labelledby="home-sure">
-        <div className="wrap">
-          <h2 id="home-sure" className="heading">Every number says how sure we are</h2>
-          <ul className="labels">
-            {CERTAINTY_WORDS.map((c) => (
-              <li key={c.level}>
-                <p className="labels-name"><CertaintyMark level={c.level} /> {c.name}</p>
-                <p>{c.means}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <ul className="home-shares">
+        {rows.map(([share, of]) => (
+          <li key={of}><strong>{pct(share)}</strong> {of}<span aria-hidden="true"><i style={{ width: `${share}%` }} /></span></li>
+        ))}
+      </ul>
+      <p className="strip-caption">{note}</p>
     </>
+  );
+}
+
+/** A hundred houses for each kind, as many of them dark as belong to a company. */
+function Hundreds({ rows, note }: { rows: Array<[share: number, of: string]>; note: string }) {
+  return (
+    <>
+      <ul className="home-hundreds">
+        {rows.map(([share, of]) => {
+          const dark = Math.round(share);
+          return (
+            <li key={of}>
+              <svg viewBox="0 0 158.1 38" aria-hidden="true"><path d={houses(0, dark, 8, 20)} /><path d={houses(dark, 100, 8, 20)} className="is-rest" /></svg>
+              <strong>{dark} of 100</strong> {of}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="strip-caption">{note}</p>
+    </>
+  );
+}
+
+const WIDE = 480, TALL = 80, GAP = 3, LISTED_WIDE = ((WIDE - GAP) * LISTED_CASES) / (LISTED_CASES + OTHER_CASES);
+const BLOCKS = blocksIn(ADDRESSES.map((a) => a.cases), 0, 0, LISTED_WIDE, TALL);
+
+/** Every eviction case in a year: a dark block for each listed address, and one pale one for everywhere else. */
+function Cases() {
+  return (
+    <>
+      <div className="home-cases" style={{ gridTemplateColumns: `minmax(${(LISTED_WIDE / WIDE) * 100}%, max-content) 1fr` }}>
+        <svg viewBox={`0 0 ${WIDE} ${TALL}`} aria-hidden="true">
+          {BLOCKS.map((b, i) => <rect key={i} x={b.x + 0.6} y={b.y + 0.6} width={b.w - 1.2} height={b.h - 1.2} rx="1" />)}
+          <rect x={LISTED_WIDE + GAP} y="0.6" width={WIDE - LISTED_WIDE - GAP} height={TALL - 1.2} rx="2" className="is-rest" />
+        </svg>
+        <p><strong>{count(LISTED_CASES)}</strong> at {ADDRESSES.length} addresses</p>
+        <p><strong>{count(OTHER_CASES)}</strong> at all the others</p>
+      </div>
+      <p className="strip-caption">Each dark block is an address, sized by its cases.</p>
+    </>
+  );
+}
+
+export default function HomeFacts() {
+  return (
+    <div className="band band-paper">
+      <div className="wrap home-stories">
+        <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
+          <Strip fact={fact('life', 'avondale')!} also={fact('life', 'hydepark')!} />
+        </Teaser>
+        <Teaser story={story('breaks')} title={EAST.names.join(' ')}>
+          <Shares
+            rows={[[EAST.homes, 'of the city’s houses and condos'], [EAST.value, 'of the value of its tax breaks']]}
+            note="Each bar is the whole city. Tax breaks from 2012 to October 2023."
+          />
+        </Teaser>
+        <Teaser story={story('company-houses')} title="Houses that belong to a company or an organization">
+          <Hundreds
+            rows={[[CHEAPEST, 'worth less than $100,000'], [BANDS[BANDS.length - 1].share, 'worth $500,000 or more']]}
+            note="Each group is 100 houses. The value is the county’s."
+          />
+        </Teaser>
+        <Teaser story={story('eviction-addresses')} title={`Eviction cases in the city, ${PERIOD.from} to ${PERIOD.to}`}>
+          <Cases />
+        </Teaser>
+      </div>
+    </div>
   );
 }

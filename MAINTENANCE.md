@@ -168,8 +168,8 @@ by hand"); GitHub's runners can reach every source.
 
 ### Rebuilt monthly by the Action
 
-`refresh_all.py` runs these in this order (`build_transit` needs incomes from `build_acs`, and `build_tax_breaks` needs houses from
-`build_house_owners`):
+`refresh_all.py` runs these in this order (`build_transit` needs incomes from `build_acs`, `build_tax_breaks` needs houses from
+`build_house_owners`, and `build_company_houses` has to count the same houses as `build_house_owners`):
 
 | Script | Writes (`public/data/`) | Source | How often the source changes |
 |---|---|---|---|
@@ -184,6 +184,7 @@ by hand"); GitHub's runners can reach every source.
 | `build_proximity.py` | `neighborhood_proximity.json` | Census blocks, CAGIS parks, FEMA flood map | Rarely |
 | `build_food_access.py` | `neighborhood_food_access.json` | USDA Food Access Research Atlas 2019 | Check USDA occasionally for a newer edition |
 | `build_house_owners.py` | `house_owners.json` | Hamilton County Auditor's records, published by CAGIS | Every quarter. Writes counts and company names, never a person's name |
+| `build_company_houses.py` | `company_houses.json` | The same records, and City code enforcement cases (`cncm-znd6`) | A little every month, because it counts cases over the last three years. Behind the story of who owns the city's houses. Only totals. Its figures from outside are updated each October (`YEARLY_UPDATES.md`) |
 | `build_tax_breaks.py` | `tax_breaks.json` | City tax breaks (`6ck4-ukva`, `tkp7-yf64`) and building permits (`uhjb-xac9`); condos from the Auditor's records | The older file is closed, so the story's main figures should hardly move. Approvals since November 2023 arrive in batches, months late. Totals under the 2023 rules are typed in each January (`YEARLY_UPDATES.md`) |
 | `build_city_money.py` | `city_money.json` | City expenses (`55e3-bbia`) and revenue (`a9hy-bv25`) | Adds a fiscal year each September. The new year is held for review, because the tax page is about the newest year |
 | `build_lead.py` | `lead_service_lines.json` | GCWW lead line replacements (City open data) | Continuously: small changes most months |
@@ -202,8 +203,9 @@ by hand"); GitHub's runners can reach every source.
 
 ### Updated by hand
 
-Everything no script keeps current is in **`YEARLY_UPDATES.md`**, by month: eviction filings, the
-hand-copied Citywide figures, council members, organizations, tax rates, sources whose new
+Everything no script keeps current is in **`YEARLY_UPDATES.md`**, by month: eviction filings and the
+addresses with the most (`build_evictions.py` and `build_eviction_addresses.py`, run on files you download),
+the hand-copied Citywide figures, council members, organizations, tax rates, sources whose new
 editions need a script change, and the neighborhood boundaries.
 
 ### Live City data needs no refresh

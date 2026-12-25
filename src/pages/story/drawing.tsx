@@ -1,4 +1,4 @@
-/** What the pictures in both stories are drawn with: the map, its colors, name tags and the frame around them. */
+/** What the pictures in the stories are drawn with: the map, its colors, name tags and the frame around them. */
 
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import cityMap from '../../data/cityMap.json';
@@ -30,6 +30,15 @@ export function useSize() {
     return () => watch.disconnect();
   }, []);
   return [ref, size] as const;
+}
+
+/** For what the dark bars are compared with. */
+export const STONE = '#9a8f82';
+
+/** A bar with a straight edge at zero and round corners at the end that shows the number. */
+export function Bar({ x, y, length, thick, fill }: { x: number; y: number; length: number; thick: number; fill: string }) {
+  const r = Math.min(4, length / 2);
+  return <path d={`M${x},${y}h${length - r}a${r},${r} 0 0 1 ${r},${r}v${thick - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${r - length}z`} fill={fill} />;
 }
 
 /** The largest view of part of the map that fits in the picture. */

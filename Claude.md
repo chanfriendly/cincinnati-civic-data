@@ -57,8 +57,9 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Socrata auth header:** an `X-App-Token` header causes a CORS 403. Send `$$app_token` as a query parameter.
 - **SODA key encoding:** never percent-encode `$where`, `$limit` and other keys. Only values get `encodeURIComponent`.
 - **Building permits derived view:** `tsjj-dcaf` has no queryable columns. Use `uhjb-xac9`.
+- **The code enforcement file cuts house numbers.** `cncm-znd6` leaves out the first digit from 1 to 9 that has a zero after it, and the zero: 2408 is written "28", and 2000 RADCLIFF DR has no number. It happens to about three addresses in ten. Its points on the map are right. Never match its addresses directly: use `cutKey()` and `houseNumbers()` in `src/tabs/AddressLookup/cutNumbers.ts`.
 - **Rows are not events.** Police contact cards repeat many people (22% of 2025 stops list the driver twice), so `stops.ts` counts stops per race, never rows. Permits: `count(distinct permitnum)`. Lot clean-ups: `distinct sr_number_key`. Crime reports: `distinct reportnumber`. Complaints: `unique_case_number`. Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats a deal's full value on every parcel it covers (count each deal once).
-- **Residential tax breaks are in two files.** "Current" in the name of `tkp7-yf64` means since November 2023. Everything before is in `6ck4-ukva`. Neither has an end date. A break's value is what goes untaxed, which stops at the City's limit: never call it what the work added. The newer file runs months late, so an empty month isn't a drop.
+- **Residential tax breaks are in two files.** "Current" in the name of `tkp7-yf64` means since November 2023. Everything before is in `6ck4-ukva`. Neither has an end date. A break's value is what goes untaxed, which stops at the City's limit: never call it what the work added. The newer file runs months late, so an empty month isn't a drop: count up to its newest `date_added`. Some addresses in the older one are a mailing address, or sit on a default spot downtown, so look there by address and check the neighborhood (`oursOf()` in `Records.tsx`).
 - **City spending is `55e3-bbia`.** `qmwc-pyt8` is only payments to vendors. Sort by the City's code numbers, never by the words in a line's name.
 - **People's names are never shown.** The county's owner list, permits and complaint reports hold them. `src/utils/companies.ts` decides which names are companies; when in doubt a name is a person's. Never request `HMSD_FLAG`, `DELQ_TAXES` or `FORECL_FLAG` from the parcel layer.
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
@@ -79,7 +80,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 
 | Menu | Link | Code | What it shows |
 |------|------|------|---------------|
-| (front door) | none | `src/pages/Home.tsx` | One question, one search box, the map, findings from around the city |
+| (front door) | none | `src/pages/Home.tsx`, `HomeFacts.tsx` | One question, one search box, the map, the four stories, and findings from around the city |
 | Address | `#address` | `src/tabs/AddressLookup/` | Seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote. Traffic too, with an OHGO key |
 | Neighborhoods | `#neighborhoods` | `src/pages/Neighborhoods.tsx` | Choose one of the 50 |
 | | `#neighborhoods/<key>` | `src/pages/neighborhood/` | What stands out, five questions (`src/facts/questions.ts`), who to talk to |
@@ -93,6 +94,8 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 | | `#citywide/<topic>` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region. The rules for what belongs are at the top of `index.tsx`; keep it to eight |
 | | `#story` | `src/pages/Story.tsx` | How long people live, told as you scroll |
 | | `#story/tax-breaks` | `src/pages/TaxBreakStory.tsx` | Who gets a tax break for fixing up a house or building one, told the same way |
+| | `#story/company-houses` | `src/pages/CompanyStory.tsx` | Who owns the city's houses, and what companies own |
+| | `#story/evictions` | `src/pages/EvictionStory.tsx` | Where eviction cases come from. **Never name a private landlord, an address or a tenant there** |
 | (button) | `#sheet` | `src/pages/MeetingSheet.tsx`, `src/sheet/` | Up to four findings on one page to print. Kept in the visitor's browser |
 | About | `#about`, `#about/future` | `src/tabs/About/`, `Limitations/`, `Roadmap/` | How the site works, every source, ideas for later |
 
@@ -106,7 +109,8 @@ src/data/topics.ts                Every citywide question and its answer in a li
 src/data/topicNotes.ts            What stands behind each answer: caveat, certainty, sources, method, limits
 src/data/neighborhoods.ts/.json   The 50 neighborhoods, spellings, populations, tract fit
 src/components/v2/                Shared parts: map, line of fifty, bars, evidence panel, search
-src/pages/story/                  How a story is told (Telling.tsx), the drawing parts both share, and each one's picture and figures
+src/pages/story/                  How a story is told (Telling.tsx), the drawing parts they share (drawing.tsx, shapes.ts),
+                                  and each one's picture and figures
 src/components/ui/                Groups that can help, council, meeting times, error and waiting states
 src/v2.css                        Styles for every page, and for print
 src/utils/api.ts                  Socrata, CAGIS, FEMA and OHGO helpers
@@ -137,7 +141,7 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | Residential Tax Abatements (Current) | `tkp7-yf64` | Approvals since November 2023: Address, Who owns a building, Rising costs, every number for a neighborhood, and the tax break story through `scripts/build_tax_breaks.py` |
 | Residential Tax Abatements, earlier | `6ck4-ukva` | Applications from 2012 to October 2023: Address, Who owns a building, and the tax break story through the same script |
 | Private Lot Abatement Program | `pk9w-99n6` | Address, Who owns a building, neighborhood pages. **Always describe as "City lot clean-ups"; never "blight", "problem properties" or "problem landlords".** |
-| Code Enforcement | `cncm-znd6` | Address, Who owns a building, Rising costs |
+| Code Enforcement | `cncm-znd6` | Address, Who owns a building, Rising costs, and the story of who owns the city's houses through `scripts/build_company_houses.py` (**about three house numbers in ten are cut short**, see Known Failures) |
 | Inspections & Certificates | `ivda-umw7` | Address, Who owns a building |
 | Housing Unit Activity | `xedz-tk7q` | Rising costs, Who owns a building (far fewer permits listed after mid-2025) |
 | Commercial Economic Incentives | `m76i-p5p9` | Tax breaks and grants, Who owns a building |
@@ -161,11 +165,11 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | OHGO | Traffic incidents and work zones (optional) | `VITE_OHGO_API_KEY` |
 | CARTO basemap | Map tiles (OpenStreetMap's own, drained of color, when there is no key) | `VITE_CARTO_BASEMAPS_KEY` |
 
-Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts, tax breaks on houses) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
+Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts, tax breaks on houses, who owns the city's houses, eviction cases) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
 
 ## Data Maintenance & Automated Refresh
 
-`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`.
+`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads.
 
 ## Critical Patterns — Do Not Break
 
@@ -238,7 +242,7 @@ The detailed history of completed work is in `CHANGELOG.md` and the git history.
 - **Air toxics** — EPA has published AirToxScreen 2020 (block level); the site still uses 2019. A method change, not a URL change (`scripts/build_ejscreen.py`).
 - **Site 2.0** — merged 25 December 2026. Not yet tested with residents or with a screen reader. See `docs/REDESIGN_2.0.md`, "Where this stands".
 - **Spanish** — the 2.0 pages are in English only. The old partial, machine-made translation is still in `src/i18n/`, but no page uses it. Remove it, or start again from the new pages with a native speaker.
-- **Eviction data** — filings by neighborhood come from the Eviction Lab's tract file (`scripts/build_evictions.py`, run by hand; the site blocks automated downloads). Published at the owner's decision (December 2026); no reuse terms were found, so keep the full credit line. By building or landlord still needs a partner.
+- **Eviction data** — filings by neighborhood come from the Eviction Lab's tract file (`scripts/build_evictions.py`, run by hand; the site blocks automated downloads). Published at the owner's decision (December 2026); no reuse terms were found, so keep the full credit line. The Lab also lists the 100 buildings in the county with the most cases. `#story/evictions` uses that list. Its page says "All rights reserved", and nobody has asked the Lab yet. Publishing it was the owner's decision too, so keep that credit line as well. Commit only counts from it, never the list. If the Lab objects, `YEARLY_UPDATES.md` says what to take down. All buildings, or any count by landlord, still need a partner.
 - **Account transfer** — per `HANDOFF.md` §3, pending an adoption decision.
 
 ## Known Issues & Workarounds

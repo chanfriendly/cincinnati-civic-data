@@ -1,0 +1,529 @@
+{
+  "meta": {
+    "asOf": "2026-12-23",
+    "generatedAt": "2026-12-25",
+    "casesFrom": "2023-12-23",
+    "casesThrough": "2026-12-23",
+    "source": "Hamilton County Auditor, published by CAGIS, and City of Cincinnati code enforcement cases",
+    "url": "https://data-cagisportal.opendata.arcgis.com/",
+    "note": "Buildings with one, two or three homes. Only totals: no name and no address is in this file."
+  },
+  "city": {
+    "houses": 66553,
+    "livesThere": 48671,
+    "elsewhere": 6657,
+    "company": 11225,
+    "companyLivesThere": 1520
+  },
+  "neighborhoods": {
+    "avondale": {
+      "name": "Avondale",
+      "houses": 1786,
+      "livesThere": 994,
+      "elsewhere": 258,
+      "company": 534
+    },
+    "bondhill": {
+      "name": "Bond Hill",
+      "houses": 2321,
+      "livesThere": 1711,
+      "elsewhere": 238,
+      "company": 372
+    },
+    "california": {
+      "name": "California",
+      "houses": 191,
+      "livesThere": 149,
+      "elsewhere": 24,
+      "company": 18
+    },
+    "campwashington": {
+      "name": "Camp Washington",
+      "houses": 206,
+      "livesThere": 118,
+      "elsewhere": 35,
+      "company": 53
+    },
+    "carthage": {
+      "name": "Carthage",
+      "houses": 841,
+      "livesThere": 547,
+      "elsewhere": 135,
+      "company": 159
+    },
+    "clifton": {
+      "name": "Clifton",
+      "houses": 1610,
+      "livesThere": 1340,
+      "elsewhere": 114,
+      "company": 156
+    },
+    "collegehill": {
+      "name": "College Hill",
+      "houses": 4212,
+      "livesThere": 3472,
+      "elsewhere": 280,
+      "company": 460
+    },
+    "columbiatusculum": {
+      "name": "Columbia-Tusculum",
+      "houses": 603,
+      "livesThere": 528,
+      "elsewhere": 30,
+      "company": 45
+    },
+    "corryville": {
+      "name": "Corryville",
+      "houses": 383,
+      "livesThere": 73,
+      "elsewhere": 64,
+      "company": 246
+    },
+    "cuf": {
+      "name": "CUF",
+      "houses": 2292,
+      "livesThere": 688,
+      "elsewhere": 472,
+      "company": 1132
+    },
+    "downtown": {
+      "name": "Downtown",
+      "houses": 21,
+      "livesThere": 14,
+      "elsewhere": 4,
+      "company": 3
+    },
+    "eastend": {
+      "name": "East End",
+      "houses": 467,
+      "livesThere": 339,
+      "elsewhere": 51,
+      "company": 77
+    },
+    "eastpricehill": {
+      "name": "East Price Hill",
+      "houses": 3462,
+      "livesThere": 1839,
+      "elsewhere": 533,
+      "company": 1090
+    },
+    "eastwalnuthills": {
+      "name": "East Walnut Hills",
+      "houses": 647,
+      "livesThere": 475,
+      "elsewhere": 73,
+      "company": 99
+    },
+    "eastwestwood": {
+      "name": "East Westwood",
+      "houses": 475,
+      "livesThere": 267,
+      "elsewhere": 86,
+      "company": 122
+    },
+    "englishwoodsnorthfairmount": {
+      "name": "English Woods",
+      "houses": 8,
+      "livesThere": 4,
+      "elsewhere": 4,
+      "company": 0
+    },
+    "evanston": {
+      "name": "Evanston",
+      "houses": 2175,
+      "livesThere": 1390,
+      "elsewhere": 300,
+      "company": 485
+    },
+    "hartwell": {
+      "name": "Hartwell",
+      "houses": 779,
+      "livesThere": 582,
+      "elsewhere": 83,
+      "company": 114
+    },
+    "hydepark": {
+      "name": "Hyde Park",
+      "houses": 3884,
+      "livesThere": 3356,
+      "elsewhere": 203,
+      "company": 325
+    },
+    "kennedyheights": {
+      "name": "Kennedy Heights",
+      "houses": 1442,
+      "livesThere": 1158,
+      "elsewhere": 142,
+      "company": 142
+    },
+    "linwood": {
+      "name": "Linwood",
+      "houses": 259,
+      "livesThere": 151,
+      "elsewhere": 43,
+      "company": 65
+    },
+    "lowerpricehillqueensgate": {
+      "name": "Lower Price Hill & Queensgate",
+      "houses": 116,
+      "livesThere": 53,
+      "elsewhere": 26,
+      "company": 37
+    },
+    "madisonville": {
+      "name": "Madisonville",
+      "houses": 3170,
+      "livesThere": 2333,
+      "elsewhere": 303,
+      "company": 534
+    },
+    "millvale": {
+      "name": "Millvale",
+      "houses": 173,
+      "livesThere": 108,
+      "elsewhere": 26,
+      "company": 39
+    },
+    "mtadams": {
+      "name": "Mt. Adams",
+      "houses": 413,
+      "livesThere": 266,
+      "elsewhere": 42,
+      "company": 105
+    },
+    "mtairy": {
+      "name": "Mt. Airy",
+      "houses": 1467,
+      "livesThere": 1208,
+      "elsewhere": 116,
+      "company": 143
+    },
+    "mtauburn": {
+      "name": "Mt. Auburn",
+      "houses": 1124,
+      "livesThere": 723,
+      "elsewhere": 167,
+      "company": 234
+    },
+    "mtlookout": {
+      "name": "Mt. Lookout",
+      "houses": 1712,
+      "livesThere": 1567,
+      "elsewhere": 48,
+      "company": 97
+    },
+    "mtwashington": {
+      "name": "Mt. Washington",
+      "houses": 3263,
+      "livesThere": 2977,
+      "elsewhere": 143,
+      "company": 143
+    },
+    "northavondale": {
+      "name": "North Avondale",
+      "houses": 887,
+      "livesThere": 775,
+      "elsewhere": 48,
+      "company": 64
+    },
+    "northfairmount": {
+      "name": "North Fairmount",
+      "houses": 574,
+      "livesThere": 297,
+      "elsewhere": 116,
+      "company": 161
+    },
+    "northside": {
+      "name": "Northside",
+      "houses": 2625,
+      "livesThere": 2086,
+      "elsewhere": 236,
+      "company": 303
+    },
+    "oakley": {
+      "name": "Oakley",
+      "houses": 3042,
+      "livesThere": 2394,
+      "elsewhere": 266,
+      "company": 382
+    },
+    "overtherhine": {
+      "name": "Over-the-Rhine",
+      "houses": 365,
+      "livesThere": 173,
+      "elsewhere": 59,
+      "company": 133
+    },
+    "paddockhills": {
+      "name": "Paddock Hills",
+      "houses": 215,
+      "livesThere": 199,
+      "elsewhere": 7,
+      "company": 9
+    },
+    "pendleton": {
+      "name": "Pendleton",
+      "houses": 93,
+      "livesThere": 52,
+      "elsewhere": 16,
+      "company": 25
+    },
+    "pleasantridge": {
+      "name": "Pleasant Ridge",
+      "houses": 2410,
+      "livesThere": 2101,
+      "elsewhere": 122,
+      "company": 187
+    },
+    "riverside": {
+      "name": "Riverside",
+      "houses": 250,
+      "livesThere": 183,
+      "elsewhere": 40,
+      "company": 27
+    },
+    "rollhill": {
+      "name": "Roll Hill",
+      "houses": 44,
+      "livesThere": 29,
+      "elsewhere": 10,
+      "company": 5
+    },
+    "roselawn": {
+      "name": "Roselawn",
+      "houses": 1177,
+      "livesThere": 956,
+      "elsewhere": 94,
+      "company": 127
+    },
+    "saylerpark": {
+      "name": "Sayler Park",
+      "houses": 969,
+      "livesThere": 843,
+      "elsewhere": 59,
+      "company": 67
+    },
+    "riversidesedamsville": {
+      "name": "Sedamsville",
+      "houses": 395,
+      "livesThere": 229,
+      "elsewhere": 72,
+      "company": 94
+    },
+    "southcumminsville": {
+      "name": "South Cumminsville",
+      "houses": 291,
+      "livesThere": 164,
+      "elsewhere": 51,
+      "company": 76
+    },
+    "southfairmount": {
+      "name": "South Fairmount",
+      "houses": 542,
+      "livesThere": 243,
+      "elsewhere": 118,
+      "company": 181
+    },
+    "springgrovevillage": {
+      "name": "Spring Grove Village",
+      "houses": 633,
+      "livesThere": 457,
+      "elsewhere": 91,
+      "company": 85
+    },
+    "walnuthills": {
+      "name": "Walnut Hills",
+      "houses": 786,
+      "livesThere": 460,
+      "elsewhere": 124,
+      "company": 202
+    },
+    "westend": {
+      "name": "West End",
+      "houses": 594,
+      "livesThere": 358,
+      "elsewhere": 92,
+      "company": 144
+    },
+    "westpricehill": {
+      "name": "West Price Hill",
+      "houses": 4914,
+      "livesThere": 3345,
+      "elsewhere": 506,
+      "company": 1063
+    },
+    "westwood": {
+      "name": "Westwood",
+      "houses": 5998,
+      "livesThere": 4701,
+      "elsewhere": 466,
+      "company": 831
+    },
+    "wintonhills": {
+      "name": "Winton Hills",
+      "houses": 88,
+      "livesThere": 64,
+      "elsewhere": 11,
+      "company": 13
+    }
+  },
+  "typicalValue": {
+    "livesThere": 179530,
+    "elsewhere": 130000,
+    "company": 130000
+  },
+  "byValue": [
+    {
+      "from": 0,
+      "to": 50000,
+      "houses": 2248,
+      "company": 684,
+      "housesAway": 2234,
+      "companyAway": 678
+    },
+    {
+      "from": 50000,
+      "to": 100000,
+      "houses": 9744,
+      "company": 2848,
+      "housesAway": 9644,
+      "companyAway": 2802
+    },
+    {
+      "from": 100000,
+      "to": 150000,
+      "houses": 16724,
+      "company": 3161,
+      "housesAway": 16185,
+      "companyAway": 2910
+    },
+    {
+      "from": 150000,
+      "to": 200000,
+      "houses": 12605,
+      "company": 1855,
+      "housesAway": 11696,
+      "companyAway": 1391
+    },
+    {
+      "from": 200000,
+      "to": 300000,
+      "houses": 12078,
+      "company": 1548,
+      "housesAway": 11212,
+      "companyAway": 1052
+    },
+    {
+      "from": 300000,
+      "to": 500000,
+      "houses": 7884,
+      "company": 741,
+      "housesAway": 7672,
+      "companyAway": 640
+    },
+    {
+      "from": 500000,
+      "to": null,
+      "houses": 5129,
+      "company": 341,
+      "housesAway": 5105,
+      "companyAway": 337
+    }
+  ],
+  "owners": {
+    "addresses": 4794,
+    "houses": 11215,
+    "inOhio": 9420,
+    "inCincinnati": 7221,
+    "overLaw": 1,
+    "sizes": {
+      "1": 3389,
+      "2": 659,
+      "3": 239,
+      "4": 138,
+      "5": 73,
+      "6": 56,
+      "7": 32,
+      "8": 32,
+      "9": 38,
+      "10": 18,
+      "11": 15,
+      "12": 16,
+      "13": 12,
+      "14": 6,
+      "15": 5,
+      "16": 4,
+      "17": 3,
+      "18": 7,
+      "19": 2,
+      "20": 3,
+      "21": 3,
+      "22": 3,
+      "23": 3,
+      "24": 1,
+      "25": 1,
+      "26": 3,
+      "27": 1,
+      "28": 1,
+      "29": 1,
+      "30": 1,
+      "31": 2,
+      "33": 1,
+      "34": 1,
+      "35": 2,
+      "37": 1,
+      "39": 2,
+      "40": 1,
+      "46": 1,
+      "47": 2,
+      "49": 1,
+      "53": 1,
+      "56": 1,
+      "61": 1,
+      "64": 1,
+      "65": 1,
+      "67": 1,
+      "71": 1,
+      "82": 1,
+      "86": 1,
+      "87": 1,
+      "88": 1,
+      "90": 1,
+      "103": 1,
+      "110": 1,
+      "460": 1
+    }
+  },
+  "cases": {
+    "litter": {
+      "all": {
+        "livesThere": 7.9,
+        "elsewhere": 19.4,
+        "company": 27.9
+      },
+      "alike": {
+        "livesThere": 14.5,
+        "elsewhere": 21.6,
+        "company": 28.2
+      }
+    },
+    "building": {
+      "all": {
+        "livesThere": 4.8,
+        "elsewhere": 11.6,
+        "company": 13.3
+      },
+      "alike": {
+        "livesThere": 7.5,
+        "elsewhere": 11.6,
+        "company": 13.1
+      }
+    },
+    "houses": {
+      "livesThere": 39646,
+      "company": 7482,
+      "elsewhere": 5433
+    },
+    "alikeHouses": 6808
+  }
+}

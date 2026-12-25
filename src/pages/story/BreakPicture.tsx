@@ -13,13 +13,11 @@ import { exactRate, pct } from '../../facts/words';
 import {
   BIGGEST, CITY_RATE, EAST, LIFT, PLACES, REST, TERMS, TYPICAL, YEARS, CITY, inTier, rateOf, tierOf, type Tier,
 } from './breaks';
-import { CityShapes, Frame, Key, NO_FIGURE, SHADES, SHAPES, Tag, WHOLE, fit, useSize, type Point } from './drawing';
+import { Bar, CityShapes, Frame, Key, NO_FIGURE, SHADES, SHAPES, STONE, Tag, WHOLE, fit, useSize, type Point } from './drawing';
 
 export type Scene = 'groups' | 'typical' | 'rate' | 'remodeled' | 'tiers' | 'since' | 'years' | 'yours';
 
 const [FAINT, , MIDDLE, DARK] = SHADES;
-/** For what the dark bars are compared with. */
-const STONE = '#9a8f82';
 
 /** Breaks for every 100 homes, darker where there were more. */
 const RATE_NAMES = ['Under 2 for every 100 homes', '2 to 6', '6 to 12', '12 or more'];
@@ -51,12 +49,6 @@ const LABELS: Record<Scene, string> = {
   years: 'Two lines from 2012 to 2022, the share of the value left untaxed each year. The four neighborhoods on the east side stay far above the four larger ones.',
   yours: 'The map of tax breaks for every 100 homes, with the neighborhood you chose outlined.',
 };
-
-/** A bar with a straight edge at zero and round corners at the end that shows the number. */
-function Bar({ x, y, length, thick, fill }: { x: number; y: number; length: number; thick: number; fill: string }) {
-  const r = Math.min(4, length / 2);
-  return <path d={`M${x},${y}h${length - r}a${r},${r} 0 0 1 ${r},${r}v${thick - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${r - length}z`} fill={fill} />;
-}
 
 /** The outlines of some squares in a grid of 100, counted from the top left. */
 function squares(from: number, to: number, pitch: number): string {

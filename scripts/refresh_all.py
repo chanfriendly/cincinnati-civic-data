@@ -15,7 +15,8 @@ Scripts that only change when their source publishes a new edition are still
 run: they are cheap, and running them proves the source is still reachable.
 build_crosswalk.py is run only with --crosswalk, because neighborhood
 boundaries and census blocks change once a decade and the run is slow.
-build_evictions.py is not here: its source blocks automated downloads.
+build_evictions.py and build_eviction_addresses.py are not here: their source
+blocks automated downloads.
 Everything updated by hand is in YEARLY_UPDATES.md.
 """
 
@@ -32,6 +33,8 @@ SCRIPTS = Path(__file__).resolve().parent
 
 # Order matters: build_transit.py reads the median incomes build_acs.py writes,
 # and build_tax_breaks.py the houses build_house_owners.py counts.
+# build_company_houses.py asks for the same list of houses, so it runs right
+# after build_house_owners.py and the two should agree.
 PIPELINE = [
     ('build_acs', 'U.S. Census Bureau ACS 5-year (needs CENSUS_API_KEY)'),
     ('build_income_percentiles', 'U.S. Census Bureau ACS table B19080 (needs CENSUS_API_KEY)'),
@@ -48,6 +51,7 @@ PIPELINE = [
     ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),
     ('build_recreation_centers', 'Cincinnati Recreation Commission website + City permit locations'),
     ('build_house_owners', 'Hamilton County Auditor property records (CAGIS)'),
+    ('build_company_houses', 'Hamilton County Auditor property records (CAGIS) + City code enforcement cases'),
     ('build_tax_breaks', 'City of Cincinnati tax breaks and permits + Hamilton County condominiums'),
     ('build_city_money', 'City of Cincinnati expenses and revenue (finished fiscal years)'),
     ('build_citywide', 'Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders)'),

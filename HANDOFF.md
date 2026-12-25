@@ -153,7 +153,7 @@ person when something changes:
 | Mobile QA | Every page checked on a phone and at 320 px in December 2026; recheck after major changes |
 | AI features | **Removed Jul 2026** (no funding/maintainer). Code + prompts preserved in git history (CHANGELOG Session 36). Restore only with: sustained API funding, a named output-quality reviewer, and visible AI-generated disclosures — see the entry on the public "Ideas for later" page |
 | Hosting | Vercel is interim (§1) — long-term home is the adopting institution's decision |
-| Eviction data | Filings by neighborhood are on the evictions page; updated by hand (`YEARLY_UPDATES.md`). By building or landlord still needs a partner |
+| Eviction data | Filings by neighborhood are on the evictions page; updated by hand (`YEARLY_UPDATES.md`). `#story/evictions` counts cases on the Eviction Lab's list of the 100 buildings in the county with the most. That list's page says "All rights reserved", and nobody has asked the Lab yet. `YEARLY_UPDATES.md` says how to take the story down. All buildings, or any count by landlord, still need a partner |
 | Air toxics | Site uses EPA AirToxScreen 2019; EPA has published 2020 at census-block level. Switching is a method change (`scripts/build_ejscreen.py`) |
 | Refresh workflow setting | On, checked 25 December 2026. A new repository owner must turn it on again (`MAINTENANCE.md` §0) |
 

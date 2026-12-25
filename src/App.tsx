@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useRef } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
 import Footer from './components/layout/Footer';
 import Header from './components/layout/Header';
+import LoadGuard from './components/ui/LoadGuard';
 import { SITE_SHORT, today } from './config/site';
 import Home from './pages/Home';
 import { pageTitle, startRouter, useRoute, type PageId, type Route } from './utils/route';
@@ -11,6 +12,8 @@ const Neighborhoods = React.lazy(() => import('./pages/Neighborhoods'));
 const Topics = React.lazy(() => import('./pages/Topics'));
 const Story = React.lazy(() => import('./pages/Story'));
 const TaxBreakStory = React.lazy(() => import('./pages/TaxBreakStory'));
+const CompanyStory = React.lazy(() => import('./pages/CompanyStory'));
+const EvictionStory = React.lazy(() => import('./pages/EvictionStory'));
 const MeetingSheet = React.lazy(() => import('./pages/MeetingSheet'));
 const PoliceAccountability = React.lazy(() => import('./tabs/PoliceAccountability'));
 const Housing = React.lazy(() => import('./pages/Housing'));
@@ -28,7 +31,12 @@ function Page({ route }: { route: Route }) {
     address: () => <AddressLookup />,
     neighborhoods: () => <Neighborhoods route={route} />,
     topics: () => <Topics />,
-    story: () => (route.parts[0] === 'tax-breaks' ? <TaxBreakStory route={route} /> : <Story route={route} />),
+    story: () => {
+      if (route.parts[0] === 'tax-breaks') return <TaxBreakStory route={route} />;
+      if (route.parts[0] === 'company-houses') return <CompanyStory route={route} />;
+      if (route.parts[0] === 'evictions') return <EvictionStory route={route} />;
+      return <Story route={route} />;
+    },
     sheet: () => <MeetingSheet route={route} />,
     displacement: () => <Housing route={route} />,
     lead: () => <LeadSafety route={route} />,
@@ -63,9 +71,11 @@ function Site() {
       <Header page={route.page} />
       <main ref={main} id="main" tabIndex={-1}>
         {/* Blank rather than a spinner: pages arrive in a fraction of a second. */}
-        <Suspense fallback={<div className="page-wait" />}>
-          <Page route={route} />
-        </Suspense>
+        <LoadGuard what="This page" at={[route.page, ...route.parts].join('/')}>
+          <Suspense fallback={<div className="page-wait" />}>
+            <Page route={route} />
+          </Suspense>
+        </LoadGuard>
       </main>
       {/* The meeting sheet says this for itself. An address is never in the link. */}
       {route.page !== 'sheet' && (

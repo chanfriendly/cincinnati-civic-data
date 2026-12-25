@@ -49,9 +49,10 @@ async function site(modules) {
   }
 }
 
-const { facts, measures, answers, places, questions, lives, breaks, live } = await site({
+const { facts, measures, answers, places, questions, lives, breaks, houses, cases, live } = await site({
   facts: 'facts/facts.ts', measures: 'facts/measures.ts', answers: 'facts/answers.ts', places: 'data/neighborhoods.ts',
   questions: 'facts/questions.ts', lives: 'pages/story/lives.ts', breaks: 'pages/story/breaks.ts', live: 'facts/live.ts',
+  houses: 'pages/story/companyHouses.ts', cases: 'pages/story/evictionCases.ts',
 });
 
 // ── Every sentence about one neighborhood ────────────────────────────────────
@@ -141,8 +142,13 @@ const between = (n, low, high) => n >= low && n <= high;
 const pct = (n) => `${Math.round(n * 100)}%`;
 const TOPICS = 'src/data/topics.ts';
 const BREAKS = 'src/pages/TaxBreakStory.tsx';
+const HOUSES = 'src/pages/CompanyStory.tsx';
+const CASES = 'src/pages/EvictionStory.tsx';
+const RECORDS = 'src/tabs/AddressLookup/Records.tsx';
 const same = (keys, others) => [...keys].sort().join() === [...others].sort().join();
 const points = (...shares) => shares.map((s) => `${s.toFixed(1)}%`).join(' and ');
+const falls = (list) => list.every((v, i) => i === 0 || v < list[i - 1]);
+const named = (keys, valueOf) => keys.map((k) => `${places.getNeighborhood(k).name} ${valueOf(k).toFixed(1)}`).join(', ');
 
 /** file, words that must be in it, and a test giving [still true?, what the data says now] */
 const TYPED = [
@@ -295,6 +301,87 @@ const TYPED = [
     return [EAST_LOW > 1.75 * EAST.homes && BIGGEST_HIGH < 10 && YEARS[0].year === 2012 && last(YEARS).year === 2022,
       `${points(EAST_LOW, EAST_HIGH)} at the lowest and highest, and never over ${BIGGEST_HIGH.toFixed(1)}% in the other four`];
   }],
+  // The story of who owns the city's houses. Its numbers are worked out in pages/story/companyHouses.ts.
+  [HOUSES, 'Mostly the cheaper houses', () => {
+    const all = data('company_houses').byValue, cheap = all.filter((b) => b.to && b.to <= 150_000), sum = (l, f) => l.reduce((n, b) => n + b[f], 0);
+    const theirs = 100 * sum(cheap, 'company') / sum(all, 'company'), city = 100 * sum(cheap, 'houses') / sum(all, 'houses');
+    return [theirs > 50 && theirs > city + 8, `${points(theirs, city)} of their houses and of all houses are worth less than $150,000`];
+  }],
+  [HOUSES, 'The share falls with every step up in price.', () => {
+    const shares = houses.BANDS.map((b) => b.share);
+    return [falls(shares), shares.map((s) => `${s.toFixed(1)}%`).join(', ')];
+  }],
+  [HOUSES, 'The two highest are next to the University of Cincinnati:', () => [same(houses.RANKED.slice(0, 2), houses.CAMPUS), named(houses.RANKED.slice(0, 3), houses.shareIn)]],
+  [HOUSES, 'In {list(lowest.map(place))} it’s about', () => {
+    const two = houses.RANKED.slice(-2);
+    return [Math.round(houses.shareIn(two[0])) === Math.round(houses.shareIn(two[1])), named(two, houses.shareIn)];
+  }],
+  [HOUSES, 'the gap is smaller:', () => {
+    const gap = (c) => c.company - c.livesThere, { litter, building } = houses.CASES;
+    return [[litter, building].every((c) => gap(c.alike) > 2 && gap(c.alike) < gap(c.all)),
+      [litter, building].map((c) => `${gap(c.all).toFixed(1)} points, and ${gap(c.alike).toFixed(1)} beside houses like theirs`).join('; ')];
+  }],
+  [HOUSES, 'Houses that belong to a person with another address are in between.', () => {
+    const { litter, building } = houses.CASES, sets = [litter.all, litter.alike, building.all, building.alike];
+    return [sets.every((c) => c.livesThere < c.elsewhere && c.elsewhere < c.company), sets.map((c) => `${c.livesThere}, ${c.elsewhere}, ${c.company}`).join('; ')];
+  }],
+  [HOUSES, 'the share still falls from', () => {
+    const shares = houses.BANDS.map((b) => b.away);
+    return [falls(shares), `${shares.map((s) => `${s.toFixed(1)}%`).join(', ')} without Corryville and CUF`];
+  }],
+  // The story of where eviction cases come from. Its numbers are worked out in pages/story/evictionCases.ts, from files updated by hand.
+  [CASES, 'About a quarter of them,', () => [between(cases.LISTED_SHARE, 22.5, 27.5), `${cases.LISTED_CASES} of ${cases.CITY_CASES} cases, or ${cases.LISTED_SHARE.toFixed(1)}%`]],
+  [TOPICS, 'eviction cases, or about a quarter.', () => [between(cases.LISTED_SHARE, 22.5, 27.5), `${cases.LISTED_SHARE.toFixed(1)}%`]],
+  [CASES, 'The poorest neighborhoods aren’t the highest', () => {
+    const [, , poor, poorest] = cases.BY_POVERTY;
+    return [poorest.rate < poor.rate && cases.POOREST_WITHOUT_CAMPUS < poor.rate,
+      `${poor.rate.toFixed(1)} where poverty is ${poor.from}% to ${poor.to}%, ${poorest.rate.toFixed(1)} where it's higher, ${cases.POOREST_WITHOUT_CAMPUS.toFixed(1)} of those without the two by the university`];
+  }],
+  [CASES, 'Avondale’s poverty rate is twice Mt. Airy’s,', () => {
+    const [a, b] = ['avondale', 'mtairy'].map((k) => cases.rateOf(k).poverty);
+    return [between(a / b, 1.85, 2.15), `${points(a, b)}, or ${(a / b).toFixed(2)} times`];
+  }],
+  [CASES, 'Yet Mt. Airy has about twice Avondale’s rate of cases.', () => {
+    const [a, b] = ['mtairy', 'avondale'].map((k) => cases.rateOf(k).rate);
+    return [between(a / b, 1.75, 2.3), `${a.toFixed(1)} and ${b.toFixed(1)}, or ${(a / b).toFixed(2)} times`];
+  }],
+  [CASES, 'and its rate is about the same as the city’s.', () => {
+    const r = cases.rateOf('rollhill').rate;
+    return [between(r / cases.CITY_RATE, 0.85, 1.15), `${r.toFixed(1)} in Roll Hill, ${cases.CITY_RATE} in the city`];
+  }],
+  [CASES, 'and the one address on the list had', () => [cases.placeOf('avondale').addresses === 1, `${cases.placeOf('avondale').addresses} in Avondale`]],
+  [CASES, 'East Price Hill and Over-the-Rhine had more than 200 each, and no address on the list.', () => {
+    const two = ['eastpricehill', 'overtherhine'].map(cases.placeOf);
+    return [two.every((p) => p.cases > 200 && p.addresses === 0), two.map((p) => `${p.name} ${p.cases} cases, ${p.addresses} addresses`).join('; ')];
+  }],
+  [CASES, 'so that’s about one case for each.', () => {
+    const { one } = cases.MT_AIRY[0];
+    return [between(one / cases.MT_AIRY_HOMES, 0.9, 1.1), `${one} cases and ${cases.MT_AIRY_HOMES} apartments`];
+  }],
+  // The same complex has to be found by hand on each new list, because the site keeps no addresses.
+  ['src/pages/story/evictionCases.ts', '{ ...PERIOD, all: BY_PLACE.mtairy.cases, one: 84 },', () => {
+    const list = data('eviction_addresses').neighborhoods.mtairy.listed;
+    return [list.includes(84), `Mt. Airy's addresses had ${list.join(', ')} cases. Find the complex on the Lab's new list, and change its number here`];
+  }],
+  [CASES, 'Nearly half the renters in Winton Hills live in two public housing complexes.', () => {
+    const { homes, renterHouseholds, authority } = cases.WINTON_HILLS, share = homes / renterHouseholds;
+    return [between(share, 0.42, 0.5) && authority.length === 2 && authority.reduce((a, b) => a + b, 0) === cases.placeOf('wintonhills').listed,
+      `${homes} of ${renterHouseholds} renter households, or ${pct(share)}, and ${authority.join(' and ')} cases at the authority's addresses`];
+  }],
+  [CASES, 'We found nothing public that explains the rise in {last.year}.', () => {
+    const { years } = cases.WINTON_HILLS, [before, now] = years.slice(-2);
+    return [now.cases > 1.5 * before.cases, `${before.cases} in ${before.year}, ${now.cases} in ${now.year}`];
+  }],
+  [CASES, 'there were more than twice as many cases,', () => {
+    const { years } = cases.WINTON_HILLS, usual = years.filter((y) => cases.RATE_YEARS.includes(y.year)).reduce((n, y, _, l) => n + y.cases / l.length, 0);
+    return [last(years).cases > 2 * usual, `${usual.toFixed(0)} a year from ${cases.RATE_YEARS[0]} to ${last(cases.RATE_YEARS)}, ${last(years).cases} in ${last(years).year}`];
+  }],
+  ['src/pages/story/EvictionPicture.tsx', 'It’s most of the bar in Hartwell, Winton Hills and Mt. Airy, and nearly none of it in Avondale and East Price Hill.', () => {
+    const share = (k) => cases.placeOf(k).share, most = ['hartwell', 'wintonhills', 'mtairy'], few = ['avondale', 'eastpricehill'];
+    return [most.every((k) => share(k) > 50) && few.every((k) => share(k) < 8), `${named(most, share)}; ${named(few, share)}`];
+  }],
+  ['src/tabs/Limitations/sourceList.ts', 'years: \'October 2025 to September 2026\'', () => [
+    cases.PERIOD.from === 'October 2025' && cases.PERIOD.to === 'September 2026', `the list covers ${cases.PERIOD.from} to ${cases.PERIOD.to}`]],
   ['src/pages/compare/Behind.tsx', 'about 30 to 36 in a million', () => {
     const v = Object.values(data('neighborhood_ejscreen')).map((n) => n.ejIndex).filter(Boolean), low = Math.min(...v), high = Math.max(...v);
     return [Math.round(low) === 30 && Math.round(high) === 36, `${low.toFixed(1)} to ${high.toFixed(1)}`];
@@ -347,6 +434,16 @@ const TYPED_LIVE = [
     const top = Math.max(...[...byOrg.values()].map(sum)), years = deals.map((d) => d.approved?.slice(0, 4)).filter(Boolean).sort();
     return [Math.round(top) === 62 && Math.round(sum(deals)) === 444 && years[0] === '2012' && last(years) === '2023',
       `$${top.toFixed(1)} million of $${sum(deals).toFixed(1)} million, ${years[0]} to ${last(years)}`];
+  }],
+  // Stops holding when the City repairs its file. Then take that paragraph out. The code around it can stay.
+  [RECORDS, 'leaves two digits out of about three house numbers in ten', async () => {
+    const pair = async (id) => {
+      const rows = await ask(id, { select: 'full_address', where: 'full_address is not null', order: 'entered_date DESC', limit: 3000 });
+      const houses = rows.map((r) => /^\s*(\d+)\s/.exec(r.full_address)?.[1]).filter(Boolean);
+      return (100 * houses.filter((h) => /[1-9]0/.test(h)).length) / houses.length;
+    };
+    const [cases, inspections] = await Promise.all([pair('cncm-znd6'), pair('ivda-umw7')]);
+    return [cases < 5 && between(inspections, 25, 40), `${cases.toFixed(1)}% of the newest house numbers hold a digit and then a zero, against ${inspections.toFixed(1)}% in the City's inspections file`];
   }],
 ];
 

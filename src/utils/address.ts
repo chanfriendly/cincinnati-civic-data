@@ -63,13 +63,39 @@ export function soqlAddress(field: string, key: AddressKey): string {
  */
 export function matchesAddress(text: string | undefined, key: AddressKey): boolean {
   const words = (text ?? '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
-  if (words[0] !== key.num) return false;
-  let rest = words.slice(1);
+  // A key without a number is for a list that lost it (AddressLookup/cutNumbers.ts).
+  if (key.num ? words[0] !== key.num : /^\d+$/.test(words[0] ?? '')) return false;
+  let rest = key.num ? words.slice(1) : words;
   if (key.dir) {
     if (DIRECTION[rest[0]] !== key.dir) return false;
     rest = rest.slice(1);
   }
   return rest.includes(key.word);
+}
+
+/** The kinds of street, each with the ways the City, the county and the address finder write it. */
+const KINDS = [
+  'AVENUE AVE AV', 'STREET ST', 'ROAD RD', 'DRIVE DR', 'LANE LN', 'COURT CT', 'PLACE PL', 'BOULEVARD BLVD BV', 'PARKWAY PKWY PW',
+  'TERRACE TER TE', 'CIRCLE CIR CR', 'WAY WY', 'PIKE PK', 'ALLEY AL', 'HIGHWAY HWY HW',
+].map((k) => k.split(' '));
+
+/** The last word of a street's name and its kind, without a unit: "400 PIKE ST 811" gives PIKE and STREET. */
+function streetEnd(address: string): { last?: string; kind?: string } {
+  const words = address.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(1);
+  const kindOf = (w: string) => KINDS.find((k) => k.includes(w))?.[0];
+  let i = words.length - 1;
+  while (i > 0 && !kindOf(words[i])) i--;
+  return i > 0 ? { last: words[i - 1], kind: kindOf(words[i]) } : { last: words[words.length - 1] };
+}
+
+/**
+ * Whether two addresses that matchesAddress() pairs are on the same street. It
+ * looks at one word of the name, which is enough inside a small box. Without
+ * one, "3500 MADISON PARK DR" would pass for 3500 Madison Road.
+ */
+export function sameStreet(a: string, b: string): boolean {
+  const x = streetEnd(a), y = streetEnd(b);
+  return x.last === y.last && (!x.kind || !y.kind || x.kind === y.kind);
 }
 
 /**

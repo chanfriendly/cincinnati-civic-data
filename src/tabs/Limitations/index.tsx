@@ -134,6 +134,10 @@ export default function Limitations() {
               building it was for, and one household can have several cases in a year. We leave out 2020, because about 40% of
               that year’s cases had no usable address.
             </p>
+            <p>
+              The Lab also lists the 100 buildings in the county with the most cases. <a className="link" href="#story/evictions">Our
+              story</a> gives the number of cases at each and its neighborhood. It leaves out addresses and the names of private landlords.
+            </p>
           </Point>
           <Point title="Strokes by age are only known for the whole region, and only through 2020.">
             <p>

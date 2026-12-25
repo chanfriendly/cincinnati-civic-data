@@ -171,9 +171,11 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         title: 'Show which buildings and landlords have the most eviction filings.',
         body: (
           <p>
-            This site shows <a className="link" href="#displacement/evictions">filings by neighborhood</a>. Knowing the building could help
-            legal aid reach tenants before a hearing. The county court has no bulk download, and its records name tenants. A partner would have
-            to make sure a map only ever shows buildings and landlords.
+            This site shows <a className="link" href="#displacement/evictions">filings by neighborhood</a>, and{' '}
+            <a className="link" href="#story/evictions">how many come from a few addresses</a>. The Eviction Lab{' '}
+            <Out href="https://evictionlab.org/eviction-tracking/cincinnati-oh/">lists only the 100 buildings</Out> in the county with the
+            most. Knowing the rest could help legal aid reach tenants before a hearing. The county court has no bulk download, and its records
+            name tenants. A partner would have to make sure a map only ever shows buildings and landlords.
           </p>
         ),
         groups: 'Legal Aid Society of Greater Cincinnati and the Cincinnati Bar Association’s Pro Bono Program',

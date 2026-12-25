@@ -57,6 +57,9 @@ const PLACES: Entry[] = NEIGHBORHOODS.map((nb) => ({
   names: Array.from(new Set([nb.name, ...nb.labels.filter((l) => !/ - |\//.test(l)), ...(NICKNAMES[nb.key] ?? [])].map(norm))),
 }));
 
+/** What was typed, and the same without a plural ending: "evictions" is listed as "eviction". */
+const forms = (q: string) => Array.from(new Set([q, q.replace(/ies$/, 'y').replace(/([a-z]{3})s$/, '$1')]));
+
 /** 3: the whole text; 2: starts it; 1: starts a word in it; 0: no match. */
 function closeness(text: string, q: string): number {
   if (text === q) return 3;
@@ -73,7 +76,7 @@ function closest<T>(items: T[], score: (item: T) => number): T[] {
 }
 
 const questionsAbout = (words: string) =>
-  closest(QUESTIONS, (q) => Math.max(...QUESTION_WORDS[q.id].map((w) => closeness(w, words))));
+  closest(QUESTIONS, (q) => Math.max(...QUESTION_WORDS[q.id].flatMap((w) => forms(words).map((f) => closeness(w, f)))));
 
 const placeResult = (nb: Neighborhood): Result => ({
   id: `n-${nb.key}`, kind: 'neighborhood', title: nb.name, note: 'Neighborhood', to: `neighborhoods/${nb.key}`,
@@ -157,15 +160,17 @@ export function search(raw: string): Result[] {
   const found = [...places];
   if (q.length > 1) {
     for (const entry of TOPIC_INDEX) {
-      const s = topicScore(entry, q);
+      const s = Math.max(...forms(q).map((f) => topicScore(entry, f)));
       if (s) found.push({ r: { id: `t-${entry.t.id}`, kind: 'topic', title: entry.t.question, note: entry.t.area, to: entry.t.to }, s });
     }
     for (const p of PAGES) if (p.words.some((w) => closeness(w, q))) found.push({ r: p.result, s: PAGE_RANK });
   }
   if (q.length > 2) for (const x of questionsAbout(q)) found.push({ r: questionResult(x), s: QUESTION_RANK });
 
+  // "Hyde Park" is a neighborhood, not Hyde and its parks.
+  const named = places.some((x) => x.s === PLACE_RANK[3]);
   // Array.sort keeps ties in the order they were added: places by name, topics in their page's order.
-  return [...placeAndQuestion(q), ...found.sort((x, y) => y.s - x.s).map((x) => x.r)].slice(0, MOST);
+  return [...(named ? [] : placeAndQuestion(q)), ...found.sort((x, y) => y.s - x.s).map((x) => x.r)].slice(0, MOST);
 }
 
 // ── Handing an address to the Address page ───────────────────────────────────

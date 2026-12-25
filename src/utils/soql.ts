@@ -59,3 +59,13 @@ export function fmtDay(day: string): string {
 
 /** "Mar 4", for a sentence that already names the year. */
 export const dayOf = (day: string) => fmtDay(day).replace(/, \d{4}$/, '');
+
+/** "March 2026" for a day or a month, YYYY-MM-DD or YYYY-MM. */
+export const monthOf = (day: string) =>
+  new Date(`${day.slice(0, 7)}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+/** "mid-March 2026": for a count that stops some days before its file was updated. */
+export function partOfMonth(day: string): string {
+  const d = Number(day.slice(8));
+  return `${d <= 10 ? 'early ' : d <= 20 ? 'mid-' : 'late '}${monthOf(day)}`;
+}

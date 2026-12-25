@@ -53,6 +53,8 @@ function inPolygon(x: number, y: number, rings: Position[][]): boolean {
   return !rings.slice(1).some((hole) => inRing(x, y, hole));
 }
 
+const polygonsOf = ({ geometry: g }: SnaFeature): Position[][][] => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+
 /**
  * The neighborhood containing the point, or null when the point is outside
  * every City neighborhood (outside city limits, or in an enclave such as
@@ -61,10 +63,17 @@ function inPolygon(x: number, y: number, rings: Position[][]): boolean {
 export async function neighborhoodAt(lat: number, lng: number): Promise<Neighborhood | null> {
   const features = await loadBoundaries();
   for (const f of features) {
-    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    if (polys.some((rings) => inPolygon(lng, lat, rings))) {
+    if (polygonsOf(f).some((rings) => inPolygon(lng, lat, rings))) {
       return getNeighborhood(f.properties.SNA_NAME) ?? null;
     }
   }
   return null;
+}
+
+/** Meters from a point to a neighborhood: 0 inside it, or else to the nearest corner of its outline. */
+export async function metersTo(n: Neighborhood, lat: number, lng: number): Promise<number> {
+  const outline = (await loadBoundaries()).filter((f) => getNeighborhood(f.properties.SNA_NAME)?.key === n.key).flatMap(polygonsOf);
+  if (outline.some((rings) => inPolygon(lng, lat, rings))) return 0;
+  const perLat = 111_320, perLng = perLat * Math.cos((lat * Math.PI) / 180);
+  return Math.min(...outline.flat(2).map(([x, y]) => Math.hypot((x - lng) * perLng, (y - lat) * perLat)));
 }

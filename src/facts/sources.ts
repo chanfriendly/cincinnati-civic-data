@@ -16,6 +16,7 @@ import life from '../../public/data/neighborhood_life_expectancy.json';
 import proximity from '../../public/data/neighborhood_proximity.json';
 import centers from '../../public/data/recreation_centers.json';
 import breaks from '../../public/data/tax_breaks.json';
+import companies from '../../public/data/company_houses.json';
 import transit from '../../public/data/neighborhood_transit_equity.json';
 
 export interface Source {
@@ -110,6 +111,13 @@ export const SOURCES = {
     years: `Applications from ${month(breaks.meta.appliedFrom)} through ${month(breaks.meta.appliedThrough)}`,
     url: breaks.meta.url,
     copied: breaks.meta.generatedAt,
+  },
+  companyHouses: {
+    name: 'Hamilton County Auditor’s records, published by CAGIS',
+    short: 'County list of owners',
+    years: `The county’s list as of ${month(companies.meta.asOf)}`,
+    url: companies.meta.url,
+    copied: companies.meta.generatedAt,
   },
   metro: {
     name: 'Metro (SORTA) bus schedule, with residents from the 2020 Census',

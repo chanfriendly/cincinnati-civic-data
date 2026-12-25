@@ -87,7 +87,7 @@ function Buildings({ here }: { here: Costs }) {
               <thead><tr><th scope="col">Address</th><th scope="col">Where the case stands</th><th scope="col">Opened</th></tr></thead>
               <tbody>
                 {data.demolitions.map((d, i) => (
-                  <tr key={i}><th scope="row">{calm(d.full_address)}</th><td>{d.data_status_display || 'Not given'}</td><td className="whitespace-nowrap">{d.entered_date ? fmtDay(d.entered_date.slice(0, 10)) : 'No date'}</td></tr>
+                  <tr key={i}><th scope="row">{d.house ? calm(`${d.house} ${d.street}`) : `${calm(d.street)}, number unclear`}</th><td>{d.data_status_display || 'Not given'}</td><td className="whitespace-nowrap">{d.entered_date ? fmtDay(d.entered_date.slice(0, 10)) : 'No date'}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -97,6 +97,7 @@ function Buildings({ here }: { here: Costs }) {
           These are buildings the City has condemned as unsafe. Most are empty. “Ready for Bid” means a hearing has
           declared the building a public nuisance, so the City can ask contractors for prices. They show neglect more
           than rising costs, so they aren’t part of the scores.
+          {data.demolitions.length > 0 && ' The City’s list cuts some house numbers short. We fill those in from the county’s list of addresses.'}
         </p>
       </Point>
       <Point title={`Tax breaks, grants and loans in ${here.nb.name}`}>
@@ -154,8 +155,8 @@ export default function PlaceCosts({ here, city }: { here: Costs; city: CityCost
               </tr>
               <tr>
                 <th scope="row">
-                  Tax breaks approved for homes in three years, for every 1,000 residents
-                  <small>{count(here.abatements)} in all</small>
+                  Tax breaks approved for homes, for every 1,000 residents
+                  <small>{count(here.abatements)} from {fmtDay(city.breaksFrom)} to {fmtDay(city.breaksTo)}</small>
                 </th>
                 <td className="num tnum">{here.abatementRate === null ? 'Not known' : here.abatementRate.toFixed(1)}</td>
                 <td className="num tnum">{city.abatementRate.toFixed(1)}</td>

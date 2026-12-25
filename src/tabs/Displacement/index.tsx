@@ -17,10 +17,11 @@ import Point from '../../components/v2/Point';
 import { NEIGHBORHOODS, getNeighborhood, tractFiguresFit } from '../../data/neighborhoods';
 import { count, incomeMoney, list, pct } from '../../facts/words';
 import type { Route } from '../../utils/route';
+import { fmtDay } from '../../utils/soql';
 import { useLoad } from '../../utils/useLoad';
 import PlaceCosts from './PlaceCosts';
 import ScoreChart from './ScoreChart';
-import { MIN_PRIOR_PERMITS, PERMIT_LAG_MONTHS, SURVEY_YEARS, loadCosts, type Costs, type Group } from './costs';
+import { MIN_PRIOR_PERMITS, PERMIT_LAG_MONTHS, SURVEY_YEARS, loadCosts, type CityCosts, type Costs, type Group } from './costs';
 
 const GROUP_WORDS: Record<Group, string> = {
   both: 'Stretched, and money coming in',
@@ -33,7 +34,7 @@ const GROUP_WORDS: Record<Group, string> = {
 const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const notScored = NEIGHBORHOODS.filter((n) => !tractFiguresFit(n, '2020')).map((n) => n.name);
 
-function HowItWorks({ scored }: { scored: number }) {
+function HowItWorks({ scored, city }: { scored: number; city: CityCosts }) {
   return (
     <Point title="How the two scores work">
       <p>
@@ -42,10 +43,14 @@ function HowItWorks({ scored }: { scored: number }) {
       </p>
       <p>
         <strong>How much money is coming in</strong> combines two City records: how much building permits have grown, and how
-        many tax breaks were approved for homes in three years for every 1,000 residents. For permits we compare three
+        many tax breaks were approved for homes, for every 1,000 residents. For permits we compare three
         years with the three before. Both end {PERMIT_LAG_MONTHS} months ago, because the City fills in a permit’s
         neighborhood late. Plumbing, heating and other trade permits don’t count. Where the earlier three years had fewer
         than {MIN_PRIOR_PERMITS} permits, the score uses tax breaks alone.
+      </p>
+      <p>
+        The City adds tax breaks to its list months late too. We count from {fmtDay(city.breaksFrom)} to {fmtDay(city.breaksTo)},
+        the date of the newest application on it.
       </p>
       <p>
         Each figure is turned into a place among the neighborhoods that have it, from 0 to 100. The two places are
@@ -160,7 +165,7 @@ export default function RisingCosts({ route }: { route: Route }) {
 
       <section className="topic-part">
         <EveryPlace places={places} onChoose={show} />
-        <HowItWorks scored={scored} />
+        <HowItWorks scored={scored} city={city} />
       </section>
 
       <p className="sources topic-sources">

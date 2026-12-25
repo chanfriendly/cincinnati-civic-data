@@ -1,0 +1,330 @@
+{
+  "meta": {
+    "source": "Peter Hepburn and others, Eviction Tracking System: Version 3.0, Princeton University, 2026",
+    "url": "https://evictionlab.org/eviction-tracking/cincinnati-oh/",
+    "from": "2025-10-01",
+    "through": "2026-09-30",
+    "monthlyUpdated": "2026-12-19",
+    "asOf": "2026-12-25",
+    "note": "Only counts. No address, landlord or tenant is in this file."
+  },
+  "cityCases": 7666,
+  "neighborhoods": {
+    "avondale": {
+      "cases": 544,
+      "listed": [
+        27
+      ]
+    },
+    "bondhill": {
+      "cases": 178,
+      "listed": []
+    },
+    "california": {
+      "cases": 0,
+      "listed": []
+    },
+    "campwashington": {
+      "cases": 39,
+      "listed": []
+    },
+    "carthage": {
+      "cases": 33,
+      "listed": []
+    },
+    "clifton": {
+      "cases": 239,
+      "listed": [
+        17,
+        17
+      ]
+    },
+    "collegehill": {
+      "cases": 340,
+      "listed": [
+        29
+      ]
+    },
+    "columbiatusculum": {
+      "cases": 6,
+      "listed": []
+    },
+    "corryville": {
+      "cases": 56,
+      "listed": []
+    },
+    "cuf": {
+      "cases": 390,
+      "listed": [
+        64,
+        26,
+        19,
+        19
+      ]
+    },
+    "downtown": {
+      "cases": 244,
+      "listed": [
+        25,
+        24,
+        20,
+        16,
+        15
+      ]
+    },
+    "eastend": {
+      "cases": 12,
+      "listed": []
+    },
+    "eastpricehill": {
+      "cases": 330,
+      "listed": []
+    },
+    "eastwalnuthills": {
+      "cases": 36,
+      "listed": []
+    },
+    "eastwestwood": {
+      "cases": 159,
+      "listed": [
+        35,
+        22,
+        17
+      ]
+    },
+    "englishwoodsnorthfairmount": {
+      "cases": 7,
+      "listed": []
+    },
+    "evanston": {
+      "cases": 98,
+      "listed": []
+    },
+    "hartwell": {
+      "cases": 221,
+      "listed": [
+        63,
+        38,
+        28,
+        28,
+        23
+      ]
+    },
+    "hydepark": {
+      "cases": 54,
+      "listed": []
+    },
+    "kennedyheights": {
+      "cases": 57,
+      "listed": []
+    },
+    "linwood": {
+      "cases": 3,
+      "listed": []
+    },
+    "lowerpricehillqueensgate": {
+      "cases": 36,
+      "listed": []
+    },
+    "madisonville": {
+      "cases": 119,
+      "listed": []
+    },
+    "millvale": {
+      "cases": 90,
+      "listed": [
+        17
+      ]
+    },
+    "mtadams": {
+      "cases": 5,
+      "listed": []
+    },
+    "mtairy": {
+      "cases": 418,
+      "listed": [
+        84,
+        75,
+        37,
+        19,
+        16
+      ]
+    },
+    "mtauburn": {
+      "cases": 69,
+      "listed": []
+    },
+    "mtlookout": {
+      "cases": 9,
+      "listed": []
+    },
+    "mtwashington": {
+      "cases": 152,
+      "listed": []
+    },
+    "northavondale": {
+      "cases": 66,
+      "listed": []
+    },
+    "northfairmount": {
+      "cases": 21,
+      "listed": []
+    },
+    "northside": {
+      "cases": 163,
+      "listed": [
+        38
+      ]
+    },
+    "oakley": {
+      "cases": 144,
+      "listed": [
+        26,
+        22,
+        19
+      ]
+    },
+    "overtherhine": {
+      "cases": 228,
+      "listed": []
+    },
+    "paddockhills": {
+      "cases": 18,
+      "listed": []
+    },
+    "pendleton": {
+      "cases": 49,
+      "listed": []
+    },
+    "pleasantridge": {
+      "cases": 143,
+      "listed": []
+    },
+    "riverside": {
+      "cases": 13,
+      "listed": []
+    },
+    "rollhill": {
+      "cases": 74,
+      "listed": [
+        34,
+        34
+      ]
+    },
+    "roselawn": {
+      "cases": 264,
+      "listed": [
+        31,
+        17
+      ]
+    },
+    "saylerpark": {
+      "cases": 29,
+      "listed": []
+    },
+    "riversidesedamsville": {
+      "cases": 40,
+      "listed": []
+    },
+    "southcumminsville": {
+      "cases": 40,
+      "listed": [
+        19
+      ]
+    },
+    "southfairmount": {
+      "cases": 108,
+      "listed": [
+        35
+      ]
+    },
+    "springgrovevillage": {
+      "cases": 56,
+      "listed": [
+        27
+      ]
+    },
+    "walnuthills": {
+      "cases": 232,
+      "listed": [
+        29,
+        19
+      ]
+    },
+    "westend": {
+      "cases": 275,
+      "listed": [
+        67,
+        49
+      ]
+    },
+    "westpricehill": {
+      "cases": 454,
+      "listed": [
+        112,
+        21
+      ]
+    },
+    "westwood": {
+      "cases": 1056,
+      "listed": [
+        63,
+        38,
+        33,
+        30,
+        25,
+        24,
+        22,
+        18,
+        16,
+        16,
+        16
+      ]
+    },
+    "wintonhills": {
+      "cases": 248,
+      "listed": [
+        80,
+        78
+      ]
+    }
+  },
+  "housingAuthority": {
+    "wintonhills": [
+      80,
+      78
+    ],
+    "millvale": [
+      17
+    ]
+  },
+  "wintonHills": {
+    "usual": 268,
+    "years": [
+      {
+        "year": 2021,
+        "cases": 118
+      },
+      {
+        "year": 2022,
+        "cases": 92
+      },
+      {
+        "year": 2023,
+        "cases": 64
+      },
+      {
+        "year": 2024,
+        "cases": 132
+      },
+      {
+        "year": 2025,
+        "cases": 146
+      },
+      {
+        "year": 2026,
+        "cases": 319
+      }
+    ]
+  }
+}

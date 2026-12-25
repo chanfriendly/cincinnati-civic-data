@@ -21,7 +21,8 @@ The site is a static React app. It has no server of its own, no accounts and no 
 | **Address** | For any address in Cincinnati: City records on the building, lead pipe, flood zone, what the zoning allows, what's nearby, crime reports within ¼ mile, and where you vote. Traffic too, if an OHGO key is set | City open data, CAGIS, FEMA, Metro (SORTA), HRSA, OpenStreetMap, OHGO |
 | **Neighborhoods** | What stands out about each of the 50, then five questions: who lives there, how healthy it is, whether people can afford to stay, what they can reach without a car, and what they call the City about. Behind that, every number we have, with a spreadsheet to download | Census, CDC, HUD, Eviction Lab, City open data, Metro, USDA, EPA, FEMA |
 | **Compare** | Tick what matters to you, and all 50 neighborhoods go in order, with the reasons | The same |
-| **City** | 21 questions about the whole city, each with its answer: overdoses, stroke, infant deaths, disability, how long people live, evictions, rising costs, homelessness, taxes, zoning reform, tax breaks, police stops, use of force, complaints, the jail, murders solved, lead pipes, drinking water, buses, and who owns a building | Listed on each page |
+| **City** | 24 questions about the whole city, each with its answer: overdoses, stroke, infant deaths, disability, how long people live, evictions, rising costs, homelessness, taxes, zoning reform, tax breaks, police stops, use of force, complaints, the jail, murders solved, lead pipes, drinking water, buses, and who owns a building | Listed on each page |
+| **Four stories** | How long people live, who gets a tax break for a house, who owns the city's houses, and where eviction cases come from. Each is told as you scroll, and ends in your neighborhood | CDC, Census, City open data, Hamilton County Auditor, Eviction Lab |
 | **Your meeting sheet** | Pick up to four findings, add what you want to ask for, and print one page with sources and who decides. It stays in your browser | — |
 | **About** | How each number is made, every source and how current it is, known gaps, how to report a mistake, and ideas nobody has built yet | — |
 
@@ -113,6 +114,7 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `neighborhood_hmda.json` | FFIEC HMDA (newest year available) | `build_hmda.py` | Mortgage applications and denials by race |
 | `hud_affordable_housing.json` | HUD Multifamily Assisted Properties | `build_hud.py` | 110 subsidized properties, 8,113 assisted units, in 33 neighborhoods, and contracts ending within five years |
 | `house_owners.json` | Hamilton County Auditor's records, through CAGIS | `build_house_owners.py` | How many one- to three-family houses are listed under a company or an organization. No person's name is in it |
+| `company_houses.json` | The same records; City code enforcement cases (City open data) | `build_company_houses.py` | Who owns the city's houses: a company, someone who lives there, or someone who doesn't, by neighborhood and by value. Only totals |
 | `tax_breaks.json` | City tax breaks and building permits (City open data); Hamilton County Auditor's records, through CAGIS | `build_tax_breaks.py` | Tax breaks for building or fixing up a house, by neighborhood, 2012 to October 2023, and counts since then. No address or person's name is in it |
 | `city_money.json` | City expenses and revenue (City open data) | `build_city_money.py` | What the City took in and spent in each finished fiscal year since 2015 |
 | `neighborhood_ejscreen.json` | EPA AirToxScreen 2019 | `build_ejscreen.py` | Air-toxics indicators (the file name is historical; EPA's EJScreen tool went offline in 2025). EPA has since published 2020 estimates; see the script's notes |
@@ -129,6 +131,7 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `cincinnati_tax_rate_history.json` | City Finance; ordinances | — | City income tax rates. **Never add a rate without a primary-source citation.** |
 | `regional_young_stroke.json` | Greater Cincinnati/N. Kentucky Stroke Study; CDC BRFSS | — | Regional stroke rates for ages 20–54, 1993/94–2020 (copied by hand) |
 | `neighborhood_evictions.json` | Eviction Lab, Eviction Tracking System | `build_evictions.py` (by hand, yearly) | Eviction cases filed per year and per 100 renter households |
+| `eviction_addresses.json` | Eviction Lab, the 100 buildings in the county with the most cases | `build_eviction_addresses.py` (by hand, once or twice a year) | How many of each neighborhood's cases came from those addresses. No address, landlord or tenant is in it |
 | `citywide_trends.json` | Vera Institute, FTA, CDC, FBI | `build_citywide.py` | Jail population, bus ridership, overdose deaths (with early counts for the latest months), murder cases closed |
 | `citywide_manual.json` | Cradle Cincinnati, HUD, Strategies to End Homelessness, GCWW, Hamilton County | — | Infant deaths, homelessness, PFAS tests, the county's own overdose counts (copied by hand) |
 | `itep_ohio_incidence.json` | ITEP *Who Pays?*, 7th edition | — | Modeled Ohio state and local tax shares by income group and kind of tax |
@@ -149,7 +152,7 @@ The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_ci
 | Residential Tax Abatements (Current), since November 2023 | `tkp7-yf64` | Address, Who owns a building, Rising costs, every number for a neighborhood |
 | Residential Tax Abatements, 2012 to October 2023 | `6ck4-ukva` | Address, Who owns a building |
 | Private Lot Abatement Program (City lot clean-ups) | `pk9w-99n6` | Address, Who owns a building, neighborhood pages |
-| Code Enforcement | `cncm-znd6` | Address, Who owns a building, Rising costs |
+| Code Enforcement (about three house numbers in ten are cut short, see `src/tabs/AddressLookup/cutNumbers.ts`) | `cncm-znd6` | Address, Who owns a building, Rising costs |
 | Inspections & Certificates | `ivda-umw7` | Address, Who owns a building |
 | Housing Unit Activity | `xedz-tk7q` | Rising costs, Who owns a building |
 | Commercial Economic Incentives | `m76i-p5p9` | Tax breaks and grants, Who owns a building |
@@ -160,7 +163,7 @@ The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_ci
 | Cincinnati Food Safety Program | `rg6p-b3h3` | Every number for a neighborhood |
 | GCWW Private-Side Lead Service Line Replacement | `b4xq-u3su` | Lead pipes, Address |
 
-The tax page reads the City's revenue (`a9hy-bv25`) and expenses (`55e3-bbia`) from a saved file, because adding them up live took too long. The story about tax breaks on houses reads a saved file too, for the same reason.
+The tax page reads the City's revenue (`a9hy-bv25`) and expenses (`55e3-bbia`) from a saved file, because adding them up live took too long. The stories about tax breaks and about who owns the city's houses read saved files too, for the same reason.
 
 ### Other live sources
 

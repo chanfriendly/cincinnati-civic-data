@@ -12,13 +12,15 @@
 
 import { CCA_ANNUAL_URL, CCA_REPORTS_URL, INTAKE } from './complaintIntake';
 import evictions from '../../public/data/neighborhood_evictions.json';
+import filed from '../../public/data/eviction_addresses.json';
 import breaks from '../../public/data/tax_breaks.json';
+import houses from '../../public/data/company_houses.json';
 import trends from '../../public/data/citywide_trends.json';
 import acs from '../../public/data/neighborhood_acs.json';
 import stroke from '../../public/data/regional_young_stroke.json';
 import type { DeciderId } from '../facts/deciders';
 import type { Certainty } from '../facts/types';
-import { fmtDay } from '../utils/soql';
+import { fmtDay, monthOf } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from './forceDashboard';
 import { BREAK_DASHBOARD, BREAK_DASHBOARD_URL } from './taxBreakDashboard';
 
@@ -43,8 +45,6 @@ const acsYears = `${acs.meta.year - 4} to ${acs.meta.year}`;
 const first = <T>(list: T[]) => list[0];
 const last = <T>(list: T[]) => list[list.length - 1];
 const filingYears = evictions.meta.rateYears;
-/** "2026-03" as "March 2026" */
-const monthOf = (ym: string) => new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
 export const TOPIC_NOTES: Record<string, TopicNotes> = {
   // ── Health ──
@@ -134,11 +134,32 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     ],
     deciders: ['court', 'councilHealth'],
   },
+  'eviction-addresses': {
+    know: 'A filing starts a court case. It does not always end with someone losing their home.',
+    certainty: 'counted',
+    sure: 'The city total and the cases at each address are counts of what landlords filed. Neighborhood figures are estimates, because cases are reported by census tract and some tracts cross neighborhood lines.',
+    years: `${monthOf(filed.meta.from)} through ${monthOf(filed.meta.through)} for the addresses. Rates are the average of ${first(filingYears)} to ${last(filingYears)}`,
+    sources: [
+      { name: 'Peter Hepburn et al., Eviction Tracking System: Version 3.0, Princeton University, 2026', url: 'https://evictionlab.org/eviction-tracking/cincinnati-oh/' },
+      { name: 'U.S. Census Bureau, American Community Survey (renter households, poverty)', url: ACS },
+      { name: 'WCPO, the Eviction Lab’s list for March 2023 through February 2024', url: 'https://www.wcpo.com/news/local-news/finding-solutions/we-havent-seen-the-worst-cincinnati-eviction-filings-at-107-of-pre-covid-average' },
+      { name: 'U.S. Department of Housing and Urban Development, public housing', url: 'https://hudgis-hud.opendata.arcgis.com/datasets/HUD::public-housing-developments/about' },
+      { name: 'WVXU on Stout’s evaluation of the City’s eviction help, November 2025', url: 'https://www.wvxu.org/local-news/2025-11-19/cincinnati-eviction-prevention-report' },
+    ],
+    how: 'The Eviction Lab lists the 100 buildings in Hamilton County with the most cases in a year. We placed each one on the neighborhood map, and compared its cases with every case in that neighborhood in the same months.',
+    limits: [
+      'Which landlords file more often than others. Large complexes have more cases partly because they have more tenants, and we don’t have the number of homes at each address.',
+      'Companies whose cases are spread over many houses. The list counts addresses.',
+      'Why a case was filed, or how it ended.',
+      'What share of renters were taken to court. One household can face more than one case in a year.',
+    ],
+    deciders: ['court', 'councilHealth'],
+  },
   displacement: {
     know: 'No public record in Cincinnati shows who has had to move out, so this page can only compare neighborhoods.',
     certainty: 'estimated',
     sure: 'It combines Census survey estimates with counts of permits and tax breaks. We rebuilt the scores three other reasonable ways, and each one moved 3 to 8 of the 43 scored neighborhoods into a different group.',
-    years: `Census figures for ${acsYears}. Permits and tax breaks for the last three years`,
+    years: `Census figures for ${acsYears}. Permits and tax breaks from the last three years, stopping months short of today because the City files both late`,
     sources: [
       { name: 'U.S. Census Bureau, American Community Survey', url: ACS },
       { name: 'City of Cincinnati, building permits', url: city('uhjb-xac9') },
@@ -187,6 +208,28 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
       'Who owns a house, what they earn, or whether they would have done the work anyway.',
       'Who applied and was turned down, or never heard of the break.',
       'What anyone’s tax bill was. The savings figure is the City’s own formula.',
+    ],
+    deciders: ['councilHousing'],
+  },
+  'company-houses': {
+    know: 'The county’s list shows who owns a house. It doesn’t show who lives there.',
+    certainty: 'counted',
+    sure: 'Every building with one, two or three homes on the county’s list. Telling a company from a person goes by the name, and an unclear name counts as a person’s. City cases are less exact: we match each to a house by its address and its spot on the map, and leave out the ones that could be two houses.',
+    years: `The county’s list from ${monthOf(houses.meta.asOf)}, and City cases from the three years before it`,
+    sources: [
+      { name: 'Hamilton County parcels, from the Auditor’s records', url: PARCELS },
+      { name: 'City of Cincinnati, code enforcement cases', url: city('cncm-znd6') },
+      { name: 'Federal Reserve Bank of Cleveland on investors’ purchases, September 2025', url: 'https://www.clevelandfed.org/publications/cd-reports/2025/20250904-investor-owned-home-trends-from-select-counties-in-oh-and-pa' },
+      { name: 'Federal Reserve Bank of Cleveland on the size of investors, October 2026', url: 'https://www.clevelandfed.org/publications/cd-reports/2026/20261015-tracking-property-investor-patterns' },
+      { name: 'The federal law on large investors, 42 U.S.C. 19521', url: 'https://uscode.house.gov/us/usc/119-124/t42/s19521/' },
+      { name: 'WVXU on the Port’s houses, April 2026', url: 'https://www.wvxu.org/local-news/2026-04-14/port-homes-investor-raineth-housing' },
+    ],
+    how: 'A person lives in the house if their address on the list is the house, or if the county gives them the credit for living in a house they own. We put companies’ houses together when their bills go to the same address. For City cases we use only houses that had the same owner for all three years. The second comparison sets each company’s house beside others in the same neighborhood with the same number of homes and about the same value.',
+    limits: [
+      'Whether a house is rented, what the rent is, or whether it’s empty.',
+      'Who is behind a company. One owner can use several names and several addresses.',
+      'When companies bought. The list keeps only each house’s latest sale.',
+      'Whether an owner did anything wrong. A City case can start with a complaint, or with an inspector looking at every building in an area.',
     ],
     deciders: ['councilHousing'],
   },

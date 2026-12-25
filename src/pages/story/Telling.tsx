@@ -4,7 +4,7 @@
  * the reader's own neighborhood. Each step has to make sense read alone,
  * without the picture.
  *
- * Both stories use this page, so what works on a phone or on paper works in each.
+ * Every story uses this page, so what works on a phone or on paper works in each.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';

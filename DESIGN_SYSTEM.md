@@ -111,6 +111,7 @@ All in `src/components/v2/` unless the path says otherwise.
 | `Out` (in `Evidence.tsx`) | Every link to another site |
 | `CivicOrgsPanel`, `CouncilPanel`, `CivicCalendar` (`src/components/ui/`) | Groups that can help, who represents you, when they meet |
 | `ErrorState`, `LoadingSkeleton` (`src/components/ui/`) | Something didn't load; something is on its way |
+| `LoadGuard` (`src/components/ui/`) | Keeps the rest of the site up when one of its own files can't load. It is around every page, and around the front page's stories |
 
 **Buttons:** `.btn` is outlined. `.btn-main` is filled, at most one per view. `.link` looks like a link and is used for small
 actions. Say what happens: "Print this page", not "Submit". No arrows after the words.
@@ -222,9 +223,11 @@ A story needs a gap anyone can feel, a map, an easy explanation that leaves some
 1. Do steps 1, 2, 4 and 5 above. The figures come from a file in `public/data/`, through a small module in `src/pages/story/`.
 2. Write the words with `Telling.tsx`: the question, the answer, five or six steps, then what a reader can do. Every step has to
    make sense without its picture, because on paper only one picture prints.
-3. Draw the picture with the parts in `drawing.tsx`. Write the numbers on the marks. Give each scene its own alt text.
+3. Draw the picture with the parts in `drawing.tsx` and `shapes.ts`. Write the numbers on the marks. Give each scene its own alt text.
 4. Look at every step at 1280, 390 and 320px and at 844 by 390. Labels run into each other at the small sizes first. Press
    "Skip to your neighborhood" on a phone, and print it.
+5. Put it on the front page with a `Teaser` in `src/pages/HomeFacts.tsx`: the question, the answer, and a small picture of the same
+   finding. They sit two by two. If one of the questions in `FRONT` (`src/pages/Home.tsx`) now repeats the story, swap it.
 
 ## Adding a figure about a neighborhood
 

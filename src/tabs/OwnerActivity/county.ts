@@ -223,13 +223,25 @@ export function numbered(street: string): string {
     .replace(/\b[A-Z]+\b/g, (w) => (UNITS.indexOf(w) > 0 ? nth(UNITS.indexOf(w)) : w));
 }
 
-/** Whether a listing's house number covers this one: "2617-2619", "620 622", "3920 1/2", "2324 #1809". */
-export function coversNumber(listed: string, wanted: number): boolean {
+/** The house numbers a listing gives: one, or the first and last of several ("2617-2619", "620 622", "3920 1/2", "2324 #1809"). */
+function numbersIn(listed: string): number[] {
   const n = (listed.split('#')[0].replace(/\b1\/2\b/, '').match(/\d+/g) ?? []).map(Number);
   // "2617-19" means 2617 to 2619.
   if (n.length === 2 && n[1] < n[0]) n[1] = Number(String(n[0]).slice(0, -String(n[1]).length) + n[1]);
+  return n;
+}
+
+/** Whether a listing's house number covers this one. */
+export function coversNumber(listed: string, wanted: number): boolean {
+  const n = numbersIn(listed);
   if (n.includes(wanted)) return true;
   return n.length === 2 && wanted > n[0] && wanted < n[1] && (wanted - n[0]) % 2 === 0;
+}
+
+/** Whether two ways of writing a street are the same one: "Oak Park Pl" is OAKPARK, and "W North Bend Rd" is only NORTH BEND. */
+export function sameName(a: string, b: string): boolean {
+  const x = streetName(numbered(a)), y = streetName(numbered(b));
+  return (x.name === y.name && (!x.dir || !y.dir || x.dir === y.dir)) || x.whole === y.name || x.name === y.whole;
 }
 
 interface Spot { street: string; lat: number; lng: number; estimated: boolean }
@@ -249,13 +261,8 @@ export async function listingsAt(place: Spot): Promise<{ exact: boolean; ids: st
     const listed = (r: Where) => numbered([r.ADDRST, r.ADDRSF].filter(Boolean).join(' '));
     let onStreet = sameNumber.filter(({ attributes: r }) => matchesAddress(`${key.num} ${listed(r)}`, key));
     if (!onStreet.length) {
-      // "Oak Park Pl" is OAKPARK in the county's list, and "W North Bend Rd" is only NORTH BEND.
-      const typed = streetName(numbered(place.street).replace(/^\S+\s+/, ''));
-      onStreet = sameNumber.filter(({ attributes: r }) => {
-        const theirs = streetName(listed(r));
-        return (theirs.name === typed.name && (!theirs.dir || !typed.dir || theirs.dir === typed.dir))
-          || theirs.whole === typed.name || theirs.name === typed.whole;
-      });
+      const typed = numbered(place.street).replace(/^\S+\s+/, '');
+      onStreet = sameNumber.filter(({ attributes: r }) => sameName(listed(r), typed));
     }
     // The house itself, if it has a listing apart from "3920 1/2".
     const whole = onStreet.filter(({ attributes: r }) => !/1\/2/.test(r.ADDRNO ?? ''));
@@ -269,6 +276,21 @@ export async function listingsAt(place: Spot): Promise<{ exact: boolean; ids: st
     spatialRel: 'esriSpatialRelIntersects',
   });
   return { exact: false, ids: once(under.features ?? []).map((f) => f.attributes.AUDPTYID) };
+}
+
+export interface Address { numbers: number[]; street: string; at: { lat: number; lng: number } }
+
+/** The addresses the county has within some meters of any of these points, without their owners. */
+export async function addressesNear(points: Array<{ lat: number; lng: number }>, meters: number): Promise<Address[]> {
+  if (!points.length) return [];
+  const near = await askAll<Where>({
+    where: `${REAL} AND ADDRNO IS NOT NULL`, outFields: 'AUDPTYID,ADDRNO,ADDRST,ADDRSF', returnCentroid: 'true', outSR: '4326',
+    geometry: JSON.stringify({ points: points.map((p) => [p.lng, p.lat]), spatialReference: { wkid: 4326 } }),
+    geometryType: 'esriGeometryMultipoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: String(meters), units: 'esriSRUnit_Meter',
+  });
+  return near.flatMap(({ attributes: r, centroid }) => (centroid ? [{
+    numbers: numbersIn(r.ADDRNO ?? ''), street: [r.ADDRST, r.ADDRSF].filter(Boolean).join(' ').trim(), at: { lat: centroid.y, lng: centroid.x },
+  }] : []));
 }
 
 /** Who the county lists as the owner of the building at an address; null when it has no listing there. */

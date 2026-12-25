@@ -11,11 +11,13 @@
  */
 
 import evictions from '../../public/data/neighborhood_evictions.json';
+import filed from '../../public/data/eviction_addresses.json';
 import itep from '../../public/data/itep_ohio_incidence.json';
 import trends from '../../public/data/citywide_trends.json';
 import stroke from '../../public/data/regional_young_stroke.json';
 import breaks from '../../public/data/tax_breaks.json';
-import { dayOf } from '../utils/soql';
+import houses from '../../public/data/company_houses.json';
+import { dayOf, monthOf } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED } from './forceDashboard';
 
 export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Water and buses' | 'Look it up yourself';
@@ -49,10 +51,18 @@ const jailPeak = trends.jail.years.reduce((a, b) => (b.people > a.people ? b : a
 const firstBusYear = trends.bus.years[0].year;
 const { first, latest } = stroke.incidence.ages20to39;
 const strokeRise = Math.round((latest / first - 1) * 100);
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 const taxShare = (id: string) => itep.groups.find((g) => g.id === id)!.effective_tax_rate_pct;
 /** What the four neighborhoods in the tax break story have of the city's homes, or of the untaxed value. */
 const eastSide = (field: 'homes' | 'value') =>
   Math.round((breaks.groups.east.keys.reduce((n, k) => n + breaks.neighborhoods[k as 'hydepark'][field], 0) / breaks.city[field]) * 100);
+/** The share of houses companies own, of those the county values from one amount to another. */
+const companyShare = (from: number, to: number) => {
+  const bands = houses.byValue.filter((b) => b.from >= from && (b.to ?? Infinity) <= to);
+  return Math.round((sum(bands.map((b) => b.company)) / sum(bands.map((b) => b.houses))) * 100);
+};
+/** Cases at each address in the city on the Eviction Lab's list. */
+const listed = Object.values(filed.neighborhoods).flatMap((n): number[] => n.listed);
 const nearest = (n: number, step: number) => (Math.round(n / step) * step).toLocaleString('en-US');
 
 export const TOPIC_GROUPS: TopicGroup[] = ['Health', 'Housing and money', 'Police and justice', 'Water and buses', 'Look it up yourself'];
@@ -92,6 +102,12 @@ export const TOPICS: Topic[] = [
     words: ['eviction', 'evicted', 'landlord', 'renters', 'court', 'tenants', 'rent'],
   },
   {
+    id: 'eviction-addresses', to: 'story/evictions', short: 'Where eviction cases come from', group: 'Housing and money', area: 'City, by neighborhood',
+    question: 'Where do eviction cases come from?',
+    answer: `From ${monthOf(filed.meta.from)} through ${monthOf(filed.meta.through)}, ${listed.length} addresses had ${sum(listed).toLocaleString('en-US')} of the city’s ${filed.cityCases.toLocaleString('en-US')} eviction cases, or about a quarter.`,
+    words: ['eviction', 'evicted', 'landlord', 'apartment complex', 'housing authority', 'public housing', 'cmha', 'court', 'lawyer', 'legal aid'],
+  },
+  {
     id: 'displacement', to: 'displacement', short: 'Rising costs', group: 'Housing and money', area: 'City, by neighborhood',
     question: 'Where could rising costs push people out?',
     answer: 'Two scores for each neighborhood: how stretched its residents are, and how much money is coming in.',
@@ -121,6 +137,12 @@ export const TOPICS: Topic[] = [
     question: 'Who gets a tax break for fixing up a house or building one?',
     answer: `Four neighborhoods on the east side have ${eastSide('homes')}% of the city’s houses and condos. They got ${eastSide('value')}% of the tax breaks, by value.`,
     words: ['tax break', 'tax breaks', 'tax abatement', 'abatement', 'cra', 'property tax', 'remodel', 'renovation', 'fixing up', 'home repair', 'new house', 'homeowner'],
+  },
+  {
+    id: 'company-houses', to: 'story/company-houses', short: 'Who owns the city’s houses', group: 'Housing and money', area: 'City, by neighborhood',
+    question: 'Who owns the city’s houses?',
+    answer: `Companies and organizations own ${Math.round((houses.city.company / houses.city.houses) * 100)}% of them. Where a house is worth less than $100,000 it’s ${companyShare(0, 100_000)}%, and where it’s worth $500,000 or more it’s ${companyShare(500_000, Infinity)}%.`,
+    words: ['investor', 'corporate', 'company owned', 'homeownership', 'homeowner', 'who owns the houses', 'out of town', 'wall street'],
   },
   {
     // From the page: City incentives approved 2012 to 2023, read 2026-12-24.

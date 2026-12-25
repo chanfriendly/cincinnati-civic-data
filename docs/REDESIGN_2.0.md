@@ -35,16 +35,17 @@ The full record is still there, behind "See every number we have". Old links sti
 
 ## The pages
 
-- **Front door** (no hash): the map, one search box, three doors, and findings from around the city.
+- **Front door** (no hash): the map, one search box, three doors, the four stories, and findings from around the city.
 - **Address** (`#address`): City records, lead pipe, flood zone, what can be built, what's nearby, crime reports and where
   you vote. Traffic too, when a key is set.
 - **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
   `/all` has every number, the City's records for dates you choose, and a spreadsheet to download.
 - **Compare** (`#neighborhoods/compare`): the choices are in the link, so an answer can be shared.
-- **City** (`#topics`): 22 questions about the whole city, in five groups. Each topic page opens with the answer, the one
+- **City** (`#topics`): 24 questions about the whole city, in five groups. Each topic page opens with the answer, the one
   thing to know first, how sure we are and where it comes from.
-- **Stories**, told as you scroll: how long people live in Avondale and in Hyde Park (`#story`), and who gets a tax break for
-  fixing up a house or building one (`#story/tax-breaks`).
+- **Stories**, told as you scroll: how long people live in Avondale and in Hyde Park (`#story`), who gets a tax break for
+  fixing up a house or building one (`#story/tax-breaks`), who owns the city's houses (`#story/company-houses`), and where
+  eviction cases come from (`#story/evictions`).
 - **Meeting sheet** (`#sheet`): kept in the visitor's own browser. A shared link carries the findings, never what they wrote.
 - **About** (`#about`, `#about/future`): how the site works, every source, and ideas nobody has built.
 
@@ -52,7 +53,7 @@ The full record is still there, behind "See every number we have". Old links sti
 
 **One bold thing: the map.** Cincinnati is 50 neighborhoods wrapped around a bend in the Ohio River, so the front door
 is that, drawn as line art from the City's own boundaries. The question sits in the open land to the west. The three
-choices sit where Kentucky is. The same drawing returns on every neighborhood page and carries both stories. Everything
+choices sit where Kentucky is. The same drawing returns on every neighborhood page and in every story. Everything
 around it stays quiet.
 
 **One chart, learned once: the line of fifty.** Every neighborhood is a tick on a line; yours is the dot; the city is
@@ -131,7 +132,7 @@ Every page is rebuilt and merged.
 
 **Checked:** every page on a computer, on a phone and at 320 px; every page on a phone in Safari's and Firefox's engines as
 well as Chrome's; every link; every sentence about all 50 neighborhoods; the
-19 typed findings against the data; use by keyboard alone; printing; the spreadsheet; shared links.
+typed findings against the data; use by keyboard alone; printing; the spreadsheet; shared links.
 
 **Not checked:** a screen reader; printing in Safari or Firefox; anyone who isn't us.
 
@@ -139,8 +140,10 @@ well as Chrome's; every link; every sentence about all 50 neighborhoods; the
 
 - **Spanish.** The 2.0 is in English only. The old translation files and the hidden switch are still in the code
   (`src/i18n/`, `LanguageContext.tsx`). They cover pages that no longer exist, so they can be removed.
-- **More neighborhood measures.** "Houses listed under a company" is ready in `house_owners.json` and shown on one page. It
-  could join the neighborhood pages.
+- **More neighborhood measures.** "Houses listed under a company" is ready in `house_owners.json`. The owner search and one
+  story show it. It could join the neighborhood pages.
+- **The Eviction Lab's list.** The story of where eviction cases come from counts cases on a list whose page says "All rights
+  reserved". Nobody has asked the Lab yet. Asking would settle it.
 - **Rental registrations.** The county publishes a list of registered rentals. It could show which rentals aren't
   registered, but it holds people's names, so it needs care. See `#about/future`.
 
