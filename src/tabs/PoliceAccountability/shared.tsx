@@ -139,8 +139,8 @@ export function YearSelect({ id, label, years, value, onChange, allLabel }: {
   allLabel?: string;
 }) {
   return (
-    <div className="page-paper rounded-md p-4 flex flex-wrap items-center gap-3 text-[13px]" style={{ color: C.muted }}>
-      <label htmlFor={id} className="smallcaps">{label}</label>
+    <div className="page-paper rounded-md p-4 flex flex-wrap items-center gap-3 text-[15px]" style={{ color: C.muted }}>
+      <label htmlFor={id} className="label">{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))} style={selectStyle}>
         {allLabel && <option value={0}>{allLabel}</option>}
         {years.map((y) => (
@@ -154,9 +154,9 @@ export function YearSelect({ id, label, years, value, onChange, allLabel }: {
 export function Tile({ label, value, note }: { label: string; value: string; note?: React.ReactNode }) {
   return (
     <div className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-      <div className="smallcaps mb-1" style={{ color: C.muted }}>{label}</div>
+      <div className="label mb-1" style={{ color: C.muted }}>{label}</div>
       <div className="serif tnum font-medium" style={{ fontSize: 26, color: C.ink, lineHeight: 1.1 }}>{value}</div>
-      {note && <div className="text-[11px] mt-1" style={{ color: C.muted }}>{note}</div>}
+      {note && <div className="text-[13px] mt-1" style={{ color: C.muted }}>{note}</div>}
     </div>
   );
 }
@@ -172,7 +172,7 @@ export function HBars({ items, color, valueLabel }: {
     <div className="space-y-2">
       {items.map((i) => (
         <div key={i.label}>
-          <div className="flex justify-between gap-3 text-[12px] mb-0.5">
+          <div className="flex justify-between gap-3 text-[13px] mb-0.5">
             <span style={{ color: C.ink }}>
               {i.label}
               {i.note && <span style={{ color: C.muted }}> · {i.note}</span>}
@@ -218,7 +218,7 @@ export function YearColumns({ rows, color, selected, unit, latest }: {
       </div>
       <div className="flex gap-1 mt-1">
         {rows.map((r) => (
-          <div key={r.year} className="flex-1 text-center text-[9px] tnum" style={{ color: C.muted }}>
+          <div key={r.year} className="flex-1 text-center text-[13px] tnum" style={{ color: C.muted }}>
             {rows.length > 10 ? `’${String(r.year).slice(2)}` : r.year}
           </div>
         ))}
@@ -233,7 +233,7 @@ export function YearColumns({ rows, color, selected, unit, latest }: {
  */
 export function DataUnavailable({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div role="status" className="rounded-md p-4 text-[13px] leading-relaxed space-y-2"
+    <div role="status" className="rounded-md p-4 text-[15px] leading-relaxed space-y-2"
       style={{ background: C.brickLight, border: `1px solid ${C.brickBorder}`, color: C.ink }}>
       <p className="font-semibold">{title}</p>
       {children}
@@ -243,7 +243,7 @@ export function DataUnavailable({ title, children }: { title: string; children: 
 
 export function Notes({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="text-[11px] space-y-1.5 list-disc pl-4 leading-relaxed" style={{ color: C.muted }}>
+    <ul className="text-[13px] space-y-1.5 list-disc pl-4 leading-relaxed" style={{ color: C.muted }}>
       {children}
     </ul>
   );

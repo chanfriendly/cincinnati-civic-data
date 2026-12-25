@@ -32,8 +32,9 @@ import {
   fetchCitySpending, classifySpending, type CitySpendingRow, type SpendingCategory,
   fetchNeighborhoodAcs,
 } from '../../utils/api'
-import { useLanguage } from '../../context/LanguageContext'
-import { C, Eyebrow, PaintHeadline, Lede, Tag } from '../../components/ui/DesignAtoms'
+import TopicPage from '../../components/v2/TopicPage'
+import { topicAt } from '../../data/topics'
+import { C, PaintHeadline, Lede, Tag } from '../../components/ui/DesignAtoms'
 
 // ─── Types for static data ────────────────────────────────────────────────────
 
@@ -118,8 +119,8 @@ const EditorialCallout: React.FC<{ tone?: 'info' | 'warn'; title: string; childr
   const titleColor = tone === 'warn' ? C.brick : C.riverDeep
   return (
     <div className="rounded-md p-4" style={{ background: bg, border: `1px solid ${border}` }}>
-      <p className="text-[13px] font-semibold mb-1" style={{ color: titleColor }}>{title}</p>
-      <div className="text-[13px] leading-relaxed" style={{ color: C.ink, opacity: 0.9 }}>{children}</div>
+      <p className="text-[15px] font-semibold mb-1" style={{ color: titleColor }}>{title}</p>
+      <div className="text-[15px] leading-relaxed" style={{ color: C.ink, opacity: 0.9 }}>{children}</div>
     </div>
   )
 }
@@ -141,7 +142,7 @@ const RateHistorySection: React.FC<{
 
   return (
     <section className="page-paper rounded-md p-6 mb-6">
-      <Eyebrow num={1}>Tax Rate <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
+      <SectionName title="The tax rate"><MeasuredTag /></SectionName>
       <PaintHeadline>
         Cincinnati taxes the earnings of everyone who lives or works here at a flat{' '}
         <span style={{ color: C.river }}>{current.rate_pct}%</span>.
@@ -155,9 +156,9 @@ const RateHistorySection: React.FC<{
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
         {/* Current rate hero */}
         <div className="rounded-md p-5" style={{ background: C.river, color: '#fff' }}>
-          <p className="smallcaps mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>Current rate</p>
+          <p className="label mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>Current rate</p>
           <p className="serif font-medium leading-none" style={{ fontSize: 48 }}>{current.rate_pct}%</p>
-          <p className="text-[12px] mt-2" style={{ color: 'rgba(255,255,255,0.7)' }}>
+          <p className="text-[13px] mt-2" style={{ color: 'rgba(255,255,255,0.7)' }}>
             Effective {fmtDate(current.effective_from)}
           </p>
         </div>
@@ -165,9 +166,9 @@ const RateHistorySection: React.FC<{
         {/* Prior rate */}
         {prior && (
           <div className="rounded-md p-5" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-            <p className="smallcaps mb-1" style={{ color: C.muted }}>Prior rate</p>
+            <p className="label mb-1" style={{ color: C.muted }}>Prior rate</p>
             <p className="serif font-medium leading-none" style={{ fontSize: 48, color: C.muted }}>{prior.rate_pct}%</p>
-            <p className="text-[12px] mt-2" style={{ color: C.muted }}>
+            <p className="text-[13px] mt-2" style={{ color: C.muted }}>
               Until {fmtDate(prior.effective_to)}
             </p>
           </div>
@@ -175,9 +176,9 @@ const RateHistorySection: React.FC<{
 
         {/* Who decides */}
         <div className="rounded-md p-5" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-          <p className="smallcaps mb-1" style={{ color: C.muted }}>Who decides</p>
+          <p className="label mb-1" style={{ color: C.muted }}>Who decides</p>
           <p className="text-[15px] font-semibold mt-1" style={{ color: C.ink }}>Cincinnati City Council</p>
-          <p className="text-[12px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+          <p className="text-[13px] mt-2 leading-relaxed" style={{ color: C.muted }}>
             All 9 at-large members vote on rate changes. Some changes require a ballot measure.
           </p>
         </div>
@@ -188,7 +189,7 @@ const RateHistorySection: React.FC<{
           <EditorialCallout tone="info" title={`Rate change: ${prior.rate_pct}% → ${current.rate_pct}% on ${fmtDate(current.effective_from)}`}>
             <p>{current.source_note}</p>
             {current.context_sources && current.context_sources.length > 0 && (
-              <p className="mt-2 text-[12px]" style={{ color: C.muted }}>
+              <p className="mt-2 text-[13px]" style={{ color: C.muted }}>
                 Sources:{' '}
                 {current.context_sources.map((src, i) => (
                   <React.Fragment key={src.url}>
@@ -213,11 +214,11 @@ const RateHistorySection: React.FC<{
         ].filter(r => r.income != null)
         return (
           <div className="mt-6">
-            <p className="smallcaps mb-3" style={{ color: C.muted }}>
+            <p className="label mb-3" style={{ color: C.muted }}>
               What {current.rate_pct}% costs at each income level, if all of it is earnings ({acsYears(latestPercentiles.year)})
             </p>
             <div className="overflow-x-auto rounded-md" style={{ border: `1px solid ${C.rule}` }}>
-              <table className="w-full text-[13px]">
+              <table className="w-full text-[15px]">
                 <thead style={{ background: C.limestone }}>
                   <tr>
                     <th className="text-left px-3 py-2 font-semibold" style={{ color: C.ink }}>Point in the income range</th>
@@ -246,7 +247,7 @@ const RateHistorySection: React.FC<{
                 </tbody>
               </table>
             </div>
-            <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+            <p className="text-[13px] mt-2 leading-relaxed" style={{ color: C.muted }}>
               City income tax only: state income tax, sales tax and property tax are not included. These
               amounts assume all income is earnings, so households with retirement or investment income
               pay less. Residents who work in another city get credit
@@ -261,7 +262,7 @@ const RateHistorySection: React.FC<{
         )
       })()}
 
-      <p className="text-[11px] mt-4 leading-relaxed" style={{ color: C.muted }}>
+      <p className="text-[13px] mt-4 leading-relaxed" style={{ color: C.muted }}>
         <strong style={{ color: C.ink }}>On earlier rate history:</strong> {data.source.note}
         {' '}Source:{' '}
         <a href={data.source.url} target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
@@ -316,7 +317,7 @@ const PercentilesSection: React.FC<{
 
   return (
     <section className="page-paper rounded-md p-6 mb-6">
-      <Eyebrow num={2}>Household Income <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
+      <SectionName title="What households make"><MeasuredTag /></SectionName>
       <PaintHeadline>
         {median != null ? (
           <>
@@ -339,7 +340,7 @@ const PercentilesSection: React.FC<{
       </Lede>
 
       {/* Inline series key — Brand Bible §3.5: no Recharts Legend squares */}
-      <div className="flex flex-wrap gap-x-5 gap-y-1 mb-3 text-[11px]" style={{ color: C.muted }}>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 mb-3 text-[13px]" style={{ color: C.muted }}>
         {PERCENTILE_KEYS.map(k => (
           <span key={k} className="inline-flex items-center gap-1.5">
             <span style={{ display: 'inline-block', width: 20, height: 2, borderRadius: 1, background: PERCENTILE_COLORS[k], flexShrink: 0 }} />
@@ -373,7 +374,7 @@ const PercentilesSection: React.FC<{
         </ResponsiveContainer>
       </div>
       {cappedYears.length > 0 && (
-        <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+        <p className="text-[13px] mt-2 leading-relaxed" style={{ color: C.muted }}>
           The Census Bureau publishes household incomes above $250,000 only as &ldquo;$250,000 or more&rdquo;,
           so for {cappedYears.join(', ')} the 95th-percentile line shows that cap, not the real figure, which
           was higher.
@@ -383,20 +384,20 @@ const PercentilesSection: React.FC<{
       {p20Change !== null && p95Change !== null && (
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-md p-4" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
-            <p className="smallcaps mb-1" style={{ color: C.brick }}>Top of the lowest 20%, before inflation</p>
+            <p className="label mb-1" style={{ color: C.brick }}>Top of the lowest 20%, before inflation</p>
             <p className="serif font-medium text-[18px]" style={{ color: C.ink }}>
               {fmtUSD(earliest.p20 ?? 0)} → {fmtUSD(latest.p20 ?? 0)}
             </p>
-            <p className="text-[12px] mt-1" style={{ color: C.muted }}>
+            <p className="text-[13px] mt-1" style={{ color: C.muted }}>
               {signed(p20Change)} over {span} years, in each year&rsquo;s dollars.
             </p>
           </div>
           <div className="rounded-md p-4" style={{ background: C.riverLight, border: `1px solid ${C.rule}` }}>
-            <p className="smallcaps mb-1" style={{ color: C.riverDeep }}>Where the top 5% begins, before inflation</p>
+            <p className="label mb-1" style={{ color: C.riverDeep }}>Where the top 5% begins, before inflation</p>
             <p className="serif font-medium text-[18px]" style={{ color: C.ink }}>
               {fmtUSD(earliest.p95 ?? 0)} → {fmtIncome(latest.p95 ?? 0)}
             </p>
-            <p className="text-[12px] mt-1" style={{ color: C.muted }}>
+            <p className="text-[13px] mt-1" style={{ color: C.muted }}>
               {latestP95Capped
                 ? <>At least {signed(p95Change)} over {span} years, in each year&rsquo;s dollars.</>
                 : <>{signed(p95Change)} over {span} years, in each year&rsquo;s dollars.</>}
@@ -405,7 +406,7 @@ const PercentilesSection: React.FC<{
         </div>
       )}
 
-      <p className="text-[11px] mt-4 leading-relaxed" style={{ color: C.muted }}>
+      <p className="text-[13px] mt-4 leading-relaxed" style={{ color: C.muted }}>
         <strong style={{ color: C.ink }}>About this data:</strong> ACS 5-year estimates pool five years of
         surveys: &ldquo;{latest.year}&rdquo; on the chart means surveys from {acsYears(latest.year)}. Prices
         rose too, so gains after inflation are smaller.
@@ -435,7 +436,7 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
 
   return (
     <section className="page-paper rounded-md p-6 mb-6" style={{ borderLeft: `3px solid ${C.ochre}` }}>
-      <Eyebrow num={3}>Effective Tax Burden <span style={{ marginLeft: 8 }}><ModeledTag /></span></Eyebrow>
+      <SectionName title="Who pays"><ModeledTag /></SectionName>
       <PaintHeadline>
         Ohio's lowest earners pay{' '}
         <span style={{ color: C.brick }}>{(highest / lowest).toFixed(1)}×</span>{' '}
@@ -458,7 +459,7 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
                 if (!active || !payload || payload.length === 0) return null
                 const row = payload[0].payload as typeof chartData[number]
                 return (
-                  <div className="rounded-md p-3 text-[12px]" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
+                  <div className="rounded-md p-3 text-[13px]" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
                     <p className="font-semibold mb-1" style={{ color: C.ink }}>{label}</p>
                     <p style={{ color: C.muted }}>Income range: {row.range}</p>
                     <p style={{ color: C.muted }}>Avg income: {fmtUSD(row.avg)}</p>
@@ -481,10 +482,10 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
 
       {latestPercentiles && (
         <div className="mt-5 rounded-md p-4" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-          <p className="smallcaps mb-2" style={{ color: C.muted }}>
+          <p className="label mb-2" style={{ color: C.muted }}>
             Rough Cincinnati alignment ({acsYears(latestPercentiles.year)})
           </p>
-          <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
+          <p className="text-[15px] leading-relaxed" style={{ color: C.ink }}>
             Cincinnati&rsquo;s lowest-earning 20% of households earned up to{' '}
             <strong>{fmtUSD(latestPercentiles.p20 ?? 0)}</strong>; ITEP&rsquo;s lowest 20% statewide is under{' '}
             {fmtUSD(itep.groups[0].income_high ?? 22500)}. Cincinnati&rsquo;s top 5% begins{' '}
@@ -496,15 +497,15 @@ const ITEPSection: React.FC<{ itep: ITEPData | null; latestPercentiles: Percenti
       )}
 
       <div className="mt-5 pt-4" style={{ borderTop: `1px solid ${C.rule}` }}>
-        <p className="smallcaps mb-2" style={{ color: C.ochre }}>What "Modeled" means here</p>
-        <p className="text-[13px] leading-relaxed mb-3" style={{ color: C.ink }}>{itep.modeling_note}</p>
-        <p className="smallcaps mb-2" style={{ color: C.ochre }}>Important caveats</p>
-        <ul className="text-[12px] space-y-1.5 leading-relaxed list-disc pl-5" style={{ color: C.muted }}>
+        <p className="label mb-2" style={{ color: C.ochre }}>What "Modeled" means here</p>
+        <p className="text-[15px] leading-relaxed mb-3" style={{ color: C.ink }}>{itep.modeling_note}</p>
+        <p className="label mb-2" style={{ color: C.ochre }}>Important caveats</p>
+        <ul className="text-[13px] space-y-1.5 leading-relaxed list-disc pl-5" style={{ color: C.muted }}>
           {itep.caveats.map((c, i) => <li key={i}>{c}</li>)}
         </ul>
       </div>
 
-      <p className="text-[11px] mt-4 pt-3 leading-relaxed" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
+      <p className="text-[13px] mt-4 pt-3 leading-relaxed" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
         Source:{' '}
         <a href={itep.source.url} target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
           {itep.source.name}
@@ -579,9 +580,9 @@ function BreakdownTable<T extends string>({
 
   return (
     <div className="mt-5">
-      <p className="smallcaps mb-2" style={{ color: C.muted }}>{label}</p>
+      <p className="label mb-2" style={{ color: C.muted }}>{label}</p>
       <div className="overflow-x-auto rounded-md" style={{ border: `1px solid ${C.rule}` }}>
-        <table className="w-full text-[13px]">
+        <table className="w-full text-[15px]">
           <thead style={{ background: C.limestone }}>
             <tr>
               <th className="text-left px-3 py-2 font-semibold" style={{ color: C.ink }}>Category</th>
@@ -668,7 +669,7 @@ const RevenueSection: React.FC = () => {
 
   return (
     <section className="page-paper rounded-md p-6 mb-6">
-      <Eyebrow num={4}>What the City Collects <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
+      <SectionName title="What the City collects"><MeasuredTag /></SectionName>
       <PaintHeadline>
         {incomeTaxShare && latestFY ? (
           <>
@@ -688,15 +689,15 @@ const RevenueSection: React.FC = () => {
       </Lede>
 
       {loading && (
-        <div className="py-10 text-center text-[13px]" style={{ color: C.muted }}>
+        <div className="py-10 text-center text-[15px]" style={{ color: C.muted }}>
           Loading revenue data from Cincinnati Open Data…
         </div>
       )}
       {error && (
         <div className="rounded-md p-4 mt-4" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
-          <p className="text-[13px] font-semibold mb-1" style={{ color: C.brick }}>Couldn't load revenue data.</p>
-          <p className="text-[13px]" style={{ color: C.ink, opacity: 0.8 }}>{error}</p>
-          <p className="text-[11px] mt-2" style={{ color: C.muted }}>Queries dataset <code>a9hy-bv25</code> live. If the portal is down this section may be empty.</p>
+          <p className="text-[15px] font-semibold mb-1" style={{ color: C.brick }}>Couldn't load revenue data.</p>
+          <p className="text-[15px]" style={{ color: C.ink, opacity: 0.8 }}>{error}</p>
+          <p className="text-[13px] mt-2" style={{ color: C.muted }}>Queries dataset <code>a9hy-bv25</code> live. If the portal is down this section may be empty.</p>
         </div>
       )}
 
@@ -716,7 +717,7 @@ const RevenueSection: React.FC = () => {
           )}
 
           {/* Inline series key — Brand Bible §3.5: no Recharts Legend squares */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[11px]" style={{ color: C.muted }}>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[13px]" style={{ color: C.muted }}>
             {CATEGORY_ORDER.map(cat => (
               <span key={cat} className="inline-flex items-center gap-1.5">
                 <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: CATEGORY_COLORS[cat], flexShrink: 0 }} />
@@ -745,7 +746,7 @@ const RevenueSection: React.FC = () => {
                 colors={CATEGORY_COLORS}
                 label={`Revenue mix, FY ${latestFY.year}`}
               />
-              <p className="text-[11px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+              <p className="text-[13px] mt-2 leading-relaxed" style={{ color: C.muted }}>
                 &ldquo;Other&rdquo; includes many lines the City&rsquo;s books name only by department or as
                 miscellaneous, and payments that property owners in tax-increment-financing (TIF) districts make
                 in place of property taxes.
@@ -755,7 +756,7 @@ const RevenueSection: React.FC = () => {
         </>
       )}
 
-      <p className="text-[11px] mt-4 pt-3 leading-relaxed" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
+      <p className="text-[13px] mt-4 pt-3 leading-relaxed" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
         Source: City of Cincinnati Revenue dataset{' '}
         <a href="https://data.cincinnati-oh.gov/Fiscal-Sustainability/City-of-Cincinnati-Revenue/a9hy-bv25"
           target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
@@ -809,7 +810,7 @@ const SpendingSection: React.FC = () => {
 
   return (
     <section className="page-paper rounded-md p-6 mb-6">
-      <Eyebrow num={5}>Where the Money Goes <span style={{ marginLeft: 8 }}><MeasuredTag /></span></Eyebrow>
+      <SectionName title="Where the money goes"><MeasuredTag /></SectionName>
       <PaintHeadline>
         Water, sewer, and capital projects dominate{' '}
         <span style={{ color: C.river }}>what the city buys from contractors.</span>
@@ -830,22 +831,22 @@ const SpendingSection: React.FC = () => {
       </div>
 
       {loading && (
-        <div className="py-10 text-center text-[13px] mt-4" style={{ color: C.muted }}>
+        <div className="py-10 text-center text-[15px] mt-4" style={{ color: C.muted }}>
           Loading spending data from Cincinnati Open Data…
         </div>
       )}
       {error && (
         <div className="rounded-md p-4 mt-4" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
-          <p className="text-[13px] font-semibold mb-1" style={{ color: C.brick }}>Couldn't load spending data.</p>
-          <p className="text-[13px]" style={{ color: C.ink, opacity: 0.8 }}>{error}</p>
-          <p className="text-[11px] mt-2" style={{ color: C.muted }}>Queries dataset <code>qmwc-pyt8</code> live.</p>
+          <p className="text-[15px] font-semibold mb-1" style={{ color: C.brick }}>Couldn't load spending data.</p>
+          <p className="text-[15px]" style={{ color: C.ink, opacity: 0.8 }}>{error}</p>
+          <p className="text-[13px] mt-2" style={{ color: C.muted }}>Queries dataset <code>qmwc-pyt8</code> live.</p>
         </div>
       )}
 
       {!loading && !error && chartData.length > 0 && (
         <>
           {/* Inline series key — Brand Bible §3.5: no Recharts Legend squares */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[11px]" style={{ color: C.muted }}>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-[13px]" style={{ color: C.muted }}>
             {SPENDING_CATEGORY_ORDER.map(cat => (
               <span key={cat} className="inline-flex items-center gap-1.5">
                 <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: SPENDING_CATEGORY_COLORS[cat], flexShrink: 0 }} />
@@ -877,7 +878,7 @@ const SpendingSection: React.FC = () => {
         </>
       )}
 
-      <p className="text-[11px] mt-4 pt-3 leading-relaxed" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
+      <p className="text-[13px] mt-4 pt-3 leading-relaxed" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
         Source: City of Cincinnati vendor payments dataset{' '}
         <a href="https://data.cincinnati-oh.gov/Growing-Economic-Opportunities/Non-negative-amount-data/qmwc-pyt8"
           target="_blank" rel="noopener noreferrer" style={{ color: C.river }}>
@@ -890,10 +891,14 @@ const SpendingSection: React.FC = () => {
   )
 }
 
+/** A section's name, with the badge that says which kind of number follows. */
+const SectionName: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <p className="label mb-2 flex items-center gap-2" style={{ color: C.muted }}>{title} {children}</p>
+)
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 const TaxRevenue: React.FC = () => {
-  const { language } = useLanguage()
   const [rateHistory, setRateHistory] = useState<TaxRateHistory | null>(null)
   const [itep, setItep] = useState<ITEPData | null>(null)
   const [percentiles, setPercentiles] = useState<PercentileData | null>(null)
@@ -921,94 +926,45 @@ const TaxRevenue: React.FC = () => {
   const latestPercentileRow = percentiles?.years[percentiles.years.length - 1] ?? null
 
   return (
-    <div className="px-8 py-2">
-
-      {/* Spanish AI-translation disclaimer */}
-      {language === 'es' && (
-        <div className="mb-6 flex items-start gap-3 rounded-md p-4" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
-          <span className="text-lg shrink-0 mt-0.5" style={{ color: C.brick }}>⚠</span>
-          <div>
-            <p className="text-[13px] font-semibold mb-1" style={{ color: C.brick }}>Nota sobre la traducción al español</p>
-            <p className="text-[12px] leading-relaxed" style={{ color: C.ink }}>
-              Las traducciones al español en este sitio fueron generadas por inteligencia artificial y aún no
-              han sido revisadas por un hablante nativo.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Page header */}
-      <header className="page-paper rounded-md px-8 pt-8 pb-7 mb-8">
-        <span className="smallcaps" style={{ color: C.muted }}>Tax &amp; Revenue</span>
-        <h1
-          className="serif font-medium leading-none mt-2 mb-4"
-          style={{ fontSize: 'clamp(36px, 5vw, 64px)', letterSpacing: '-0.02em', color: C.ink }}
-        >
-          Who pays what, and what the City collects.
-        </h1>
-        <p className="serif leading-relaxed" style={{ fontSize: 17, color: C.ink, maxWidth: 700 }}>
-          Each section is labeled by the kind of number it shows.
-        </p>
-
-        {/* Measured vs Modeled key */}
-        <div className="mt-6 pt-5 grid grid-cols-1 md:grid-cols-2 gap-4" style={{ borderTop: `1px solid ${C.rule}` }}>
-          <div className="flex items-start gap-3">
-            <MeasuredTag />
-            <span className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
-              Taken directly from public data.
-            </span>
-          </div>
-          <div className="flex items-start gap-3">
-            <ModeledTag />
-            <span className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
-              A statewide estimate (ITEP) applied to Cincinnati incomes.
-            </span>
-          </div>
-        </div>
-      </header>
+    <TopicPage topic={topicAt('tax')!}>
+      <div className="mb-8 grid gap-3" style={{ maxWidth: '46rem' }}>
+        <p className="flex items-baseline gap-3 text-[15px]"><MeasuredTag /> Taken directly from public data.</p>
+        <p className="flex items-baseline gap-3 text-[15px]"><ModeledTag /> A statewide estimate from ITEP, applied to Cincinnati incomes.</p>
+      </div>
 
       {loadError && (
         <div className="mb-6 rounded-md p-4" style={{ background: C.brickLight, border: `1px solid #e6c5b2` }}>
-          <p className="text-[13px] font-semibold mb-1" style={{ color: C.brick }}>Couldn't load static tax data.</p>
-          <p className="text-[13px] opacity-80" style={{ color: C.ink }}>{loadError}</p>
+          <p className="text-[15px] font-semibold mb-1" style={{ color: C.brick }}>Couldn't load static tax data.</p>
+          <p className="text-[15px] opacity-80" style={{ color: C.ink }}>{loadError}</p>
         </div>
       )}
 
-      <RateHistorySection data={rateHistory} latestPercentiles={latestPercentileRow} />
-      <PercentilesSection data={percentiles} cityMedian={cityMedian} />
       <ITEPSection itep={itep} latestPercentiles={latestPercentileRow} />
+      <PercentilesSection data={percentiles} cityMedian={cityMedian} />
+      <RateHistorySection data={rateHistory} latestPercentiles={latestPercentileRow} />
       <RevenueSection />
       <SpendingSection />
 
-      {/* What's missing */}
-      <section className="rounded-md p-6 mb-8" style={{ background: C.ink, color: C.limestone }}>
-        <h2
-          className="serif font-medium mb-3"
-          style={{ fontSize: 22, color: C.limestone }}
-        >
-          What this page <em>doesn't</em> show
-        </h2>
-        <ul className="text-[13px] space-y-2.5 leading-relaxed list-disc pl-5" style={{ color: C.rule }}>
-          <li>Property tax by neighborhood. Rates vary by school district inside city limits.</li>
-          <li>How tax abatements change what property owners pay. Abatement data is on the Housing Justice tab but not linked here.</li>
-          <li>The top 1% of Cincinnati incomes. Public Census tables don't go that high.</li>
-          <li>Spending by neighborhood. The City's Capital Improvement Plan viewer shows where capital dollars go.</li>
-        </ul>
+      <section className="topic-aside mb-8">
+        <h2 className="heading">What this page can’t show</h2>
+        <p>Property tax by neighborhood. Rates differ by school district inside the city.</p>
+        <p>
+          How tax breaks change what property owners pay. <a className="link" href="#displacement/incentives">The tax breaks
+          and grants page</a> shows who got them.
+        </p>
+        <p>Incomes of the top 1% in Cincinnati. Public Census tables don’t go that high.</p>
+        <p>City spending by neighborhood.</p>
+        <p><a className="link" href="#about">How this site works</a> has the data years and gaps for every page.</p>
       </section>
 
-      <p className="text-[11px] mb-8 leading-relaxed" style={{ color: C.muted }}>
-        Data years, assumptions and gaps for the whole site are on{' '}
-        <strong style={{ color: C.ink }}>Methodology &amp; Limits</strong>.
-      </p>
-
-      <p className="serif italic text-[12px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
+      <p className="serif italic text-[13px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
         Sources: U.S. Census Bureau, American Community Survey 5-Year Estimates, Tables B19080 and B19013
         {percentiles && percentiles.years.length > 0 && ` (${percentiles.years[0].year}–${percentiles.years[percentiles.years.length - 1].year} releases)`};
         ITEP <em>Who Pays?</em> 7th edition, Ohio state &amp; local incidence (statewide model);
         City of Cincinnati Finance Dept. (income tax rate); Cincinnati Open Data: City of Cincinnati Revenue, all funds (a9hy-bv25);
         City Vendor Payments (qmwc-pyt8, FY 2014–present, vendor/procurement only).
       </p>
-    </div>
+    </TopicPage>
   )
 }
 

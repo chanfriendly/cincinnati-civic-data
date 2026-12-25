@@ -16,6 +16,7 @@
       "organizing": "Organizing & Advocacy — builds community power for systemic change",
       "both": "Direct Service + Organizing"
     },
+    "neighborhoods": "Optional: the neighborhood keys an organization serves, when it works in one part of the city only. Left out, it is shown everywhere.",
     "note": "Verified December 2026, except where phone is null. Some contact details may change — always confirm on the org's website before referring residents."
   },
   "organizations": [
@@ -48,6 +49,7 @@
       "email": null,
       "mission": "If you want to stay in OTR or nearby neighborhoods as rents rise, OTRCH maintains permanently affordable rental units. Contact them about availability or to get on a waiting list.",
       "categories": ["housing-eviction", "economic-development"],
+      "neighborhoods": ["overtherhine", "westend", "cuf", "mtauburn", "downtown", "pendleton"],
       "service_type": "both"
     },
     {
@@ -58,6 +60,7 @@
       "email": null,
       "mission": "If you live in Price Hill and need housing rehab help, local resource connections, or want to get involved in shaping your neighborhood — Price Hill Will runs community programs and organizing.",
       "categories": ["housing-eviction", "economic-development", "civic-engagement"],
+      "neighborhoods": ["eastpricehill", "westpricehill", "lowerpricehillqueensgate"],
       "service_type": "both",
       "neighborhoods": ["eastpricehill", "westpricehill", "lowerpricehillqueensgate"]
     },

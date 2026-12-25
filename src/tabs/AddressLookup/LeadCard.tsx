@@ -67,14 +67,14 @@ export default function LeadCard({ street, neighborhood }: Props) {
     <DataCard title="Lead service line" loading={records === null} error={null}>
       <div className="space-y-4">
         {failed ? (
-          <p className="text-[13px]" role="alert" style={{ color: C.brick }}>
+          <p className="text-[15px]" role="alert" style={{ color: C.brick }}>
             GCWW's program records could not be reached just now. Check GCWW's{' '}
             <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>service line map</a>{' '}
             or call GCWW at <a href={`tel:${GCWW_PHONE}`} className="underline" style={link}>{GCWW_PHONE}</a>.
           </p>
         ) : records && records.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-[12px]" style={{ color: C.muted }}>
+            <p className="text-[13px]" style={{ color: C.muted }}>
               Greater Cincinnati Water Works (GCWW) has {records.length === 1 ? 'a record' : `${records.length} records`} for{' '}
               {key?.label ?? 'this address'} in its lead line replacement program:
             </p>
@@ -83,25 +83,25 @@ export default function LeadCard({ street, neighborhood }: Props) {
               return (
                 <div key={i} className="rounded-md p-3" style={{ background: tone.bg, border: `1px solid ${C.rule}` }}>
                   <div className="flex items-start justify-between gap-2 flex-wrap">
-                    <p className="font-semibold text-[13px]" style={{ color: C.ink }}>{r.address ?? 'Address not listed'}</p>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded" style={{ color: tone.fg, border: `1px solid ${tone.fg}` }}>
+                    <p className="font-semibold text-[15px]" style={{ color: C.ink }}>{r.address ?? 'Address not listed'}</p>
+                    <span className="text-[13px] font-medium px-2 py-0.5 rounded" style={{ color: tone.fg, border: `1px solid ${tone.fg}` }}>
                       {statusLabel(r)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[12px]" style={{ color: C.ink }}>
+                  <p className="mt-1.5 text-[13px]" style={{ color: C.ink }}>
                     <span style={{ color: C.muted }}>Private side now: </span>{materialLabel(r.privatematerialtype)}
                     <span style={{ color: C.muted }}> · Public side now: </span>{materialLabel(r.publicmaterialtype)}
                   </p>
                 </div>
               );
             })}
-            <p className="text-[11px]" style={{ color: C.muted }}>
+            <p className="text-[13px]" style={{ color: C.muted }}>
               The private side runs from the property line to the building; the public side from the water main
               to the property line. Both need to be lead-free.
             </p>
           </div>
         ) : (
-          <div className="rounded-md p-3 text-[13px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
+          <div className="rounded-md p-3 text-[15px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
             <p className="font-semibold mb-1">No replacement program record for this address</p>
             <p style={{ color: C.muted }}>
               That does <strong>not</strong> mean the service line is lead-free, only that GCWW's replacement
@@ -114,7 +114,7 @@ export default function LeadCard({ street, neighborhood }: Props) {
         )}
 
         {neighborhood && stats && stats.total > 0 && (
-          <p className="text-[12px]" style={{ color: C.ink }}>
+          <p className="text-[13px]" style={{ color: C.ink }}>
             In {neighborhood.name}, GCWW's program records show{' '}
             <strong>{stats.replaced.toLocaleString()}</strong> lead lines replaced,{' '}
             <strong>{stats.inProgress.toLocaleString()}</strong> in progress and{' '}
@@ -123,7 +123,7 @@ export default function LeadCard({ street, neighborhood }: Props) {
           </p>
         )}
 
-        <div className="rounded-md p-3 space-y-1.5 text-[12px]" style={{ background: C.riverLight, color: C.riverDeep }}>
+        <div className="rounded-md p-3 space-y-1.5 text-[13px]" style={{ background: C.riverLight, color: C.riverDeep }}>
           <p className="font-semibold">What you can do</p>
           <p>
             Replacing a residential lead service line costs the owner nothing. Ask GCWW about your property at{' '}

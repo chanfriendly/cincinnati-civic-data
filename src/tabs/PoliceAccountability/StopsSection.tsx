@@ -216,7 +216,7 @@ export default function StopsSection() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[13px]">
               <caption className="sr-only">Police stops by race of the people stopped, {year}, compared with the city's population</caption>
               <thead>
                 <tr style={{ borderBottom: `2px solid ${C.rule}` }}>
@@ -273,7 +273,7 @@ export default function StopsSection() {
 
       <DataCard title="What happened in the stop" loading={byRace.loading || latest.loading} error={byRace.error || latest.error}>
         <div className="space-y-5">
-          <p className="text-[12px]" style={{ color: C.muted }}>
+          <p className="text-[13px]" style={{ color: C.muted }}>
             The most serious action recorded for anyone of that group in the stop, {yearPhrase(year, latestTs)}.
             Groups with fewer than {MIN_GROUP} stops are left out
             {hiddenGroups.length > 0 ? ` (${hiddenGroups.join(', ')})` : ''}.
@@ -288,7 +288,7 @@ export default function StopsSection() {
               });
               return (
                 <div key={g.label}>
-                  <div className="flex justify-between text-[12px] mb-1 gap-3">
+                  <div className="flex justify-between text-[13px] mb-1 gap-3">
                     <span className="font-medium" style={{ color: C.ink }}>{g.label}</span>
                     <span className="tnum text-right" style={{ color: C.muted }}>
                       {parts.filter((p) => p.key !== 'other').map((p) => `${p.label} ${fmtPct(p.share)}`).join(' · ')}
@@ -302,7 +302,7 @@ export default function StopsSection() {
               );
             })}
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]" style={{ color: C.ink }}>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]" style={{ color: C.ink }}>
             {OUTCOMES.map((o) => (
               <span key={o.key} className="inline-flex items-center gap-1.5">
                 <span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: o.color }} />{o.label}
@@ -311,9 +311,9 @@ export default function StopsSection() {
           </div>
 
           <div>
-            <div className="smallcaps mb-2" style={{ color: C.muted }}>Reason recorded for the stop</div>
+            <div className="label mb-2" style={{ color: C.muted }}>Reason recorded for the stop</div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[12px]">
+              <table className="w-full text-[13px]">
                 <caption className="sr-only">Share of stops by recorded reason and race, {year}</caption>
                 <thead>
                   <tr style={{ borderBottom: `2px solid ${C.rule}` }}>

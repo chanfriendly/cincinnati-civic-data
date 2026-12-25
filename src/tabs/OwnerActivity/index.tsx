@@ -171,7 +171,7 @@ function money(v: number): string {
 
 const SectionDivider: React.FC<{ label: string }> = ({ label }) => (
   <div className="flex items-center gap-3 mt-2">
-    <span className="text-xs font-bold uppercase tracking-widest" style={{ color: C.muted }}>{label}</span>
+    <span className="text-[13px] font-semibold" style={{ color: C.muted }}>{label}</span>
     <div className="flex-1 h-px" style={{ background: C.rule }} />
   </div>
 )
@@ -182,8 +182,8 @@ const StatBox: React.FC<{
   style?: React.CSSProperties
 }> = ({ value, label, style }) => (
   <div className="rounded-md p-3 text-center" style={{ background: C.limestone }}>
-    <div className="text-2xl font-bold" style={style ?? { color: C.ink }}>{value}</div>
-    <div className="text-[10px] mt-0.5 uppercase tracking-wide leading-tight" style={{ color: C.muted }}>{label}</div>
+    <div className="text-2xl font-semibold" style={style ?? { color: C.ink }}>{value}</div>
+    <div className="text-[13px] mt-0.5 leading-tight" style={{ color: C.muted }}>{label}</div>
   </div>
 )
 
@@ -421,8 +421,8 @@ const OwnerActivity: React.FC = () => {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold mb-1" style={{ color: C.ink }}>Owner &amp; Property Activity</h1>
-        <p className="text-sm leading-relaxed max-w-2xl" style={{ color: C.muted }}>
+        <h1 className="text-2xl font-semibold mb-1" style={{ color: C.ink }}>Owner &amp; Property Activity</h1>
+        <p className="text-[15px] leading-relaxed max-w-2xl" style={{ color: C.muted }}>
           For tenants, advocates, and organizers. Start with an address to see the City&rsquo;s records for it
           and who has filed permits there, then search that name across the City&rsquo;s records.
         </p>
@@ -434,7 +434,7 @@ const OwnerActivity: React.FC = () => {
           <button
             key={m}
             onClick={() => setMode(m)}
-            className="px-4 py-2 rounded-md text-sm font-medium transition-colors"
+            className="px-4 py-2 rounded-md text-[15px] font-medium transition-colors"
             style={mode === m
               ? { background: C.paper, color: C.river, boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
               : { color: C.muted }}
@@ -447,8 +447,8 @@ const OwnerActivity: React.FC = () => {
       {/* ── ADDRESS MODE ──────────────────────────────────────────────────── */}
       {mode === 'address' && (
         <div className="space-y-5">
-          <div className="bg-white rounded-md shadow-sm p-6">
-            <label className="block text-sm font-medium mb-2" style={{ color: C.ink }}>
+          <div className="bg-white rounded-md p-6">
+            <label className="block text-[15px] font-medium mb-2" style={{ color: C.ink }}>
               Enter a Cincinnati address
             </label>
             <div className="relative max-w-xl">
@@ -463,16 +463,16 @@ const OwnerActivity: React.FC = () => {
                 style={{ borderColor: C.rule, color: C.ink }}
               />
               {addrSuggestions.length > 0 && (
-                <ul className="absolute z-10 top-full left-0 right-0 bg-white border shadow-lg mt-1 overflow-hidden rounded-md" style={{ borderColor: C.rule }}>
+                <ul className="absolute z-10 top-full left-0 right-0 bg-white border mt-1 overflow-hidden rounded-md" style={{ borderColor: C.rule }}>
                   {addrSuggestions.map((f, i) => (
                     <li key={i}>
                       <button
                         onMouseDown={e => { e.preventDefault(); handleAddrSelect(f) }}
-                        className="w-full text-left px-4 py-2.5 text-sm border-b last:border-0"
+                        className="w-full text-left px-4 py-2.5 text-[15px] border-b last:border-0"
                         style={{ borderColor: C.rule, color: C.ink }}
                       >
                         <span className="font-medium">{f.place_name.split(',')[0]}</span>
-                        <span className="ml-1 text-xs" style={{ color: C.muted }}>
+                        <span className="ml-1 text-[13px]" style={{ color: C.muted }}>
                           {f.place_name.split(',').slice(1).join(',').trim()}
                         </span>
                       </button>
@@ -481,7 +481,7 @@ const OwnerActivity: React.FC = () => {
                 </ul>
               )}
             </div>
-            <p className="text-xs mt-1.5" style={{ color: C.muted }}>
+            <p className="text-[13px] mt-1.5" style={{ color: C.muted }}>
               {GEOCODING_KEY
                 ? 'Shows code enforcement cases and permits at the address, and lot clean-up requests within about 300 m.'
                 : 'Address search is not available right now. Searching by owner or LLC name still works.'}
@@ -489,15 +489,15 @@ const OwnerActivity: React.FC = () => {
           </div>
 
           {addrLoading && (
-            <div className="flex items-center gap-3 py-6 px-6 bg-white rounded-md shadow-sm">
+            <div className="flex items-center gap-3 py-6 px-6 bg-white rounded-md">
               <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin shrink-0" style={{ borderColor: C.river, borderTopColor: 'transparent' }} />
-              <p className="text-sm" style={{ color: C.muted }}>Checking City records…</p>
+              <p className="text-[15px]" style={{ color: C.muted }}>Checking City records…</p>
             </div>
           )}
 
           {addrError && (
             <div className="rounded-md p-4" style={{ background: C.brickLight, border: `1px solid ${C.brick}` }}>
-              <p className="text-sm" style={{ color: C.brick }}>{addrError}</p>
+              <p className="text-[15px]" style={{ color: C.brick }}>{addrError}</p>
             </div>
           )}
 
@@ -506,7 +506,7 @@ const OwnerActivity: React.FC = () => {
 
               {/* City records at and near the address */}
               <SectionDivider label="City Records" />
-              <div className="bg-white rounded-md shadow-sm p-5 space-y-4">
+              <div className="bg-white rounded-md p-5 space-y-4">
                 <div className="grid grid-cols-3 gap-3">
                   <StatBox
                     value={(codeCases?.length ?? 0) >= CODE_CASE_LIMIT ? `${recentCases}+` : recentCases}
@@ -523,21 +523,21 @@ const OwnerActivity: React.FC = () => {
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
+                  <p className="text-[13px] font-semibold mb-2" style={{ color: C.muted }}>
                     Code enforcement cases at {selectedAddr?.formatted?.split(',')[0]}
                   </p>
                   {(codeCases?.length ?? 0) === 0 ? (
-                    <p className="text-xs" style={{ color: C.muted }}>No code enforcement cases match this address.</p>
+                    <p className="text-[13px]" style={{ color: C.muted }}>No code enforcement cases match this address.</p>
                   ) : (
                     <div className="space-y-2">
                       {codeCases!.slice(0, 8).map((c, i) => {
                         const link = caseUrl(c.url)
                         return (
                           <div key={c.number_key ?? i} className="border-b pb-2 last:border-0" style={{ borderColor: C.rule }}>
-                            <p className="text-xs font-medium" style={{ color: C.ink }}>
+                            <p className="text-[13px] font-medium" style={{ color: C.ink }}>
                               {c.comp_type_desc || 'Code enforcement case'}
                             </p>
-                            <p className="text-[10px]" style={{ color: C.muted }}>
+                            <p className="text-[13px]" style={{ color: C.muted }}>
                               {c.full_address} · {formatDate(c.entered_date)} · {c.data_status_display || c.status_class || '—'}
                               {link && (
                                 <>
@@ -553,7 +553,7 @@ const OwnerActivity: React.FC = () => {
                       })}
                     </div>
                   )}
-                  <p className="text-[10px] mt-2 leading-relaxed" style={{ color: C.muted }}>
+                  <p className="text-[13px] mt-2 leading-relaxed" style={{ color: C.muted }}>
                     A case records a complaint or an inspection, not a finding that the owner broke the code; the
                     status shows where it stands. Cases are matched by house number and street, so an address written
                     differently in the City&rsquo;s records can be missed. The County&rsquo;s CAGIS Property Activity
@@ -564,16 +564,16 @@ const OwnerActivity: React.FC = () => {
 
                 {(lotCleanups?.length ?? 0) > 0 && (
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
+                    <p className="text-[13px] font-semibold mb-2" style={{ color: C.muted }}>
                       Recent lot clean-up cases within about 300 m
                     </p>
                     <div className="space-y-2">
                       {lotCleanups!.map((r, i) => (
                         <div key={i} className="border-b pb-2 last:border-0" style={{ borderColor: C.rule }}>
-                          <p className="text-xs font-medium" style={{ color: C.ink }}>
+                          <p className="text-[13px] font-medium" style={{ color: C.ink }}>
                             {lotCleanupLabel(r.sr_sub_type || r.enf_sub_type)}
                           </p>
-                          <p className="text-[10px]" style={{ color: C.muted }}>
+                          <p className="text-[13px]" style={{ color: C.muted }}>
                             {r.full_address} · {formatDate(r.sr_recd_date || r.enf_recd_date)}
                             {r.sr_status ? ` · ${r.sr_status.toLowerCase()}` : ''}
                           </p>
@@ -587,12 +587,12 @@ const OwnerActivity: React.FC = () => {
 
               {/* Permit filers / owner signal */}
               <SectionDivider label="Who Has Been Active Here" />
-              <div className="bg-white rounded-md shadow-sm p-5 space-y-4">
+              <div className="bg-white rounded-md p-5 space-y-4">
                 {(addrPermits?.length ?? 0) === 0 ? (
-                  <p className="text-sm italic" style={{ color: C.muted }}>No permit records found at this address.</p>
+                  <p className="text-[15px] italic" style={{ color: C.muted }}>No permit records found at this address.</p>
                 ) : (
                   <>
-                    <p className="text-xs leading-relaxed" style={{ color: C.muted }}>
+                    <p className="text-[13px] leading-relaxed" style={{ color: C.muted }}>
                       These companies filed permits at this address. For residential properties, the permit
                       applicant is often the owner or a related LLC. Search their name to see everything
                       they've filed across Cincinnati.
@@ -605,14 +605,14 @@ const OwnerActivity: React.FC = () => {
                           return (
                             <div key={i} className="flex items-center justify-between gap-3 rounded-md px-4 py-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
                               <div>
-                                <p className="text-sm font-semibold" style={{ color: C.ink }}>{name}</p>
-                                <p className="text-xs mt-0.5" style={{ color: C.muted }}>
+                                <p className="text-[15px] font-semibold" style={{ color: C.ink }}>{name}</p>
+                                <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>
                                   {count} permit{count !== 1 ? 's' : ''} at this address
                                 </p>
                               </div>
                               <button
                                 onClick={() => pivotToOwner(name)}
-                                className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-md transition-colors whitespace-nowrap text-white"
+                                className="shrink-0 text-[13px] font-semibold px-3 py-1.5 rounded-md transition-colors whitespace-nowrap text-white"
                                 style={{ background: C.river }}
                               >
                                 Search this name →
@@ -624,17 +624,17 @@ const OwnerActivity: React.FC = () => {
                     )}
 
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.muted }}>
+                      <p className="text-[13px] font-semibold mb-2" style={{ color: C.muted }}>
                         Recent Permits ({addrPermits!.length})
                       </p>
                       <div className="space-y-1.5">
                         {addrPermits!.slice(0, 8).map((p, i) => (
                           <div key={i} className="flex items-start gap-2 border-b pb-1.5 last:border-0" style={{ borderColor: C.rule }}>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium truncate" style={{ color: C.ink }}>
+                              <p className="text-[13px] font-medium truncate" style={{ color: C.ink }}>
                                 {p.permittypemapped || 'Permit'} · {clean(p.companyname) || '—'}
                               </p>
-                              <p className="text-[10px]" style={{ color: C.muted }}>
+                              <p className="text-[13px]" style={{ color: C.muted }}>
                                 {formatDate(p.applieddate)} · {p.statuscurrent || '—'}
                                 {p.estprojectcostdec && parseFloat(p.estprojectcostdec) > 0
                                   ? ` · $${Math.round(parseFloat(p.estprojectcostdec)).toLocaleString()}` : ''}
@@ -663,8 +663,8 @@ const OwnerActivity: React.FC = () => {
       {/* ── OWNER / LLC MODE ──────────────────────────────────────────────── */}
       {mode === 'owner' && (
         <div className="space-y-5">
-          <div className="bg-white rounded-md shadow-sm p-6">
-            <label className="block text-sm font-medium mb-2" style={{ color: C.ink }}>
+          <div className="bg-white rounded-md p-6">
+            <label className="block text-[15px] font-medium mb-2" style={{ color: C.ink }}>
               Owner name, LLC, or developer keyword
             </label>
             <div className="flex gap-2 max-w-xl">
@@ -674,34 +674,34 @@ const OwnerActivity: React.FC = () => {
                 onChange={e => setOwnerInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleOwnerSearch()}
                 placeholder="Company, LLC or organization name"
-                className="flex-1 rounded-md px-4 py-2.5 text-sm outline-none"
+                className="flex-1 rounded-md px-4 py-2.5 text-[15px] outline-none"
                 style={{ border: `1px solid ${C.rule}`, color: C.ink }}
               />
               <button
                 onClick={() => handleOwnerSearch()}
                 disabled={ownerLoading || ownerInput.trim().length < 3}
-                className="px-5 py-2.5 text-white text-sm font-medium rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
+                className="px-5 py-2.5 text-white text-[15px] font-medium rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap"
                 style={{ background: C.river }}
               >
                 {ownerLoading ? 'Searching…' : 'Search'}
               </button>
             </div>
-            <p className="text-xs mt-2" style={{ color: C.muted }}>
+            <p className="text-[13px] mt-2" style={{ color: C.muted }}>
               LLCs often file under slightly different names, so a short keyword catches more variations,
               and also more unrelated organizations: check each record before drawing conclusions.
             </p>
           </div>
 
           {ownerLoading && (
-            <div className="flex items-center gap-3 py-6 px-6 bg-white rounded-md shadow-sm">
+            <div className="flex items-center gap-3 py-6 px-6 bg-white rounded-md">
               <div className="w-5 h-5 border-2 border-t-transparent rounded-full animate-spin shrink-0" style={{ borderColor: C.river, borderTopColor: 'transparent' }} />
-              <p className="text-sm" style={{ color: C.muted }}>Searching permits, housing unit activity and City incentives…</p>
+              <p className="text-[15px]" style={{ color: C.muted }}>Searching permits, housing unit activity and City incentives…</p>
             </div>
           )}
 
           {ownerError && (
             <div className="rounded-md p-4" style={{ background: C.brickLight, border: `1px solid ${C.brick}` }}>
-              <p className="text-sm" style={{ color: C.brick }}>{ownerError}</p>
+              <p className="text-[15px]" style={{ color: C.brick }}>{ownerError}</p>
             </div>
           )}
 
@@ -709,7 +709,7 @@ const OwnerActivity: React.FC = () => {
             (unitActivity?.length ?? 0) + (craResults?.length ?? 0) + (ownerPermits?.length ?? 0) === 0 && (
             <div className="rounded-md p-8 text-center" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
               <p className="font-semibold mb-1" style={{ color: C.ink }}>No records found for "{submittedOwner}"</p>
-              <p className="text-sm max-w-md mx-auto" style={{ color: C.muted }}>
+              <p className="text-[15px] max-w-md mx-auto" style={{ color: C.muted }}>
                 Try a shorter keyword, check LLC spelling variations, or search just the first word of the name.
               </p>
             </div>
@@ -721,8 +721,8 @@ const OwnerActivity: React.FC = () => {
 
               {/* Portfolio briefing */}
               <SectionDivider label="Summary" />
-              <div className="bg-white rounded-md shadow-sm p-5">
-                <p className="text-xs mb-3" style={{ color: C.muted }}>
+              <div className="bg-white rounded-md p-5">
+                <p className="text-[13px] mb-3" style={{ color: C.muted }}>
                   City records whose name contains &ldquo;{submittedOwner}&rdquo;: permits by applicant, housing unit
                   activity by permit title, and City incentives by organization. Records from unrelated organizations
                   with similar names can appear, and a permit applicant is not always the property owner. The
@@ -730,7 +730,7 @@ const OwnerActivity: React.FC = () => {
                   housing unit changes may be missing.
                 </p>
                 {((unitActivity?.length ?? 0) >= UNIT_LIMIT || (craResults?.length ?? 0) >= CRA_LIMIT || (ownerPermits?.length ?? 0) >= PERMIT_LIMIT) && (
-                  <p className="text-xs mb-3" style={{ color: C.ink }}>
+                  <p className="text-[13px] mb-3" style={{ color: C.ink }}>
                     This search reached the most records the page fetches, so the figures below cover only the most
                     recent records. Try a longer, more specific name.
                   </p>
@@ -758,7 +758,7 @@ const OwnerActivity: React.FC = () => {
                   />
                 </div>
                 {ownerNeighborhoods.length > 0 && (
-                  <p className="text-xs mb-3" style={{ color: C.muted }}>
+                  <p className="text-[13px] mb-3" style={{ color: C.muted }}>
                     Active in:{' '}
                     <span className="font-medium" style={{ color: C.ink }}>
                       {ownerNeighborhoods.slice(0, 8).join(', ')}
@@ -768,7 +768,7 @@ const OwnerActivity: React.FC = () => {
                 )}
 
                 {totalRemoved > 0 && (
-                  <p className="text-xs leading-relaxed" style={{ color: C.ink }}>
+                  <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
                     Housing units in the matching unit-activity records: {totalRemoved} removed across{' '}
                     {unitRemovals.length} permit{unitRemovals.length !== 1 ? 's' : ''} and {totalAdded} added
                     (net {totalAdded - totalRemoved >= 0 ? '+' : ''}{totalAdded - totalRemoved}).
@@ -780,9 +780,9 @@ const OwnerActivity: React.FC = () => {
               {unitRemovals.length > 0 && (
                 <>
                   <SectionDivider label="Unit Removal Activity" />
-                  <div className="bg-white rounded-md shadow-sm overflow-hidden">
+                  <div className="bg-white rounded-md overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-xs border-collapse">
+                      <table className="w-full text-[13px] border-collapse">
                         <thead>
                           <tr className="border-b" style={{ background: C.limestone, borderColor: C.rule }}>
                             <th className="text-left py-2 px-3 font-semibold" style={{ color: C.muted }}>Address</th>
@@ -800,7 +800,7 @@ const OwnerActivity: React.FC = () => {
                               <tr key={i} className="border-b" style={{ borderColor: C.rule, background: i % 2 === 0 ? '#fff' : C.paper }}>
                                 <td className="py-1.5 px-3 font-medium max-w-[140px] truncate" style={{ color: C.ink }} title={r.address}>{r.address || '—'}</td>
                                 <td className="py-1.5 px-3 max-w-[110px] truncate" style={{ color: C.muted }}>{isReal(r.neighborhood) ? r.neighborhood : '—'}</td>
-                                <td className="py-1.5 px-3 text-center font-bold" style={{ color: C.brick }}>−{removed}</td>
+                                <td className="py-1.5 px-3 text-center font-semibold" style={{ color: C.brick }}>−{removed}</td>
                                 <td className="py-1.5 px-3 text-center font-semibold" style={{ color: C.hill }}>{added > 0 ? `+${added}` : '—'}</td>
                                 <td className="py-1.5 px-3 whitespace-nowrap" style={{ color: C.muted }}>{fmtCompactDate(r.issued_date)}</td>
                               </tr>
@@ -818,9 +818,9 @@ const OwnerActivity: React.FC = () => {
               {craUnique.length > 0 && (
                 <>
                   <SectionDivider label="City Incentives" />
-                  <div className="bg-white rounded-md shadow-sm overflow-hidden">
+                  <div className="bg-white rounded-md overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-xs border-collapse">
+                      <table className="w-full text-[13px] border-collapse">
                         <thead>
                           <tr className="border-b" style={{ background: C.limestone, borderColor: C.rule }}>
                             <th className="text-left py-2 px-3 font-semibold" style={{ color: C.muted }}>Project</th>
@@ -865,9 +865,9 @@ const OwnerActivity: React.FC = () => {
               {(ownerPermits?.length ?? 0) > 0 && (
                 <>
                   <SectionDivider label="Permit History" />
-                  <div className="bg-white rounded-md shadow-sm overflow-hidden">
+                  <div className="bg-white rounded-md overflow-hidden">
                     <div className="overflow-x-auto">
-                      <table className="w-full text-xs border-collapse">
+                      <table className="w-full text-[13px] border-collapse">
                         <thead>
                           <tr className="border-b" style={{ background: C.limestone, borderColor: C.rule }}>
                             <th className="text-left py-2 px-3 font-semibold" style={{ color: C.muted }}>Address</th>
@@ -889,7 +889,7 @@ const OwnerActivity: React.FC = () => {
                         {(ownerPermits?.length ?? 0) > 50 && (
                           <tfoot>
                             <tr>
-                              <td colSpan={4} className="px-3 py-2 text-xs text-center border-t" style={{ color: C.muted, borderColor: C.rule }}>
+                              <td colSpan={4} className="px-3 py-2 text-[13px] text-center border-t" style={{ color: C.muted, borderColor: C.rule }}>
                                 Showing 50 of {ownerPermits?.length} permits
                               </td>
                             </tr>

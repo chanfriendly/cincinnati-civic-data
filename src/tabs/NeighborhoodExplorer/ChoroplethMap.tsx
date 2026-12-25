@@ -116,12 +116,12 @@ export default function ChoroplethMap({ boundaries, scores, selectedKey, onSelec
       />
       {!boundaries && (
         <div className="absolute inset-0 rounded-md flex items-center justify-center" style={{ background: C.limestone }}>
-          <p className="text-sm" style={{ color: C.muted }}>Loading the neighborhood map…</p>
+          <p className="text-[15px]" style={{ color: C.muted }}>Loading the neighborhood map…</p>
         </div>
       )}
       {anyDimensionEnabled && boundaries && (
         <div
-          className="absolute left-2 bottom-2 z-[400] rounded-md px-3 py-2 text-[11px] shadow"
+          className="absolute left-2 bottom-2 z-[400] rounded-md px-3 py-2 text-[13px]"
           style={{ background: 'rgba(251,248,243,0.95)', color: C.ink, border: `1px solid ${C.rule}` }}
         >
           <div className="font-semibold mb-1">Score</div>

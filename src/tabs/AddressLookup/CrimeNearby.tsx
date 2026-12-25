@@ -167,12 +167,12 @@ export function CrimeNearbyCard({ crime, neighborhood, onOpenNeighborhood }: Car
   return (
     <DataCard title="Reported crime within ¼ mile" loading={crime.loading} error={crime.error}>
       <div className="space-y-4">
-        <p className="text-[12px]" style={{ color: C.muted }}>
+        <p className="text-[13px]" style={{ color: C.muted }}>
           Offenses in police reports filed {fmtDay(crime.start)} – {fmtDay(crime.end)}.
         </p>
 
         {total === 0 ? (
-          <p className="text-sm" style={{ color: C.ink }}>
+          <p className="text-[15px]" style={{ color: C.ink }}>
             No crimes were reported to police within a quarter mile in the past 12 months.
           </p>
         ) : (
@@ -183,22 +183,22 @@ export function CrimeNearbyCard({ crime, neighborhood, onOpenNeighborhood }: Car
                   <div className="text-xl font-semibold tnum" style={{ color: C.ink }}>
                     {(summary.byType.get(t.key) ?? 0).toLocaleString()}
                   </div>
-                  <div className="text-[10px] uppercase tracking-wide mt-0.5" style={{ color: C.muted }}>{t.label}</div>
+                  <div className="text-[13px] mt-0.5" style={{ color: C.muted }}>{t.label}</div>
                 </div>
               ))}
             </div>
-            <p className="text-[12px]" style={{ color: C.muted }}>
+            <p className="text-[13px]" style={{ color: C.muted }}>
               {summary.reports.toLocaleString()} police report{summary.reports === 1 ? '' : 's'} in all. One report
               can list more than one offense.
             </p>
 
             {summary.categories.length > 0 && (
               <div>
-                <div className="smallcaps mb-2" style={{ color: C.muted }}>Violent and property offenses</div>
+                <div className="label mb-2" style={{ color: C.muted }}>Violent and property offenses</div>
                 <ul className="space-y-1.5">
                   {summary.categories.map((c) => (
                     <li key={c.name}>
-                      <div className="flex justify-between text-[12px]">
+                      <div className="flex justify-between text-[13px]">
                         <span style={{ color: C.ink }}>{categoryLabel(c.name)}</span>
                         <span className="tnum" style={{ color: C.muted }}>{c.n.toLocaleString()}</span>
                       </div>
@@ -213,10 +213,10 @@ export function CrimeNearbyCard({ crime, neighborhood, onOpenNeighborhood }: Car
 
             {recent.length > 0 && (
               <div>
-                <div className="smallcaps mb-2" style={{ color: C.muted }}>Most recent reports</div>
+                <div className="label mb-2" style={{ color: C.muted }}>Most recent reports</div>
                 <ul className="space-y-1.5">
                   {recent.map((o, i) => (
-                    <li key={`${o.reportnumber}-${o.starscategory}-${i}`} className="text-[12px] pb-1.5"
+                    <li key={`${o.reportnumber}-${o.starscategory}-${i}`} className="text-[13px] pb-1.5"
                       style={{ borderBottom: `1px solid ${C.rule}` }}>
                       <span style={{ color: C.ink }}>{categoryLabel(o.starscategory)}</span>
                       <span style={{ color: C.muted }}>
@@ -231,7 +231,7 @@ export function CrimeNearbyCard({ crime, neighborhood, onOpenNeighborhood }: Car
           </>
         )}
 
-        <ul className="text-[11px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
+        <ul className="text-[13px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
           <li>
             Only crimes reported to police appear, and many are never reported. Streets with shops,
             nightlife or heavy traffic draw more reports because more people are there, so a count near
@@ -255,7 +255,7 @@ export function CrimeNearbyCard({ crime, neighborhood, onOpenNeighborhood }: Car
         </ul>
 
         {neighborhood && onOpenNeighborhood && (
-          <button onClick={onOpenNeighborhood} className="text-[12px] font-medium hover:underline" style={{ color: C.river }}>
+          <button onClick={onOpenNeighborhood} className="text-[13px] font-medium hover:underline" style={{ color: C.river }}>
             Crime rates for {neighborhood.name} compared with the city →
           </button>
         )}

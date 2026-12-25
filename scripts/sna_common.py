@@ -482,6 +482,58 @@ def median_from_bins(counts: list[float], edges: list[tuple[float, float | None]
     return float(edges[-1][0])
 
 
+def quantile_from_bins(counts: list[float], edges: list[tuple[float, float | None]],
+                       q: float) -> float | None:
+    """The value below which share q of a binned distribution falls (q=0.5 is the
+    median). Same interpolation and open-top rule as median_from_bins()."""
+    total = sum(c for c in counts if c)
+    if total <= 0:
+        return None
+    target = total * min(max(q, 0.0), 1.0)
+    cum = 0.0
+    for c, (lo, hi) in zip(counts, edges):
+        c = c or 0.0
+        if c and cum + c >= target:
+            if hi is None:
+                return float(lo)
+            return float(lo) + (target - cum) / c * (float(hi) - float(lo))
+        cum += c
+    return float(edges[-1][0])
+
+
+# ── Margins of error ──────────────────────────────────────────────────────────
+#
+# The Census Bureau publishes a 90% margin of error beside every tract estimate.
+# These follow its published rules for combining them ("Worked Examples for
+# Approximating Margins of Error", U.S. Census Bureau): a sum's margin is the
+# root of the summed squares; a share's comes from its two parts. They are
+# approximations: tract estimates are not fully independent, and splitting a
+# tract between neighborhoods adds an error nobody has measured.
+
+def moe_of_sum(cells: Iterable[tuple[float, float]]) -> float:
+    """Margin of a sum of (estimate, margin) pairs. Cells estimated at zero all
+    carry the same generic margin, so only the largest of those is counted, as
+    the Bureau advises; otherwise a table full of zeros looks far too uncertain."""
+    squares, zero = 0.0, 0.0
+    for est, moe in cells:
+        if est:
+            squares += moe * moe
+        else:
+            zero = max(zero, moe)
+    return math.sqrt(squares + zero * zero)
+
+
+def moe_of_share(num: float, moe_num: float, den: float, moe_den: float) -> float | None:
+    """Margin of num/den as a fraction (0–1), where num is part of den."""
+    if not den:
+        return None
+    p = num / den
+    inside = moe_num ** 2 - (p * moe_den) ** 2
+    if inside < 0:
+        inside = moe_num ** 2 + (p * moe_den) ** 2
+    return math.sqrt(inside) / den
+
+
 # ── Census API ────────────────────────────────────────────────────────────────
 
 CENSUS_API = 'https://api.census.gov/data'

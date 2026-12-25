@@ -1,1042 +1,236 @@
 /**
- * Accessibility Tab — Cincinnati Civic Data Platform
+ * "How are people with disabilities doing?" (#accessibility, or
+ * #accessibility/avondale to open on one neighborhood).
  *
- * Shows disability demographics, transit/paratransit coverage, and infrastructure
- * data for each Cincinnati neighborhood, with adjustable views by impairment type.
+ * Data:
+ *   - Census ACS five-year estimates, public/data/neighborhood_disability.json
+ *     (scripts/build_acs.py), on the City's 50 neighborhoods
+ *   - Metro's schedule, public/data/neighborhood_transit_equity.json
+ *     (scripts/build_transit.py): who lives where Access runs, and the stops
+ *     Metro marks as usable in a wheelchair
  *
- * Data sources:
- *   - Census ACS 5-year estimates → public/data/neighborhood_disability.json,
- *     built by scripts/build_acs.py on the City's 50 neighborhoods
- *   - SORTA GTFS                  → public/data/sorta_stops.json
+ * Disability rates stay in one neutral color: how many residents have a
+ * disability is not good or bad.
  *
- * Disability rates are shown in neutral colors: how many residents have a
- * disability is not good or bad, and an earlier version colored rates above
- * 18% red. Comparisons are to the city as a whole, from the same file.
- *
+ * "What nobody publishes" was checked in December 2026 against the City's open
+ * data and the county's map service (scripts in CHANGELOG). Check again before
+ * adding to it: an earlier list said there was no map of curb ramps. There is.
  */
 
-import { useState, useEffect, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-  fetchNeighborhoodDisabilityStats,
-  distanceMiles,
-  formatPercent,
-} from '../../utils/api';
-import { NEIGHBORHOODS, getNeighborhood, tractShareNote, SMALL_POPULATION } from '../../data/neighborhoods';
-import { neighborhoodCenter } from '../../utils/geo';
+import { useState } from 'react';
+import disability from '../../../public/data/neighborhood_disability.json';
+import transit from '../../../public/data/neighborhood_transit_equity.json';
+import { Out } from '../../components/v2/Evidence';
+import PartBars from '../../components/v2/PartBars';
+import TopicPage from '../../components/v2/TopicPage';
+import { NEIGHBORHOODS, SMALL_POPULATION, getNeighborhood, tractShareNote } from '../../data/neighborhoods';
+import { topicAt } from '../../data/topics';
 import type { NeighborhoodDisabilityStats } from '../../types';
-import { DataCard } from '../../components/ui';
-import { C } from '../../components/ui/DesignAtoms';
+import type { Route } from '../../utils/route';
+import { Bars } from '../Citywide/charts';
 
-// ADA complementary paratransit must serve trips within 3/4 mile of a fixed bus route;
-// stops stand in for routes here.
-const ADA_PARATRANSIT_RADIUS_MILES = 0.75;
+const records = disability as Record<string, NeighborhoodDisabilityStats>;
+type Count = 'ambulatory' | 'cognitive' | 'independentLiving' | 'hearing' | 'vision' | 'selfCare';
 
-
-// ── Impairment view types ─────────────────────────────────────────────────────
-
-type ImpairmentView = 'overview' | 'mobility' | 'vision' | 'hearing' | 'cognitive';
-
-interface ViewConfig {
-  id: ImpairmentView;
-  label: string;
-  icon: React.ReactNode;
-  description: string;
-}
-
-// SVG icons replacing raw emoji
-const IconAccessibility = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="4" r="2"/>
-    <path d="M12 6v6l4 2M8 8h8"/>
-    <path d="M9 20a3 3 0 106 0"/>
-  </svg>
-);
-const IconMobility = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="5" r="2"/>
-    <path d="M8 11h8l-1 7H9l-1-7z"/>
-    <path d="M9 18l-1 4M15 18l1 4"/>
-  </svg>
-);
-const IconVision = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-    <path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-  </svg>
-);
-const IconHearing = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M15.536 8.464a5 5 0 010 7.072"/>
-    <path d="M12 6a7 7 0 010 12"/>
-    <path d="M9 10a3 3 0 000 4"/>
-  </svg>
-);
-const IconCognitive = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="9"/>
-    <path d="M9 9h.01M15 9h.01M9.5 14a3.5 3.5 0 005 0"/>
-  </svg>
-);
-const IconCheck = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M5 13l4 4L19 7"/>
-  </svg>
-);
-const IconWarning = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-  </svg>
-);
-const IconMegaphone = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 11l19-9-9 19-2-8-8-2z"/>
-  </svg>
-);
-const IconBarChart = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/>
-  </svg>
-);
-
-const VIEWS: ViewConfig[] = [
-  {
-    id: 'overview',
-    label: 'All Disabilities',
-    icon: <IconAccessibility />,
-    description: 'Disability, poverty and earnings.',
-  },
-  {
-    id: 'mobility',
-    label: 'Mobility & Physical',
-    icon: <IconMobility />,
-    description: 'Walking difficulty and paratransit coverage.',
-  },
-  {
-    id: 'vision',
-    label: 'Vision',
-    icon: <IconVision />,
-    description: 'Vision difficulty rates.',
-  },
-  {
-    id: 'hearing',
-    label: 'Hearing',
-    icon: <IconHearing />,
-    description: 'Hearing difficulty rates.',
-  },
-  {
-    id: 'cognitive',
-    label: 'Cognitive & Independent Living',
-    icon: <IconCognitive />,
-    description: 'Cognitive and independent living difficulty rates.',
-  },
+/** In the words of the Census Bureau's own questions, shortened. */
+const KINDS: Array<{ id: Count; label: string }> = [
+  { id: 'ambulatory', label: 'Walking or climbing stairs' },
+  { id: 'cognitive', label: 'Remembering or deciding' },
+  { id: 'independentLiving', label: 'Doing errands alone' },
+  { id: 'hearing', label: 'Hearing' },
+  { id: 'vision', label: 'Seeing' },
+  { id: 'selfCare', label: 'Bathing or dressing' },
 ];
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
+/** Below this many people with a disability, a share of them swings too much to print. */
+const FEWEST_FOR_SHARE = 300;
 
-function pct(numerator: number, denominator: number): number | null {
-  if (!denominator) return null;
-  return (numerator / denominator) * 100;
-}
+const total = (f: (r: NeighborhoodDisabilityStats) => number) => Object.values(records).reduce((n, r) => n + f(r), 0);
+const pop = total((r) => r.pop);
+const share = (r: NeighborhoodDisabilityStats, id: Count) => (100 * r[id]) / r.pop;
+const cityShare = (id: Count) => (100 * total((r) => r[id])) / pop;
+const cityAny = (100 * total((r) => r.anyDisability)) / pop;
+const cityPoor = (100 * total((r) => r.disabilityPoverty)) / total((r) => r.disabilityTotal);
 
-function statRow(label: string, value: string | null, note?: string) {
-  return (
-    <div className="flex justify-between items-start py-2 border-b last:border-0" style={{ borderColor: C.rule }}>
-      <div>
-        <span className="text-sm" style={{ color: C.ink }}>{label}</span>
-        {note && <p className="text-xs mt-0.5" style={{ color: C.muted }}>{note}</p>}
-      </div>
-      <span className="text-sm font-semibold ml-4 shrink-0" style={{ color: C.river }}>
-        {value ?? 'N/A'}
-      </span>
-    </div>
-  );
-}
+const cityStops = transit.reduce((n, t) => n + t.stopCount, 0);
+const cityMarked = transit.reduce((n, t) => n + t.stopsWheelchair, 0);
+const about = (n: number) => (Math.round(n / 10) * 10).toLocaleString('en-US');
 
-// Color scale for disability rates: green (low) → yellow → red (high)
-// Returns a style object instead of Tailwind class strings
-/** Citywide figures from the same file, for comparison. */
-interface CityFigures {
-  anyPct: number | null;
-  povertyPct: number | null;
-}
-
-function cityFigures(map: Map<string, NeighborhoodDisabilityStats>): CityFigures {
-  let pop = 0, any = 0, total = 0, poor = 0;
-  for (const r of map.values()) {
-    pop += r.pop;
-    any += r.anyDisability;
-    total += r.disabilityTotal;
-    poor += r.disabilityPoverty;
-  }
-  return { anyPct: pct(any, pop), povertyPct: pct(poor, total) };
-}
-
-/** "ACS 2020–2024" for a five-year estimate ending in `year`. */
-function acsLabel(year: string | undefined): string {
-  const y = Number(year);
-  return Number.isFinite(y) && y > 2000 ? `ACS ${y - 4}–${y}` : 'ACS 5-year';
-}
-
-// ── SORTA paratransit helpers ─────────────────────────────────────────────────
-
-interface SORTAStop {
-  stop_lat: number;
-  stop_lon: number;
-  stop_name: string;
-  routes: string[];
-}
-
-async function loadSORTAStops(): Promise<SORTAStop[]> {
-  const resp = await fetch('/data/sorta_stops.json');
-  if (!resp.ok) throw new Error('SORTA stops unavailable');
-  return resp.json();
-}
-
-// ── Sub-components ────────────────────────────────────────────────────────────
-
-/** Big stat callout used in each view's key metrics section */
-function StatCallout({
-  value,
-  label,
-  sub,
-  rateStyles,
-}: {
-  value: string;
-  label: string;
-  sub?: string;
-  rateStyles?: React.CSSProperties;
-}) {
-  const containerStyle: React.CSSProperties = {
-    background: rateStyles?.background ?? C.riverLight,
-    borderRadius: 6,
-    padding: '1rem',
-    textAlign: 'center',
-  };
-  const numColor = rateStyles?.color ?? C.riverDeep;
-
-  return (
-    <div style={containerStyle}>
-      <div className="serif font-medium tnum" style={{ fontSize: 36, color: numColor, lineHeight: 1 }}>{value}</div>
-      <div className="text-sm font-medium mt-1" style={{ color: C.ink }}>{label}</div>
-      {sub && <div className="text-xs mt-0.5" style={{ color: C.muted }}>{sub}</div>}
-    </div>
-  );
-}
-
-/**
- * Paratransit coverage card — computes ADA Access coverage from SORTA stops.
- * The ADA requires complementary paratransit within 3/4 mile of any fixed route.
- */
-function ParatransitCard({ nbKey }: { nbKey: string }) {
-  const [stopsNearby, setStopsNearby] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    setLoading(true);
-    setError(null);
-    setStopsNearby(null);
-    Promise.all([neighborhoodCenter(nbKey), loadSORTAStops()])
-      .then(([center, stops]) => {
-        if (!live) return;
-        if (!center) { setError('This neighborhood is not in the boundary file.'); return; }
-        const [lat, lon] = center;
-        setStopsNearby(stops.filter(
-          (s) => distanceMiles(lat, lon, s.stop_lat, s.stop_lon) <= ADA_PARATRANSIT_RADIUS_MILES
-        ).length);
-      })
-      .catch((e) => { if (live) setError(String(e)); })
-      .finally(() => { if (live) setLoading(false); });
-    return () => { live = false; };
-  }, [nbKey]);
-
-  const covered = stopsNearby !== null && stopsNearby > 0;
-
-  return (
-    <DataCard
-      title="ADA Paratransit Coverage (SORTA Access)"
-      loading={loading}
-      error={error}
-      attribution={{ datasetName: 'SORTA GTFS Static Feed', lastUpdated: null, url: 'https://www.go-metro.com/about/developer-data/' }}
-    >
-      <div className="space-y-3">
-        {/* Coverage status */}
-        <div
-          className="flex items-center gap-3 p-3 rounded-md"
-          style={{ background: covered ? C.hillLight : C.brickLight }}
-        >
-          <span className="shrink-0" style={{ color: covered ? C.hill : C.brick }}>
-            {covered ? <IconCheck /> : <IconWarning />}
-          </span>
-          <div>
-            <p className="font-semibold text-sm" style={{ color: covered ? C.hill : C.brick }}>
-              {covered
-                ? `SORTA Access paratransit is available here`
-                : `Paratransit coverage is uncertain for this neighborhood`}
-            </p>
-            <p className="text-xs mt-0.5" style={{ color: C.muted }}>
-              {stopsNearby !== null
-                ? `${stopsNearby} fixed-route bus stop${stopsNearby !== 1 ? 's' : ''} within ¾ mile of neighborhood center`
-                : 'Loading…'}
-            </p>
-          </div>
-        </div>
-
-        {/* How this works */}
-        <div className="text-sm space-y-1.5" style={{ color: C.ink }}>
-          <p>
-            Under the <strong>Americans with Disabilities Act (ADA)</strong>, transit agencies must
-            offer paratransit service within <strong>¾ mile</strong> of every fixed-route bus line,
-            during the same hours. SORTA's service is called <strong>Access</strong>.
-          </p>
-          <p>
-            This calculation uses the neighborhood's geographic center. Individual addresses near
-            the neighborhood boundary may have different coverage. Use{' '}
-            <a
-              href="https://www.go-metro.com/access-paratransit/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: C.river }}
-              className="underline"
-            >
-              SORTA's Access eligibility tool
-            </a>{' '}
-            to check a specific address.
-          </p>
-        </div>
-
-        {/* Data gap callout */}
-        <div
-          className="rounded-md p-3 text-xs space-y-1"
-          style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.muted }}
-        >
-          <div className="flex items-center gap-1.5 font-semibold" style={{ color: C.ochre }}>
-            <IconBarChart />
-            <span>Data we don't have yet</span>
-          </div>
-          <p>
-            SORTA's GTFS feed includes a <code>wheelchair_boarding</code> field indicating which
-            stops have accessible boarding. Our stops file was built without it, so this
-            score shows distance to a stop only, not whether the stop is accessible.
-          </p>
-          <p>
-            <a
-              href="https://www.go-metro.com/about/developer-data/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-medium"
-              style={{ color: C.river }}
-            >
-              View SORTA's open developer data →
-            </a>
-          </p>
-        </div>
-      </div>
-    </DataCard>
-  );
-}
-
-/**
- * Data gaps & call-to-action section — the most important part of this tab.
- * Frames missing data as a civic call-to-action, not just an error state.
- */
-function DataGapsCard({ view }: { view: ImpairmentView }) {
-  type Gap = { what: string; who: string; link?: string; linkLabel?: string };
-
-  const gaps: Record<ImpairmentView, Gap[]> = {
-    overview: [
-      {
-        what: 'Real-time disability services directory: Ohio DODD maintains a provider directory but does not publish it as a queryable open dataset.',
-        who: 'Ohio Department of Developmental Disabilities',
-        link: 'https://dodd.ohio.gov',
-        linkLabel: 'dodd.ohio.gov',
-      },
-      {
-        what: 'SSA SSDI/SSI recipient counts by ZIP code: publicly reported in aggregate but not available as a real-time API.',
-        who: 'Social Security Administration',
-        link: 'https://www.ssa.gov/policy/docs/statcomps/',
-        linkLabel: 'SSA Annual Statistical Supplement',
-      },
-    ],
-    mobility: [
-      {
-        what: "Curb cut and sidewalk ramp inventory: Cincinnati has no published open dataset of ADA curb cuts. The city's ADA Transition Plan exists but condition data is not machine-readable.",
-        who: 'City of Cincinnati, ADA Coordinator & Public Services',
-        link: 'https://www.cincinnati-oh.gov/ada/',
-        linkLabel: 'Cincinnati ADA Office',
-      },
-      {
-        what: 'Sidewalk condition ratings: Hamilton County and the City of Cincinnati have not published a machine-readable sidewalk condition survey.',
-        who: 'Cincinnati City Council & Hamilton County Commissioners',
-      },
-      {
-        what: 'Accessible parking tickets: we found no public dataset of tickets for parking in accessible spaces. We have not confirmed what records the City keeps.',
-        who: 'City of Cincinnati, Parking & Revenue',
-      },
-      {
-        what: 'SORTA Access trip volume by neighborhood: SORTA collects operational data but does not publish ridership by neighborhood.',
-        who: 'SORTA Board of Trustees',
-        link: 'https://www.go-metro.com/about/sorta-board/',
-        linkLabel: 'SORTA Board contact',
-      },
-    ],
-    vision: [
-      {
-        what: 'Audible pedestrian signal (APS) locations: Cincinnati has no published inventory of intersections with audible walk signals.',
-        who: 'City of Cincinnati, Traffic Engineering',
-        link: 'https://www.cincinnati-oh.gov/dote/',
-        linkLabel: 'Department of Transportation & Engineering',
-      },
-      {
-        what: 'Tactile (detectable warning) surface inventory: no open dataset exists for tactile paving at Cincinnati crosswalks.',
-        who: 'City of Cincinnati, ADA Coordinator',
-        link: 'https://www.cincinnati-oh.gov/ada/',
-        linkLabel: 'Cincinnati ADA Office',
-      },
-    ],
-    hearing: [
-      {
-        what: 'Visual alert infrastructure locations (visual fire alarms, TTY devices at public facilities): no public dataset exists.',
-        who: 'City of Cincinnati, ADA Coordinator',
-        link: 'https://www.cincinnati-oh.gov/ada/',
-        linkLabel: 'Cincinnati ADA Office',
-      },
-      {
-        what: 'ASL interpreter availability at city services: not published as open data.',
-        who: 'City of Cincinnati, Human Services',
-      },
-    ],
-    cognitive: [
-      {
-        what: 'Community mental health center locations and capacity: no structured open dataset exists.',
-        who: 'Hamilton County Mental Health and Recovery Services Board',
-        link: 'https://www.hcmhrsb.org/',
-        linkLabel: 'Mental Health and Recovery Services Board',
-      },
-      {
-        what: 'Group home and supported living facility locations: Ohio DODD maintains licensing data that is not published as open data.',
-        who: 'Ohio Department of Developmental Disabilities',
-        link: 'https://dodd.ohio.gov',
-        linkLabel: 'Ohio DODD',
-      },
-    ],
-  };
-
-  const currentGaps = gaps[view] ?? [];
-
-  return (
-    <div
-      className="rounded-md shadow-sm p-5 mb-4 bg-white"
-      style={{ border: `1px solid ${C.rule}` }}
-    >
-      {/* Header */}
-      <div className="flex items-start gap-3 mb-4">
-        <span className="shrink-0 mt-0.5" style={{ color: C.brick }}>
-          <IconMegaphone />
-        </span>
-        <div>
-          <h3 className="text-base font-bold" style={{ color: C.riverDeep }}>
-            Data the City should publish
-          </h3>
-          <p className="text-sm mt-1" style={{ color: C.muted }}>
-            Anyone can ask for these.
-          </p>
-        </div>
-      </div>
-
-      {/* Gap list */}
-      <div className="space-y-3">
-        {currentGaps.map((gap, i) => (
-          <div key={i} className="rounded-md p-3" style={{ border: `1px solid ${C.rule}` }}>
-            <p className="text-sm" style={{ color: C.ink }}>{gap.what}</p>
-            <div className="flex items-center justify-between mt-2 flex-wrap gap-2">
-              <span className="text-xs font-medium" style={{ color: C.muted }}>
-                Ask: <span style={{ color: C.ink }}>{gap.who}</span>
-              </span>
-              {gap.link && (
-                <a
-                  href={gap.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs underline font-medium"
-                  style={{ color: C.river }}
-                >
-                  {gap.linkLabel ?? gap.link} →
-                </a>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Universal call to action */}
-      <div className="mt-4 pt-4 text-xs space-y-1.5" style={{ borderTop: `1px solid ${C.rule}`, color: C.muted }}>
-        <p className="font-semibold" style={{ color: C.ink }}>Want to help fill these gaps?</p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="https://www.cincinnati-oh.gov/council/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-            style={{ color: C.river }}
-          >
-            Cincinnati City Council →
-          </a>
-          <a
-            href="https://data.cincinnati-oh.gov"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-            style={{ color: C.river }}
-          >
-            Request data on Cincinnati Open Data →
-          </a>
-          <a
-            href="https://github.com/chanfriendly/cincinnati-civic-data"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-            style={{ color: C.river }}
-          >
-            Contribute to this project →
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ── Main views ────────────────────────────────────────────────────────────────
-
-function OverviewView({
-  stats,
-  neighborhood,
-  city,
-}: {
-  stats: NeighborhoodDisabilityStats | null;
-  neighborhood: string;
-  city: CityFigures | null;
-}) {
-  if (!stats) {
+function Difficulties({ nbKey }: { nbKey: string }) {
+  const nb = getNeighborhood(nbKey);
+  const r = nb && records[nb.key];
+  if (!nb || !r) {
     return (
-      <div className="rounded-md p-4 mb-4 text-sm" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
-        Census disability figures for this neighborhood are not available right now.
+      <div className="topic-split">
+        <div className="topic-words">
+          <p>About {Math.round(cityAny)}% of Cincinnati’s residents have at least one of these six difficulties.</p>
+          <p>Of those residents, about {Math.round(cityPoor)}% live below the federal poverty line.</p>
+        </div>
+        <Bars
+          title="Residents with each kind of difficulty, whole city" max={cityShare(KINDS[0].id)}
+          rows={KINDS.map((k) => ({ label: k.label, value: cityShare(k.id), display: `${cityShare(k.id).toFixed(1)}%` }))}
+        />
       </div>
     );
   }
-
-  const anyPct = pct(stats.anyDisability, stats.pop);
-  const povertyPct = stats.disabilityTotal > 0 ? pct(stats.disabilityPoverty, stats.disabilityTotal) : null;
-
+  const fit = tractShareNote(nb, '2020');
   return (
-    <div className="space-y-4">
-      {/* Key metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-2">
-        <StatCallout
-          value={anyPct !== null ? formatPercent(anyPct) : 'N/A'}
-          label="with a disability"
-          sub={city?.anyPct != null ? `any type · city ${formatPercent(city.anyPct)}` : 'any type'}
-        />
-        <StatCallout
-          value={stats.pop.toLocaleString()}
-          label="total population"
-          sub="civilian, non-institutionalized"
-        />
-        <StatCallout
-          value={povertyPct !== null ? formatPercent(povertyPct) : 'N/A'}
-          label="of residents with a disability live in poverty"
-          sub={city?.povertyPct != null ? `city ${formatPercent(city.povertyPct)}` : 'federal poverty line'}
-        />
-      </div>
-
-      {/* By disability type */}
-      <DataCard
-        title="Disability types"
-        attribution={{ datasetName: `${acsLabel(stats.dataYear)}, tables B18102–B18107 and C18108`, lastUpdated: null, uid: 'census-acs' }}
-      >
-        <div className="mb-3 text-xs rounded p-2" style={{ color: C.muted, background: C.limestone }}>
-          People may have more than one disability type; totals may exceed the "any disability" count.
-          Shares are of all residents: the Census asks about hearing and vision at every age, about cognitive,
-          walking and self-care difficulty from age 5, and about independent living from age 18.
-        </div>
-        {statRow('Any disability', anyPct !== null ? formatPercent(anyPct) : 'N/A', `~${stats.anyDisability.toLocaleString()} people`)}
-        {statRow('Ambulatory (mobility) difficulty', pct(stats.ambulatory, stats.pop) !== null ? formatPercent(pct(stats.ambulatory, stats.pop)!) : 'N/A', `~${stats.ambulatory.toLocaleString()} people`)}
-        {statRow('Cognitive difficulty', pct(stats.cognitive, stats.pop) !== null ? formatPercent(pct(stats.cognitive, stats.pop)!) : 'N/A', `~${stats.cognitive.toLocaleString()} people`)}
-        {statRow('Independent living difficulty', pct(stats.independentLiving, stats.pop) !== null ? formatPercent(pct(stats.independentLiving, stats.pop)!) : 'N/A', `~${stats.independentLiving.toLocaleString()} people`)}
-        {statRow('Self-care difficulty', pct(stats.selfCare, stats.pop) !== null ? formatPercent(pct(stats.selfCare, stats.pop)!) : 'N/A', `~${stats.selfCare.toLocaleString()} people`)}
-        {statRow('Hearing difficulty', pct(stats.hearing, stats.pop) !== null ? formatPercent(pct(stats.hearing, stats.pop)!) : 'N/A', `~${stats.hearing.toLocaleString()} people`)}
-        {statRow('Vision difficulty', pct(stats.vision, stats.pop) !== null ? formatPercent(pct(stats.vision, stats.pop)!) : 'N/A', `~${stats.vision.toLocaleString()} people`)}
-      </DataCard>
-
-      {/* Poverty crosswalk */}
-      <DataCard
-        title="Economic Vulnerability"
-        attribution={{ datasetName: `${acsLabel(stats.dataYear)}, table C18130`, lastUpdated: null }}
-      >
-        <p className="text-sm mb-3" style={{ color: C.muted }}>
-          Residents of {neighborhood} with a disability whose household income is below the federal poverty line.
+    <div className="topic-split">
+      <div className="topic-words">
+        <p>
+          About {about(r.anyDisability)} people in {nb.name} have at least one of these difficulties. That’s{' '}
+          {Math.round((100 * r.anyDisability) / r.pop)}% of residents, and {Math.round(cityAny)}% across the city.
         </p>
-        {statRow(
-          'Disabled residents below poverty line',
-          povertyPct !== null ? formatPercent(povertyPct) : 'N/A',
-          city?.povertyPct != null
-            ? `As a share of all residents with a disability; ${formatPercent(city.povertyPct)} citywide`
-            : 'As a share of all residents with a disability'
+        {r.disabilityTotal >= FEWEST_FOR_SHARE ? (
+          <p>
+            Of those residents, about {Math.round((100 * r.disabilityPoverty) / r.disabilityTotal)}% live below the federal
+            poverty line. Across the city it’s {Math.round(cityPoor)}%.
+          </p>
+        ) : <p>Too few people with a disability live here for a reliable poverty figure.</p>}
+        {(fit || nb.population2020 < SMALL_POPULATION) && (
+          <div className="fine">
+            {fit && <span>{fit} </span>}
+            {nb.population2020 < SMALL_POPULATION && (
+              <span>Fewer than {SMALL_POPULATION.toLocaleString()} people live in {nb.name}, so these estimates can be well off.</span>
+            )}
+          </div>
         )}
-      </DataCard>
+      </div>
+      <PartBars name={nb.name} parts={KINDS.map((k) => ({ label: k.label, value: share(r, k.id), city: cityShare(k.id) }))} />
     </div>
   );
 }
 
-function MobilityView({
-  stats,
-  nbKey,
-}: {
-  stats: NeighborhoodDisabilityStats | null;
-  nbKey: string;
-}) {
-  const ambulatoryPct = stats ? pct(stats.ambulatory, stats.pop) : null;
-
+function GettingAround({ nbKey }: { nbKey: string }) {
+  const nb = getNeighborhood(nbKey);
+  const t = nb && transit.find((x) => x.key === nb.key);
   return (
-    <div className="space-y-4">
-      {/* Key metric */}
-      {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <StatCallout
-            value={ambulatoryPct !== null ? formatPercent(ambulatoryPct) : 'N/A'}
-            label="ambulatory difficulty"
-            sub="mobility impairment (ACS B18105)"
-          />
-          <StatCallout
-            value={stats.ambulatory.toLocaleString()}
-            label="residents with mobility limitations"
-            sub="civilian non-institutionalized"
-          />
-        </div>
-      )}
-
-      {!stats && (
-        <div
-          className="rounded-md p-3 text-sm"
-          style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}
-        >
-          Census figures for this neighborhood are not available right now.
-        </div>
-      )}
-
-      {/* ADA paratransit */}
-      <ParatransitCard nbKey={nbKey} />
-
+    <div className="topic-split">
+      <div className="topic-words">
+        <h3 className="topic-sub">Door-to-door rides</h3>
+        <p>
+          Metro’s Access service picks up people whose disability keeps them from riding the bus. It covers everyone within
+          three quarters of a mile of a regular bus route, during the hours that buses run.{' '}
+          {!t ? 'That’s nearly everyone in the city, except in most of California.'
+            : t.pctInAccessArea >= 99 ? `Everyone in ${nb!.name}, or nearly everyone, lives inside that area.`
+              : `Only about ${Math.round(t.pctInAccessArea)}% of people in ${nb!.name} live inside that area.`}
+        </p>
+        <p>
+          A ride costs $4.40. You have to apply first, which can take three weeks. Call{' '}
+          <a className="link whitespace-nowrap" href="tel:+15136327586">513-632-7586</a> or see{' '}
+          <Out href="https://www.go-metro.com/access-paratransit/">Metro’s Access page</Out>.
+        </p>
+      </div>
+      <div className="topic-words">
+        <h3 className="topic-sub">Bus stops</h3>
+        <p>
+          Metro says every city bus has a ramp. Its stops are another matter. Metro’s own schedule file marks{' '}
+          {t ? (
+            <>{t.stopsWheelchair === 0 ? 'none' : t.stopsWheelchair} of {nb!.name}’s {t.stopCount} stops as usable by someone in a wheelchair, and {cityMarked} of {cityStops.toLocaleString()} across the city.</>
+          ) : (
+            <>only {cityMarked} of the city’s {cityStops.toLocaleString()} stops as usable by someone in a wheelchair.</>
+          )}
+        </p>
+        <p>
+          We don’t know whether Metro has checked the other stops or never filled in the file. It’s a fair question for{' '}
+          <Out href="https://www.go-metro.com/about/sorta-board/meetings/">Metro’s board</Out>.
+        </p>
+      </div>
     </div>
   );
 }
 
-function VisionView({ stats }: { stats: NeighborhoodDisabilityStats | null }) {
-  const visionPct = stats ? pct(stats.vision, stats.pop) : null;
+const HELP: Array<{ title: string; groups: Array<{ name: string; url: string; does: string }> }> = [
+  {
+    title: 'Seeing',
+    groups: [
+      { name: 'Cincinnati Association for the Blind & Visually Impaired', url: 'https://cincyblind.org/', does: 'Vision services, job help and training. Call 513-221-8558.' },
+      { name: 'Ohio Library for the Blind and Print Disabled', url: 'https://library.ohio.gov/services-for-libraries/library-programs-development/accessible-reading/', does: 'Free talking books, braille and other formats for people who can’t read standard print.' },
+    ],
+  },
+  {
+    title: 'Hearing',
+    groups: [
+      { name: 'Hearing Speech + Deaf Center', url: 'https://hearingspeechdeaf.org/', does: 'Hearing care, speech therapy and services for Deaf residents.' },
+      { name: 'Ohio School for the Deaf Alumni Association', url: 'https://osdaa.com/', does: 'Community and advocacy for Deaf Ohioans.' },
+    ],
+  },
+  {
+    title: 'Mental health and developmental disabilities',
+    groups: [
+      { name: 'Mental Health and Recovery Services Board', url: 'https://www.hcmhrsb.org/bottom-callouts/get-help-find-answers/', does: 'Where to find help in Hamilton County.' },
+      { name: 'Hamilton County Developmental Disabilities Services', url: 'https://www.hamiltonddsohio.gov/', does: 'Support for people of any age, from early childhood on. Call 513-794-3300.' },
+    ],
+  },
+  {
+    title: 'When a building or service shuts you out',
+    groups: [
+      { name: 'The City’s ADA office', url: 'https://www.cincinnati-oh.gov/manager/aging-and-accessibility/ada/', does: 'Takes requests and complaints about City buildings, streets and services. To ask for a curb ramp or an accessible parking space, or to report a broken sidewalk, call 311 or 513-765-1212.' },
+      { name: 'Disability Rights Ohio', url: 'https://www.disabilityrightsohio.org/', does: 'Legal advocacy for people whose disability rights were violated, statewide. Call 800-282-9181.' },
+    ],
+  },
+];
 
+export default function Accessibility({ route }: { route: Route }) {
+  const [key, setKey] = useState(getNeighborhood(route.parts[0] ?? '')?.key ?? '');
   return (
-    <div className="space-y-4">
-      {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <StatCallout
-            value={visionPct !== null ? formatPercent(visionPct) : 'N/A'}
-            label="vision difficulty"
-            sub="ACS B18103"
-          />
-          <StatCallout
-            value={stats.vision.toLocaleString()}
-            label="residents with vision impairment"
-          />
-        </div>
-      )}
+    <TopicPage topic={topicAt('accessibility')!}>
+      <label htmlFor="acc-neighborhood" className="picker-place">Show figures for</label>
+      <select id="acc-neighborhood" className="select" style={{ maxWidth: 420 }} value={key} onChange={(e) => setKey(e.target.value)}>
+        <option value="">The whole city</option>
+        {NEIGHBORHOODS.map((n) => <option key={n.key} value={n.key}>{n.name}</option>)}
+      </select>
 
-      {!stats && (
-        <div
-          className="rounded-md p-3 text-sm"
-          style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}
-        >
-          Census figures for this neighborhood are not available right now.
-        </div>
-      )}
+      <section className="topic-part" style={{ marginTop: 30 }}>
+        <h2 className="heading">What do people have difficulty with?</h2>
+        <Difficulties nbKey={key} />
+      </section>
 
-      <DataCard title="Local Vision Support Organizations">
-        <div className="text-sm space-y-3" style={{ color: C.ink }}>
-          {[
-            {
-              name: 'Cincinnati Association for the Blind and Visually Impaired (CABVI)',
-              url: 'https://www.cabvi.org',
-              desc: 'Provides rehabilitation, employment, and community services for people who are blind or have low vision in the Cincinnati region.',
-            },
-            {
-              name: 'Ohio Library for the Blind and Print Disabled (via OPLIN)',
-              url: 'https://library.ohio.gov/services-for-libraries/library-programs-development/accessible-reading/',
-              desc: 'Free talking books, braille, and accessible formats for Ohioans who cannot read standard print.',
-            },
-          ].map((org) => (
-            <div key={org.name} className="rounded p-3" style={{ border: `1px solid ${C.rule}` }}>
-              <a
-                href={org.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-sm underline"
-                style={{ color: C.river }}
-              >
-                {org.name}
-              </a>
-              <p className="text-xs mt-1" style={{ color: C.muted }}>{org.desc}</p>
+      <section className="topic-part">
+        <h2 className="heading">Can people get where they’re going?</h2>
+        <GettingAround nbKey={key} />
+      </section>
+
+      <section className="topic-part">
+        <h2 className="heading">Who can help?</h2>
+        <div className="topic-help">
+          {HELP.map((h) => (
+            <div key={h.title}>
+              <h3>{h.title}</h3>
+              <ul>{h.groups.map((g) => <li key={g.url}><Out href={g.url}>{g.name}</Out>. {g.does}</li>)}</ul>
             </div>
           ))}
         </div>
-      </DataCard>
-    </div>
-  );
-}
+      </section>
 
-function HearingView({ stats }: { stats: NeighborhoodDisabilityStats | null }) {
-  const hearingPct = stats ? pct(stats.hearing, stats.pop) : null;
-
-  return (
-    <div className="space-y-4">
-      {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <StatCallout
-            value={hearingPct !== null ? formatPercent(hearingPct) : 'N/A'}
-            label="hearing difficulty"
-            sub="ACS B18102"
-          />
-          <StatCallout
-            value={stats.hearing.toLocaleString()}
-            label="residents with hearing impairment"
-          />
-        </div>
-      )}
-
-      {!stats && (
-        <div
-          className="rounded-md p-3 text-sm"
-          style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}
-        >
-          Census figures for this neighborhood are not available right now.
-        </div>
-      )}
-
-      <DataCard title="Public Communication Infrastructure">
-        <div className="text-sm space-y-2" style={{ color: C.muted }}>
-          <p>
-            Visual alert systems, TTY/TDD availability at government offices, and ASL interpretation
-            at public meetings are important for Deaf and hard-of-hearing residents. Cincinnati does
-            not currently publish this as open data.
-          </p>
-          <p>
-            The ADA requires city services to provide effective communication access on request.
-            If you have encountered a barrier, you can file a complaint with the{' '}
-            <a
-              href="https://www.cincinnati-oh.gov/ada/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-              style={{ color: C.river }}
-            >
-              City of Cincinnati ADA Coordinator
-            </a>.
-          </p>
-        </div>
-      </DataCard>
-
-      <DataCard title="Local Deaf & Hard-of-Hearing Organizations">
-        <div className="text-sm space-y-3" style={{ color: C.ink }}>
-          {[
-            {
-              name: 'Hearing Speech + Deaf Center of Greater Cincinnati',
-              url: 'https://hearingspeechdeaf.org/',
-              desc: 'Provides audiological, speech-language, and Deaf services across the Greater Cincinnati region.',
-            },
-            {
-              name: 'Ohio School for the Deaf Alumni Association',
-              url: 'https://osdaa.com/',
-              desc: 'Community connection and advocacy for the Deaf community in Ohio.',
-            },
-          ].map((org) => (
-            <div key={org.name} className="rounded p-3" style={{ border: `1px solid ${C.rule}` }}>
-              <a
-                href={org.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-sm underline"
-                style={{ color: C.river }}
-              >
-                {org.name}
-              </a>
-              <p className="text-xs mt-1" style={{ color: C.muted }}>{org.desc}</p>
-            </div>
-          ))}
-        </div>
-      </DataCard>
-    </div>
-  );
-}
-
-function CognitiveView({ stats }: { stats: NeighborhoodDisabilityStats | null }) {
-  const cognitivePct = stats ? pct(stats.cognitive, stats.pop) : null;
-  const independentPct = stats ? pct(stats.independentLiving, stats.pop) : null;
-
-  return (
-    <div className="space-y-4">
-      {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <StatCallout
-            value={cognitivePct !== null ? formatPercent(cognitivePct) : 'N/A'}
-            label="cognitive difficulty"
-            sub="ACS B18104"
-          />
-          <StatCallout
-            value={independentPct !== null ? formatPercent(independentPct) : 'N/A'}
-            label="independent living difficulty"
-            sub="ACS B18107"
-          />
-          <StatCallout
-            value={stats ? pct(stats.selfCare, stats.pop) !== null ? formatPercent(pct(stats.selfCare, stats.pop)!) : 'N/A' : 'N/A'}
-            label="self-care difficulty"
-            sub="ACS B18106"
-          />
-        </div>
-      )}
-
-      {!stats && (
-        <div
-          className="rounded-md p-3 text-sm"
-          style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}
-        >
-          Census figures for this neighborhood are not available right now.
-        </div>
-      )}
-
-      <DataCard title="Mental Health & Developmental Disability Services">
-        <div className="text-sm space-y-2" style={{ color: C.muted }}>
-          <p>
-            This section will show nearby <strong>community mental health centers, supported living
-            facilities, and developmental disability service providers</strong> when those datasets
-            become available as open data.
-          </p>
-          <div className="mt-3 space-y-2">
-            <p className="font-medium text-xs" style={{ color: C.ink }}>Available now:</p>
-            {[
-              {
-                label: 'Hamilton County Mental Health and Recovery Services Board: get help',
-                href: 'https://www.hcmhrsb.org/bottom-callouts/get-help-find-answers/',
-              },
-              {
-                label: 'Ohio Department of Developmental Disabilities: county board locator',
-                href: 'https://dodd.ohio.gov/county-boards',
-              },
-              {
-                label: 'Hamilton County DD Services',
-                href: 'https://www.hamiltonddsohio.gov/',
-              },
-            ].map((r) => (
-              <a
-                key={r.href}
-                href={r.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-xs underline"
-                style={{ color: C.river }}
-              >
-                {r.label} →
-              </a>
-            ))}
-          </div>
-        </div>
-      </DataCard>
-    </div>
-  );
-}
-
-// ── Main component ────────────────────────────────────────────────────────────
-
-export default function Accessibility() {
-  useTranslation(); // keep i18n context available for future string keys
-  const [selectedKey, setSelectedKey] = useState<string>(NEIGHBORHOODS[0].key);
-  const selectedNb = getNeighborhood(selectedKey) ?? NEIGHBORHOODS[0];
-  const selectedNeighborhood = selectedNb.name;
-  const [activeView, setActiveView] = useState<ImpairmentView>('overview');
-  const [disabilityMap, setDisabilityMap] = useState<Map<string, NeighborhoodDisabilityStats>>(new Map());
-  const [loadingStats, setLoadingStats] = useState(true);
-  const [statsError, setStatsError] = useState<string | null>(null);
-
-  // Load disability stats once on mount
-  useEffect(() => {
-    setLoadingStats(true);
-    fetchNeighborhoodDisabilityStats()
-      .then(setDisabilityMap)
-      .catch((e) => setStatsError(String(e)))
-      .finally(() => setLoadingStats(false));
-  }, []);
-
-  const stats = useMemo((): NeighborhoodDisabilityStats | null => {
-    if (loadingStats || disabilityMap.size === 0) return null;
-    return disabilityMap.get(selectedKey) ?? null;
-  }, [disabilityMap, selectedKey, loadingStats]);
-
-  const city = useMemo(() => (disabilityMap.size ? cityFigures(disabilityMap) : null), [disabilityMap]);
-  const fitNote = tractShareNote(selectedNb, '2020');
-  const small = selectedNb.population2020 < SMALL_POPULATION;
-
-  return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold" style={{ color: C.riverDeep }}>Disability Access Resource Center</h1>
-        <p className="mt-1 text-sm" style={{ color: C.muted }}>
-          Census disability figures and bus access for each neighborhood.
-        </p>
-      </div>
-
-      {/* Data scarcity banner */}
-      <div
-        className="rounded-md p-4 flex items-start gap-3"
-        style={{ background: C.limestone, border: `1px solid ${C.rule}` }}
-      >
-        <span className="shrink-0 mt-0.5" style={{ color: C.ochre }}>
-          <IconWarning />
-        </span>
-        <div>
-          <p className="text-sm font-semibold mb-1" style={{ color: C.ochre }}>Cincinnati publishes little disability data</p>
-          <p className="text-sm leading-relaxed" style={{ color: C.muted }}>
-            There is no open curb cut inventory, audible signal map or accessible parking record. This page
-            uses Census figures and SORTA's bus stops. The missing data, and who to ask for it, is listed at
-            the bottom.
-          </p>
-        </div>
-      </div>
-
-      {/* Controls: neighborhood + view selector */}
-      <div
-        className="bg-white rounded-md shadow-sm p-4 space-y-4"
-        style={{ border: `1px solid ${C.rule}` }}
-      >
-        {/* Neighborhood selector */}
-        <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-          <label htmlFor="acc-neighborhood" className="text-sm font-medium shrink-0" style={{ color: C.ink }}>
-            Neighborhood
-          </label>
-          <select
-            id="acc-neighborhood"
-            value={selectedKey}
-            onChange={(e) => setSelectedKey(e.target.value)}
-            className="w-full sm:w-auto rounded-md px-3 py-2 text-sm focus:outline-none bg-white"
-            style={{ border: `1px solid ${C.rule}`, color: C.ink }}
-          >
-            {NEIGHBORHOODS.map((n) => (
-              <option key={n.key} value={n.key}>{n.name}</option>
-            ))}
-          </select>
-          {loadingStats && (
-            <span className="text-xs animate-pulse" style={{ color: C.muted }}>Loading disability data…</span>
-          )}
-          {statsError && (
-            <span className="text-xs" style={{ color: C.brick }}>{statsError}</span>
-          )}
-        </div>
-
-        {/* Impairment view pills */}
-        <div>
-          <p className="text-xs font-medium mb-2" style={{ color: C.muted }}>View by impairment type</p>
-          <div className="flex flex-wrap gap-2">
-            {VIEWS.map((view) => (
-              <button
-                key={view.id}
-                onClick={() => setActiveView(view.id)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-                style={activeView === view.id
-                  ? { background: C.riverDeep, color: '#fff', border: `1px solid ${C.riverDeep}` }
-                  : { background: '#fff', color: C.ink, border: `1px solid ${C.rule}` }
-                }
-                title={view.description}
-              >
-                <span>{view.icon}</span>
-                <span>{view.label}</span>
-              </button>
-            ))}
-          </div>
-          <p className="text-xs mt-2 italic" style={{ color: C.muted }}>
-            {VIEWS.find((v) => v.id === activeView)?.description}
-          </p>
-        </div>
-      </div>
-
-      {(fitNote || small) && stats && (
-        <div className="rounded-md p-3 text-sm" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
-          {fitNote && <p>{fitNote}</p>}
-          {small && (
-            <p className={fitNote ? 'mt-1' : ''}>
-              Fewer than {SMALL_POPULATION.toLocaleString()} people live in {selectedNeighborhood}, so these survey
-              estimates have wide margins of error.
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Active view content */}
-      <div>
-        {activeView === 'overview' && (
-          <OverviewView stats={stats} neighborhood={selectedNeighborhood} city={city} />
-        )}
-        {activeView === 'mobility' && (
-          <MobilityView stats={stats} nbKey={selectedKey} />
-        )}
-        {activeView === 'vision' && (
-          <VisionView stats={stats} />
-        )}
-        {activeView === 'hearing' && (
-          <HearingView stats={stats} />
-        )}
-        {activeView === 'cognitive' && (
-          <CognitiveView stats={stats} />
-        )}
-      </div>
-
-      {/* Data gaps call to action — always shown at bottom */}
-      <DataGapsCard view={activeView} />
-
-      {/* ACS data note */}
-      <div
-        className="text-xs rounded-md p-3 space-y-1"
-        style={{ color: C.muted, background: C.limestone }}
-      >
-        <p className="font-medium" style={{ color: C.ink }}>About this data</p>
+      <section className="topic-aside">
+        <h2 className="heading">What nobody publishes</h2>
         <p>
-          Disability statistics are from the <strong>U.S. Census American Community Survey
-          five-year estimates ({acsLabel(stats?.dataYear ?? disabilityMap.values().next().value?.dataYear)})</strong>,
-          tables B18102–B18107, C18108 and C18130. ACS figures are survey estimates, and estimates for
-          small neighborhoods carry wide margins of error. Census tracts do not follow the City&rsquo;s 50
-          neighborhood boundaries, so each tract&rsquo;s figures are split among neighborhoods by where its
-          residents live (2020 Census blocks).
+          <strong>Whether curb ramps work.</strong> The county has mapped about 33,000 curb ramps from aerial photos. Its map has
+          a place to record each one’s condition, and every one is blank. Ask the City’s{' '}
+          <Out href="https://www.cincinnati-oh.gov/dote/">Department of Transportation and Engineering</Out>.
         </p>
         <p>
-          <a
-            href="https://www.census.gov/programs-surveys/acs/data.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-            style={{ color: C.river }}
-          >
-            U.S. Census ACS →
-          </a>
-          {' · '}
-          <a
-            href="https://censusreporter.org/tables/B18101/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline"
-            style={{ color: C.river }}
-          >
-            Explore disability tables on Census Reporter →
-          </a>
+          <strong>Which crossings make a sound.</strong> The City’s map of traffic signals has details down to the type of
+          bulb, but not which signals can be heard. The same department keeps it.
         </p>
-      </div>
-    </div>
+        <p>
+          <strong>Where the accessible parking is.</strong> We found no list of it, on the street or in City lots.
+        </p>
+      </section>
+
+      <p className="sources topic-sources">
+        Sources: U.S. Census Bureau, American Community Survey 5-year estimates, tables B18102 to B18107, C18108 and C18130.
+        Metro (SORTA) schedule for {period(transit[0].feedPeriod)}. Hamilton County map service (CAGIS), sidewalk and traffic
+        signal layers, checked December 2026. Neighborhood figures split each census tract by where its residents live.
+      </p>
+    </TopicPage>
   );
+}
+
+/** "20261206-20270307" → "December 2026 to March 2027" */
+function period(feed: string): string {
+  const month = (d: string) => new Date(`${d.slice(0, 4)}-${d.slice(4, 6)}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const [from, to] = feed.split('-');
+  return `${month(from)} to ${month(to)}`;
 }

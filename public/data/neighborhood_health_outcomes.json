@@ -3,6 +3,104 @@
     "name": "Avondale",
     "noHealthInsurance": 13.9,
     "tractCount": 4,
+    "range90": {
+      "noHealthInsurance": [
+        11.5,
+        16.3
+      ],
+      "arthritis": [
+        30.7,
+        35.1
+      ],
+      "highBloodPressure": [
+        48.2,
+        53.2
+      ],
+      "heartDisease": [
+        8.9,
+        10.7
+      ],
+      "annualCheckup": [
+        80.0,
+        84.2
+      ],
+      "cognitiveDisability": [
+        19.2,
+        23.8
+      ],
+      "copd": [
+        11.6,
+        14.6
+      ],
+      "smoking": [
+        22.7,
+        28.9
+      ],
+      "dentalVisit": [
+        37.4,
+        42.4
+      ],
+      "depression": [
+        23.0,
+        27.8
+      ],
+      "diabetes": [
+        22.9,
+        26.9
+      ],
+      "anyDisability": [
+        38.5,
+        45.7
+      ],
+      "lackSocialSupport": [
+        26.5,
+        33.5
+      ],
+      "poorSelfRatedHealth": [
+        33.6,
+        40.4
+      ],
+      "independentLivingDisability": [
+        14.9,
+        18.7
+      ],
+      "loneliness": [
+        35.3,
+        43.5
+      ],
+      "physicalInactivity": [
+        38.7,
+        46.7
+      ],
+      "mentalHealthDistress": [
+        21.2,
+        25.4
+      ],
+      "mobilityDisability": [
+        22.7,
+        27.7
+      ],
+      "obesity": [
+        47.3,
+        54.7
+      ],
+      "selfCareDisability": [
+        9.3,
+        11.7
+      ],
+      "shortSleep": [
+        47.6,
+        54.6
+      ],
+      "stroke": [
+        6.5,
+        7.7
+      ],
+      "allTeethLost": [
+        32.5,
+        40.3
+      ]
+    },
     "arthritis": 32.9,
     "highBloodPressure": 50.7,
     "heartDisease": 9.8,
@@ -32,12 +130,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "bondhill": {
     "name": "Bond Hill",
     "noHealthInsurance": 8.5,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        6.8,
+        10.2
+      ],
+      "arthritis": [
+        30.0,
+        34.8
+      ],
+      "highBloodPressure": [
+        46.3,
+        51.7
+      ],
+      "heartDisease": [
+        6.8,
+        8.4
+      ],
+      "annualCheckup": [
+        83.1,
+        86.7
+      ],
+      "cognitiveDisability": [
+        11.9,
+        15.3
+      ],
+      "copd": [
+        6.8,
+        9.0
+      ],
+      "smoking": [
+        12.8,
+        17.8
+      ],
+      "dentalVisit": [
+        49.8,
+        55.2
+      ],
+      "depression": [
+        18.3,
+        22.5
+      ],
+      "diabetes": [
+        18.8,
+        23.0
+      ],
+      "anyDisability": [
+        28.2,
+        35.0
+      ],
+      "lackSocialSupport": [
+        24.5,
+        31.7
+      ],
+      "poorSelfRatedHealth": [
+        21.5,
+        27.7
+      ],
+      "independentLivingDisability": [
+        8.5,
+        11.1
+      ],
+      "loneliness": [
+        32.4,
+        40.4
+      ],
+      "physicalInactivity": [
+        27.6,
+        35.4
+      ],
+      "mentalHealthDistress": [
+        15.5,
+        19.1
+      ],
+      "mobilityDisability": [
+        16.2,
+        21.0
+      ],
+      "obesity": [
+        40.8,
+        48.2
+      ],
+      "selfCareDisability": [
+        5.1,
+        6.7
+      ],
+      "shortSleep": [
+        44.9,
+        51.7
+      ],
+      "stroke": [
+        4.9,
+        6.1
+      ],
+      "allTeethLost": [
+        21.6,
+        28.0
+      ]
+    },
     "arthritis": 32.4,
     "highBloodPressure": 49.0,
     "heartDisease": 7.6,
@@ -67,12 +263,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "california": {
     "name": "California",
     "noHealthInsurance": 3.6,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        2.8,
+        4.4
+      ],
+      "arthritis": [
+        26.2,
+        30.6
+      ],
+      "highBloodPressure": [
+        30.7,
+        35.5
+      ],
+      "heartDisease": [
+        5.3,
+        6.3
+      ],
+      "annualCheckup": [
+        79.9,
+        84.1
+      ],
+      "cognitiveDisability": [
+        7.1,
+        9.1
+      ],
+      "copd": [
+        4.2,
+        5.6
+      ],
+      "smoking": [
+        6.6,
+        9.4
+      ],
+      "dentalVisit": [
+        76.5,
+        80.1
+      ],
+      "depression": [
+        21.1,
+        25.7
+      ],
+      "diabetes": [
+        9.1,
+        11.3
+      ],
+      "anyDisability": [
+        16.8,
+        21.4
+      ],
+      "lackSocialSupport": [
+        13.2,
+        17.6
+      ],
+      "poorSelfRatedHealth": [
+        9.6,
+        12.6
+      ],
+      "independentLivingDisability": [
+        3.9,
+        4.9
+      ],
+      "loneliness": [
+        23.9,
+        30.5
+      ],
+      "physicalInactivity": [
+        13.2,
+        17.4
+      ],
+      "mentalHealthDistress": [
+        11.2,
+        13.8
+      ],
+      "mobilityDisability": [
+        7.4,
+        9.6
+      ],
+      "obesity": [
+        25.3,
+        31.3
+      ],
+      "selfCareDisability": [
+        1.8,
+        2.4
+      ],
+      "shortSleep": [
+        27.0,
+        32.8
+      ],
+      "stroke": [
+        2.3,
+        2.9
+      ],
+      "allTeethLost": [
+        5.7,
+        8.1
+      ]
+    },
     "arthritis": 28.4,
     "highBloodPressure": 33.1,
     "heartDisease": 5.8,
@@ -102,12 +396,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "campwashington": {
     "name": "Camp Washington",
     "noHealthInsurance": 12.1,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        9.7,
+        14.5
+      ],
+      "arthritis": [
+        21.7,
+        25.5
+      ],
+      "highBloodPressure": [
+        32.6,
+        37.6
+      ],
+      "heartDisease": [
+        5.4,
+        6.8
+      ],
+      "annualCheckup": [
+        72.2,
+        77.6
+      ],
+      "cognitiveDisability": [
+        15.8,
+        20.4
+      ],
+      "copd": [
+        7.2,
+        9.4
+      ],
+      "smoking": [
+        18.5,
+        25.1
+      ],
+      "dentalVisit": [
+        51.8,
+        57.0
+      ],
+      "depression": [
+        25.1,
+        30.3
+      ],
+      "diabetes": [
+        11.7,
+        14.3
+      ],
+      "anyDisability": [
+        27.8,
+        34.6
+      ],
+      "lackSocialSupport": [
+        22.5,
+        29.3
+      ],
+      "poorSelfRatedHealth": [
+        21.0,
+        27.0
+      ],
+      "independentLivingDisability": [
+        9.0,
+        11.6
+      ],
+      "loneliness": [
+        32.8,
+        40.6
+      ],
+      "physicalInactivity": [
+        25.7,
+        32.9
+      ],
+      "mentalHealthDistress": [
+        19.5,
+        23.7
+      ],
+      "mobilityDisability": [
+        11.5,
+        14.9
+      ],
+      "obesity": [
+        37.0,
+        44.4
+      ],
+      "selfCareDisability": [
+        4.2,
+        5.4
+      ],
+      "shortSleep": [
+        38.7,
+        45.3
+      ],
+      "stroke": [
+        3.1,
+        3.7
+      ],
+      "allTeethLost": [
+        18.1,
+        23.9
+      ]
+    },
     "arthritis": 23.6,
     "highBloodPressure": 35.1,
     "heartDisease": 6.1,
@@ -137,12 +529,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "carthage": {
     "name": "Carthage",
     "noHealthInsurance": 16.9,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        14.4,
+        19.4
+      ],
+      "arthritis": [
+        27.2,
+        31.4
+      ],
+      "highBloodPressure": [
+        38.5,
+        43.7
+      ],
+      "heartDisease": [
+        7.5,
+        9.1
+      ],
+      "annualCheckup": [
+        75.6,
+        80.4
+      ],
+      "cognitiveDisability": [
+        16.7,
+        20.5
+      ],
+      "copd": [
+        9.4,
+        11.8
+      ],
+      "smoking": [
+        19.5,
+        24.5
+      ],
+      "dentalVisit": [
+        42.0,
+        47.2
+      ],
+      "depression": [
+        24.1,
+        28.9
+      ],
+      "diabetes": [
+        16.8,
+        20.2
+      ],
+      "anyDisability": [
+        32.9,
+        39.1
+      ],
+      "lackSocialSupport": [
+        21.7,
+        27.7
+      ],
+      "poorSelfRatedHealth": [
+        27.2,
+        33.0
+      ],
+      "independentLivingDisability": [
+        11.0,
+        13.6
+      ],
+      "loneliness": [
+        31.3,
+        38.9
+      ],
+      "physicalInactivity": [
+        33.1,
+        40.1
+      ],
+      "mentalHealthDistress": [
+        18.8,
+        22.4
+      ],
+      "mobilityDisability": [
+        16.9,
+        20.7
+      ],
+      "obesity": [
+        40.6,
+        48.2
+      ],
+      "selfCareDisability": [
+        6.1,
+        7.5
+      ],
+      "shortSleep": [
+        41.5,
+        48.3
+      ],
+      "stroke": [
+        4.3,
+        5.1
+      ],
+      "allTeethLost": [
+        23.0,
+        29.8
+      ]
+    },
     "arthritis": 29.3,
     "highBloodPressure": 41.1,
     "heartDisease": 8.3,
@@ -172,12 +662,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "clifton": {
     "name": "Clifton",
     "noHealthInsurance": 5.9,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        4.7,
+        7.1
+      ],
+      "arthritis": [
+        20.4,
+        23.8
+      ],
+      "highBloodPressure": [
+        27.5,
+        31.9
+      ],
+      "heartDisease": [
+        4.5,
+        5.5
+      ],
+      "annualCheckup": [
+        75.6,
+        80.4
+      ],
+      "cognitiveDisability": [
+        9.5,
+        12.5
+      ],
+      "copd": [
+        4.1,
+        5.5
+      ],
+      "smoking": [
+        7.8,
+        11.4
+      ],
+      "dentalVisit": [
+        66.0,
+        70.6
+      ],
+      "depression": [
+        22.1,
+        26.7
+      ],
+      "diabetes": [
+        9.0,
+        11.2
+      ],
+      "anyDisability": [
+        19.2,
+        24.4
+      ],
+      "lackSocialSupport": [
+        17.1,
+        22.5
+      ],
+      "poorSelfRatedHealth": [
+        11.9,
+        15.5
+      ],
+      "independentLivingDisability": [
+        5.1,
+        6.7
+      ],
+      "loneliness": [
+        29.2,
+        36.4
+      ],
+      "physicalInactivity": [
+        16.5,
+        21.7
+      ],
+      "mentalHealthDistress": [
+        14.0,
+        17.4
+      ],
+      "mobilityDisability": [
+        7.5,
+        9.9
+      ],
+      "obesity": [
+        26.9,
+        33.3
+      ],
+      "selfCareDisability": [
+        2.2,
+        2.8
+      ],
+      "shortSleep": [
+        31.9,
+        38.1
+      ],
+      "stroke": [
+        2.3,
+        2.7
+      ],
+      "allTeethLost": [
+        7.3,
+        9.9
+      ]
+    },
     "arthritis": 22.1,
     "highBloodPressure": 29.7,
     "heartDisease": 5.0,
@@ -207,12 +795,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "collegehill": {
     "name": "College Hill",
     "noHealthInsurance": 9.0,
     "tractCount": 5,
+    "range90": {
+      "noHealthInsurance": [
+        7.4,
+        10.6
+      ],
+      "arthritis": [
+        31.1,
+        35.9
+      ],
+      "highBloodPressure": [
+        43.8,
+        49.2
+      ],
+      "heartDisease": [
+        7.7,
+        9.5
+      ],
+      "annualCheckup": [
+        81.6,
+        85.4
+      ],
+      "cognitiveDisability": [
+        13.1,
+        16.7
+      ],
+      "copd": [
+        8.1,
+        10.7
+      ],
+      "smoking": [
+        14.5,
+        19.3
+      ],
+      "dentalVisit": [
+        53.9,
+        58.9
+      ],
+      "depression": [
+        21.1,
+        25.7
+      ],
+      "diabetes": [
+        17.5,
+        21.5
+      ],
+      "anyDisability": [
+        30.3,
+        37.1
+      ],
+      "lackSocialSupport": [
+        22.0,
+        28.2
+      ],
+      "poorSelfRatedHealth": [
+        22.4,
+        28.4
+      ],
+      "independentLivingDisability": [
+        9.4,
+        12.2
+      ],
+      "loneliness": [
+        31.3,
+        38.9
+      ],
+      "physicalInactivity": [
+        28.5,
+        36.1
+      ],
+      "mentalHealthDistress": [
+        16.4,
+        20.0
+      ],
+      "mobilityDisability": [
+        16.8,
+        21.6
+      ],
+      "obesity": [
+        38.6,
+        46.2
+      ],
+      "selfCareDisability": [
+        5.2,
+        6.8
+      ],
+      "shortSleep": [
+        40.2,
+        46.8
+      ],
+      "stroke": [
+        4.8,
+        6.0
+      ],
+      "allTeethLost": [
+        18.5,
+        24.3
+      ]
+    },
     "arthritis": 33.5,
     "highBloodPressure": 46.5,
     "heartDisease": 8.6,
@@ -242,12 +928,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "columbiatusculum": {
     "name": "Columbia-Tusculum",
     "noHealthInsurance": 4.4,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        3.3,
+        5.5
+      ],
+      "arthritis": [
+        19.2,
+        22.8
+      ],
+      "highBloodPressure": [
+        23.6,
+        28.0
+      ],
+      "heartDisease": [
+        3.5,
+        4.5
+      ],
+      "annualCheckup": [
+        75.0,
+        79.8
+      ],
+      "cognitiveDisability": [
+        7.7,
+        10.7
+      ],
+      "copd": [
+        3.1,
+        4.3
+      ],
+      "smoking": [
+        6.3,
+        10.1
+      ],
+      "dentalVisit": [
+        71.9,
+        76.1
+      ],
+      "depression": [
+        23.6,
+        28.6
+      ],
+      "diabetes": [
+        6.6,
+        8.4
+      ],
+      "anyDisability": [
+        15.0,
+        19.8
+      ],
+      "lackSocialSupport": [
+        14.0,
+        19.2
+      ],
+      "poorSelfRatedHealth": [
+        8.3,
+        11.5
+      ],
+      "independentLivingDisability": [
+        3.6,
+        5.0
+      ],
+      "loneliness": [
+        26.4,
+        33.6
+      ],
+      "physicalInactivity": [
+        11.7,
+        16.5
+      ],
+      "mentalHealthDistress": [
+        13.0,
+        16.6
+      ],
+      "mobilityDisability": [
+        5.3,
+        7.3
+      ],
+      "obesity": [
+        25.5,
+        32.1
+      ],
+      "selfCareDisability": [
+        1.4,
+        2.0
+      ],
+      "shortSleep": [
+        30.1,
+        36.3
+      ],
+      "stroke": [
+        1.7,
+        2.1
+      ],
+      "allTeethLost": [
+        4.2,
+        6.0
+      ]
+    },
     "arthritis": 21.0,
     "highBloodPressure": 25.8,
     "heartDisease": 4.0,
@@ -277,12 +1061,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "corryville": {
     "name": "Corryville",
     "noHealthInsurance": 10.6,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        7.0,
+        14.2
+      ],
+      "arthritis": [
+        9.9,
+        12.1
+      ],
+      "highBloodPressure": [
+        18.8,
+        23.0
+      ],
+      "heartDisease": [
+        2.5,
+        3.1
+      ],
+      "annualCheckup": [
+        67.2,
+        74.2
+      ],
+      "cognitiveDisability": [
+        18.6,
+        29.0
+      ],
+      "copd": [
+        4.2,
+        6.4
+      ],
+      "smoking": [
+        11.1,
+        18.7
+      ],
+      "dentalVisit": [
+        41.6,
+        47.2
+      ],
+      "depression": [
+        29.8,
+        36.8
+      ],
+      "diabetes": [
+        5.6,
+        7.0
+      ],
+      "anyDisability": [
+        27.5,
+        39.3
+      ],
+      "lackSocialSupport": [
+        19.3,
+        27.7
+      ],
+      "poorSelfRatedHealth": [
+        17.0,
+        26.4
+      ],
+      "independentLivingDisability": [
+        9.8,
+        16.4
+      ],
+      "loneliness": [
+        37.3,
+        47.5
+      ],
+      "physicalInactivity": [
+        21.2,
+        31.8
+      ],
+      "mentalHealthDistress": [
+        23.2,
+        31.2
+      ],
+      "mobilityDisability": [
+        6.3,
+        8.9
+      ],
+      "obesity": [
+        28.5,
+        36.3
+      ],
+      "selfCareDisability": [
+        2.8,
+        4.0
+      ],
+      "shortSleep": [
+        38.6,
+        45.6
+      ],
+      "stroke": [
+        1.5,
+        1.9
+      ],
+      "allTeethLost": [
+        29.8,
+        37.6
+      ]
+    },
     "arthritis": 11.0,
     "highBloodPressure": 20.9,
     "heartDisease": 2.8,
@@ -312,12 +1194,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "cuf": {
     "name": "CUF",
     "noHealthInsurance": 10.3,
     "tractCount": 6,
+    "range90": {
+      "noHealthInsurance": [
+        7.9,
+        12.7
+      ],
+      "arthritis": [
+        10.4,
+        12.6
+      ],
+      "highBloodPressure": [
+        18.7,
+        22.7
+      ],
+      "heartDisease": [
+        2.7,
+        3.3
+      ],
+      "annualCheckup": [
+        67.8,
+        74.2
+      ],
+      "cognitiveDisability": [
+        20.2,
+        27.2
+      ],
+      "copd": [
+        4.4,
+        5.8
+      ],
+      "smoking": [
+        11.7,
+        17.1
+      ],
+      "dentalVisit": [
+        46.9,
+        52.3
+      ],
+      "depression": [
+        30.2,
+        36.4
+      ],
+      "diabetes": [
+        5.4,
+        6.6
+      ],
+      "anyDisability": [
+        29.0,
+        37.6
+      ],
+      "lackSocialSupport": [
+        20.4,
+        27.2
+      ],
+      "poorSelfRatedHealth": [
+        17.7,
+        23.9
+      ],
+      "independentLivingDisability": [
+        10.7,
+        14.9
+      ],
+      "loneliness": [
+        38.4,
+        47.2
+      ],
+      "physicalInactivity": [
+        21.9,
+        30.1
+      ],
+      "mentalHealthDistress": [
+        24.4,
+        30.6
+      ],
+      "mobilityDisability": [
+        6.4,
+        8.4
+      ],
+      "obesity": [
+        28.6,
+        35.8
+      ],
+      "selfCareDisability": [
+        2.7,
+        3.5
+      ],
+      "shortSleep": [
+        36.6,
+        43.4
+      ],
+      "stroke": [
+        1.6,
+        1.8
+      ],
+      "allTeethLost": [
+        28.1,
+        35.3
+      ]
+    },
     "arthritis": 11.5,
     "highBloodPressure": 20.7,
     "heartDisease": 3.0,
@@ -347,12 +1327,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "downtown": {
     "name": "Downtown",
     "noHealthInsurance": 6.8,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        5.0,
+        8.6
+      ],
+      "arthritis": [
+        15.8,
+        18.8
+      ],
+      "highBloodPressure": [
+        24.1,
+        28.3
+      ],
+      "heartDisease": [
+        3.3,
+        4.1
+      ],
+      "annualCheckup": [
+        72.6,
+        77.8
+      ],
+      "cognitiveDisability": [
+        9.6,
+        13.6
+      ],
+      "copd": [
+        3.3,
+        4.7
+      ],
+      "smoking": [
+        7.9,
+        12.7
+      ],
+      "dentalVisit": [
+        66.0,
+        70.6
+      ],
+      "depression": [
+        22.2,
+        27.0
+      ],
+      "diabetes": [
+        7.3,
+        9.1
+      ],
+      "anyDisability": [
+        17.3,
+        22.9
+      ],
+      "lackSocialSupport": [
+        17.9,
+        23.9
+      ],
+      "poorSelfRatedHealth": [
+        11.0,
+        15.2
+      ],
+      "independentLivingDisability": [
+        4.7,
+        6.5
+      ],
+      "loneliness": [
+        29.7,
+        37.5
+      ],
+      "physicalInactivity": [
+        14.7,
+        20.1
+      ],
+      "mentalHealthDistress": [
+        14.6,
+        18.6
+      ],
+      "mobilityDisability": [
+        5.9,
+        7.9
+      ],
+      "obesity": [
+        28.4,
+        35.2
+      ],
+      "selfCareDisability": [
+        2.0,
+        2.6
+      ],
+      "shortSleep": [
+        33.0,
+        39.2
+      ],
+      "stroke": [
+        1.7,
+        2.1
+      ],
+      "allTeethLost": [
+        9.6,
+        13.2
+      ]
+    },
     "arthritis": 17.3,
     "highBloodPressure": 26.2,
     "heartDisease": 3.7,
@@ -382,12 +1460,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastend": {
     "name": "East End",
     "noHealthInsurance": 5.7,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        4.3,
+        7.1
+      ],
+      "arthritis": [
+        25.2,
+        29.6
+      ],
+      "highBloodPressure": [
+        30.6,
+        35.6
+      ],
+      "heartDisease": [
+        5.4,
+        7.0
+      ],
+      "annualCheckup": [
+        77.2,
+        81.8
+      ],
+      "cognitiveDisability": [
+        9.3,
+        12.3
+      ],
+      "copd": [
+        5.0,
+        7.0
+      ],
+      "smoking": [
+        8.7,
+        12.9
+      ],
+      "dentalVisit": [
+        65.9,
+        70.1
+      ],
+      "depression": [
+        23.1,
+        28.1
+      ],
+      "diabetes": [
+        9.5,
+        12.1
+      ],
+      "anyDisability": [
+        20.0,
+        25.8
+      ],
+      "lackSocialSupport": [
+        15.5,
+        20.5
+      ],
+      "poorSelfRatedHealth": [
+        12.0,
+        16.2
+      ],
+      "independentLivingDisability": [
+        5.1,
+        6.7
+      ],
+      "loneliness": [
+        26.9,
+        33.9
+      ],
+      "physicalInactivity": [
+        16.0,
+        21.6
+      ],
+      "mentalHealthDistress": [
+        13.7,
+        16.9
+      ],
+      "mobilityDisability": [
+        8.6,
+        11.6
+      ],
+      "obesity": [
+        28.0,
+        34.6
+      ],
+      "selfCareDisability": [
+        2.3,
+        3.1
+      ],
+      "shortSleep": [
+        30.6,
+        36.6
+      ],
+      "stroke": [
+        2.6,
+        3.2
+      ],
+      "allTeethLost": [
+        7.6,
+        10.4
+      ]
+    },
     "arthritis": 27.4,
     "highBloodPressure": 33.1,
     "heartDisease": 6.2,
@@ -417,12 +1593,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastpricehill": {
     "name": "East Price Hill",
     "noHealthInsurance": 16.1,
     "tractCount": 5,
+    "range90": {
+      "noHealthInsurance": [
+        13.8,
+        18.4
+      ],
+      "arthritis": [
+        25.8,
+        29.8
+      ],
+      "highBloodPressure": [
+        37.2,
+        42.4
+      ],
+      "heartDisease": [
+        7.0,
+        8.4
+      ],
+      "annualCheckup": [
+        74.9,
+        79.7
+      ],
+      "cognitiveDisability": [
+        18.4,
+        22.6
+      ],
+      "copd": [
+        9.7,
+        11.9
+      ],
+      "smoking": [
+        21.0,
+        26.2
+      ],
+      "dentalVisit": [
+        42.4,
+        47.4
+      ],
+      "depression": [
+        25.4,
+        30.6
+      ],
+      "diabetes": [
+        15.7,
+        18.7
+      ],
+      "anyDisability": [
+        33.6,
+        40.2
+      ],
+      "lackSocialSupport": [
+        23.4,
+        29.6
+      ],
+      "poorSelfRatedHealth": [
+        27.6,
+        33.4
+      ],
+      "independentLivingDisability": [
+        11.9,
+        14.7
+      ],
+      "loneliness": [
+        33.6,
+        41.4
+      ],
+      "physicalInactivity": [
+        32.8,
+        40.0
+      ],
+      "mentalHealthDistress": [
+        20.7,
+        24.7
+      ],
+      "mobilityDisability": [
+        16.3,
+        20.1
+      ],
+      "obesity": [
+        40.8,
+        48.4
+      ],
+      "selfCareDisability": [
+        6.4,
+        7.6
+      ],
+      "shortSleep": [
+        41.9,
+        48.7
+      ],
+      "stroke": [
+        4.2,
+        5.0
+      ],
+      "allTeethLost": [
+        27.7,
+        34.7
+      ]
+    },
     "arthritis": 27.8,
     "highBloodPressure": 39.8,
     "heartDisease": 7.7,
@@ -452,12 +1726,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastwalnuthills": {
     "name": "East Walnut Hills",
     "noHealthInsurance": 5.5,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        4.0,
+        7.0
+      ],
+      "arthritis": [
+        21.9,
+        25.7
+      ],
+      "highBloodPressure": [
+        28.8,
+        33.4
+      ],
+      "heartDisease": [
+        4.6,
+        5.8
+      ],
+      "annualCheckup": [
+        76.8,
+        81.2
+      ],
+      "cognitiveDisability": [
+        8.7,
+        12.1
+      ],
+      "copd": [
+        4.0,
+        5.6
+      ],
+      "smoking": [
+        7.0,
+        11.0
+      ],
+      "dentalVisit": [
+        67.2,
+        71.6
+      ],
+      "depression": [
+        22.6,
+        27.4
+      ],
+      "diabetes": [
+        9.1,
+        11.3
+      ],
+      "anyDisability": [
+        18.7,
+        24.3
+      ],
+      "lackSocialSupport": [
+        15.7,
+        20.9
+      ],
+      "poorSelfRatedHealth": [
+        11.0,
+        15.0
+      ],
+      "independentLivingDisability": [
+        4.7,
+        6.5
+      ],
+      "loneliness": [
+        27.8,
+        35.0
+      ],
+      "physicalInactivity": [
+        14.9,
+        20.3
+      ],
+      "mentalHealthDistress": [
+        13.4,
+        17.0
+      ],
+      "mobilityDisability": [
+        7.5,
+        10.3
+      ],
+      "obesity": [
+        27.8,
+        34.4
+      ],
+      "selfCareDisability": [
+        2.0,
+        2.8
+      ],
+      "shortSleep": [
+        31.7,
+        37.9
+      ],
+      "stroke": [
+        2.4,
+        3.0
+      ],
+      "allTeethLost": [
+        9.7,
+        12.9
+      ]
+    },
     "arthritis": 23.8,
     "highBloodPressure": 31.1,
     "heartDisease": 5.2,
@@ -487,12 +1859,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastwestwood": {
     "name": "East Westwood",
     "noHealthInsurance": 14.5,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        12.2,
+        16.8
+      ],
+      "arthritis": [
+        29.5,
+        33.9
+      ],
+      "highBloodPressure": [
+        45.8,
+        51.2
+      ],
+      "heartDisease": [
+        8.0,
+        9.6
+      ],
+      "annualCheckup": [
+        79.3,
+        83.5
+      ],
+      "cognitiveDisability": [
+        18.7,
+        22.9
+      ],
+      "copd": [
+        10.8,
+        13.2
+      ],
+      "smoking": [
+        23.0,
+        28.6
+      ],
+      "dentalVisit": [
+        38.1,
+        43.1
+      ],
+      "depression": [
+        23.0,
+        28.0
+      ],
+      "diabetes": [
+        20.9,
+        24.9
+      ],
+      "anyDisability": [
+        36.7,
+        43.5
+      ],
+      "lackSocialSupport": [
+        27.0,
+        34.0
+      ],
+      "poorSelfRatedHealth": [
+        32.0,
+        38.4
+      ],
+      "independentLivingDisability": [
+        13.8,
+        17.0
+      ],
+      "loneliness": [
+        35.4,
+        43.4
+      ],
+      "physicalInactivity": [
+        37.6,
+        45.2
+      ],
+      "mentalHealthDistress": [
+        21.1,
+        25.1
+      ],
+      "mobilityDisability": [
+        21.0,
+        25.4
+      ],
+      "obesity": [
+        46.4,
+        54.0
+      ],
+      "selfCareDisability": [
+        8.3,
+        10.1
+      ],
+      "shortSleep": [
+        47.7,
+        54.5
+      ],
+      "stroke": [
+        5.7,
+        6.7
+      ],
+      "allTeethLost": [
+        25.6,
+        32.6
+      ]
+    },
     "arthritis": 31.7,
     "highBloodPressure": 48.5,
     "heartDisease": 8.8,
@@ -522,12 +1992,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "englishwoodsnorthfairmount": {
     "name": "English Woods",
     "noHealthInsurance": 14.2,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        12.0,
+        16.4
+      ],
+      "arthritis": [
+        29.8,
+        34.4
+      ],
+      "highBloodPressure": [
+        47.3,
+        52.7
+      ],
+      "heartDisease": [
+        8.3,
+        10.1
+      ],
+      "annualCheckup": [
+        79.3,
+        83.5
+      ],
+      "cognitiveDisability": [
+        19.1,
+        23.7
+      ],
+      "copd": [
+        11.4,
+        14.2
+      ],
+      "smoking": [
+        24.3,
+        30.5
+      ],
+      "dentalVisit": [
+        37.4,
+        42.4
+      ],
+      "depression": [
+        23.3,
+        28.1
+      ],
+      "diabetes": [
+        21.8,
+        26.0
+      ],
+      "anyDisability": [
+        37.4,
+        44.4
+      ],
+      "lackSocialSupport": [
+        26.5,
+        33.5
+      ],
+      "poorSelfRatedHealth": [
+        33.2,
+        40.0
+      ],
+      "independentLivingDisability": [
+        14.4,
+        18.0
+      ],
+      "loneliness": [
+        34.8,
+        42.6
+      ],
+      "physicalInactivity": [
+        38.1,
+        45.9
+      ],
+      "mentalHealthDistress": [
+        21.3,
+        25.3
+      ],
+      "mobilityDisability": [
+        21.6,
+        26.4
+      ],
+      "obesity": [
+        47.7,
+        55.5
+      ],
+      "selfCareDisability": [
+        9.0,
+        11.2
+      ],
+      "shortSleep": [
+        47.8,
+        54.6
+      ],
+      "stroke": [
+        5.9,
+        7.1
+      ],
+      "allTeethLost": [
+        36.4,
+        44.2
+      ]
+    },
     "arthritis": 32.1,
     "highBloodPressure": 50.0,
     "heartDisease": 9.2,
@@ -557,12 +2125,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "evanston": {
     "name": "Evanston",
     "noHealthInsurance": 8.3,
     "tractCount": 5,
+    "range90": {
+      "noHealthInsurance": [
+        6.5,
+        10.1
+      ],
+      "arthritis": [
+        22.2,
+        25.8
+      ],
+      "highBloodPressure": [
+        33.5,
+        38.1
+      ],
+      "heartDisease": [
+        5.0,
+        6.2
+      ],
+      "annualCheckup": [
+        77.1,
+        81.7
+      ],
+      "cognitiveDisability": [
+        12.6,
+        16.8
+      ],
+      "copd": [
+        5.4,
+        7.2
+      ],
+      "smoking": [
+        11.2,
+        15.6
+      ],
+      "dentalVisit": [
+        53.3,
+        58.5
+      ],
+      "depression": [
+        22.0,
+        27.0
+      ],
+      "diabetes": [
+        12.6,
+        15.4
+      ],
+      "anyDisability": [
+        24.8,
+        31.4
+      ],
+      "lackSocialSupport": [
+        21.8,
+        28.6
+      ],
+      "poorSelfRatedHealth": [
+        17.4,
+        22.6
+      ],
+      "independentLivingDisability": [
+        7.6,
+        10.2
+      ],
+      "loneliness": [
+        33.6,
+        41.8
+      ],
+      "physicalInactivity": [
+        22.4,
+        29.2
+      ],
+      "mentalHealthDistress": [
+        16.9,
+        21.3
+      ],
+      "mobilityDisability": [
+        11.5,
+        14.9
+      ],
+      "obesity": [
+        33.5,
+        40.5
+      ],
+      "selfCareDisability": [
+        3.7,
+        4.9
+      ],
+      "shortSleep": [
+        39.8,
+        46.4
+      ],
+      "stroke": [
+        3.4,
+        4.2
+      ],
+      "allTeethLost": [
+        17.7,
+        23.1
+      ]
+    },
     "arthritis": 24.0,
     "highBloodPressure": 35.8,
     "heartDisease": 5.6,
@@ -592,12 +2258,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "hartwell": {
     "name": "Hartwell",
     "noHealthInsurance": 10.0,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        8.7,
+        11.3
+      ],
+      "arthritis": [
+        27.7,
+        31.9
+      ],
+      "highBloodPressure": [
+        37.9,
+        42.9
+      ],
+      "heartDisease": [
+        7.1,
+        8.7
+      ],
+      "annualCheckup": [
+        79.0,
+        83.2
+      ],
+      "cognitiveDisability": [
+        12.7,
+        15.7
+      ],
+      "copd": [
+        7.0,
+        9.0
+      ],
+      "smoking": [
+        12.9,
+        16.3
+      ],
+      "dentalVisit": [
+        51.9,
+        57.1
+      ],
+      "depression": [
+        21.0,
+        25.6
+      ],
+      "diabetes": [
+        13.7,
+        16.7
+      ],
+      "anyDisability": [
+        28.5,
+        34.3
+      ],
+      "lackSocialSupport": [
+        21.4,
+        27.2
+      ],
+      "poorSelfRatedHealth": [
+        19.5,
+        24.2
+      ],
+      "independentLivingDisability": [
+        8.3,
+        10.5
+      ],
+      "loneliness": [
+        31.5,
+        38.9
+      ],
+      "physicalInactivity": [
+        25.7,
+        31.9
+      ],
+      "mentalHealthDistress": [
+        15.8,
+        19.0
+      ],
+      "mobilityDisability": [
+        13.9,
+        17.7
+      ],
+      "obesity": [
+        33.8,
+        40.8
+      ],
+      "selfCareDisability": [
+        4.1,
+        5.1
+      ],
+      "shortSleep": [
+        38.5,
+        45.1
+      ],
+      "stroke": [
+        3.9,
+        4.9
+      ],
+      "allTeethLost": [
+        19.9,
+        26.1
+      ]
+    },
     "arthritis": 29.8,
     "highBloodPressure": 40.4,
     "heartDisease": 7.9,
@@ -627,12 +2391,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "hydepark": {
     "name": "Hyde Park",
     "noHealthInsurance": 4.1,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        3.2,
+        5.0
+      ],
+      "arthritis": [
+        19.9,
+        23.5
+      ],
+      "highBloodPressure": [
+        24.4,
+        28.6
+      ],
+      "heartDisease": [
+        3.8,
+        4.8
+      ],
+      "annualCheckup": [
+        75.9,
+        80.7
+      ],
+      "cognitiveDisability": [
+        7.4,
+        10.0
+      ],
+      "copd": [
+        3.1,
+        4.3
+      ],
+      "smoking": [
+        5.6,
+        8.6
+      ],
+      "dentalVisit": [
+        72.3,
+        76.3
+      ],
+      "depression": [
+        23.0,
+        28.0
+      ],
+      "diabetes": [
+        6.8,
+        8.6
+      ],
+      "anyDisability": [
+        15.5,
+        19.9
+      ],
+      "lackSocialSupport": [
+        13.5,
+        17.9
+      ],
+      "poorSelfRatedHealth": [
+        8.4,
+        11.2
+      ],
+      "independentLivingDisability": [
+        3.7,
+        4.9
+      ],
+      "loneliness": [
+        26.2,
+        33.0
+      ],
+      "physicalInactivity": [
+        11.9,
+        16.1
+      ],
+      "mentalHealthDistress": [
+        12.6,
+        15.8
+      ],
+      "mobilityDisability": [
+        5.6,
+        7.6
+      ],
+      "obesity": [
+        24.7,
+        31.1
+      ],
+      "selfCareDisability": [
+        1.5,
+        1.9
+      ],
+      "shortSleep": [
+        28.7,
+        34.7
+      ],
+      "stroke": [
+        1.8,
+        2.2
+      ],
+      "allTeethLost": [
+        4.6,
+        6.4
+      ]
+    },
     "arthritis": 21.7,
     "highBloodPressure": 26.5,
     "heartDisease": 4.3,
@@ -662,12 +2524,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "kennedyheights": {
     "name": "Kennedy Heights",
     "noHealthInsurance": 8.1,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        6.7,
+        9.5
+      ],
+      "arthritis": [
+        28.3,
+        32.7
+      ],
+      "highBloodPressure": [
+        40.7,
+        45.7
+      ],
+      "heartDisease": [
+        6.5,
+        7.9
+      ],
+      "annualCheckup": [
+        80.6,
+        84.6
+      ],
+      "cognitiveDisability": [
+        11.5,
+        14.5
+      ],
+      "copd": [
+        6.4,
+        8.2
+      ],
+      "smoking": [
+        12.1,
+        16.1
+      ],
+      "dentalVisit": [
+        54.6,
+        59.8
+      ],
+      "depression": [
+        20.4,
+        24.8
+      ],
+      "diabetes": [
+        15.8,
+        19.0
+      ],
+      "anyDisability": [
+        26.4,
+        32.2
+      ],
+      "lackSocialSupport": [
+        21.7,
+        27.7
+      ],
+      "poorSelfRatedHealth": [
+        18.9,
+        23.7
+      ],
+      "independentLivingDisability": [
+        7.6,
+        9.6
+      ],
+      "loneliness": [
+        30.9,
+        38.5
+      ],
+      "physicalInactivity": [
+        24.6,
+        30.8
+      ],
+      "mentalHealthDistress": [
+        15.4,
+        18.6
+      ],
+      "mobilityDisability": [
+        14.0,
+        17.6
+      ],
+      "obesity": [
+        36.4,
+        43.8
+      ],
+      "selfCareDisability": [
+        4.3,
+        5.3
+      ],
+      "shortSleep": [
+        40.1,
+        46.9
+      ],
+      "stroke": [
+        4.2,
+        5.0
+      ],
+      "allTeethLost": [
+        16.0,
+        21.0
+      ]
+    },
     "arthritis": 30.5,
     "highBloodPressure": 43.2,
     "heartDisease": 7.2,
@@ -697,12 +2657,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "linwood": {
     "name": "Linwood",
     "noHealthInsurance": 4.4,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        3.3,
+        5.5
+      ],
+      "arthritis": [
+        19.2,
+        22.8
+      ],
+      "highBloodPressure": [
+        23.6,
+        28.0
+      ],
+      "heartDisease": [
+        3.5,
+        4.5
+      ],
+      "annualCheckup": [
+        75.0,
+        79.8
+      ],
+      "cognitiveDisability": [
+        7.7,
+        10.7
+      ],
+      "copd": [
+        3.1,
+        4.3
+      ],
+      "smoking": [
+        6.3,
+        10.1
+      ],
+      "dentalVisit": [
+        71.9,
+        76.1
+      ],
+      "depression": [
+        23.6,
+        28.6
+      ],
+      "diabetes": [
+        6.6,
+        8.4
+      ],
+      "anyDisability": [
+        15.0,
+        19.8
+      ],
+      "lackSocialSupport": [
+        14.0,
+        19.2
+      ],
+      "poorSelfRatedHealth": [
+        8.3,
+        11.5
+      ],
+      "independentLivingDisability": [
+        3.6,
+        5.0
+      ],
+      "loneliness": [
+        26.4,
+        33.6
+      ],
+      "physicalInactivity": [
+        11.7,
+        16.5
+      ],
+      "mentalHealthDistress": [
+        13.0,
+        16.6
+      ],
+      "mobilityDisability": [
+        5.3,
+        7.3
+      ],
+      "obesity": [
+        25.5,
+        32.1
+      ],
+      "selfCareDisability": [
+        1.4,
+        2.0
+      ],
+      "shortSleep": [
+        30.1,
+        36.3
+      ],
+      "stroke": [
+        1.7,
+        2.1
+      ],
+      "allTeethLost": [
+        4.2,
+        6.0
+      ]
+    },
     "arthritis": 21.0,
     "highBloodPressure": 25.8,
     "heartDisease": 4.0,
@@ -732,12 +2790,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "lowerpricehillqueensgate": {
     "name": "Lower Price Hill & Queensgate",
     "noHealthInsurance": 23.6,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        20.5,
+        26.7
+      ],
+      "arthritis": [
+        33.1,
+        37.7
+      ],
+      "highBloodPressure": [
+        49.9,
+        55.1
+      ],
+      "heartDisease": [
+        13.0,
+        15.2
+      ],
+      "annualCheckup": [
+        74.7,
+        79.5
+      ],
+      "cognitiveDisability": [
+        27.7,
+        33.1
+      ],
+      "copd": [
+        20.3,
+        24.1
+      ],
+      "smoking": [
+        38.4,
+        45.4
+      ],
+      "dentalVisit": [
+        27.5,
+        31.9
+      ],
+      "depression": [
+        28.2,
+        33.6
+      ],
+      "diabetes": [
+        25.9,
+        30.1
+      ],
+      "anyDisability": [
+        49.3,
+        56.7
+      ],
+      "lackSocialSupport": [
+        26.8,
+        33.4
+      ],
+      "poorSelfRatedHealth": [
+        46.9,
+        54.1
+      ],
+      "independentLivingDisability": [
+        22.3,
+        26.7
+      ],
+      "loneliness": [
+        35.4,
+        43.2
+      ],
+      "physicalInactivity": [
+        49.4,
+        57.2
+      ],
+      "mentalHealthDistress": [
+        25.8,
+        30.4
+      ],
+      "mobilityDisability": [
+        29.8,
+        35.2
+      ],
+      "obesity": [
+        51.6,
+        59.0
+      ],
+      "selfCareDisability": [
+        14.9,
+        17.5
+      ],
+      "shortSleep": [
+        47.3,
+        54.1
+      ],
+      "stroke": [
+        7.9,
+        9.3
+      ],
+      "allTeethLost": [
+        46.7,
+        55.7
+      ]
+    },
     "arthritis": 35.4,
     "highBloodPressure": 52.5,
     "heartDisease": 14.1,
@@ -767,12 +2923,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "madisonville": {
     "name": "Madisonville",
     "noHealthInsurance": 7.3,
     "tractCount": 5,
+    "range90": {
+      "noHealthInsurance": [
+        5.8,
+        8.8
+      ],
+      "arthritis": [
+        24.2,
+        28.2
+      ],
+      "highBloodPressure": [
+        33.1,
+        37.7
+      ],
+      "heartDisease": [
+        5.4,
+        6.6
+      ],
+      "annualCheckup": [
+        77.4,
+        81.8
+      ],
+      "cognitiveDisability": [
+        11.0,
+        14.2
+      ],
+      "copd": [
+        5.3,
+        7.1
+      ],
+      "smoking": [
+        10.3,
+        14.3
+      ],
+      "dentalVisit": [
+        60.9,
+        65.7
+      ],
+      "depression": [
+        22.6,
+        27.4
+      ],
+      "diabetes": [
+        11.6,
+        14.2
+      ],
+      "anyDisability": [
+        23.1,
+        28.9
+      ],
+      "lackSocialSupport": [
+        18.6,
+        24.2
+      ],
+      "poorSelfRatedHealth": [
+        15.3,
+        19.7
+      ],
+      "independentLivingDisability": [
+        6.6,
+        8.6
+      ],
+      "loneliness": [
+        30.0,
+        37.4
+      ],
+      "physicalInactivity": [
+        20.3,
+        26.1
+      ],
+      "mentalHealthDistress": [
+        15.2,
+        18.8
+      ],
+      "mobilityDisability": [
+        10.6,
+        13.8
+      ],
+      "obesity": [
+        31.7,
+        38.7
+      ],
+      "selfCareDisability": [
+        3.2,
+        4.0
+      ],
+      "shortSleep": [
+        35.2,
+        41.6
+      ],
+      "stroke": [
+        3.1,
+        3.9
+      ],
+      "allTeethLost": [
+        14.8,
+        19.4
+      ]
+    },
     "arthritis": 26.2,
     "highBloodPressure": 35.4,
     "heartDisease": 6.0,
@@ -802,12 +3056,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "millvale": {
     "name": "Millvale",
     "noHealthInsurance": 17.0,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        14.2,
+        19.8
+      ],
+      "arthritis": [
+        29.2,
+        33.6
+      ],
+      "highBloodPressure": [
+        47.9,
+        53.3
+      ],
+      "heartDisease": [
+        8.8,
+        10.4
+      ],
+      "annualCheckup": [
+        79.2,
+        83.4
+      ],
+      "cognitiveDisability": [
+        23.4,
+        28.6
+      ],
+      "copd": [
+        13.4,
+        16.0
+      ],
+      "smoking": [
+        28.1,
+        34.5
+      ],
+      "dentalVisit": [
+        28.8,
+        33.4
+      ],
+      "depression": [
+        24.9,
+        30.3
+      ],
+      "diabetes": [
+        22.9,
+        26.7
+      ],
+      "anyDisability": [
+        42.9,
+        50.3
+      ],
+      "lackSocialSupport": [
+        28.7,
+        35.9
+      ],
+      "poorSelfRatedHealth": [
+        38.9,
+        46.1
+      ],
+      "independentLivingDisability": [
+        18.8,
+        23.0
+      ],
+      "loneliness": [
+        37.9,
+        45.9
+      ],
+      "physicalInactivity": [
+        44.6,
+        52.4
+      ],
+      "mentalHealthDistress": [
+        24.8,
+        29.4
+      ],
+      "mobilityDisability": [
+        24.6,
+        29.4
+      ],
+      "obesity": [
+        51.3,
+        58.9
+      ],
+      "selfCareDisability": [
+        11.2,
+        13.4
+      ],
+      "shortSleep": [
+        51.4,
+        58.4
+      ],
+      "stroke": [
+        6.8,
+        7.8
+      ],
+      "allTeethLost": [
+        53.4,
+        61.2
+      ]
+    },
     "arthritis": 31.4,
     "highBloodPressure": 50.6,
     "heartDisease": 9.6,
@@ -837,12 +3189,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtadams": {
     "name": "Mt. Adams",
     "noHealthInsurance": 3.9,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        2.8,
+        5.0
+      ],
+      "arthritis": [
+        19.0,
+        22.6
+      ],
+      "highBloodPressure": [
+        23.7,
+        27.9
+      ],
+      "heartDisease": [
+        3.7,
+        4.7
+      ],
+      "annualCheckup": [
+        75.0,
+        79.8
+      ],
+      "cognitiveDisability": [
+        7.1,
+        9.7
+      ],
+      "copd": [
+        2.8,
+        4.0
+      ],
+      "smoking": [
+        4.8,
+        7.6
+      ],
+      "dentalVisit": [
+        72.6,
+        76.6
+      ],
+      "depression": [
+        22.3,
+        27.3
+      ],
+      "diabetes": [
+        6.5,
+        8.3
+      ],
+      "anyDisability": [
+        14.6,
+        19.2
+      ],
+      "lackSocialSupport": [
+        13.0,
+        17.8
+      ],
+      "poorSelfRatedHealth": [
+        7.7,
+        10.5
+      ],
+      "independentLivingDisability": [
+        3.3,
+        4.5
+      ],
+      "loneliness": [
+        25.7,
+        32.9
+      ],
+      "physicalInactivity": [
+        10.6,
+        14.6
+      ],
+      "mentalHealthDistress": [
+        12.0,
+        15.4
+      ],
+      "mobilityDisability": [
+        5.1,
+        6.9
+      ],
+      "obesity": [
+        23.9,
+        30.1
+      ],
+      "selfCareDisability": [
+        1.3,
+        1.9
+      ],
+      "shortSleep": [
+        28.6,
+        34.6
+      ],
+      "stroke": [
+        1.7,
+        2.1
+      ],
+      "allTeethLost": [
+        4.9,
+        6.9
+      ]
+    },
     "arthritis": 20.8,
     "highBloodPressure": 25.8,
     "heartDisease": 4.2,
@@ -872,12 +3322,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtairy": {
     "name": "Mt. Airy",
     "noHealthInsurance": 12.0,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        9.9,
+        14.1
+      ],
+      "arthritis": [
+        27.0,
+        31.4
+      ],
+      "highBloodPressure": [
+        40.3,
+        45.7
+      ],
+      "heartDisease": [
+        6.9,
+        8.3
+      ],
+      "annualCheckup": [
+        78.5,
+        82.9
+      ],
+      "cognitiveDisability": [
+        16.6,
+        21.0
+      ],
+      "copd": [
+        9.0,
+        11.4
+      ],
+      "smoking": [
+        18.6,
+        24.4
+      ],
+      "dentalVisit": [
+        46.7,
+        51.9
+      ],
+      "depression": [
+        23.7,
+        28.9
+      ],
+      "diabetes": [
+        16.7,
+        20.1
+      ],
+      "anyDisability": [
+        32.1,
+        39.1
+      ],
+      "lackSocialSupport": [
+        23.7,
+        30.1
+      ],
+      "poorSelfRatedHealth": [
+        26.0,
+        32.4
+      ],
+      "independentLivingDisability": [
+        11.5,
+        14.7
+      ],
+      "loneliness": [
+        33.8,
+        41.4
+      ],
+      "physicalInactivity": [
+        31.6,
+        39.4
+      ],
+      "mentalHealthDistress": [
+        19.6,
+        24.0
+      ],
+      "mobilityDisability": [
+        16.5,
+        20.7
+      ],
+      "obesity": [
+        41.5,
+        49.1
+      ],
+      "selfCareDisability": [
+        6.2,
+        7.8
+      ],
+      "shortSleep": [
+        42.4,
+        49.2
+      ],
+      "stroke": [
+        4.4,
+        5.4
+      ],
+      "allTeethLost": [
+        23.2,
+        29.4
+      ]
+    },
     "arthritis": 29.2,
     "highBloodPressure": 43.0,
     "heartDisease": 7.6,
@@ -907,12 +3455,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtauburn": {
     "name": "Mt. Auburn",
     "noHealthInsurance": 11.1,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        8.8,
+        13.4
+      ],
+      "arthritis": [
+        20.8,
+        24.4
+      ],
+      "highBloodPressure": [
+        32.3,
+        36.9
+      ],
+      "heartDisease": [
+        5.2,
+        6.4
+      ],
+      "annualCheckup": [
+        74.1,
+        79.1
+      ],
+      "cognitiveDisability": [
+        16.0,
+        20.4
+      ],
+      "copd": [
+        6.8,
+        8.8
+      ],
+      "smoking": [
+        15.6,
+        20.8
+      ],
+      "dentalVisit": [
+        51.1,
+        55.9
+      ],
+      "depression": [
+        24.9,
+        30.1
+      ],
+      "diabetes": [
+        12.6,
+        15.2
+      ],
+      "anyDisability": [
+        28.3,
+        34.9
+      ],
+      "lackSocialSupport": [
+        21.8,
+        28.2
+      ],
+      "poorSelfRatedHealth": [
+        21.5,
+        27.1
+      ],
+      "independentLivingDisability": [
+        9.9,
+        12.7
+      ],
+      "loneliness": [
+        33.6,
+        41.6
+      ],
+      "physicalInactivity": [
+        26.2,
+        32.8
+      ],
+      "mentalHealthDistress": [
+        19.6,
+        23.8
+      ],
+      "mobilityDisability": [
+        12.4,
+        15.6
+      ],
+      "obesity": [
+        36.6,
+        43.8
+      ],
+      "selfCareDisability": [
+        4.8,
+        6.0
+      ],
+      "shortSleep": [
+        39.2,
+        45.6
+      ],
+      "stroke": [
+        3.3,
+        4.1
+      ],
+      "allTeethLost": [
+        21.5,
+        26.9
+      ]
+    },
     "arthritis": 22.6,
     "highBloodPressure": 34.6,
     "heartDisease": 5.8,
@@ -942,12 +3588,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtlookout": {
     "name": "Mt. Lookout",
     "noHealthInsurance": 3.6,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        2.7,
+        4.5
+      ],
+      "arthritis": [
+        19.0,
+        22.6
+      ],
+      "highBloodPressure": [
+        22.9,
+        27.3
+      ],
+      "heartDisease": [
+        3.3,
+        4.1
+      ],
+      "annualCheckup": [
+        75.9,
+        80.5
+      ],
+      "cognitiveDisability": [
+        6.8,
+        9.2
+      ],
+      "copd": [
+        2.7,
+        3.7
+      ],
+      "smoking": [
+        5.2,
+        8.2
+      ],
+      "dentalVisit": [
+        76.3,
+        80.1
+      ],
+      "depression": [
+        22.7,
+        27.7
+      ],
+      "diabetes": [
+        6.2,
+        7.8
+      ],
+      "anyDisability": [
+        13.4,
+        17.6
+      ],
+      "lackSocialSupport": [
+        12.9,
+        17.3
+      ],
+      "poorSelfRatedHealth": [
+        7.4,
+        10.0
+      ],
+      "independentLivingDisability": [
+        3.2,
+        4.4
+      ],
+      "loneliness": [
+        25.0,
+        31.8
+      ],
+      "physicalInactivity": [
+        10.4,
+        14.4
+      ],
+      "mentalHealthDistress": [
+        12.0,
+        15.0
+      ],
+      "mobilityDisability": [
+        4.8,
+        6.4
+      ],
+      "obesity": [
+        24.4,
+        30.8
+      ],
+      "selfCareDisability": [
+        1.3,
+        1.7
+      ],
+      "shortSleep": [
+        27.9,
+        33.9
+      ],
+      "stroke": [
+        1.5,
+        1.9
+      ],
+      "allTeethLost": [
+        3.0,
+        4.4
+      ]
+    },
     "arthritis": 20.8,
     "highBloodPressure": 25.1,
     "heartDisease": 3.7,
@@ -977,12 +3721,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtwashington": {
     "name": "Mt. Washington",
     "noHealthInsurance": 6.2,
     "tractCount": 4,
+    "range90": {
+      "noHealthInsurance": [
+        4.9,
+        7.5
+      ],
+      "arthritis": [
+        25.3,
+        29.5
+      ],
+      "highBloodPressure": [
+        30.9,
+        35.9
+      ],
+      "heartDisease": [
+        5.5,
+        6.9
+      ],
+      "annualCheckup": [
+        76.9,
+        81.5
+      ],
+      "cognitiveDisability": [
+        10.5,
+        13.5
+      ],
+      "copd": [
+        5.5,
+        7.5
+      ],
+      "smoking": [
+        10.5,
+        14.9
+      ],
+      "dentalVisit": [
+        66.2,
+        70.8
+      ],
+      "depression": [
+        24.3,
+        29.5
+      ],
+      "diabetes": [
+        10.1,
+        12.7
+      ],
+      "anyDisability": [
+        21.7,
+        27.3
+      ],
+      "lackSocialSupport": [
+        16.1,
+        21.3
+      ],
+      "poorSelfRatedHealth": [
+        13.6,
+        17.8
+      ],
+      "independentLivingDisability": [
+        5.9,
+        7.7
+      ],
+      "loneliness": [
+        27.6,
+        35.0
+      ],
+      "physicalInactivity": [
+        18.1,
+        23.7
+      ],
+      "mentalHealthDistress": [
+        14.9,
+        18.5
+      ],
+      "mobilityDisability": [
+        9.4,
+        12.4
+      ],
+      "obesity": [
+        29.9,
+        36.9
+      ],
+      "selfCareDisability": [
+        2.7,
+        3.5
+      ],
+      "shortSleep": [
+        31.8,
+        38.0
+      ],
+      "stroke": [
+        2.7,
+        3.3
+      ],
+      "allTeethLost": [
+        9.0,
+        12.2
+      ]
+    },
     "arthritis": 27.4,
     "highBloodPressure": 33.4,
     "heartDisease": 6.2,
@@ -1012,12 +3854,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northavondale": {
     "name": "North Avondale",
     "noHealthInsurance": 5.9,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        4.7,
+        7.1
+      ],
+      "arthritis": [
+        21.7,
+        25.3
+      ],
+      "highBloodPressure": [
+        31.9,
+        36.3
+      ],
+      "heartDisease": [
+        4.6,
+        5.6
+      ],
+      "annualCheckup": [
+        77.7,
+        82.3
+      ],
+      "cognitiveDisability": [
+        10.3,
+        13.9
+      ],
+      "copd": [
+        4.2,
+        5.6
+      ],
+      "smoking": [
+        8.3,
+        11.7
+      ],
+      "dentalVisit": [
+        61.6,
+        66.4
+      ],
+      "depression": [
+        21.4,
+        26.0
+      ],
+      "diabetes": [
+        11.2,
+        13.6
+      ],
+      "anyDisability": [
+        21.1,
+        26.9
+      ],
+      "lackSocialSupport": [
+        19.3,
+        25.7
+      ],
+      "poorSelfRatedHealth": [
+        13.4,
+        17.4
+      ],
+      "independentLivingDisability": [
+        5.7,
+        7.7
+      ],
+      "loneliness": [
+        31.4,
+        39.2
+      ],
+      "physicalInactivity": [
+        17.9,
+        23.7
+      ],
+      "mentalHealthDistress": [
+        15.1,
+        19.1
+      ],
+      "mobilityDisability": [
+        9.2,
+        11.8
+      ],
+      "obesity": [
+        30.5,
+        37.3
+      ],
+      "selfCareDisability": [
+        2.7,
+        3.5
+      ],
+      "shortSleep": [
+        36.5,
+        43.1
+      ],
+      "stroke": [
+        2.9,
+        3.5
+      ],
+      "allTeethLost": [
+        11.4,
+        15.4
+      ]
+    },
     "arthritis": 23.5,
     "highBloodPressure": 34.1,
     "heartDisease": 5.1,
@@ -1047,12 +3987,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northfairmount": {
     "name": "North Fairmount",
     "noHealthInsurance": 14.2,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        12.0,
+        16.4
+      ],
+      "arthritis": [
+        29.8,
+        34.4
+      ],
+      "highBloodPressure": [
+        47.3,
+        52.7
+      ],
+      "heartDisease": [
+        8.3,
+        10.1
+      ],
+      "annualCheckup": [
+        79.3,
+        83.5
+      ],
+      "cognitiveDisability": [
+        19.1,
+        23.7
+      ],
+      "copd": [
+        11.4,
+        14.2
+      ],
+      "smoking": [
+        24.3,
+        30.5
+      ],
+      "dentalVisit": [
+        37.4,
+        42.4
+      ],
+      "depression": [
+        23.3,
+        28.1
+      ],
+      "diabetes": [
+        21.8,
+        26.0
+      ],
+      "anyDisability": [
+        37.4,
+        44.4
+      ],
+      "lackSocialSupport": [
+        26.5,
+        33.5
+      ],
+      "poorSelfRatedHealth": [
+        33.2,
+        40.0
+      ],
+      "independentLivingDisability": [
+        14.4,
+        18.0
+      ],
+      "loneliness": [
+        34.8,
+        42.6
+      ],
+      "physicalInactivity": [
+        38.1,
+        45.9
+      ],
+      "mentalHealthDistress": [
+        21.3,
+        25.3
+      ],
+      "mobilityDisability": [
+        21.6,
+        26.4
+      ],
+      "obesity": [
+        47.7,
+        55.5
+      ],
+      "selfCareDisability": [
+        9.0,
+        11.2
+      ],
+      "shortSleep": [
+        47.8,
+        54.6
+      ],
+      "stroke": [
+        5.9,
+        7.1
+      ],
+      "allTeethLost": [
+        36.4,
+        44.2
+      ]
+    },
     "arthritis": 32.1,
     "highBloodPressure": 50.0,
     "heartDisease": 9.2,
@@ -1082,12 +4120,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northside": {
     "name": "Northside",
     "noHealthInsurance": 6.9,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        5.3,
+        8.5
+      ],
+      "arthritis": [
+        22.2,
+        26.2
+      ],
+      "highBloodPressure": [
+        30.1,
+        34.9
+      ],
+      "heartDisease": [
+        4.7,
+        5.7
+      ],
+      "annualCheckup": [
+        75.7,
+        80.5
+      ],
+      "cognitiveDisability": [
+        10.7,
+        14.3
+      ],
+      "copd": [
+        5.0,
+        6.6
+      ],
+      "smoking": [
+        10.6,
+        15.6
+      ],
+      "dentalVisit": [
+        62.6,
+        67.2
+      ],
+      "depression": [
+        23.9,
+        28.9
+      ],
+      "diabetes": [
+        10.0,
+        12.4
+      ],
+      "anyDisability": [
+        20.9,
+        26.7
+      ],
+      "lackSocialSupport": [
+        17.7,
+        23.1
+      ],
+      "poorSelfRatedHealth": [
+        13.9,
+        18.3
+      ],
+      "independentLivingDisability": [
+        5.9,
+        7.9
+      ],
+      "loneliness": [
+        28.8,
+        36.2
+      ],
+      "physicalInactivity": [
+        18.2,
+        24.2
+      ],
+      "mentalHealthDistress": [
+        15.5,
+        19.3
+      ],
+      "mobilityDisability": [
+        8.8,
+        11.6
+      ],
+      "obesity": [
+        31.9,
+        39.1
+      ],
+      "selfCareDisability": [
+        2.8,
+        3.6
+      ],
+      "shortSleep": [
+        34.4,
+        40.8
+      ],
+      "stroke": [
+        2.6,
+        3.2
+      ],
+      "allTeethLost": [
+        10.8,
+        14.2
+      ]
+    },
     "arthritis": 24.2,
     "highBloodPressure": 32.5,
     "heartDisease": 5.2,
@@ -1117,12 +4253,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "oakley": {
     "name": "Oakley",
     "noHealthInsurance": 5.0,
     "tractCount": 4,
+    "range90": {
+      "noHealthInsurance": [
+        3.4,
+        6.6
+      ],
+      "arthritis": [
+        17.2,
+        20.4
+      ],
+      "highBloodPressure": [
+        22.2,
+        26.2
+      ],
+      "heartDisease": [
+        3.4,
+        4.2
+      ],
+      "annualCheckup": [
+        73.5,
+        78.7
+      ],
+      "cognitiveDisability": [
+        8.1,
+        11.7
+      ],
+      "copd": [
+        2.9,
+        4.1
+      ],
+      "smoking": [
+        5.7,
+        9.3
+      ],
+      "dentalVisit": [
+        70.1,
+        74.3
+      ],
+      "depression": [
+        23.6,
+        28.6
+      ],
+      "diabetes": [
+        6.2,
+        7.8
+      ],
+      "anyDisability": [
+        15.7,
+        20.9
+      ],
+      "lackSocialSupport": [
+        14.6,
+        19.8
+      ],
+      "poorSelfRatedHealth": [
+        8.5,
+        11.9
+      ],
+      "independentLivingDisability": [
+        3.9,
+        5.5
+      ],
+      "loneliness": [
+        28.1,
+        35.5
+      ],
+      "physicalInactivity": [
+        12.1,
+        16.9
+      ],
+      "mentalHealthDistress": [
+        13.4,
+        17.2
+      ],
+      "mobilityDisability": [
+        5.4,
+        7.2
+      ],
+      "obesity": [
+        24.6,
+        31.0
+      ],
+      "selfCareDisability": [
+        1.5,
+        1.9
+      ],
+      "shortSleep": [
+        29.8,
+        35.8
+      ],
+      "stroke": [
+        1.6,
+        2.0
+      ],
+      "allTeethLost": [
+        6.1,
+        8.5
+      ]
+    },
     "arthritis": 18.8,
     "highBloodPressure": 24.2,
     "heartDisease": 3.8,
@@ -1152,12 +4386,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "overtherhine": {
     "name": "Over-the-Rhine",
     "noHealthInsurance": 8.6,
     "tractCount": 4,
+    "range90": {
+      "noHealthInsurance": [
+        6.4,
+        10.8
+      ],
+      "arthritis": [
+        18.4,
+        22.0
+      ],
+      "highBloodPressure": [
+        29.2,
+        33.8
+      ],
+      "heartDisease": [
+        4.1,
+        5.1
+      ],
+      "annualCheckup": [
+        73.8,
+        79.0
+      ],
+      "cognitiveDisability": [
+        12.6,
+        17.0
+      ],
+      "copd": [
+        5.0,
+        6.8
+      ],
+      "smoking": [
+        12.1,
+        17.9
+      ],
+      "dentalVisit": [
+        56.2,
+        61.2
+      ],
+      "depression": [
+        24.0,
+        29.2
+      ],
+      "diabetes": [
+        10.3,
+        12.7
+      ],
+      "anyDisability": [
+        22.2,
+        28.8
+      ],
+      "lackSocialSupport": [
+        19.7,
+        26.1
+      ],
+      "poorSelfRatedHealth": [
+        16.1,
+        21.7
+      ],
+      "independentLivingDisability": [
+        7.1,
+        9.7
+      ],
+      "loneliness": [
+        31.3,
+        39.3
+      ],
+      "physicalInactivity": [
+        20.2,
+        26.8
+      ],
+      "mentalHealthDistress": [
+        17.2,
+        21.6
+      ],
+      "mobilityDisability": [
+        9.0,
+        12.0
+      ],
+      "obesity": [
+        34.4,
+        41.6
+      ],
+      "selfCareDisability": [
+        3.4,
+        4.6
+      ],
+      "shortSleep": [
+        38.1,
+        44.7
+      ],
+      "stroke": [
+        2.5,
+        3.1
+      ],
+      "allTeethLost": [
+        16.9,
+        21.9
+      ]
+    },
     "arthritis": 20.2,
     "highBloodPressure": 31.5,
     "heartDisease": 4.6,
@@ -1187,12 +4519,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "paddockhills": {
     "name": "Paddock Hills",
     "noHealthInsurance": 5.9,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        4.9,
+        6.9
+      ],
+      "arthritis": [
+        26.6,
+        30.8
+      ],
+      "highBloodPressure": [
+        38.5,
+        43.5
+      ],
+      "heartDisease": [
+        5.7,
+        6.9
+      ],
+      "annualCheckup": [
+        81.0,
+        85.0
+      ],
+      "cognitiveDisability": [
+        9.5,
+        12.1
+      ],
+      "copd": [
+        5.0,
+        6.6
+      ],
+      "smoking": [
+        9.4,
+        13.0
+      ],
+      "dentalVisit": [
+        62.7,
+        67.3
+      ],
+      "depression": [
+        19.4,
+        23.6
+      ],
+      "diabetes": [
+        13.9,
+        16.9
+      ],
+      "anyDisability": [
+        22.4,
+        27.6
+      ],
+      "lackSocialSupport": [
+        19.6,
+        25.4
+      ],
+      "poorSelfRatedHealth": [
+        15.1,
+        19.3
+      ],
+      "independentLivingDisability": [
+        6.0,
+        7.6
+      ],
+      "loneliness": [
+        29.0,
+        36.2
+      ],
+      "physicalInactivity": [
+        20.2,
+        25.8
+      ],
+      "mentalHealthDistress": [
+        13.7,
+        16.7
+      ],
+      "mobilityDisability": [
+        11.2,
+        14.4
+      ],
+      "obesity": [
+        34.1,
+        41.1
+      ],
+      "selfCareDisability": [
+        3.2,
+        4.2
+      ],
+      "shortSleep": [
+        37.4,
+        44.0
+      ],
+      "stroke": [
+        3.6,
+        4.2
+      ],
+      "allTeethLost": [
+        11.2,
+        15.0
+      ]
+    },
     "arthritis": 28.7,
     "highBloodPressure": 41.0,
     "heartDisease": 6.3,
@@ -1222,12 +4652,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "pendleton": {
     "name": "Pendleton",
     "noHealthInsurance": 5.9,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        4.2,
+        7.6
+      ],
+      "arthritis": [
+        12.8,
+        15.6
+      ],
+      "highBloodPressure": [
+        20.8,
+        24.8
+      ],
+      "heartDisease": [
+        2.2,
+        2.8
+      ],
+      "annualCheckup": [
+        71.9,
+        77.3
+      ],
+      "cognitiveDisability": [
+        10.3,
+        14.5
+      ],
+      "copd": [
+        2.7,
+        3.7
+      ],
+      "smoking": [
+        7.4,
+        12.4
+      ],
+      "dentalVisit": [
+        63.4,
+        68.1
+      ],
+      "depression": [
+        25.0,
+        30.6
+      ],
+      "diabetes": [
+        5.8,
+        7.2
+      ],
+      "anyDisability": [
+        16.5,
+        22.1
+      ],
+      "lackSocialSupport": [
+        17.0,
+        22.8
+      ],
+      "poorSelfRatedHealth": [
+        10.1,
+        14.3
+      ],
+      "independentLivingDisability": [
+        4.8,
+        6.8
+      ],
+      "loneliness": [
+        31.1,
+        38.9
+      ],
+      "physicalInactivity": [
+        13.8,
+        19.4
+      ],
+      "mentalHealthDistress": [
+        16.3,
+        20.9
+      ],
+      "mobilityDisability": [
+        4.7,
+        6.3
+      ],
+      "obesity": [
+        30.0,
+        37.2
+      ],
+      "selfCareDisability": [
+        1.7,
+        2.3
+      ],
+      "shortSleep": [
+        34.6,
+        41.0
+      ],
+      "stroke": [
+        1.3,
+        1.7
+      ],
+      "allTeethLost": [
+        5.1,
+        7.1
+      ]
+    },
     "arthritis": 14.2,
     "highBloodPressure": 22.8,
     "heartDisease": 2.5,
@@ -1257,12 +4785,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "pleasantridge": {
     "name": "Pleasant Ridge",
     "noHealthInsurance": 6.3,
     "tractCount": 3,
+    "range90": {
+      "noHealthInsurance": [
+        5.0,
+        7.6
+      ],
+      "arthritis": [
+        21.4,
+        25.2
+      ],
+      "highBloodPressure": [
+        29.2,
+        33.8
+      ],
+      "heartDisease": [
+        4.3,
+        5.3
+      ],
+      "annualCheckup": [
+        76.4,
+        81.0
+      ],
+      "cognitiveDisability": [
+        9.9,
+        13.1
+      ],
+      "copd": [
+        4.2,
+        5.8
+      ],
+      "smoking": [
+        9.1,
+        13.1
+      ],
+      "dentalVisit": [
+        62.8,
+        67.4
+      ],
+      "depression": [
+        23.1,
+        28.1
+      ],
+      "diabetes": [
+        9.7,
+        11.9
+      ],
+      "anyDisability": [
+        19.6,
+        24.8
+      ],
+      "lackSocialSupport": [
+        17.2,
+        22.6
+      ],
+      "poorSelfRatedHealth": [
+        12.8,
+        16.6
+      ],
+      "independentLivingDisability": [
+        5.4,
+        7.2
+      ],
+      "loneliness": [
+        28.7,
+        36.1
+      ],
+      "physicalInactivity": [
+        16.9,
+        22.1
+      ],
+      "mentalHealthDistress": [
+        14.7,
+        18.3
+      ],
+      "mobilityDisability": [
+        8.2,
+        10.6
+      ],
+      "obesity": [
+        30.9,
+        37.9
+      ],
+      "selfCareDisability": [
+        2.5,
+        3.3
+      ],
+      "shortSleep": [
+        35.1,
+        41.5
+      ],
+      "stroke": [
+        2.4,
+        3.0
+      ],
+      "allTeethLost": [
+        9.4,
+        12.6
+      ]
+    },
     "arthritis": 23.3,
     "highBloodPressure": 31.5,
     "heartDisease": 4.8,
@@ -1292,12 +4918,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "riverside": {
     "name": "Riverside",
     "noHealthInsurance": 10.6,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        9.0,
+        12.2
+      ],
+      "arthritis": [
+        26.9,
+        30.9
+      ],
+      "highBloodPressure": [
+        33.2,
+        38.2
+      ],
+      "heartDisease": [
+        6.8,
+        8.4
+      ],
+      "annualCheckup": [
+        74.6,
+        79.4
+      ],
+      "cognitiveDisability": [
+        15.3,
+        18.9
+      ],
+      "copd": [
+        8.4,
+        10.6
+      ],
+      "smoking": [
+        15.9,
+        20.3
+      ],
+      "dentalVisit": [
+        51.1,
+        56.3
+      ],
+      "depression": [
+        25.9,
+        31.1
+      ],
+      "diabetes": [
+        11.9,
+        14.7
+      ],
+      "anyDisability": [
+        29.5,
+        35.7
+      ],
+      "lackSocialSupport": [
+        20.9,
+        26.7
+      ],
+      "poorSelfRatedHealth": [
+        20.0,
+        25.0
+      ],
+      "independentLivingDisability": [
+        8.9,
+        11.1
+      ],
+      "loneliness": [
+        32.6,
+        40.4
+      ],
+      "physicalInactivity": [
+        25.2,
+        31.4
+      ],
+      "mentalHealthDistress": [
+        18.7,
+        22.3
+      ],
+      "mobilityDisability": [
+        13.2,
+        16.6
+      ],
+      "obesity": [
+        31.9,
+        39.1
+      ],
+      "selfCareDisability": [
+        3.9,
+        4.9
+      ],
+      "shortSleep": [
+        36.3,
+        42.7
+      ],
+      "stroke": [
+        3.6,
+        4.2
+      ],
+      "allTeethLost": [
+        17.9,
+        23.3
+      ]
+    },
     "arthritis": 28.9,
     "highBloodPressure": 35.7,
     "heartDisease": 7.6,
@@ -1327,12 +5051,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "riversidesedamsville": {
     "name": "Sedamsville",
     "noHealthInsurance": 12.4,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        10.1,
+        14.7
+      ],
+      "arthritis": [
+        26.5,
+        30.9
+      ],
+      "highBloodPressure": [
+        34.4,
+        39.6
+      ],
+      "heartDisease": [
+        6.9,
+        8.5
+      ],
+      "annualCheckup": [
+        73.6,
+        78.8
+      ],
+      "cognitiveDisability": [
+        17.3,
+        22.1
+      ],
+      "copd": [
+        9.5,
+        12.3
+      ],
+      "smoking": [
+        20.4,
+        26.6
+      ],
+      "dentalVisit": [
+        41.6,
+        46.8
+      ],
+      "depression": [
+        27.6,
+        33.2
+      ],
+      "diabetes": [
+        13.0,
+        16.0
+      ],
+      "anyDisability": [
+        31.3,
+        38.7
+      ],
+      "lackSocialSupport": [
+        21.8,
+        28.2
+      ],
+      "poorSelfRatedHealth": [
+        23.5,
+        29.9
+      ],
+      "independentLivingDisability": [
+        10.5,
+        13.5
+      ],
+      "loneliness": [
+        33.1,
+        41.3
+      ],
+      "physicalInactivity": [
+        28.2,
+        35.8
+      ],
+      "mentalHealthDistress": [
+        20.6,
+        24.8
+      ],
+      "mobilityDisability": [
+        14.4,
+        18.6
+      ],
+      "obesity": [
+        36.2,
+        43.6
+      ],
+      "selfCareDisability": [
+        4.9,
+        6.3
+      ],
+      "shortSleep": [
+        40.7,
+        47.5
+      ],
+      "stroke": [
+        3.7,
+        4.5
+      ],
+      "allTeethLost": [
+        40.5,
+        49.3
+      ]
+    },
     "arthritis": 28.7,
     "highBloodPressure": 37.0,
     "heartDisease": 7.7,
@@ -1362,12 +5184,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "rollhill": {
     "name": "Roll Hill",
     "noHealthInsurance": 23.9,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        19.2,
+        28.6
+      ],
+      "arthritis": [
+        23.2,
+        27.2
+      ],
+      "highBloodPressure": [
+        41.0,
+        46.8
+      ],
+      "heartDisease": [
+        6.4,
+        7.6
+      ],
+      "annualCheckup": [
+        75.9,
+        81.1
+      ],
+      "cognitiveDisability": [
+        33.0,
+        41.0
+      ],
+      "copd": [
+        14.1,
+        17.9
+      ],
+      "smoking": [
+        33.6,
+        41.6
+      ],
+      "dentalVisit": [
+        18.8,
+        22.4
+      ],
+      "depression": [
+        31.8,
+        38.4
+      ],
+      "diabetes": [
+        18.1,
+        21.3
+      ],
+      "anyDisability": [
+        50.0,
+        59.4
+      ],
+      "lackSocialSupport": [
+        30.0,
+        38.0
+      ],
+      "poorSelfRatedHealth": [
+        45.7,
+        55.7
+      ],
+      "independentLivingDisability": [
+        26.8,
+        34.2
+      ],
+      "loneliness": [
+        44.0,
+        52.8
+      ],
+      "physicalInactivity": [
+        52.2,
+        61.6
+      ],
+      "mentalHealthDistress": [
+        33.1,
+        39.1
+      ],
+      "mobilityDisability": [
+        23.8,
+        29.6
+      ],
+      "obesity": [
+        53.6,
+        61.4
+      ],
+      "selfCareDisability": [
+        12.4,
+        15.6
+      ],
+      "shortSleep": [
+        53.3,
+        60.1
+      ],
+      "stroke": [
+        5.4,
+        6.4
+      ],
+      "allTeethLost": [
+        68.0,
+        75.4
+      ]
+    },
     "arthritis": 25.2,
     "highBloodPressure": 43.9,
     "heartDisease": 7.0,
@@ -1397,12 +5317,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "roselawn": {
     "name": "Roselawn",
     "noHealthInsurance": 13.5,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        10.7,
+        16.3
+      ],
+      "arthritis": [
+        34.6,
+        39.4
+      ],
+      "highBloodPressure": [
+        51.4,
+        56.6
+      ],
+      "heartDisease": [
+        9.6,
+        12.0
+      ],
+      "annualCheckup": [
+        82.1,
+        85.9
+      ],
+      "cognitiveDisability": [
+        16.9,
+        21.7
+      ],
+      "copd": [
+        11.9,
+        15.7
+      ],
+      "smoking": [
+        21.0,
+        27.8
+      ],
+      "dentalVisit": [
+        40.2,
+        45.2
+      ],
+      "depression": [
+        21.2,
+        25.8
+      ],
+      "diabetes": [
+        24.4,
+        29.0
+      ],
+      "anyDisability": [
+        37.7,
+        45.7
+      ],
+      "lackSocialSupport": [
+        26.3,
+        33.9
+      ],
+      "poorSelfRatedHealth": [
+        32.5,
+        40.7
+      ],
+      "independentLivingDisability": [
+        13.6,
+        17.6
+      ],
+      "loneliness": [
+        34.2,
+        42.6
+      ],
+      "physicalInactivity": [
+        38.0,
+        46.8
+      ],
+      "mentalHealthDistress": [
+        18.8,
+        22.8
+      ],
+      "mobilityDisability": [
+        24.1,
+        30.3
+      ],
+      "obesity": [
+        45.7,
+        53.3
+      ],
+      "selfCareDisability": [
+        8.7,
+        11.7
+      ],
+      "shortSleep": [
+        46.0,
+        52.8
+      ],
+      "stroke": [
+        6.9,
+        8.5
+      ],
+      "allTeethLost": [
+        30.5,
+        37.9
+      ]
+    },
     "arthritis": 37.0,
     "highBloodPressure": 54.0,
     "heartDisease": 10.8,
@@ -1432,12 +5450,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "saylerpark": {
     "name": "Sayler Park",
     "noHealthInsurance": 7.9,
     "tractCount": 2,
+    "range90": {
+      "noHealthInsurance": [
+        6.2,
+        9.6
+      ],
+      "arthritis": [
+        29.1,
+        33.7
+      ],
+      "highBloodPressure": [
+        34.9,
+        40.1
+      ],
+      "heartDisease": [
+        7.0,
+        8.8
+      ],
+      "annualCheckup": [
+        76.8,
+        81.4
+      ],
+      "cognitiveDisability": [
+        12.5,
+        16.3
+      ],
+      "copd": [
+        7.8,
+        10.6
+      ],
+      "smoking": [
+        14.3,
+        19.7
+      ],
+      "dentalVisit": [
+        55.5,
+        60.5
+      ],
+      "depression": [
+        25.4,
+        30.6
+      ],
+      "diabetes": [
+        12.1,
+        15.1
+      ],
+      "anyDisability": [
+        26.5,
+        33.1
+      ],
+      "lackSocialSupport": [
+        17.4,
+        23.0
+      ],
+      "poorSelfRatedHealth": [
+        17.5,
+        22.9
+      ],
+      "independentLivingDisability": [
+        7.5,
+        9.9
+      ],
+      "loneliness": [
+        28.6,
+        36.0
+      ],
+      "physicalInactivity": [
+        22.5,
+        29.5
+      ],
+      "mentalHealthDistress": [
+        16.4,
+        20.2
+      ],
+      "mobilityDisability": [
+        12.3,
+        16.3
+      ],
+      "obesity": [
+        32.1,
+        39.3
+      ],
+      "selfCareDisability": [
+        3.6,
+        4.8
+      ],
+      "shortSleep": [
+        34.2,
+        40.6
+      ],
+      "stroke": [
+        3.4,
+        4.4
+      ],
+      "allTeethLost": [
+        19.0,
+        24.6
+      ]
+    },
     "arthritis": 31.4,
     "highBloodPressure": 37.5,
     "heartDisease": 7.9,
@@ -1467,12 +5583,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "southcumminsville": {
     "name": "South Cumminsville",
     "noHealthInsurance": 17.0,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        14.2,
+        19.8
+      ],
+      "arthritis": [
+        29.2,
+        33.6
+      ],
+      "highBloodPressure": [
+        47.9,
+        53.3
+      ],
+      "heartDisease": [
+        8.8,
+        10.4
+      ],
+      "annualCheckup": [
+        79.2,
+        83.4
+      ],
+      "cognitiveDisability": [
+        23.4,
+        28.6
+      ],
+      "copd": [
+        13.4,
+        16.0
+      ],
+      "smoking": [
+        28.1,
+        34.5
+      ],
+      "dentalVisit": [
+        28.8,
+        33.4
+      ],
+      "depression": [
+        24.9,
+        30.3
+      ],
+      "diabetes": [
+        22.9,
+        26.7
+      ],
+      "anyDisability": [
+        42.9,
+        50.3
+      ],
+      "lackSocialSupport": [
+        28.7,
+        35.9
+      ],
+      "poorSelfRatedHealth": [
+        38.9,
+        46.1
+      ],
+      "independentLivingDisability": [
+        18.8,
+        23.0
+      ],
+      "loneliness": [
+        37.9,
+        45.9
+      ],
+      "physicalInactivity": [
+        44.6,
+        52.4
+      ],
+      "mentalHealthDistress": [
+        24.8,
+        29.4
+      ],
+      "mobilityDisability": [
+        24.6,
+        29.4
+      ],
+      "obesity": [
+        51.3,
+        58.9
+      ],
+      "selfCareDisability": [
+        11.2,
+        13.4
+      ],
+      "shortSleep": [
+        51.4,
+        58.4
+      ],
+      "stroke": [
+        6.8,
+        7.8
+      ],
+      "allTeethLost": [
+        53.4,
+        61.2
+      ]
+    },
     "arthritis": 31.4,
     "highBloodPressure": 50.6,
     "heartDisease": 9.6,
@@ -1502,12 +5716,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "southfairmount": {
     "name": "South Fairmount",
     "noHealthInsurance": 12.6,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        10.6,
+        14.6
+      ],
+      "arthritis": [
+        28.9,
+        33.3
+      ],
+      "highBloodPressure": [
+        43.5,
+        48.7
+      ],
+      "heartDisease": [
+        8.0,
+        9.6
+      ],
+      "annualCheckup": [
+        78.3,
+        82.5
+      ],
+      "cognitiveDisability": [
+        17.7,
+        21.9
+      ],
+      "copd": [
+        10.6,
+        13.0
+      ],
+      "smoking": [
+        22.2,
+        28.0
+      ],
+      "dentalVisit": [
+        39.0,
+        44.0
+      ],
+      "depression": [
+        24.2,
+        29.2
+      ],
+      "diabetes": [
+        18.8,
+        22.4
+      ],
+      "anyDisability": [
+        34.4,
+        41.2
+      ],
+      "lackSocialSupport": [
+        24.4,
+        30.8
+      ],
+      "poorSelfRatedHealth": [
+        28.9,
+        34.9
+      ],
+      "independentLivingDisability": [
+        12.4,
+        15.4
+      ],
+      "loneliness": [
+        33.4,
+        41.0
+      ],
+      "physicalInactivity": [
+        34.1,
+        41.5
+      ],
+      "mentalHealthDistress": [
+        20.5,
+        24.5
+      ],
+      "mobilityDisability": [
+        18.5,
+        22.7
+      ],
+      "obesity": [
+        44.1,
+        51.7
+      ],
+      "selfCareDisability": [
+        7.2,
+        8.8
+      ],
+      "shortSleep": [
+        45.0,
+        51.8
+      ],
+      "stroke": [
+        5.0,
+        6.0
+      ],
+      "allTeethLost": [
+        33.7,
+        41.5
+      ]
+    },
     "arthritis": 31.1,
     "highBloodPressure": 46.1,
     "heartDisease": 8.8,
@@ -1537,12 +5849,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "springgrovevillage": {
     "name": "Spring Grove Village",
     "noHealthInsurance": 10.8,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        8.8,
+        12.8
+      ],
+      "arthritis": [
+        26.0,
+        30.2
+      ],
+      "highBloodPressure": [
+        37.5,
+        42.9
+      ],
+      "heartDisease": [
+        5.9,
+        7.3
+      ],
+      "annualCheckup": [
+        77.5,
+        82.1
+      ],
+      "cognitiveDisability": [
+        14.0,
+        17.8
+      ],
+      "copd": [
+        7.2,
+        9.4
+      ],
+      "smoking": [
+        15.7,
+        21.1
+      ],
+      "dentalVisit": [
+        49.1,
+        54.1
+      ],
+      "depression": [
+        22.5,
+        27.3
+      ],
+      "diabetes": [
+        14.5,
+        17.7
+      ],
+      "anyDisability": [
+        27.5,
+        34.1
+      ],
+      "lackSocialSupport": [
+        23.5,
+        30.3
+      ],
+      "poorSelfRatedHealth": [
+        21.1,
+        27.1
+      ],
+      "independentLivingDisability": [
+        8.7,
+        11.1
+      ],
+      "loneliness": [
+        32.9,
+        40.9
+      ],
+      "physicalInactivity": [
+        26.4,
+        33.4
+      ],
+      "mentalHealthDistress": [
+        17.5,
+        21.3
+      ],
+      "mobilityDisability": [
+        13.7,
+        17.7
+      ],
+      "obesity": [
+        37.1,
+        44.7
+      ],
+      "selfCareDisability": [
+        4.5,
+        5.9
+      ],
+      "shortSleep": [
+        41.0,
+        47.8
+      ],
+      "stroke": [
+        3.8,
+        4.6
+      ],
+      "allTeethLost": [
+        24.5,
+        31.3
+      ]
+    },
     "arthritis": 28.1,
     "highBloodPressure": 40.2,
     "heartDisease": 6.6,
@@ -1572,12 +5982,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "walnuthills": {
     "name": "Walnut Hills",
     "noHealthInsurance": 10.3,
     "tractCount": 4,
+    "range90": {
+      "noHealthInsurance": [
+        8.0,
+        12.6
+      ],
+      "arthritis": [
+        24.8,
+        29.0
+      ],
+      "highBloodPressure": [
+        38.5,
+        43.3
+      ],
+      "heartDisease": [
+        6.3,
+        7.9
+      ],
+      "annualCheckup": [
+        77.4,
+        82.0
+      ],
+      "cognitiveDisability": [
+        14.3,
+        18.9
+      ],
+      "copd": [
+        7.3,
+        10.1
+      ],
+      "smoking": [
+        15.2,
+        21.2
+      ],
+      "dentalVisit": [
+        48.2,
+        53.2
+      ],
+      "depression": [
+        22.8,
+        27.8
+      ],
+      "diabetes": [
+        15.9,
+        19.5
+      ],
+      "anyDisability": [
+        28.4,
+        35.8
+      ],
+      "lackSocialSupport": [
+        22.5,
+        29.3
+      ],
+      "poorSelfRatedHealth": [
+        22.3,
+        28.9
+      ],
+      "independentLivingDisability": [
+        9.5,
+        12.7
+      ],
+      "loneliness": [
+        32.9,
+        40.9
+      ],
+      "physicalInactivity": [
+        27.4,
+        35.0
+      ],
+      "mentalHealthDistress": [
+        18.1,
+        22.3
+      ],
+      "mobilityDisability": [
+        14.5,
+        19.1
+      ],
+      "obesity": [
+        39.1,
+        46.5
+      ],
+      "selfCareDisability": [
+        5.3,
+        7.3
+      ],
+      "shortSleep": [
+        41.7,
+        48.3
+      ],
+      "stroke": [
+        4.2,
+        5.4
+      ],
+      "allTeethLost": [
+        20.1,
+        25.7
+      ]
+    },
     "arthritis": 26.9,
     "highBloodPressure": 40.9,
     "heartDisease": 7.1,
@@ -1607,12 +6115,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westend": {
     "name": "West End",
     "noHealthInsurance": 11.3,
     "tractCount": 4,
+    "range90": {
+      "noHealthInsurance": [
+        9.2,
+        13.4
+      ],
+      "arthritis": [
+        27.1,
+        31.3
+      ],
+      "highBloodPressure": [
+        42.2,
+        47.2
+      ],
+      "heartDisease": [
+        7.0,
+        8.6
+      ],
+      "annualCheckup": [
+        78.9,
+        83.3
+      ],
+      "cognitiveDisability": [
+        16.4,
+        20.6
+      ],
+      "copd": [
+        9.1,
+        11.7
+      ],
+      "smoking": [
+        18.6,
+        24.4
+      ],
+      "dentalVisit": [
+        40.5,
+        45.5
+      ],
+      "depression": [
+        23.1,
+        27.9
+      ],
+      "diabetes": [
+        18.5,
+        22.1
+      ],
+      "anyDisability": [
+        32.4,
+        39.0
+      ],
+      "lackSocialSupport": [
+        23.5,
+        30.3
+      ],
+      "poorSelfRatedHealth": [
+        27.1,
+        33.1
+      ],
+      "independentLivingDisability": [
+        12.0,
+        15.2
+      ],
+      "loneliness": [
+        33.4,
+        41.4
+      ],
+      "physicalInactivity": [
+        32.2,
+        39.4
+      ],
+      "mentalHealthDistress": [
+        19.6,
+        23.4
+      ],
+      "mobilityDisability": [
+        17.9,
+        22.1
+      ],
+      "obesity": [
+        43.4,
+        50.8
+      ],
+      "selfCareDisability": [
+        7.1,
+        8.9
+      ],
+      "shortSleep": [
+        45.2,
+        52.0
+      ],
+      "stroke": [
+        5.0,
+        6.2
+      ],
+      "allTeethLost": [
+        31.9,
+        39.5
+      ]
+    },
     "arthritis": 29.2,
     "highBloodPressure": 44.7,
     "heartDisease": 7.8,
@@ -1642,12 +6248,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westpricehill": {
     "name": "West Price Hill",
     "noHealthInsurance": 11.5,
     "tractCount": 7,
+    "range90": {
+      "noHealthInsurance": [
+        9.7,
+        13.3
+      ],
+      "arthritis": [
+        25.4,
+        29.4
+      ],
+      "highBloodPressure": [
+        34.7,
+        39.7
+      ],
+      "heartDisease": [
+        6.2,
+        7.6
+      ],
+      "annualCheckup": [
+        75.5,
+        80.3
+      ],
+      "cognitiveDisability": [
+        15.6,
+        19.4
+      ],
+      "copd": [
+        8.1,
+        10.3
+      ],
+      "smoking": [
+        17.9,
+        22.9
+      ],
+      "dentalVisit": [
+        49.6,
+        54.6
+      ],
+      "depression": [
+        25.2,
+        30.4
+      ],
+      "diabetes": [
+        13.2,
+        16.0
+      ],
+      "anyDisability": [
+        29.1,
+        35.1
+      ],
+      "lackSocialSupport": [
+        21.9,
+        27.9
+      ],
+      "poorSelfRatedHealth": [
+        22.0,
+        27.2
+      ],
+      "independentLivingDisability": [
+        9.7,
+        12.1
+      ],
+      "loneliness": [
+        32.5,
+        40.1
+      ],
+      "physicalInactivity": [
+        27.4,
+        33.8
+      ],
+      "mentalHealthDistress": [
+        19.2,
+        23.0
+      ],
+      "mobilityDisability": [
+        13.7,
+        17.1
+      ],
+      "obesity": [
+        36.8,
+        44.2
+      ],
+      "selfCareDisability": [
+        4.8,
+        6.0
+      ],
+      "shortSleep": [
+        39.4,
+        46.0
+      ],
+      "stroke": [
+        3.6,
+        4.4
+      ],
+      "allTeethLost": [
+        20.9,
+        26.9
+      ]
+    },
     "arthritis": 27.4,
     "highBloodPressure": 37.2,
     "heartDisease": 6.9,
@@ -1677,12 +6381,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westwood": {
     "name": "Westwood",
     "noHealthInsurance": 11.1,
     "tractCount": 9,
+    "range90": {
+      "noHealthInsurance": [
+        9.2,
+        13.0
+      ],
+      "arthritis": [
+        25.9,
+        30.1
+      ],
+      "highBloodPressure": [
+        38.0,
+        43.2
+      ],
+      "heartDisease": [
+        6.2,
+        7.6
+      ],
+      "annualCheckup": [
+        77.9,
+        82.3
+      ],
+      "cognitiveDisability": [
+        15.2,
+        19.0
+      ],
+      "copd": [
+        7.8,
+        10.0
+      ],
+      "smoking": [
+        17.1,
+        22.1
+      ],
+      "dentalVisit": [
+        51.0,
+        56.0
+      ],
+      "depression": [
+        23.2,
+        28.2
+      ],
+      "diabetes": [
+        14.9,
+        18.1
+      ],
+      "anyDisability": [
+        29.3,
+        35.7
+      ],
+      "lackSocialSupport": [
+        23.7,
+        30.1
+      ],
+      "poorSelfRatedHealth": [
+        23.0,
+        28.4
+      ],
+      "independentLivingDisability": [
+        9.9,
+        12.3
+      ],
+      "loneliness": [
+        33.5,
+        41.3
+      ],
+      "physicalInactivity": [
+        28.5,
+        35.3
+      ],
+      "mentalHealthDistress": [
+        18.7,
+        22.5
+      ],
+      "mobilityDisability": [
+        14.7,
+        18.3
+      ],
+      "obesity": [
+        38.9,
+        46.5
+      ],
+      "selfCareDisability": [
+        5.1,
+        6.5
+      ],
+      "shortSleep": [
+        41.4,
+        48.0
+      ],
+      "stroke": [
+        4.0,
+        4.8
+      ],
+      "allTeethLost": [
+        17.0,
+        22.2
+      ]
+    },
     "arthritis": 28.0,
     "highBloodPressure": 40.6,
     "heartDisease": 6.9,
@@ -1712,12 +6514,110 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "wintonhills": {
     "name": "Winton Hills",
     "noHealthInsurance": 18.4,
     "tractCount": 1,
+    "range90": {
+      "noHealthInsurance": [
+        15.1,
+        21.7
+      ],
+      "arthritis": [
+        29.6,
+        33.8
+      ],
+      "highBloodPressure": [
+        46.0,
+        51.2
+      ],
+      "heartDisease": [
+        8.4,
+        10.0
+      ],
+      "annualCheckup": [
+        78.6,
+        83.2
+      ],
+      "cognitiveDisability": [
+        23.6,
+        29.6
+      ],
+      "copd": [
+        13.3,
+        16.5
+      ],
+      "smoking": [
+        27.1,
+        34.3
+      ],
+      "dentalVisit": [
+        26.3,
+        30.9
+      ],
+      "depression": [
+        26.3,
+        31.9
+      ],
+      "diabetes": [
+        21.6,
+        25.4
+      ],
+      "anyDisability": [
+        43.2,
+        51.0
+      ],
+      "lackSocialSupport": [
+        28.2,
+        35.8
+      ],
+      "poorSelfRatedHealth": [
+        38.4,
+        46.4
+      ],
+      "independentLivingDisability": [
+        19.0,
+        23.8
+      ],
+      "loneliness": [
+        38.6,
+        47.2
+      ],
+      "physicalInactivity": [
+        44.6,
+        53.0
+      ],
+      "mentalHealthDistress": [
+        25.2,
+        30.0
+      ],
+      "mobilityDisability": [
+        24.6,
+        29.6
+      ],
+      "obesity": [
+        49.5,
+        57.3
+      ],
+      "selfCareDisability": [
+        10.6,
+        13.2
+      ],
+      "shortSleep": [
+        51.4,
+        58.2
+      ],
+      "stroke": [
+        6.5,
+        7.7
+      ],
+      "allTeethLost": [
+        50.2,
+        58.8
+      ]
+    },
     "arthritis": 31.7,
     "highBloodPressure": 48.6,
     "heartDisease": 9.2,
@@ -1747,6 +6647,6 @@
       "2023"
     ],
     "estimateType": "model-based (CDC PLACES)",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   }
 }

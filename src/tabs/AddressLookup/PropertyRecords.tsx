@@ -83,13 +83,13 @@ interface Item {
 function RecordList({ heading, items, total, empty }: { heading: string; items: Item[]; total: number; empty: string }) {
   return (
     <div>
-      <div className="smallcaps mb-1.5" style={{ color: C.muted }}>{heading}</div>
+      <div className="label mb-1.5" style={{ color: C.muted }}>{heading}</div>
       {total === 0 ? (
-        <p className="text-[12px]" style={{ color: C.muted }}>{empty}</p>
+        <p className="text-[13px]" style={{ color: C.muted }}>{empty}</p>
       ) : (
         <ul className="space-y-1.5">
           {items.slice(0, SHOWN).map((it, i) => (
-            <li key={i} className="text-[12px] pb-1.5" style={{ borderBottom: `1px solid ${C.rule}` }}>
+            <li key={i} className="text-[13px] pb-1.5" style={{ borderBottom: `1px solid ${C.rule}` }}>
               <span style={{ color: C.ink }}>{it.title}</span>
               <span style={{ color: C.muted }}> · {it.detail}</span>
               {it.url && (
@@ -103,7 +103,7 @@ function RecordList({ heading, items, total, empty }: { heading: string; items: 
             </li>
           ))}
           {total > SHOWN && (
-            <li className="text-[11px]" style={{ color: C.muted }}>
+            <li className="text-[13px]" style={{ color: C.muted }}>
               and {total >= LIMIT ? `${LIMIT - SHOWN}+` : (total - SHOWN).toLocaleString()} older
             </li>
           )}
@@ -206,7 +206,7 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
       error={failed === all.length ? 'City property records are unavailable right now.' : null}
     >
       {!key ? (
-        <p className="text-sm" style={{ color: C.ink }}>
+        <p className="text-[15px]" style={{ color: C.ink }}>
           Property records are matched by house number. Choose a suggestion that includes a house number to see them.
         </p>
       ) : (
@@ -217,12 +217,12 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
                 <div className="text-xl font-semibold tnum" style={{ color: C.ink }}>
                   {t.n >= LIMIT ? `${LIMIT}+` : t.n.toLocaleString()}
                 </div>
-                <div className="text-[10px] uppercase tracking-wide mt-0.5" style={{ color: C.muted }}>{t.label}</div>
+                <div className="text-[13px] mt-0.5" style={{ color: C.muted }}>{t.label}</div>
               </div>
             ))}
           </div>
           {failed > 0 && (
-            <p className="text-[12px]" style={{ color: C.brick }}>
+            <p className="text-[13px]" style={{ color: C.brick }}>
               Some City record sources did not respond, so counts may be incomplete. Try again later.
             </p>
           )}
@@ -238,7 +238,7 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
               empty="No current residential tax abatement." />
           </div>
 
-          <ul className="text-[11px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
+          <ul className="text-[13px] space-y-1.5 list-disc pl-4" style={{ color: C.muted }}>
             <li>
               A code enforcement case opens when someone complains or an inspector sees a possible problem.
               Many close with no violation found, so the number of cases is not the number of violations.
@@ -257,9 +257,8 @@ export default function PropertyRecords({ lat, lng, street }: Props) {
 
           {openCases > 0 && (
             <div className="pt-4" style={{ borderTop: `1px solid ${C.rule}` }}>
-              <p className="smallcaps mb-2" style={{ color: C.muted }}>If you rent here</p>
+              <p className="label mb-2" style={{ color: C.muted }}>If you rent here</p>
               <CivicOrgsPanel
-                compact
                 categories={['housing-eviction']}
                 intro="Organizations working on housing and tenant issues in Cincinnati."
               />

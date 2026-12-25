@@ -1,0 +1,133 @@
+{
+  "name": "Cincinnati",
+  "values": {
+    "allTeethLost": 20.1,
+    "annualCheckup": 78.6,
+    "anyDisability": 29.8,
+    "arthritis": 25.2,
+    "cognitiveDisability": 16.0,
+    "copd": 7.6,
+    "dentalVisit": 56.3,
+    "depression": 26.3,
+    "diabetes": 14.1,
+    "heartDisease": 6.2,
+    "highBloodPressure": 36.0,
+    "independentLivingDisability": 10.0,
+    "lackSocialSupport": 23.7,
+    "loneliness": 35.9,
+    "mentalHealthDistress": 19.8,
+    "mobilityDisability": 13.9,
+    "noHealthInsurance": 9.6,
+    "obesity": 38.3,
+    "physicalInactivity": 27.6,
+    "poorSelfRatedHealth": 22.0,
+    "selfCareDisability": 4.9,
+    "shortSleep": 41.4,
+    "smoking": 16.1,
+    "stroke": 3.8
+  },
+  "range90": {
+    "allTeethLost": [
+      17.8,
+      22.6
+    ],
+    "annualCheckup": [
+      76.3,
+      80.9
+    ],
+    "anyDisability": [
+      27.4,
+      32.2
+    ],
+    "arthritis": [
+      23.4,
+      27.1
+    ],
+    "cognitiveDisability": [
+      14.7,
+      17.3
+    ],
+    "copd": [
+      7.0,
+      8.2
+    ],
+    "dentalVisit": [
+      53.9,
+      58.6
+    ],
+    "depression": [
+      23.9,
+      28.8
+    ],
+    "diabetes": [
+      12.9,
+      15.4
+    ],
+    "heartDisease": [
+      5.8,
+      6.7
+    ],
+    "highBloodPressure": [
+      33.7,
+      38.3
+    ],
+    "independentLivingDisability": [
+      9.3,
+      10.8
+    ],
+    "lackSocialSupport": [
+      21.1,
+      26.4
+    ],
+    "loneliness": [
+      32.3,
+      39.6
+    ],
+    "mentalHealthDistress": [
+      18.2,
+      21.4
+    ],
+    "mobilityDisability": [
+      12.7,
+      15.1
+    ],
+    "noHealthInsurance": [
+      8.6,
+      10.6
+    ],
+    "obesity": [
+      34.9,
+      41.9
+    ],
+    "physicalInactivity": [
+      25.2,
+      30.1
+    ],
+    "poorSelfRatedHealth": [
+      20.3,
+      23.8
+    ],
+    "selfCareDisability": [
+      4.6,
+      5.2
+    ],
+    "shortSleep": [
+      38.2,
+      44.7
+    ],
+    "smoking": [
+      14.7,
+      17.6
+    ],
+    "stroke": [
+      3.5,
+      4.1
+    ]
+  },
+  "dataYears": [
+    "2022",
+    "2023"
+  ],
+  "estimateType": "model-based (CDC PLACES, place level)",
+  "asOf": "2026-12-24"
+}

@@ -1,7 +1,5 @@
 /**
- * Lead Safety Tab — Cincinnati Civic Data Platform
- *
- * City-wide context on lead service lines, the Greater Cincinnati Water Works
+ * "Is my water pipe lead?" (#lead): the city's count of lead service lines, the Greater Cincinnati Water Works
  * (GCWW) replacement program in each neighborhood, an address search, and
  * what residents can do.
  *
@@ -11,11 +9,12 @@
  *     Replacement"). Program records, NOT a full inventory of every line.
  *   - b4xq-u3su queried live for the address search.
  *
- * Every figure in the banner is quoted from a cited source:
+ * Every city figure is quoted from a cited source (the answer in
+ * data/topics.ts uses the same count):
  *   - Cincinnati Health Department, 2025 Lead Annual Report:
  *     52,129 lead/unknown lines inventoried in 2017; 30,995 still active or
  *     unknown as of June 3, 2026; average of 220 children a year with
- *     elevated blood lead (2015–2024); 36.843% of children under six tested;
+ *     elevated blood lead (2015–2025); 36.843% of children under six tested;
  *     City Council voted in Dec 2021 to cover all costs of replacing
  *     residential lead service lines; free water test kits from GCWW.
  *   - GCWW announcement, Aug 26, 2026: more than 10,000 lead lines replaced
@@ -23,12 +22,15 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { fetchNeighborhoodLeadStats, searchLeadByAddress } from '../../utils/api';
 import type { LeadReplacementRecord } from '../../utils/api';
 import type { NeighborhoodLeadStats } from '../../types';
 import { DataCard } from '../../components/ui';
-import { C } from '../../components/ui/DesignAtoms';
+import { C, Chip } from '../../components/ui/DesignAtoms';
+import TopicPage from '../../components/v2/TopicPage';
+import { topicAt } from '../../data/topics';
+import type { Route } from '../../utils/route';
+import { Columns } from '../Citywide/charts';
 import { NEIGHBORHOODS, getNeighborhood } from '../../data/neighborhoods';
 import {
   GCWW_MAP_URL, GCWW_CONTACT_URL, GCWW_PHONE, materialLabel, statusLabel, recordTone, scopeLabel,
@@ -72,10 +74,10 @@ function StatRow({
     <div className="py-2 last:border-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
       <div className="flex justify-between items-center">
         <div>
-          <span className="text-[13px]" style={{ color: C.ink }}>{label}</span>
-          {note && <p className="text-[11px] mt-0.5" style={{ color: C.muted }}>{note}</p>}
+          <span className="text-[15px]" style={{ color: C.ink }}>{label}</span>
+          {note && <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>{note}</p>}
         </div>
-        <span className="text-[13px] font-semibold ml-4 shrink-0" style={{ color: C.river }}>
+        <span className="text-[15px] font-semibold ml-4 shrink-0" style={{ color: C.river }}>
           {value.toLocaleString()}
         </span>
       </div>
@@ -88,44 +90,33 @@ function StatRow({
 
 // ── City-wide context ─────────────────────────────────────────────────────────
 
-function UrgencyBanner() {
+/** The city's figures in words. The count itself is in the page's answer, just above. */
+function CityFigures() {
   return (
-    <div className="page-paper rounded-md p-6 mb-2" style={{ borderLeft: `4px solid ${C.brick}` }}>
-      <div className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: C.brick }}>Lead service lines</div>
-      <div className="serif mb-3" style={{ fontSize: 22, fontWeight: 500, color: C.ink, lineHeight: 1.2 }}>
-        Tens of thousands of Cincinnati homes may still get water through a lead pipe.
+    <div className="topic-split">
+      <div className="topic-words">
+        <p>
+          A service line is the pipe that carries water from the main under the street into a building.
+          In 2017 the Water Works counted 52,129 that were lead or that nobody had checked. By June 2026,
+          about 40% of those had been replaced or found not to be lead.
+        </p>
+        <p>
+          The Water Works says it has replaced more than <Chip>10,000 lead lines</Chip> since its first
+          replacement in February 2018. In December 2021, City Council voted to cover the whole cost of
+          replacing lead lines to homes, so owners pay nothing.
+        </p>
       </div>
-      <p className="text-[13px] leading-relaxed mb-5" style={{ color: C.muted, maxWidth: 720 }}>
-        A service line is the pipe that carries water from the main under the street into a building.
-        In 2017 GCWW counted 52,129 lead or unknown-material lines. By June 2026, about 40% had been
-        replaced or confirmed not to be lead. GCWW says it has replaced more than 10,000 lead lines
-        since its first replacement in February 2018.
-      </p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { value: '30,995', label: 'Lead or unknown lines still in use', sub: 'As of June 3, 2026' },
-          { value: '~220', label: 'Children found with elevated blood lead each year', sub: 'Average, 2015–2025' },
-          { value: '36%', label: 'Children under 6 tested each year', sub: 'Average, 2015–2025, so many cases are missed' },
-          { value: '$0', label: 'Owner cost to replace a residential lead line', sub: 'City Council decision, Dec 2021' },
-        ].map(({ value, label, sub }) => (
-          <div key={label} className="rounded-md p-3" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-            <div className="serif font-medium leading-none" style={{ fontSize: 28, color: C.brick }}>{value}</div>
-            <div className="text-[11px] mt-1.5" style={{ color: C.ink }}>{label}</div>
-            <div className="text-[10px] mt-0.5" style={{ color: C.muted }}>{sub}</div>
-          </div>
-        ))}
+      <div className="topic-words">
+        <p>
+          Lead harms children most. About <Chip tone="warn">220 children</Chip> a year in Cincinnati were found
+          to have a raised level of lead in their blood, on average from 2015 to 2025. Only about 36% of children
+          under six are tested in a year, so many cases are missed.
+        </p>
+        <p className="sources">
+          Source: <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="link">Cincinnati Health Department, 2025 Lead Annual Report</a>{' '}
+          and <a href={GCWW_MILESTONE_URL} target="_blank" rel="noopener noreferrer" className="link">Greater Cincinnati Water Works, August 26, 2026</a>.
+        </p>
       </div>
-      <p className="text-[11px] mt-4" style={{ color: C.muted }}>
-        Sources:{' '}
-        <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>
-          Cincinnati Health Department, 2025 Lead Annual Report
-        </a>
-        ;{' '}
-        <a href={GCWW_MILESTONE_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>
-          GCWW, Aug 26, 2026
-        </a>
-        .
-      </p>
     </div>
   );
 }
@@ -147,14 +138,14 @@ function ProgramCard({ stats, name, note, loading, error }: {
       attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: stats?.asOf ?? null, uid: 'b4xq-u3su' }}
     >
       {!stats ? (
-        <p className="text-[13px]" style={{ color: C.muted }}>
+        <p className="text-[15px]" style={{ color: C.muted }}>
           GCWW's published program records list no properties in {name}. That does not mean the
           neighborhood has no lead lines. Check an address on{' '}
           <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>.
         </p>
       ) : (
         <div className="space-y-2">
-          <div className="rounded-md px-3 py-2 text-[12px] mb-3" style={{ background: C.riverLight, borderLeft: `3px solid ${C.river}`, color: C.ink }}>
+          <div className="rounded-md px-3 py-2 text-[13px] mb-3" style={{ background: C.riverLight, borderLeft: `3px solid ${C.river}`, color: C.ink }}>
             <strong>What this counts:</strong> properties GCWW's private-side replacement program has
             handled in {name}, not every service line in the neighborhood. A low number can mean
             few lead lines or little program activity so far.
@@ -171,10 +162,10 @@ function ProgramCard({ stats, name, note, loading, error }: {
             <StatRow label="No status recorded" value={stats.unknown} total={stats.total} barColor={C.ochre} />
           )}
           <div className="pt-2 flex justify-between items-center" style={{ borderTop: `1px solid ${C.rule}` }}>
-            <span className="text-[12px]" style={{ color: C.muted }}>Program records in {name}</span>
-            <span className="text-[13px] font-bold" style={{ color: C.river }}>{stats.total.toLocaleString()}</span>
+            <span className="text-[13px]" style={{ color: C.muted }}>Program records in {name}</span>
+            <span className="text-[15px] font-semibold" style={{ color: C.river }}>{stats.total.toLocaleString()}</span>
           </div>
-          {note && <p className="text-[11px] pt-1" style={{ color: C.muted }}>{note}</p>}
+          {note && <p className="text-[13px] pt-1" style={{ color: C.muted }}>{note}</p>}
         </div>
       )}
     </DataCard>
@@ -187,7 +178,7 @@ function ReplacementsByYearCard({ stats, name, loading }: {
   loading: boolean;
 }) {
   const yearData = useMemo(
-    () => Object.entries(stats?.replacedByYear ?? {}).map(([year, count]) => ({ year, count })),
+    () => Object.entries(stats?.replacedByYear ?? {}).map(([label, value]) => ({ label, value })),
     [stats],
   );
   const thisYear = String(new Date().getFullYear());
@@ -200,28 +191,13 @@ function ReplacementsByYearCard({ stats, name, loading }: {
       attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: stats?.asOf ?? null, uid: 'b4xq-u3su' }}
     >
       {!stats || stats.replaced === 0 ? (
-        <p className="text-[13px]" style={{ color: C.muted }}>No completed replacements recorded for {name}.</p>
+        <p className="text-[15px]" style={{ color: C.muted }}>No completed replacements recorded for {name}.</p>
       ) : (
         <div className="space-y-3">
-          <div className="rounded-md px-4 py-3" style={{ background: C.riverLight, border: `1px solid ${C.river}` }}>
-            <div className="serif font-medium leading-none" style={{ fontSize: 36, color: C.river }}>{stats.replaced.toLocaleString()}</div>
-            <div className="text-[13px] mt-1" style={{ color: C.muted }}>private-side replacements completed since 2018</div>
-          </div>
-          {yearData.length > 0 && (
-            <ResponsiveContainer width="100%" height={150}>
-              <BarChart data={yearData} margin={{ top: 4, right: 4, bottom: 4, left: 0 }}>
-                <XAxis dataKey="year" tick={{ fontSize: 11, fill: C.muted }} />
-                <YAxis tick={{ fontSize: 11, fill: C.muted }} width={30} allowDecimals={false} />
-                <Tooltip
-                  formatter={(v: number) => [v, 'Replacements']}
-                  contentStyle={{ fontSize: '12px', borderColor: C.rule, borderRadius: 6 }}
-                />
-                <Bar dataKey="count" radius={[2, 2, 0, 0]} fill={C.river} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-          <p className="text-[11px]" style={{ color: C.muted }}>
-            {yearData.some((d) => d.year === thisYear) && <>{thisYear} is partial. </>}
+          <p className="fact-say"><Chip>{stats.replaced.toLocaleString()}</Chip> private-side lines replaced since 2018.</p>
+          {yearData.length > 0 && <Columns title="Replaced each year" unit="Lines replaced" rows={yearData} />}
+          <p className="text-[13px]" style={{ color: C.muted }}>
+            {yearData.some((d) => d.label === thisYear) && <>{thisYear} is partial. </>}
             {stats.replacedUndated > 0 && <>{stats.replacedUndated} completed replacement{stats.replacedUndated === 1 ? ' has' : 's have'} no usable date and {stats.replacedUndated === 1 ? 'is' : 'are'} not shown by year. </>}
             "Private side" is the pipe from the property line to the building.
           </p>
@@ -233,62 +209,48 @@ function ReplacementsByYearCard({ stats, name, loading }: {
 
 // ── City-wide comparison ──────────────────────────────────────────────────────
 
-function CityWideComparisonCard({ map, loading }: { map: Map<string, NeighborhoodLeadStats> | null; loading: boolean }) {
-  const chartData = useMemo(() => {
+/** Every neighborhood's records, folded away: the counts follow where the program has worked, not where the lead is. */
+function CityWideComparison({ map, loading, here }: { map: Map<string, NeighborhoodLeadStats> | null; loading: boolean; here: string }) {
+  const rows = useMemo(() => {
     if (!map) return [];
     return Array.from(map.values())
-      .filter((s) => s.total > 0)
-      .sort((a, b) => (b.replaced + b.inProgress + b.leadRemaining) - (a.replaced + a.inProgress + a.leadRemaining))
-      .map((s) => ({
-        name: s.name,
-        Replaced: s.replaced,
-        'In progress': s.inProgress,
-        'Still lead, not replaced': s.leadRemaining,
-      }));
+      .filter((s) => s.replaced + s.inProgress + s.leadRemaining > 0)
+      .sort((a, b) => b.replaced - a.replaced);
   }, [map]);
-
-  const totals = useMemo(() => {
-    const t = { replaced: 0, inProgress: 0, leadRemaining: 0 };
-    for (const s of map?.values() ?? []) {
-      t.replaced += s.replaced;
-      t.inProgress += s.inProgress;
-      t.leadRemaining += s.leadRemaining;
-    }
-    return t;
-  }, [map]);
+  if (loading || rows.length === 0) return null;
+  const sum = (f: (s: NeighborhoodLeadStats) => number) => rows.reduce((n, s) => n + f(s), 0);
 
   return (
-    <DataCard
-      title="Program activity across Cincinnati neighborhoods"
-      loading={loading}
-      error={null}
-      attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: null, uid: 'b4xq-u3su' }}
-    >
-      <p className="text-[12px] mb-3" style={{ color: C.muted }}>
-        City-wide in these records: <strong style={{ color: C.ink }}>{totals.replaced.toLocaleString()}</strong> replaced,{' '}
-        <strong style={{ color: C.ink }}>{totals.inProgress.toLocaleString()}</strong> in progress, and{' '}
-        <strong style={{ color: C.ink }}>{totals.leadRemaining.toLocaleString()}</strong> still lead and marked "Do Not Replace".
-      </p>
-      <div style={{ height: Math.max(320, chartData.length * 20) }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart layout="vertical" data={chartData} margin={{ top: 0, right: 24, bottom: 0, left: 8 }}>
-            <XAxis type="number" tick={{ fontSize: 11, fill: C.muted }} allowDecimals={false} />
-            <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: C.muted }} width={150} interval={0} />
-            <Tooltip contentStyle={{ fontSize: '12px', borderColor: C.rule, borderRadius: 6 }} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="Replaced" stackId="a" fill={C.hill} />
-            <Bar dataKey="In progress" stackId="a" fill={C.river} />
-            <Bar dataKey="Still lead, not replaced" stackId="a" fill={C.brick} />
-          </BarChart>
-        </ResponsiveContainer>
+    <details className="nb-how">
+      <summary className="link">Every neighborhood in a table</summary>
+      <p>These follow where the program has worked, not where the lead is. A small number can mean few lead lines, or little work so far.</p>
+      <div className="table-scroll">
+        <table className="panel-table" style={{ marginTop: 12, maxWidth: 760 }}>
+          <thead>
+            <tr><th scope="col">Neighborhood</th><td>Replaced</td><td>In progress</td><td>Still lead</td></tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr key={s.name} className={getNeighborhood(s.name)?.key === here ? 'is-here' : undefined}>
+                <th scope="row">{s.name}</th>
+                <td>{s.replaced.toLocaleString()}</td><td>{s.inProgress.toLocaleString()}</td><td>{s.leadRemaining.toLocaleString()}</td>
+              </tr>
+            ))}
+            <tr className="is-city">
+              <th scope="row">All of these</th>
+              <td>{sum((s) => s.replaced).toLocaleString()}</td><td>{sum((s) => s.inProgress).toLocaleString()}</td><td>{sum((s) => s.leadRemaining).toLocaleString()}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </DataCard>
+      <p className="fine">“Still lead” means the City’s record says “Do Not Replace” while the private side is still lead. The file doesn’t say why.</p>
+    </details>
   );
 }
 
 // ── Address search ────────────────────────────────────────────────────────────
 
-function AddressSearchCard() {
+function AddressSearch() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<LeadReplacementRecord[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -312,42 +274,34 @@ function AddressSearchCard() {
   }
 
   return (
-    <DataCard title="Look up an address" loading={false} error={null}>
-      <p className="text-[13px] mb-4" style={{ color: C.muted }}>
-        Search GCWW's program records. For any address, including ones the program hasn't reached, use{' '}
-        <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>.
+    <div style={{ maxWidth: 720 }}>
+      <p className="nb-intro">
+        This searches the replacement program’s records. For every address, including ones the program hasn’t
+        reached, use the{' '}
+        <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="link">Water Works’ map of service lines</a>.
       </p>
 
-      <form onSubmit={handleSearch} className="flex gap-2 mb-4" role="search">
+      <form onSubmit={handleSearch} className="search-box" style={{ margin: '16px 0 18px' }} role="search">
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Street address, e.g. 1600 Vine St"
-          className="flex-1 px-3 py-2 text-[13px] rounded-md"
-          style={{ border: `1px solid ${C.rule}`, background: C.paper, color: C.ink, fontFamily: '"Public Sans", sans-serif' }}
+          placeholder="1600 Vine St"
           minLength={3}
           aria-label="Street address"
         />
-        <button
-          type="submit"
-          disabled={loading || query.trim().length < 3}
-          className="px-4 py-2 text-[13px] font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          style={{ background: C.river, color: '#fff' }}
-        >
-          {loading ? 'Searching…' : 'Search'}
-        </button>
+        <button type="submit" className="search-go" disabled={loading}>{loading ? 'Searching' : 'Search'}</button>
       </form>
 
       {failed && (
-        <p className="text-[13px] mb-3" role="alert" style={{ color: C.brick }}>
+        <p className="text-[15px] mb-3" role="alert" style={{ color: C.brick }}>
           The search could not reach the City's open data portal. Please try again in a moment.
         </p>
       )}
 
       {searched && results !== null && (
         results.length === 0 ? (
-          <div className="rounded-md p-4 text-[13px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
+          <div className="rounded-md p-4 text-[15px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
             <p className="font-semibold mb-1">No program records match "{searched}"</p>
             <p style={{ color: C.muted }}>
               That does <strong>not</strong> mean the address is lead-free, only that the program
@@ -358,7 +312,7 @@ function AddressSearchCard() {
           </div>
         ) : (
           <div className="space-y-3" aria-live="polite">
-            <p className="text-[11px]" style={{ color: C.muted }}>
+            <p className="text-[13px]" style={{ color: C.muted }}>
               {results.length} record{results.length !== 1 ? 's' : ''}{results.length === 10 ? ' (first 10; add a house number to narrow)' : ''}
             </p>
             {results.map((r, i) => {
@@ -367,18 +321,18 @@ function AddressSearchCard() {
                 <div key={i} className="rounded-md p-4" style={{ background: tone.bg, border: `1px solid ${C.rule}` }}>
                   <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div>
-                      <p className="font-semibold text-[13px]" style={{ color: C.ink }}>{r.address ?? 'Address not listed'}</p>
+                      <p className="font-semibold text-[15px]" style={{ color: C.ink }}>{r.address ?? 'Address not listed'}</p>
                       {r.adminarea && (
-                        <p className="text-[11px] mt-0.5" style={{ color: C.muted }}>
+                        <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>
                           {getNeighborhood(r.adminarea)?.name ?? r.adminarea}
                         </p>
                       )}
                     </div>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded" style={{ color: tone.fg, border: `1px solid ${tone.fg}` }}>
+                    <span className="text-[13px] font-medium px-2 py-0.5 rounded" style={{ color: tone.fg, border: `1px solid ${tone.fg}` }}>
                       {statusLabel(r)}
                     </span>
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
+                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
                     <div>
                       <span style={{ color: C.muted }}>Private side now: </span>
                       <span className="font-medium" style={{ color: C.ink }}>{materialLabel(r.privatematerialtype)}</span>
@@ -403,142 +357,112 @@ function AddressSearchCard() {
                 </div>
               );
             })}
-            <p className="text-[11px] mt-2" style={{ color: C.muted }}>
-              "Private side" runs from the property line to the building; "public side" from the main
+            <p className="text-[13px] mt-2" style={{ color: C.muted }}>
+              “Private side” runs from the property line to the building; “public side” from the main
               to the property line. Both need to be lead-free.
             </p>
           </div>
         )
       )}
-    </DataCard>
+    </div>
   );
 }
 
 // ── What residents can do ─────────────────────────────────────────────────────
 
-function ActionCard() {
+function WhatYouCanDo() {
+  const out = { target: '_blank', rel: 'noopener noreferrer', className: 'link' };
   return (
-    <DataCard title="What you can do" loading={false} error={null}>
-      <div className="space-y-4 text-[13px]" style={{ color: C.ink }}>
-        <div>
-          <p className="font-semibold">Find out what your line is made of</p>
-          <p className="mt-0.5" style={{ color: C.muted }}>
-            <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>{' '}
-            shows what GCWW knows about each address. Call GCWW at{' '}
-            <a href={`tel:${GCWW_PHONE}`} className="underline" style={link}>{GCWW_PHONE}</a> to ask about replacement for your property.
+    <section className="topic-do">
+      <h2>What you can do</h2>
+      <ul className="labels">
+        <li>
+          <p className="labels-name">Find out what your line is made of</p>
+          <p>
+            The <a href={GCWW_MAP_URL} {...out}>Water Works’ map</a> shows what it knows about each address. To ask about
+            replacement, call <a href={`tel:${GCWW_PHONE}`} className="link">{GCWW_PHONE}</a>. It covers the service line only.
+            Pipes, solder and faucets inside can hold lead too, above all in homes built before 1986.
           </p>
-        </div>
-        <div>
-          <p className="font-semibold">Replacement costs the owner nothing</p>
-          <p className="mt-0.5" style={{ color: C.muted }}>
-            In December 2021 City Council voted to cover all costs of replacing residential lead
-            service lines. The program covers the service line only: pipes, solder and fixtures
-            inside the building can also contain lead, especially in homes built before 1986.
+        </li>
+        <li>
+          <p className="labels-name">Test your water, and your child</p>
+          <p>
+            Anyone in Cincinnati can get a free water test kit from the <a href={GCWW_CONTACT_URL} {...out}>Water Works</a>.
+            Children under six should have a blood lead test at their checkups.
           </p>
-        </div>
-        <div>
-          <p className="font-semibold">Free water testing</p>
-          <p className="mt-0.5" style={{ color: C.muted }}>
-            All Cincinnati residents can get a free water test kit from GCWW (
-            <a href={GCWW_CONTACT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>contact GCWW</a>).
-            Children under six should get a blood lead test at their checkups.
+        </li>
+        <li>
+          <p className="labels-name">Drink less lead while you wait</p>
+          <p>
+            Run the cold tap for a few minutes when water has sat for hours. Use only cold water for drinking, cooking
+            and baby formula. Use a filter certified to remove lead (NSF/ANSI Standard 53).
           </p>
-        </div>
-        <div>
-          <p className="font-semibold">Lower exposure while you wait</p>
-          <ul className="mt-0.5 list-disc list-inside space-y-0.5" style={{ color: C.muted }}>
-            <li>Run the cold tap for a few minutes when water has sat in the pipes for hours</li>
-            <li>Use only cold water for drinking, cooking and baby formula</li>
-            <li>Use a filter certified to remove lead (NSF/ANSI Standard 53)</li>
-          </ul>
-        </div>
-        <div className="rounded-md p-3 -mx-1" style={{ background: 'rgba(200,134,26,0.08)', borderLeft: `3px solid ${C.ochre}` }}>
-          <p className="font-semibold" style={{ color: C.ochre }}>If you rent</p>
-          <p className="mt-0.5" style={{ color: C.ink }}>
-            For homes built before 1978, federal law requires landlords to tell you about known
-            lead-based paint hazards before you sign a lease. For help with a landlord, contact the{' '}
-            <a href="https://lascinti.org/" target="_blank" rel="noopener noreferrer" className="underline" style={link}>
-              Legal Aid Society of Greater Cincinnati
-            </a>
-            .
-          </p>
-        </div>
-      </div>
-    </DataCard>
-  );
-}
-
-function DataGapsCard() {
-  return (
-    <DataCard title="What this data can't tell you" loading={false} error={null}>
-      <div className="space-y-3 text-[13px]" style={{ color: C.ink }}>
-        <div>
-          <p className="font-semibold">Which lines in a neighborhood are still lead</p>
-          <p className="mt-0.5" style={{ color: C.muted }}>
-            The open data covers about 7,000 properties the program has handled, not the 30,995 lead or
-            unknown lines still in use.
-          </p>
-        </div>
-        <div>
-          <p className="font-semibold">Children's blood lead levels by neighborhood</p>
-          <p className="mt-0.5" style={{ color: C.muted }}>
-            The{' '}
-            <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>Health Department's 2025 report</a>{' '}
-            maps testing and elevated blood lead rates by census tract (2015–2025 averages), but
-            the table behind the maps isn't published in a downloadable form.
-          </p>
-        </div>
-        <p className="text-[11px]" style={{ color: C.muted }}>
-          Dataset:{' '}
-          <a href={DATASET_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>
-            GCWW Private-Side One-off Lead Service Line Replacement (b4xq-u3su)
-          </a>
-          . Suburban records (GCWW also serves Cheviot, Norwood and others) are left out.
-        </p>
-      </div>
-    </DataCard>
+        </li>
+      </ul>
+      <p>
+        If you rent a home built before 1978, federal law requires the landlord to tell you about known lead paint
+        hazards before you sign a lease. For help with a landlord, contact the{' '}
+        <a href="https://lascinti.org/" {...out}>Legal Aid Society of Greater Cincinnati</a>.
+      </p>
+    </section>
   );
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function LeadSafety() {
-  const [key, setKey] = useState('overtherhine');
+export default function LeadSafety({ route }: { route: Route }) {
+  // #lead/avondale opens the page on Avondale's records.
+  const [key, setKey] = useState(getNeighborhood(route.parts[0] ?? '')?.key ?? '');
   const { map, error, loading } = useLeadStats();
-  const n = NEIGHBORHOODS.find((x) => x.key === key) ?? NEIGHBORHOODS[0];
-  const stats = map?.get(n.key) ?? null;
+  const n = NEIGHBORHOODS.find((x) => x.key === key);
+  const stats = (n && map?.get(n.key)) ?? null;
 
   return (
-    <div className="px-8 py-2 space-y-5">
-      <UrgencyBanner />
+    <TopicPage topic={topicAt('lead')!}>
+      <CityFigures />
 
-      <div className="page-paper rounded-md p-4 flex flex-wrap items-center gap-4">
-        <label htmlFor="lead-neighborhood" className="smallcaps" style={{ color: C.muted }}>Neighborhood</label>
-        <select
-          id="lead-neighborhood"
-          value={n.key}
-          onChange={(e) => setKey(e.target.value)}
-          className="appearance-none pl-3 pr-8 py-1.5 rounded-md font-medium text-[14px] cursor-pointer"
-          style={{ background: C.paper, color: C.ink, border: `1px solid ${C.rule}`, fontFamily: 'Newsreader, serif' }}
-        >
-          {NEIGHBORHOODS.map((x) => (
-            <option key={x.key} value={x.key}>{x.name}</option>
-          ))}
+      <section className="topic-part">
+        <h2 className="heading">What does the City know about one address?</h2>
+        <AddressSearch />
+      </section>
+
+      <section className="topic-part">
+        <h2 className="heading">How far along is one neighborhood?</h2>
+        <label htmlFor="lead-neighborhood" className="picker-place" style={{ marginTop: 16 }}>Neighborhood</label>
+        <select id="lead-neighborhood" className="select" style={{ maxWidth: 420 }} value={key} onChange={(e) => setKey(e.target.value)}>
+          <option value="">Choose one</option>
+          {NEIGHBORHOODS.map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
         </select>
-      </div>
+        {n && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <ProgramCard stats={stats} name={n.name} note={n.note} loading={loading} error={error} />
+            <ReplacementsByYearCard stats={stats} name={n.name} loading={loading} />
+          </div>
+        )}
+        <CityWideComparison map={map} loading={loading} here={key} />
+      </section>
 
-      <AddressSearchCard />
+      <WhatYouCanDo />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ProgramCard stats={stats} name={n.name} note={n.note} loading={loading} error={error} />
-        <ReplacementsByYearCard stats={stats} name={n.name} loading={loading} />
-      </div>
+      <section className="topic-aside">
+        <h2 className="heading">What the City doesn’t publish</h2>
+        <p>
+          <strong>Which lines in a neighborhood are still lead.</strong> The open file covers about 7,000 properties
+          the program has handled, not the 30,995 lines still in use.
+        </p>
+        <p>
+          <strong>Children’s blood lead levels by neighborhood.</strong> The{' '}
+          <a href={CHD_REPORT_URL} target="_blank" rel="noopener noreferrer" className="link">Health Department’s 2025 report</a>{' '}
+          has maps by census tract, but not the table behind them.
+        </p>
+      </section>
 
-      <ActionCard />
-
-      <CityWideComparisonCard map={map} loading={loading} />
-
-      <DataGapsCard />
-    </div>
+      <p className="sources topic-sources">
+        Sources: City of Cincinnati Open Data:{' '}
+        <a href={DATASET_URL} target="_blank" rel="noopener noreferrer" className="link">GCWW Private-Side One-off Lead Service Line Replacement (b4xq-u3su)</a>.
+        Records outside the city are left out; the Water Works also serves Cheviot, Norwood and others.
+        Cincinnati Health Department. Greater Cincinnati Water Works.
+      </p>
+    </TopicPage>
   );
 }

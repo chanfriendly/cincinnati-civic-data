@@ -21,8 +21,8 @@ export default function TopNeighborhoods({ scores, onSelect, selectedKey, anyDim
   if (!anyDimensionEnabled) {
     return (
       <div className="rounded-md p-5" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
-        <h3 className="text-lg font-bold mb-2" style={{ color: C.riverDeep }}>Ranking</h3>
-        <p className="text-sm" style={{ color: C.muted }}>Choose at least one measure to rank the neighborhoods.</p>
+        <h3 className="text-lg font-semibold mb-2" style={{ color: C.riverDeep }}>Ranking</h3>
+        <p className="text-[15px]" style={{ color: C.muted }}>Choose at least one measure to rank the neighborhoods.</p>
       </div>
     );
   }
@@ -32,10 +32,10 @@ export default function TopNeighborhoods({ scores, onSelect, selectedKey, anyDim
 
   return (
     <div className="rounded-md p-5" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
-      <h3 className="text-lg font-bold" style={{ color: C.riverDeep }}>
+      <h3 className="text-lg font-semibold" style={{ color: C.riverDeep }}>
         {showAll ? 'All 50 neighborhoods for your choices' : 'Top five for your choices'}
       </h3>
-      <p className="text-[12px] mb-3" style={{ color: C.muted }}>
+      <p className="text-[13px] mb-3" style={{ color: C.muted }}>
         Select a neighborhood to see the numbers behind its score.
       </p>
 
@@ -52,14 +52,14 @@ export default function TopNeighborhoods({ scores, onSelect, selectedKey, anyDim
                 style={selected ? { borderColor: C.ochre, background: C.limestone } : { borderColor: C.rule, background: '#fff' }}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-semibold text-sm" style={{ color: C.riverDeep }}>
+                  <span className="font-semibold text-[15px]" style={{ color: C.riverDeep }}>
                     {s.hasInsufficientData ? '–' : `${rank}.`} {s.name}
                   </span>
                   {s.hasInsufficientData ? (
-                    <span className="text-[12px]" style={{ color: C.muted }}>Not enough data</span>
+                    <span className="text-[13px]" style={{ color: C.muted }}>Not enough data</span>
                   ) : (
-                    <span className="text-sm tnum" style={{ color: C.riverDeep }}>
-                      <strong>{s.compositeScore}</strong><span className="text-[11px]" style={{ color: C.muted }}> / 100</span>
+                    <span className="text-[15px] tnum" style={{ color: C.riverDeep }}>
+                      <strong>{s.compositeScore}</strong><span className="text-[13px]" style={{ color: C.muted }}> / 100</span>
                     </span>
                   )}
                 </div>
@@ -76,7 +76,7 @@ export default function TopNeighborhoods({ scores, onSelect, selectedKey, anyDim
 
       <button
         onClick={() => onShowAllChange(!showAll)}
-        className="mt-3 text-sm font-medium underline"
+        className="mt-3 text-[15px] font-medium underline"
         style={{ color: C.river }}
         aria-expanded={showAll}
       >

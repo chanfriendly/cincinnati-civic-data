@@ -45,17 +45,17 @@ const ScoreBreakdown = forwardRef<HTMLDivElement, Props>(function ScoreBreakdown
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 id="explorer-breakdown-title" className="text-xl font-bold" style={{ color: C.riverDeep }}>{score.name}</h3>
-          {n?.note && <p className="text-[12px] mt-0.5" style={{ color: C.muted }}>{n.note}</p>}
-          {tractNote && <p className="text-[12px] mt-1" style={{ color: C.brick }}>{tractNote}</p>}
+          <h3 id="explorer-breakdown-title" className="text-xl font-semibold" style={{ color: C.riverDeep }}>{score.name}</h3>
+          {n?.note && <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>{n.note}</p>}
+          {tractNote && <p className="text-[13px] mt-1" style={{ color: C.brick }}>{tractNote}</p>}
         </div>
-        <button onClick={onClose} className="text-sm px-2 py-1 rounded" style={{ color: C.muted }} aria-label={`Close ${score.name} details`}>
+        <button onClick={onClose} className="text-[15px] px-2 py-1 rounded" style={{ color: C.muted }} aria-label={`Close ${score.name} details`}>
           ✕
         </button>
       </div>
 
       {enabled.length > 0 && (
-        <p className="mt-3 text-sm" style={{ color: C.ink }}>
+        <p className="mt-3 text-[15px]" style={{ color: C.ink }}>
           {score.hasInsufficientData
             ? 'Not enough data to give an overall score for every measure you chose.'
             : <>Overall score for your choices: <strong className="text-lg tnum" style={{ color: C.riverDeep }}>{score.compositeScore}</strong> of 100</>}
@@ -63,7 +63,7 @@ const ScoreBreakdown = forwardRef<HTMLDivElement, Props>(function ScoreBreakdown
       )}
 
       {enabled.length === 0 ? (
-        <p className="mt-3 text-sm" style={{ color: C.muted }}>Choose one or more measures to see how {score.name} compares.</p>
+        <p className="mt-3 text-[15px]" style={{ color: C.muted }}>Choose one or more measures to see how {score.name} compares.</p>
       ) : (
         <ul className="mt-4 space-y-4">
           {enabled.map((d) => {
@@ -76,10 +76,10 @@ const ScoreBreakdown = forwardRef<HTMLDivElement, Props>(function ScoreBreakdown
             return (
               <li key={d.id} className="pl-3" style={{ borderLeft: `3px solid ${C.river}` }}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-semibold text-sm" style={{ color: C.ink }}>{t(def.labelKey, def.label)}</span>
+                  <span className="font-semibold text-[15px]" style={{ color: C.ink }}>{t(def.labelKey, def.label)}</span>
                   {s !== null
-                    ? <span className="text-sm tnum" style={{ color: C.riverDeep }}><strong className="text-base">{s}</strong> / 100</span>
-                    : <span className="text-[12px]" style={{ color: C.muted }}>{v !== undefined ? 'Not ranked' : 'No data'}</span>}
+                    ? <span className="text-[15px] tnum" style={{ color: C.riverDeep }}><strong className="text-base">{s}</strong> / 100</span>
+                    : <span className="text-[13px]" style={{ color: C.muted }}>{v !== undefined ? 'Not ranked' : 'No data'}</span>}
                 </div>
                 {s !== null && (
                   <div className="w-full rounded-full h-1.5 mt-1" style={{ background: C.rule }} aria-hidden>
@@ -87,19 +87,19 @@ const ScoreBreakdown = forwardRef<HTMLDivElement, Props>(function ScoreBreakdown
                   </div>
                 )}
                 {v !== undefined && (
-                  <p className="mt-1.5 text-[13px] tnum" style={{ color: C.ink }}>
+                  <p className="mt-1.5 text-[15px] tnum" style={{ color: C.ink }}>
                     {def.format(v)}
                     {range && (
                       <span style={{ color: C.muted }}> · city range {(def.short ?? def.format)(range[0])} to {(def.short ?? def.format)(range[1])}</span>
                     )}
                   </p>
                 )}
-                {context && <p className="text-[12px]" style={{ color: C.muted }}>{context}</p>}
+                {context && <p className="text-[13px]" style={{ color: C.muted }}>{context}</p>}
                 {notes.map((note) => (
-                  <p key={note} className="text-[12px] mt-1" style={{ color: C.brick }}>{note}</p>
+                  <p key={note} className="text-[13px] mt-1" style={{ color: C.brick }}>{note}</p>
                 ))}
                 {s !== null && (
-                  <p className="text-[11px] mt-1" style={{ color: C.muted }}>
+                  <p className="text-[13px] mt-1" style={{ color: C.muted }}>
                     As good as or better than {s}% of the other neighborhoods on this measure.
                   </p>
                 )}
@@ -112,7 +112,7 @@ const ScoreBreakdown = forwardRef<HTMLDivElement, Props>(function ScoreBreakdown
       {onOpenProfile && (
         <button
           onClick={() => onOpenProfile(score.key)}
-          className="mt-5 text-sm font-medium underline"
+          className="mt-5 text-[15px] font-medium underline"
           style={{ color: C.river }}
         >
           Open the full {score.name} profile →

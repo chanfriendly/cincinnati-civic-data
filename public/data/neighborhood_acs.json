@@ -3,9 +3,10 @@
     "source": "U.S. Census Bureau, American Community Survey ACS 5-year 2020–2024",
     "year": 2024,
     "vintageLabel": "ACS 5-year 2020–2024",
-    "method": "Tract estimates apportioned to Statistical Neighborhood Approximations with 2020 census-block population weights; medians recomputed from apportioned distribution bins.",
+    "method": "Tract estimates apportioned to Statistical Neighborhood Approximations with 2020 census-block weights (population for people, housing units for households); medians recomputed from apportioned distribution bins.",
+    "ranges": "range90: [low, high] from the Census Bureau's 90% margins of error, combined by its published approximation rules.",
     "cityGeography": "Census place 39-15000 (Cincinnati city)",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "city": {
     "population": 311224,
@@ -16,11 +17,40 @@
     "renterShare": 60.2,
     "rentBurdenRate": 50.1,
     "severeRentBurdenRate": 28.5,
+    "nonEnglishHomePct": 9.4,
+    "noInternetPct": 7.3,
+    "broadbandPct": 89.1,
+    "vacancyRate": 10.0,
+    "foreignBornPct": 7.0,
+    "hsCompletionPct": 90.0,
+    "bachelorsPlusPct": 41.8,
     "raceTotal": 311224,
     "popBlack": 112931,
     "popWhiteNH": 149930,
     "popAsian": 8154,
-    "popHispanic": 18909
+    "popHispanic": 18909,
+    "byRace": {
+      "Black": {
+        "medianHouseholdIncome": 33672.0,
+        "povertyRate": 36.9,
+        "homeownerRate": 25.2
+      },
+      "WhiteNH": {
+        "medianHouseholdIncome": 76396.0,
+        "povertyRate": 14.7,
+        "homeownerRate": 51.6
+      },
+      "Asian": {
+        "medianHouseholdIncome": 73772.0,
+        "povertyRate": 22.9,
+        "homeownerRate": 28.6
+      },
+      "Hispanic": {
+        "medianHouseholdIncome": 51330.0,
+        "povertyRate": 32.5,
+        "homeownerRate": 33.2
+      }
+    }
   },
   "neighborhoods": {
     "avondale": {
@@ -35,7 +65,37 @@
       "severeRentBurdenRate": 40.9,
       "povertyRate": 51.3,
       "vacancyRate": 11.9,
-      "tractCount": 4
+      "tractCount": 4,
+      "range90": {
+        "povertyRate": [
+          43.0,
+          59.5
+        ],
+        "renterShare": [
+          71.9,
+          80.4
+        ],
+        "rentBurdenRate": [
+          52.7,
+          67.8
+        ],
+        "severeRentBurdenRate": [
+          34.0,
+          47.8
+        ],
+        "vacancyRate": [
+          8.9,
+          15.0
+        ],
+        "medianHouseholdIncome": [
+          19600,
+          32400
+        ],
+        "medianGrossRent": [
+          788,
+          956
+        ]
+      }
     },
     "bondhill": {
       "name": "Bond Hill",
@@ -49,7 +109,37 @@
       "severeRentBurdenRate": 32.3,
       "povertyRate": 18.1,
       "vacancyRate": 9.5,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          12.5,
+          23.7
+        ],
+        "renterShare": [
+          37.3,
+          52.4
+        ],
+        "rentBurdenRate": [
+          40.9,
+          70.2
+        ],
+        "severeRentBurdenRate": [
+          18.9,
+          45.8
+        ],
+        "vacancyRate": [
+          5.2,
+          13.8
+        ],
+        "medianHouseholdIncome": [
+          37800,
+          59200
+        ],
+        "medianGrossRent": [
+          788,
+          1087
+        ]
+      }
     },
     "california": {
       "name": "California",
@@ -63,7 +153,37 @@
       "severeRentBurdenRate": 0.0,
       "povertyRate": 2.3,
       "vacancyRate": 6.6,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          0.4,
+          4.1
+        ],
+        "renterShare": [
+          0.1,
+          8.2
+        ],
+        "rentBurdenRate": [
+          0.0,
+          100.0
+        ],
+        "severeRentBurdenRate": [
+          0.0,
+          31.7
+        ],
+        "vacancyRate": [
+          1.4,
+          11.8
+        ],
+        "medianHouseholdIncome": [
+          170500,
+          200000
+        ],
+        "medianGrossRent": [
+          657,
+          1234
+        ]
+      }
     },
     "campwashington": {
       "name": "Camp Washington",
@@ -77,7 +197,37 @@
       "severeRentBurdenRate": 21.9,
       "povertyRate": 28.2,
       "vacancyRate": 14.4,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          13.9,
+          42.4
+        ],
+        "renterShare": [
+          64.1,
+          94.7
+        ],
+        "rentBurdenRate": [
+          23.4,
+          56.3
+        ],
+        "severeRentBurdenRate": [
+          7.6,
+          36.3
+        ],
+        "vacancyRate": [
+          6.5,
+          22.2
+        ],
+        "medianHouseholdIncome": [
+          28100,
+          81200
+        ],
+        "medianGrossRent": [
+          1040,
+          1218
+        ]
+      }
     },
     "carthage": {
       "name": "Carthage",
@@ -91,7 +241,37 @@
       "severeRentBurdenRate": 21.5,
       "povertyRate": 9.6,
       "vacancyRate": 11.4,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          5.3,
+          13.8
+        ],
+        "renterShare": [
+          30.4,
+          56.5
+        ],
+        "rentBurdenRate": [
+          28.6,
+          69.7
+        ],
+        "severeRentBurdenRate": [
+          0.5,
+          42.5
+        ],
+        "vacancyRate": [
+          1.5,
+          21.3
+        ],
+        "medianHouseholdIncome": [
+          30600,
+          58700
+        ],
+        "medianGrossRent": [
+          566,
+          1390
+        ]
+      }
     },
     "clifton": {
       "name": "Clifton",
@@ -105,7 +285,37 @@
       "severeRentBurdenRate": 20.3,
       "povertyRate": 15.2,
       "vacancyRate": 9.4,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          11.6,
+          18.9
+        ],
+        "renterShare": [
+          58.2,
+          68.6
+        ],
+        "rentBurdenRate": [
+          37.5,
+          52.7
+        ],
+        "severeRentBurdenRate": [
+          14.2,
+          26.4
+        ],
+        "vacancyRate": [
+          6.0,
+          12.7
+        ],
+        "medianHouseholdIncome": [
+          50800,
+          77700
+        ],
+        "medianGrossRent": [
+          848,
+          1072
+        ]
+      }
     },
     "collegehill": {
       "name": "College Hill",
@@ -119,7 +329,37 @@
       "severeRentBurdenRate": 40.0,
       "povertyRate": 26.1,
       "vacancyRate": 6.0,
-      "tractCount": 5
+      "tractCount": 5,
+      "range90": {
+        "povertyRate": [
+          20.8,
+          31.3
+        ],
+        "renterShare": [
+          41.6,
+          50.3
+        ],
+        "rentBurdenRate": [
+          54.7,
+          72.2
+        ],
+        "severeRentBurdenRate": [
+          33.2,
+          46.8
+        ],
+        "vacancyRate": [
+          4.0,
+          8.1
+        ],
+        "medianHouseholdIncome": [
+          42400,
+          59600
+        ],
+        "medianGrossRent": [
+          808,
+          1036
+        ]
+      }
     },
     "columbiatusculum": {
       "name": "Columbia-Tusculum",
@@ -133,7 +373,37 @@
       "severeRentBurdenRate": 16.6,
       "povertyRate": 6.0,
       "vacancyRate": 4.9,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          2.9,
+          9.1
+        ],
+        "renterShare": [
+          26.9,
+          40.0
+        ],
+        "rentBurdenRate": [
+          17.2,
+          56.8
+        ],
+        "severeRentBurdenRate": [
+          2.7,
+          30.5
+        ],
+        "vacancyRate": [
+          1.1,
+          8.8
+        ],
+        "medianHouseholdIncome": [
+          89700,
+          123500
+        ],
+        "medianGrossRent": [
+          941,
+          1251
+        ]
+      }
     },
     "corryville": {
       "name": "Corryville",
@@ -147,7 +417,37 @@
       "severeRentBurdenRate": 50.9,
       "povertyRate": 54.3,
       "vacancyRate": 13.0,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          48.0,
+          60.6
+        ],
+        "renterShare": [
+          89.5,
+          95.9
+        ],
+        "rentBurdenRate": [
+          65.8,
+          87.2
+        ],
+        "severeRentBurdenRate": [
+          42.5,
+          59.3
+        ],
+        "vacancyRate": [
+          7.8,
+          18.3
+        ],
+        "medianHouseholdIncome": [
+          19600,
+          35900
+        ],
+        "medianGrossRent": [
+          1161,
+          1411
+        ]
+      }
     },
     "cuf": {
       "name": "CUF",
@@ -161,7 +461,37 @@
       "severeRentBurdenRate": 40.7,
       "povertyRate": 47.6,
       "vacancyRate": 14.3,
-      "tractCount": 6
+      "tractCount": 6,
+      "range90": {
+        "povertyRate": [
+          42.9,
+          52.3
+        ],
+        "renterShare": [
+          81.0,
+          87.9
+        ],
+        "rentBurdenRate": [
+          59.0,
+          72.2
+        ],
+        "severeRentBurdenRate": [
+          35.7,
+          45.6
+        ],
+        "vacancyRate": [
+          11.3,
+          17.3
+        ],
+        "medianHouseholdIncome": [
+          31600,
+          43200
+        ],
+        "medianGrossRent": [
+          1003,
+          1218
+        ]
+      }
     },
     "downtown": {
       "name": "Downtown",
@@ -175,7 +505,37 @@
       "severeRentBurdenRate": 18.7,
       "povertyRate": 15.5,
       "vacancyRate": 10.9,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          10.4,
+          20.7
+        ],
+        "renterShare": [
+          82.5,
+          92.6
+        ],
+        "rentBurdenRate": [
+          27.2,
+          46.0
+        ],
+        "severeRentBurdenRate": [
+          11.5,
+          25.9
+        ],
+        "vacancyRate": [
+          6.3,
+          15.5
+        ],
+        "medianHouseholdIncome": [
+          66100,
+          111200
+        ],
+        "medianGrossRent": [
+          1535,
+          1889
+        ]
+      }
     },
     "eastend": {
       "name": "East End",
@@ -189,7 +549,37 @@
       "severeRentBurdenRate": 16.7,
       "povertyRate": 13.0,
       "vacancyRate": 9.0,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          7.7,
+          18.3
+        ],
+        "renterShare": [
+          31.0,
+          58.1
+        ],
+        "rentBurdenRate": [
+          3.7,
+          68.5
+        ],
+        "severeRentBurdenRate": [
+          6.0,
+          27.5
+        ],
+        "vacancyRate": [
+          2.9,
+          15.2
+        ],
+        "medianHouseholdIncome": [
+          61300,
+          126300
+        ],
+        "medianGrossRent": [
+          1182,
+          1700
+        ]
+      }
     },
     "eastpricehill": {
       "name": "East Price Hill",
@@ -203,7 +593,37 @@
       "severeRentBurdenRate": 26.1,
       "povertyRate": 44.8,
       "vacancyRate": 13.6,
-      "tractCount": 5
+      "tractCount": 5,
+      "range90": {
+        "povertyRate": [
+          38.5,
+          51.1
+        ],
+        "renterShare": [
+          58.3,
+          68.0
+        ],
+        "rentBurdenRate": [
+          48.1,
+          65.6
+        ],
+        "severeRentBurdenRate": [
+          20.4,
+          31.7
+        ],
+        "vacancyRate": [
+          10.8,
+          16.4
+        ],
+        "medianHouseholdIncome": [
+          31300,
+          44900
+        ],
+        "medianGrossRent": [
+          762,
+          973
+        ]
+      }
     },
     "eastwalnuthills": {
       "name": "East Walnut Hills",
@@ -217,7 +637,37 @@
       "severeRentBurdenRate": 9.7,
       "povertyRate": 6.9,
       "vacancyRate": 8.7,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          3.5,
+          10.2
+        ],
+        "renterShare": [
+          37.3,
+          48.2
+        ],
+        "rentBurdenRate": [
+          25.9,
+          44.9
+        ],
+        "severeRentBurdenRate": [
+          4.2,
+          15.1
+        ],
+        "vacancyRate": [
+          5.3,
+          12.2
+        ],
+        "medianHouseholdIncome": [
+          69900,
+          104700
+        ],
+        "medianGrossRent": [
+          1095,
+          1302
+        ]
+      }
     },
     "eastwestwood": {
       "name": "East Westwood",
@@ -231,7 +681,37 @@
       "severeRentBurdenRate": 44.8,
       "povertyRate": 45.7,
       "vacancyRate": 17.2,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          34.3,
+          57.1
+        ],
+        "renterShare": [
+          68.2,
+          83.6
+        ],
+        "rentBurdenRate": [
+          48.7,
+          73.9
+        ],
+        "severeRentBurdenRate": [
+          33.4,
+          56.2
+        ],
+        "vacancyRate": [
+          11.5,
+          22.9
+        ],
+        "medianHouseholdIncome": [
+          23400,
+          40400
+        ],
+        "medianGrossRent": [
+          830,
+          1079
+        ]
+      }
     },
     "englishwoodsnorthfairmount": {
       "name": "English Woods",
@@ -245,7 +725,37 @@
       "severeRentBurdenRate": 37.7,
       "povertyRate": 40.8,
       "vacancyRate": 9.6,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          33.0,
+          48.6
+        ],
+        "renterShare": [
+          48.1,
+          81.5
+        ],
+        "rentBurdenRate": [
+          5.8,
+          87.1
+        ],
+        "severeRentBurdenRate": [
+          4.0,
+          71.4
+        ],
+        "vacancyRate": [
+          5.3,
+          13.8
+        ],
+        "medianHouseholdIncome": [
+          13700,
+          51300
+        ],
+        "medianGrossRent": [
+          265,
+          911
+        ]
+      }
     },
     "evanston": {
       "name": "Evanston",
@@ -259,7 +769,37 @@
       "severeRentBurdenRate": 36.6,
       "povertyRate": 16.8,
       "vacancyRate": 16.8,
-      "tractCount": 5
+      "tractCount": 5,
+      "range90": {
+        "povertyRate": [
+          13.1,
+          20.5
+        ],
+        "renterShare": [
+          38.1,
+          46.7
+        ],
+        "rentBurdenRate": [
+          45.9,
+          68.5
+        ],
+        "severeRentBurdenRate": [
+          25.6,
+          47.5
+        ],
+        "vacancyRate": [
+          13.3,
+          20.3
+        ],
+        "medianHouseholdIncome": [
+          46300,
+          82300
+        ],
+        "medianGrossRent": [
+          938,
+          1318
+        ]
+      }
     },
     "hartwell": {
       "name": "Hartwell",
@@ -273,7 +813,37 @@
       "severeRentBurdenRate": 46.8,
       "povertyRate": 34.0,
       "vacancyRate": 19.2,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          15.0,
+          53.0
+        ],
+        "renterShare": [
+          51.6,
+          77.2
+        ],
+        "rentBurdenRate": [
+          52.6,
+          88.0
+        ],
+        "severeRentBurdenRate": [
+          28.6,
+          65.0
+        ],
+        "vacancyRate": [
+          10.4,
+          28.1
+        ],
+        "medianHouseholdIncome": [
+          28400,
+          62600
+        ],
+        "medianGrossRent": [
+          1221,
+          1623
+        ]
+      }
     },
     "hydepark": {
       "name": "Hyde Park",
@@ -287,7 +857,37 @@
       "severeRentBurdenRate": 17.9,
       "povertyRate": 5.7,
       "vacancyRate": 8.5,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          4.2,
+          7.2
+        ],
+        "renterShare": [
+          37.4,
+          46.0
+        ],
+        "rentBurdenRate": [
+          21.1,
+          38.6
+        ],
+        "severeRentBurdenRate": [
+          10.4,
+          25.4
+        ],
+        "vacancyRate": [
+          4.8,
+          12.3
+        ],
+        "medianHouseholdIncome": [
+          98500,
+          145100
+        ],
+        "medianGrossRent": [
+          1235,
+          1548
+        ]
+      }
     },
     "kennedyheights": {
       "name": "Kennedy Heights",
@@ -301,7 +901,37 @@
       "severeRentBurdenRate": 20.9,
       "povertyRate": 14.9,
       "vacancyRate": 5.0,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          7.6,
+          22.2
+        ],
+        "renterShare": [
+          31.3,
+          54.5
+        ],
+        "rentBurdenRate": [
+          32.4,
+          65.1
+        ],
+        "severeRentBurdenRate": [
+          9.2,
+          32.6
+        ],
+        "vacancyRate": [
+          0.0,
+          10.4
+        ],
+        "medianHouseholdIncome": [
+          45900,
+          85800
+        ],
+        "medianGrossRent": [
+          970,
+          1149
+        ]
+      }
     },
     "linwood": {
       "name": "Linwood",
@@ -315,7 +945,37 @@
       "severeRentBurdenRate": 16.6,
       "povertyRate": 6.0,
       "vacancyRate": 4.9,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          2.9,
+          9.1
+        ],
+        "renterShare": [
+          26.9,
+          40.0
+        ],
+        "rentBurdenRate": [
+          17.2,
+          56.8
+        ],
+        "severeRentBurdenRate": [
+          2.7,
+          30.5
+        ],
+        "vacancyRate": [
+          1.1,
+          8.8
+        ],
+        "medianHouseholdIncome": [
+          89700,
+          123500
+        ],
+        "medianGrossRent": [
+          941,
+          1251
+        ]
+      }
     },
     "lowerpricehillqueensgate": {
       "name": "Lower Price Hill & Queensgate",
@@ -329,7 +989,37 @@
       "severeRentBurdenRate": 56.0,
       "povertyRate": 66.7,
       "vacancyRate": 18.9,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          51.9,
+          81.6
+        ],
+        "renterShare": [
+          76.4,
+          88.9
+        ],
+        "rentBurdenRate": [
+          59.5,
+          94.4
+        ],
+        "severeRentBurdenRate": [
+          42.0,
+          70.0
+        ],
+        "vacancyRate": [
+          8.8,
+          28.9
+        ],
+        "medianHouseholdIncome": [
+          10500,
+          27700
+        ],
+        "medianGrossRent": [
+          535,
+          1588
+        ]
+      }
     },
     "madisonville": {
       "name": "Madisonville",
@@ -343,7 +1033,37 @@
       "severeRentBurdenRate": 26.8,
       "povertyRate": 16.5,
       "vacancyRate": 5.7,
-      "tractCount": 5
+      "tractCount": 5,
+      "range90": {
+        "povertyRate": [
+          12.7,
+          20.3
+        ],
+        "renterShare": [
+          48.0,
+          55.8
+        ],
+        "rentBurdenRate": [
+          39.1,
+          56.7
+        ],
+        "severeRentBurdenRate": [
+          19.9,
+          33.8
+        ],
+        "vacancyRate": [
+          3.0,
+          8.3
+        ],
+        "medianHouseholdIncome": [
+          58500,
+          80800
+        ],
+        "medianGrossRent": [
+          1147,
+          1584
+        ]
+      }
     },
     "millvale": {
       "name": "Millvale",
@@ -357,7 +1077,37 @@
       "severeRentBurdenRate": 85.4,
       "povertyRate": 72.1,
       "vacancyRate": 10.9,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          71.9,
+          72.3
+        ],
+        "renterShare": [
+          57.9,
+          87.5
+        ],
+        "rentBurdenRate": [
+          39.8,
+          100.0
+        ],
+        "severeRentBurdenRate": [
+          82.5,
+          88.3
+        ],
+        "vacancyRate": [
+          3.3,
+          18.5
+        ],
+        "medianHouseholdIncome": [
+          5800,
+          20100
+        ],
+        "medianGrossRent": [
+          424,
+          1094
+        ]
+      }
     },
     "mtadams": {
       "name": "Mt. Adams",
@@ -371,7 +1121,37 @@
       "severeRentBurdenRate": 9.8,
       "povertyRate": 5.0,
       "vacancyRate": 4.9,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          1.7,
+          8.2
+        ],
+        "renterShare": [
+          56.9,
+          75.4
+        ],
+        "rentBurdenRate": [
+          17.6,
+          40.3
+        ],
+        "severeRentBurdenRate": [
+          3.1,
+          16.5
+        ],
+        "vacancyRate": [
+          0.7,
+          9.0
+        ],
+        "medianHouseholdIncome": [
+          94100,
+          125600
+        ],
+        "medianGrossRent": [
+          1585,
+          1891
+        ]
+      }
     },
     "mtairy": {
       "name": "Mt. Airy",
@@ -385,7 +1165,37 @@
       "severeRentBurdenRate": 30.5,
       "povertyRate": 25.5,
       "vacancyRate": 8.1,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          17.1,
+          33.9
+        ],
+        "renterShare": [
+          54.3,
+          66.5
+        ],
+        "rentBurdenRate": [
+          43.0,
+          76.0
+        ],
+        "severeRentBurdenRate": [
+          19.6,
+          41.4
+        ],
+        "vacancyRate": [
+          4.6,
+          11.7
+        ],
+        "medianHouseholdIncome": [
+          35700,
+          58400
+        ],
+        "medianGrossRent": [
+          799,
+          1006
+        ]
+      }
     },
     "mtauburn": {
       "name": "Mt. Auburn",
@@ -399,7 +1209,37 @@
       "severeRentBurdenRate": 29.9,
       "povertyRate": 21.0,
       "vacancyRate": 15.3,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          16.4,
+          25.6
+        ],
+        "renterShare": [
+          58.4,
+          75.3
+        ],
+        "rentBurdenRate": [
+          41.7,
+          66.1
+        ],
+        "severeRentBurdenRate": [
+          18.0,
+          41.9
+        ],
+        "vacancyRate": [
+          10.2,
+          20.4
+        ],
+        "medianHouseholdIncome": [
+          36800,
+          65500
+        ],
+        "medianGrossRent": [
+          963,
+          1510
+        ]
+      }
     },
     "mtlookout": {
       "name": "Mt. Lookout",
@@ -413,7 +1253,37 @@
       "severeRentBurdenRate": 17.9,
       "povertyRate": 2.9,
       "vacancyRate": 4.1,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          1.6,
+          4.1
+        ],
+        "renterShare": [
+          19.9,
+          37.2
+        ],
+        "rentBurdenRate": [
+          22.6,
+          45.3
+        ],
+        "severeRentBurdenRate": [
+          9.1,
+          26.8
+        ],
+        "vacancyRate": [
+          1.3,
+          6.9
+        ],
+        "medianHouseholdIncome": [
+          140500,
+          200000
+        ],
+        "medianGrossRent": [
+          1120,
+          1747
+        ]
+      }
     },
     "mtwashington": {
       "name": "Mt. Washington",
@@ -427,7 +1297,37 @@
       "severeRentBurdenRate": 17.5,
       "povertyRate": 11.9,
       "vacancyRate": 3.2,
-      "tractCount": 4
+      "tractCount": 4,
+      "range90": {
+        "povertyRate": [
+          7.5,
+          16.3
+        ],
+        "renterShare": [
+          37.1,
+          44.3
+        ],
+        "rentBurdenRate": [
+          39.9,
+          60.7
+        ],
+        "severeRentBurdenRate": [
+          11.3,
+          23.7
+        ],
+        "vacancyRate": [
+          1.5,
+          4.9
+        ],
+        "medianHouseholdIncome": [
+          61200,
+          87100
+        ],
+        "medianGrossRent": [
+          961,
+          1114
+        ]
+      }
     },
     "northavondale": {
       "name": "North Avondale",
@@ -441,7 +1341,37 @@
       "severeRentBurdenRate": 40.5,
       "povertyRate": 4.5,
       "vacancyRate": 7.9,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          2.0,
+          6.9
+        ],
+        "renterShare": [
+          36.3,
+          38.2
+        ],
+        "rentBurdenRate": [
+          26.5,
+          61.8
+        ],
+        "severeRentBurdenRate": [
+          23.0,
+          57.9
+        ],
+        "vacancyRate": [
+          2.6,
+          13.2
+        ],
+        "medianHouseholdIncome": [
+          88000,
+          135800
+        ],
+        "medianGrossRent": [
+          986,
+          1275
+        ]
+      }
     },
     "northfairmount": {
       "name": "North Fairmount",
@@ -455,7 +1385,37 @@
       "severeRentBurdenRate": 37.7,
       "povertyRate": 40.8,
       "vacancyRate": 9.6,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          33.0,
+          48.6
+        ],
+        "renterShare": [
+          48.1,
+          81.5
+        ],
+        "rentBurdenRate": [
+          5.8,
+          87.1
+        ],
+        "severeRentBurdenRate": [
+          4.0,
+          71.4
+        ],
+        "vacancyRate": [
+          5.3,
+          13.8
+        ],
+        "medianHouseholdIncome": [
+          13700,
+          51300
+        ],
+        "medianGrossRent": [
+          265,
+          911
+        ]
+      }
     },
     "northside": {
       "name": "Northside",
@@ -469,7 +1429,37 @@
       "severeRentBurdenRate": 28.7,
       "povertyRate": 16.7,
       "vacancyRate": 7.6,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          13.2,
+          20.2
+        ],
+        "renterShare": [
+          37.8,
+          49.9
+        ],
+        "rentBurdenRate": [
+          37.6,
+          54.7
+        ],
+        "severeRentBurdenRate": [
+          21.5,
+          35.9
+        ],
+        "vacancyRate": [
+          4.4,
+          10.8
+        ],
+        "medianHouseholdIncome": [
+          56600,
+          85600
+        ],
+        "medianGrossRent": [
+          892,
+          1023
+        ]
+      }
     },
     "oakley": {
       "name": "Oakley",
@@ -483,7 +1473,37 @@
       "severeRentBurdenRate": 10.8,
       "povertyRate": 6.3,
       "vacancyRate": 5.5,
-      "tractCount": 4
+      "tractCount": 4,
+      "range90": {
+        "povertyRate": [
+          4.5,
+          8.1
+        ],
+        "renterShare": [
+          50.6,
+          61.7
+        ],
+        "rentBurdenRate": [
+          21.2,
+          30.6
+        ],
+        "severeRentBurdenRate": [
+          7.4,
+          14.2
+        ],
+        "vacancyRate": [
+          2.7,
+          8.2
+        ],
+        "medianHouseholdIncome": [
+          79900,
+          107900
+        ],
+        "medianGrossRent": [
+          1124,
+          1418
+        ]
+      }
     },
     "overtherhine": {
       "name": "Over-the-Rhine",
@@ -497,7 +1517,37 @@
       "severeRentBurdenRate": 23.8,
       "povertyRate": 25.8,
       "vacancyRate": 20.6,
-      "tractCount": 4
+      "tractCount": 4,
+      "range90": {
+        "povertyRate": [
+          19.6,
+          31.9
+        ],
+        "renterShare": [
+          64.5,
+          75.5
+        ],
+        "rentBurdenRate": [
+          29.2,
+          45.3
+        ],
+        "severeRentBurdenRate": [
+          16.8,
+          30.8
+        ],
+        "vacancyRate": [
+          16.2,
+          24.9
+        ],
+        "medianHouseholdIncome": [
+          67500,
+          105000
+        ],
+        "medianGrossRent": [
+          1189,
+          1455
+        ]
+      }
     },
     "paddockhills": {
       "name": "Paddock Hills",
@@ -511,7 +1561,37 @@
       "severeRentBurdenRate": 44.4,
       "povertyRate": 3.5,
       "vacancyRate": 9.6,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          0.9,
+          6.2
+        ],
+        "renterShare": [
+          31.7,
+          48.5
+        ],
+        "rentBurdenRate": [
+          24.0,
+          67.6
+        ],
+        "severeRentBurdenRate": [
+          22.7,
+          66.1
+        ],
+        "vacancyRate": [
+          2.1,
+          17.1
+        ],
+        "medianHouseholdIncome": [
+          60400,
+          137400
+        ],
+        "medianGrossRent": [
+          1061,
+          1408
+        ]
+      }
     },
     "pendleton": {
       "name": "Pendleton",
@@ -525,7 +1605,37 @@
       "severeRentBurdenRate": 22.1,
       "povertyRate": 5.5,
       "vacancyRate": 14.1,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          1.4,
+          9.6
+        ],
+        "renterShare": [
+          51.8,
+          70.4
+        ],
+        "rentBurdenRate": [
+          33.6,
+          70.0
+        ],
+        "severeRentBurdenRate": [
+          8.8,
+          35.4
+        ],
+        "vacancyRate": [
+          4.9,
+          23.4
+        ],
+        "medianHouseholdIncome": [
+          60600,
+          131200
+        ],
+        "medianGrossRent": [
+          1305,
+          1778
+        ]
+      }
     },
     "pleasantridge": {
       "name": "Pleasant Ridge",
@@ -539,7 +1649,37 @@
       "severeRentBurdenRate": 19.0,
       "povertyRate": 11.3,
       "vacancyRate": 6.8,
-      "tractCount": 3
+      "tractCount": 3,
+      "range90": {
+        "povertyRate": [
+          4.1,
+          18.4
+        ],
+        "renterShare": [
+          38.1,
+          53.6
+        ],
+        "rentBurdenRate": [
+          36.8,
+          50.3
+        ],
+        "severeRentBurdenRate": [
+          14.1,
+          23.8
+        ],
+        "vacancyRate": [
+          2.5,
+          11.1
+        ],
+        "medianHouseholdIncome": [
+          66800,
+          99600
+        ],
+        "medianGrossRent": [
+          963,
+          1158
+        ]
+      }
     },
     "riverside": {
       "name": "Riverside",
@@ -553,7 +1693,37 @@
       "severeRentBurdenRate": 28.9,
       "povertyRate": 18.3,
       "vacancyRate": 3.1,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          11.0,
+          25.6
+        ],
+        "renterShare": [
+          49.7,
+          72.6
+        ],
+        "rentBurdenRate": [
+          32.9,
+          74.5
+        ],
+        "severeRentBurdenRate": [
+          13.0,
+          44.8
+        ],
+        "vacancyRate": [
+          0.0,
+          8.4
+        ],
+        "medianHouseholdIncome": [
+          36800,
+          64000
+        ],
+        "medianGrossRent": [
+          1063,
+          1390
+        ]
+      }
     },
     "riversidesedamsville": {
       "name": "Sedamsville",
@@ -567,7 +1737,37 @@
       "severeRentBurdenRate": 25.9,
       "povertyRate": 31.7,
       "vacancyRate": 17.4,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          17.1,
+          46.2
+        ],
+        "renterShare": [
+          52.8,
+          77.3
+        ],
+        "rentBurdenRate": [
+          23.4,
+          62.0
+        ],
+        "severeRentBurdenRate": [
+          10.6,
+          41.2
+        ],
+        "vacancyRate": [
+          7.0,
+          27.8
+        ],
+        "medianHouseholdIncome": [
+          29300,
+          73300
+        ],
+        "medianGrossRent": [
+          646,
+          1295
+        ]
+      }
     },
     "rollhill": {
       "name": "Roll Hill",
@@ -581,7 +1781,37 @@
       "severeRentBurdenRate": 46.4,
       "povertyRate": 84.1,
       "vacancyRate": 3.1,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          71.2,
+          96.9
+        ],
+        "renterShare": [
+          76.1,
+          96.6
+        ],
+        "rentBurdenRate": [
+          66.4,
+          96.5
+        ],
+        "severeRentBurdenRate": [
+          29.5,
+          63.2
+        ],
+        "vacancyRate": [
+          0.1,
+          6.1
+        ],
+        "medianHouseholdIncome": [
+          10000,
+          21200
+        ],
+        "medianGrossRent": [
+          450,
+          916
+        ]
+      }
     },
     "roselawn": {
       "name": "Roselawn",
@@ -595,7 +1825,37 @@
       "severeRentBurdenRate": 30.8,
       "povertyRate": 36.2,
       "vacancyRate": 6.6,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          26.4,
+          46.0
+        ],
+        "renterShare": [
+          58.2,
+          69.8
+        ],
+        "rentBurdenRate": [
+          43.9,
+          67.5
+        ],
+        "severeRentBurdenRate": [
+          20.7,
+          40.9
+        ],
+        "vacancyRate": [
+          2.2,
+          11.1
+        ],
+        "medianHouseholdIncome": [
+          20900,
+          45200
+        ],
+        "medianGrossRent": [
+          632,
+          987
+        ]
+      }
     },
     "saylerpark": {
       "name": "Sayler Park",
@@ -609,7 +1869,37 @@
       "severeRentBurdenRate": 24.7,
       "povertyRate": 16.7,
       "vacancyRate": 5.8,
-      "tractCount": 2
+      "tractCount": 2,
+      "range90": {
+        "povertyRate": [
+          4.8,
+          28.7
+        ],
+        "renterShare": [
+          29.4,
+          48.8
+        ],
+        "rentBurdenRate": [
+          34.1,
+          73.1
+        ],
+        "severeRentBurdenRate": [
+          4.4,
+          45.0
+        ],
+        "vacancyRate": [
+          2.6,
+          9.0
+        ],
+        "medianHouseholdIncome": [
+          45300,
+          85300
+        ],
+        "medianGrossRent": [
+          733,
+          928
+        ]
+      }
     },
     "southcumminsville": {
       "name": "South Cumminsville",
@@ -623,7 +1913,37 @@
       "severeRentBurdenRate": 85.4,
       "povertyRate": 72.1,
       "vacancyRate": 10.9,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          71.9,
+          72.3
+        ],
+        "renterShare": [
+          57.9,
+          87.5
+        ],
+        "rentBurdenRate": [
+          39.8,
+          100.0
+        ],
+        "severeRentBurdenRate": [
+          82.5,
+          88.3
+        ],
+        "vacancyRate": [
+          3.3,
+          18.5
+        ],
+        "medianHouseholdIncome": [
+          5800,
+          20100
+        ],
+        "medianGrossRent": [
+          424,
+          1094
+        ]
+      }
     },
     "southfairmount": {
       "name": "South Fairmount",
@@ -637,7 +1957,37 @@
       "severeRentBurdenRate": 22.4,
       "povertyRate": 28.0,
       "vacancyRate": 11.6,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          16.5,
+          39.5
+        ],
+        "renterShare": [
+          45.5,
+          74.1
+        ],
+        "rentBurdenRate": [
+          35.0,
+          65.9
+        ],
+        "severeRentBurdenRate": [
+          10.5,
+          34.2
+        ],
+        "vacancyRate": [
+          6.5,
+          16.7
+        ],
+        "medianHouseholdIncome": [
+          19300,
+          52100
+        ],
+        "medianGrossRent": [
+          692,
+          1067
+        ]
+      }
     },
     "springgrovevillage": {
       "name": "Spring Grove Village",
@@ -651,7 +2001,37 @@
       "severeRentBurdenRate": 46.4,
       "povertyRate": 19.4,
       "vacancyRate": 9.2,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          11.9,
+          26.9
+        ],
+        "renterShare": [
+          27.7,
+          52.4
+        ],
+        "rentBurdenRate": [
+          42.1,
+          94.0
+        ],
+        "severeRentBurdenRate": [
+          28.7,
+          64.1
+        ],
+        "vacancyRate": [
+          3.3,
+          15.0
+        ],
+        "medianHouseholdIncome": [
+          36100,
+          67100
+        ],
+        "medianGrossRent": [
+          388,
+          880
+        ]
+      }
     },
     "walnuthills": {
       "name": "Walnut Hills",
@@ -665,7 +2045,37 @@
       "severeRentBurdenRate": 20.9,
       "povertyRate": 28.5,
       "vacancyRate": 19.0,
-      "tractCount": 4
+      "tractCount": 4,
+      "range90": {
+        "povertyRate": [
+          22.3,
+          34.7
+        ],
+        "renterShare": [
+          70.9,
+          86.3
+        ],
+        "rentBurdenRate": [
+          31.5,
+          41.7
+        ],
+        "severeRentBurdenRate": [
+          16.4,
+          25.4
+        ],
+        "vacancyRate": [
+          15.1,
+          23.0
+        ],
+        "medianHouseholdIncome": [
+          43700,
+          60700
+        ],
+        "medianGrossRent": [
+          659,
+          990
+        ]
+      }
     },
     "westend": {
       "name": "West End",
@@ -679,7 +2089,37 @@
       "severeRentBurdenRate": 30.3,
       "povertyRate": 50.0,
       "vacancyRate": 20.0,
-      "tractCount": 4
+      "tractCount": 4,
+      "range90": {
+        "povertyRate": [
+          42.1,
+          57.8
+        ],
+        "renterShare": [
+          81.2,
+          91.8
+        ],
+        "rentBurdenRate": [
+          46.1,
+          64.5
+        ],
+        "severeRentBurdenRate": [
+          21.7,
+          38.9
+        ],
+        "vacancyRate": [
+          15.0,
+          25.0
+        ],
+        "medianHouseholdIncome": [
+          20400,
+          37600
+        ],
+        "medianGrossRent": [
+          788,
+          1003
+        ]
+      }
     },
     "westpricehill": {
       "name": "West Price Hill",
@@ -693,7 +2133,37 @@
       "severeRentBurdenRate": 30.3,
       "povertyRate": 20.2,
       "vacancyRate": 9.0,
-      "tractCount": 7
+      "tractCount": 7,
+      "range90": {
+        "povertyRate": [
+          15.7,
+          24.7
+        ],
+        "renterShare": [
+          42.7,
+          55.5
+        ],
+        "rentBurdenRate": [
+          42.6,
+          57.2
+        ],
+        "severeRentBurdenRate": [
+          24.2,
+          36.5
+        ],
+        "vacancyRate": [
+          6.3,
+          11.7
+        ],
+        "medianHouseholdIncome": [
+          46800,
+          65600
+        ],
+        "medianGrossRent": [
+          902,
+          1072
+        ]
+      }
     },
     "westwood": {
       "name": "Westwood",
@@ -707,7 +2177,37 @@
       "severeRentBurdenRate": 23.8,
       "povertyRate": 21.6,
       "vacancyRate": 7.1,
-      "tractCount": 9
+      "tractCount": 9,
+      "range90": {
+        "povertyRate": [
+          17.5,
+          25.7
+        ],
+        "renterShare": [
+          61.1,
+          70.5
+        ],
+        "rentBurdenRate": [
+          37.3,
+          49.9
+        ],
+        "severeRentBurdenRate": [
+          19.4,
+          28.2
+        ],
+        "vacancyRate": [
+          5.3,
+          8.9
+        ],
+        "medianHouseholdIncome": [
+          41500,
+          52500
+        ],
+        "medianGrossRent": [
+          853,
+          949
+        ]
+      }
     },
     "wintonhills": {
       "name": "Winton Hills",
@@ -721,7 +2221,37 @@
       "severeRentBurdenRate": 23.7,
       "povertyRate": 50.8,
       "vacancyRate": 5.8,
-      "tractCount": 1
+      "tractCount": 1,
+      "range90": {
+        "povertyRate": [
+          39.2,
+          62.5
+        ],
+        "renterShare": [
+          70.6,
+          100.0
+        ],
+        "rentBurdenRate": [
+          26.8,
+          61.7
+        ],
+        "severeRentBurdenRate": [
+          7.4,
+          40.1
+        ],
+        "vacancyRate": [
+          0.0,
+          13.0
+        ],
+        "medianHouseholdIncome": [
+          15900,
+          30000
+        ],
+        "medianGrossRent": [
+          356,
+          802
+        ]
+      }
     }
   }
 }

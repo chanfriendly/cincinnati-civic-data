@@ -477,30 +477,19 @@ export interface CincinnatiCouncil {
 
 // ─── HUD AFFORDABLE HOUSING ──────────────────────────────────────────────────
 
-export interface HUDProperty {
-  name: string;
-  address: string;
-  totalUnits: number;
-  assistedUnits: number;
-  /** Program types this property participates in */
-  programs: string[];
-  /** Contract/subsidy end date in YYYY-MM-DD, null if unknown */
-  contractEnd: string | null;
-  lat: number;
-  lon: number;
-}
-
 export interface NeighborhoodHUDStats {
   name: string;
   totalAssistedUnits: number;
   propertyCount: number;
-  /** Units per program type: e.g. { "Public Housing": 120, "Section 8": 45 } */
+  /** Homes by HUD's own program code: { "LMSA": 357, "PRAC/811": 5 } */
   byProgram: Record<string, number>;
-  /** Properties with contract end date within 5 years of data pull */
+  /** Contracts ending within 5 years where the owner could leave the program, soonest first */
   expiringProperties: Array<{
     name: string;
     address: string;
     units: number;
+    program: string;
+    /** YYYY-MM-DD */
     contractEnd: string;
   }>;
   asOf: string;

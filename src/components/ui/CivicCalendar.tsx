@@ -50,14 +50,14 @@ const CivicCalendar: React.FC = () => (
     <ul className="space-y-4">
       {MEETINGS.map((m) => (
         <li key={m.body} className="pb-4" style={{ borderBottom: `1px solid ${C.rule}` }}>
-          <p className="text-sm font-semibold" style={{ color: C.ink }}>{m.body}</p>
-          <p className="text-sm" style={{ color: C.ink }}>{m.when}</p>
-          <p className="text-xs mt-0.5" style={{ color: C.muted }}>{m.where}</p>
-          <p className="text-xs mt-1.5 leading-relaxed" style={{ color: C.muted }}>{m.detail}</p>
+          <p className="text-[15px] font-semibold" style={{ color: C.ink }}>{m.body}</p>
+          <p className="text-[15px]" style={{ color: C.ink }}>{m.when}</p>
+          <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>{m.where}</p>
+          <p className="text-[13px] mt-1.5 leading-relaxed" style={{ color: C.muted }}>{m.detail}</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
             {m.links.map((l) => (
               <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer"
-                className="text-xs font-medium underline" style={{ color: C.river }}>
+                className="text-[13px] font-medium underline" style={{ color: C.river }}>
                 {l.label}
               </a>
             ))}
@@ -65,7 +65,7 @@ const CivicCalendar: React.FC = () => (
         </li>
       ))}
     </ul>
-    <p className="text-xs mt-3 leading-relaxed" style={{ color: C.muted }}>
+    <p className="text-[13px] mt-3 leading-relaxed" style={{ color: C.muted }}>
       These are usual times. Meetings move or are cancelled around holidays, so check the official date before you
       go. Council&rsquo;s agendas are not available as a data feed;{' '}
       <a href={LEGISTAR_REQUEST_MAILTO} className="underline" style={{ color: C.river }}>

@@ -41,7 +41,7 @@ export default function ForceByRace() {
         </p>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px]">
+          <table className="w-full text-[13px]">
             <caption className="sr-only">People police used force on by race, {year}, compared with the city&rsquo;s population</caption>
             <thead>
               <tr style={{ borderBottom: `2px solid ${C.rule}` }}>

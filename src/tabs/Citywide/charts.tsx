@@ -1,5 +1,5 @@
 /**
- * Small charts for the Citywide tab: no axes or gridlines, a zero baseline,
+ * Small charts for the topic pages: no axes or gridlines, a zero baseline,
  * and values written on the marks (BRAND_BIBLE.md §3.2). Each chart comes with
  * its numbers in a table for screen readers and anyone who wants them all.
  */
@@ -62,7 +62,7 @@ interface ChartProps {
 }
 
 function ChartTitle({ children }: { children: React.ReactNode }) {
-  return <p className="smallcaps mb-2" style={{ color: C.muted }}>{children}</p>;
+  return <p className="label mb-2" style={{ color: C.muted }}>{children}</p>;
 }
 
 /** Line over evenly spaced years. `mark` lists the labels whose values are written on the line. */
@@ -92,9 +92,9 @@ export function LineTrend({
             </rect>
             {mark.includes(p.label) && (
               <>
-                <circle cx={x(p.i)} cy={y(p.value)} r={4} fill={color} stroke={C.paper} strokeWidth={2} />
+                <circle cx={x(p.i)} cy={y(p.value)} r={4} fill={color} stroke={C.limestone} strokeWidth={2} />
                 <text className="serif" x={x(p.i)} y={y(p.value) - 10} fontSize={15} fontWeight={500} fill={C.ink}>{fmt(p.value)}</text>
-                <text x={x(p.i)} y={height - 6} fontSize={11} fill={C.muted}>{p.label}</text>
+                <text x={x(p.i)} y={height - 6} fontSize={13} fill={C.muted}>{p.label}</text>
               </>
             )}
           </g>
@@ -141,12 +141,12 @@ export function Columns({
                     <title>{`${r.label}: ${fmt(r.value)}`}</title>
                   </path>
                   {(!crowded || key.includes(r.value)) && (
-                    <text className="serif tnum" x={cx} y={base - h(r.value) - 6} fontSize={slot < 44 ? 12 : 15}
+                    <text className="serif tnum" x={cx} y={base - h(r.value) - 6} fontSize={slot < 44 ? 13 : 15}
                       fontWeight={500} fill={C.ink}>{fmt(r.value)}</text>
                   )}
                 </>
               )}
-              <text x={cx} y={height - 6} fontSize={slot < 44 ? 10 : 11} fill={C.muted}>
+              <text x={cx} y={height - 6} fontSize={slot < 44 ? 12 : 13} fill={C.muted}>
                 {shortLabels ? `’${r.label.slice(-2)}` : r.label}
               </text>
             </g>

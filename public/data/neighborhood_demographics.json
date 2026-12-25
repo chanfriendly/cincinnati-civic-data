@@ -6,6 +6,7 @@
     "medianAge": 34.8,
     "under18Pct": 24.3,
     "over65Pct": 18.0,
+    "age18to24Pct": 11.8,
     "over65Count": 2247,
     "nonEnglishHomePct": 4.8,
     "foreignBornPct": 4.0,
@@ -14,8 +15,50 @@
     "livingAlonePct": 50.2,
     "broadbandPct": 85.8,
     "noInternetPct": 10.8,
+    "range90": {
+      "under18Pct": [
+        20.2,
+        28.5
+      ],
+      "over65Pct": [
+        14.6,
+        21.3
+      ],
+      "age18to24Pct": [
+        8.7,
+        14.9
+      ],
+      "noInternetPct": [
+        7.0,
+        14.5
+      ],
+      "livingAlonePct": [
+        44.3,
+        56.2
+      ],
+      "foreignBornPct": [
+        2.2,
+        5.7
+      ],
+      "hsCompletionPct": [
+        77.3,
+        88.5
+      ],
+      "bachelorsPlusPct": [
+        14.1,
+        22.4
+      ],
+      "broadbandPct": [
+        80.5,
+        91.2
+      ],
+      "nonEnglishHomePct": [
+        1.9,
+        7.7
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "bondhill": {
     "name": "Bond Hill",
@@ -24,6 +67,7 @@
     "medianAge": 45.6,
     "under18Pct": 22.1,
     "over65Pct": 17.8,
+    "age18to24Pct": 4.9,
     "over65Count": 1136,
     "nonEnglishHomePct": 3.8,
     "foreignBornPct": 1.4,
@@ -32,8 +76,50 @@
     "livingAlonePct": 56.9,
     "broadbandPct": 89.9,
     "noInternetPct": 8.9,
+    "range90": {
+      "under18Pct": [
+        16.5,
+        27.8
+      ],
+      "over65Pct": [
+        15.3,
+        20.2
+      ],
+      "age18to24Pct": [
+        2.4,
+        7.3
+      ],
+      "noInternetPct": [
+        3.9,
+        13.9
+      ],
+      "livingAlonePct": [
+        46.5,
+        67.3
+      ],
+      "foreignBornPct": [
+        0.5,
+        2.3
+      ],
+      "hsCompletionPct": [
+        79.5,
+        95.7
+      ],
+      "bachelorsPlusPct": [
+        20.1,
+        32.9
+      ],
+      "broadbandPct": [
+        82.0,
+        97.9
+      ],
+      "nonEnglishHomePct": [
+        1.3,
+        6.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "california": {
     "name": "California",
@@ -42,6 +128,7 @@
     "medianAge": 45.8,
     "under18Pct": 26.1,
     "over65Pct": 17.0,
+    "age18to24Pct": 2.0,
     "over65Count": 61,
     "nonEnglishHomePct": 7.1,
     "foreignBornPct": 4.9,
@@ -50,8 +137,50 @@
     "livingAlonePct": 16.0,
     "broadbandPct": 95.2,
     "noInternetPct": 4.0,
+    "range90": {
+      "under18Pct": [
+        20.6,
+        31.5
+      ],
+      "over65Pct": [
+        14.4,
+        19.7
+      ],
+      "age18to24Pct": [
+        0.7,
+        3.3
+      ],
+      "noInternetPct": [
+        0.0,
+        9.0
+      ],
+      "livingAlonePct": [
+        8.9,
+        23.2
+      ],
+      "foreignBornPct": [
+        1.9,
+        7.9
+      ],
+      "hsCompletionPct": [
+        88.7,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        65.7,
+        86.8
+      ],
+      "broadbandPct": [
+        80.9,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.3,
+        13.8
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "campwashington": {
     "name": "Camp Washington",
@@ -60,6 +189,7 @@
     "medianAge": 39.0,
     "under18Pct": 7.9,
     "over65Pct": 15.9,
+    "age18to24Pct": 7.7,
     "over65Count": 182,
     "nonEnglishHomePct": 6.5,
     "foreignBornPct": 4.3,
@@ -68,8 +198,50 @@
     "livingAlonePct": 57.8,
     "broadbandPct": 96.7,
     "noInternetPct": 3.3,
+    "range90": {
+      "under18Pct": [
+        2.9,
+        12.8
+      ],
+      "over65Pct": [
+        5.0,
+        26.9
+      ],
+      "age18to24Pct": [
+        2.3,
+        13.1
+      ],
+      "noInternetPct": [
+        0.7,
+        5.9
+      ],
+      "livingAlonePct": [
+        35.5,
+        80.2
+      ],
+      "foreignBornPct": [
+        0.1,
+        8.5
+      ],
+      "hsCompletionPct": [
+        65.4,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        7.9,
+        37.3
+      ],
+      "broadbandPct": [
+        91.1,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.1,
+        12.9
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "carthage": {
     "name": "Carthage",
@@ -78,6 +250,7 @@
     "medianAge": 29.6,
     "under18Pct": 34.8,
     "over65Pct": 14.2,
+    "age18to24Pct": 8.2,
     "over65Count": 452,
     "nonEnglishHomePct": 34.8,
     "foreignBornPct": 24.0,
@@ -86,8 +259,50 @@
     "livingAlonePct": 31.8,
     "broadbandPct": 81.2,
     "noInternetPct": 6.5,
+    "range90": {
+      "under18Pct": [
+        32.5,
+        37.1
+      ],
+      "over65Pct": [
+        9.5,
+        18.9
+      ],
+      "age18to24Pct": [
+        3.9,
+        12.6
+      ],
+      "noInternetPct": [
+        1.6,
+        11.5
+      ],
+      "livingAlonePct": [
+        19.5,
+        44.0
+      ],
+      "foreignBornPct": [
+        16.5,
+        31.5
+      ],
+      "hsCompletionPct": [
+        59.2,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        10.6,
+        35.8
+      ],
+      "broadbandPct": [
+        67.5,
+        94.9
+      ],
+      "nonEnglishHomePct": [
+        28.7,
+        40.8
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "clifton": {
     "name": "Clifton",
@@ -96,6 +311,7 @@
     "medianAge": 34.6,
     "under18Pct": 13.3,
     "over65Pct": 15.2,
+    "age18to24Pct": 16.1,
     "over65Count": 1224,
     "nonEnglishHomePct": 19.7,
     "foreignBornPct": 18.6,
@@ -104,8 +320,50 @@
     "livingAlonePct": 47.5,
     "broadbandPct": 92.5,
     "noInternetPct": 4.2,
+    "range90": {
+      "under18Pct": [
+        10.7,
+        15.9
+      ],
+      "over65Pct": [
+        12.9,
+        17.6
+      ],
+      "age18to24Pct": [
+        12.1,
+        20.2
+      ],
+      "noInternetPct": [
+        2.1,
+        6.3
+      ],
+      "livingAlonePct": [
+        41.0,
+        53.9
+      ],
+      "foreignBornPct": [
+        14.8,
+        22.4
+      ],
+      "hsCompletionPct": [
+        93.4,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        62.0,
+        70.8
+      ],
+      "broadbandPct": [
+        90.1,
+        95.0
+      ],
+      "nonEnglishHomePct": [
+        15.2,
+        24.1
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "collegehill": {
     "name": "College Hill",
@@ -114,6 +372,7 @@
     "medianAge": 43.0,
     "under18Pct": 22.4,
     "over65Pct": 20.4,
+    "age18to24Pct": 7.4,
     "over65Count": 3048,
     "nonEnglishHomePct": 4.1,
     "foreignBornPct": 2.1,
@@ -122,8 +381,50 @@
     "livingAlonePct": 41.9,
     "broadbandPct": 86.0,
     "noInternetPct": 9.6,
+    "range90": {
+      "under18Pct": [
+        19.1,
+        25.8
+      ],
+      "over65Pct": [
+        18.4,
+        22.4
+      ],
+      "age18to24Pct": [
+        5.8,
+        9.0
+      ],
+      "noInternetPct": [
+        5.7,
+        13.6
+      ],
+      "livingAlonePct": [
+        37.2,
+        46.5
+      ],
+      "foreignBornPct": [
+        1.0,
+        3.3
+      ],
+      "hsCompletionPct": [
+        86.7,
+        95.3
+      ],
+      "bachelorsPlusPct": [
+        29.8,
+        37.0
+      ],
+      "broadbandPct": [
+        83.8,
+        88.2
+      ],
+      "nonEnglishHomePct": [
+        2.1,
+        6.0
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "columbiatusculum": {
     "name": "Columbia-Tusculum",
@@ -132,6 +433,7 @@
     "medianAge": 37.0,
     "under18Pct": 16.4,
     "over65Pct": 16.6,
+    "age18to24Pct": 8.1,
     "over65Count": 256,
     "nonEnglishHomePct": 1.2,
     "foreignBornPct": 1.4,
@@ -140,8 +442,50 @@
     "livingAlonePct": 37.3,
     "broadbandPct": 98.3,
     "noInternetPct": 1.7,
+    "range90": {
+      "under18Pct": [
+        12.9,
+        19.9
+      ],
+      "over65Pct": [
+        13.3,
+        19.8
+      ],
+      "age18to24Pct": [
+        2.8,
+        13.4
+      ],
+      "noInternetPct": [
+        0.1,
+        3.4
+      ],
+      "livingAlonePct": [
+        30.8,
+        43.7
+      ],
+      "foreignBornPct": [
+        0.7,
+        2.1
+      ],
+      "hsCompletionPct": [
+        91.1,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        59.8,
+        88.8
+      ],
+      "broadbandPct": [
+        95.9,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        4.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "corryville": {
     "name": "Corryville",
@@ -150,6 +494,7 @@
     "medianAge": 22.5,
     "under18Pct": 6.0,
     "over65Pct": 2.1,
+    "age18to24Pct": 59.8,
     "over65Count": 88,
     "nonEnglishHomePct": 15.4,
     "foreignBornPct": 13.9,
@@ -158,8 +503,50 @@
     "livingAlonePct": 42.5,
     "broadbandPct": 92.9,
     "noInternetPct": 3.2,
+    "range90": {
+      "under18Pct": [
+        4.3,
+        7.7
+      ],
+      "over65Pct": [
+        0.7,
+        3.4
+      ],
+      "age18to24Pct": [
+        50.4,
+        69.1
+      ],
+      "noInternetPct": [
+        0.0,
+        7.3
+      ],
+      "livingAlonePct": [
+        33.6,
+        51.4
+      ],
+      "foreignBornPct": [
+        9.3,
+        18.5
+      ],
+      "hsCompletionPct": [
+        81.1,
+        90.5
+      ],
+      "bachelorsPlusPct": [
+        36.2,
+        51.8
+      ],
+      "broadbandPct": [
+        81.4,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        9.1,
+        21.6
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "cuf": {
     "name": "CUF",
@@ -168,6 +555,7 @@
     "medianAge": 21.2,
     "under18Pct": 2.5,
     "over65Pct": 3.5,
+    "age18to24Pct": 72.1,
     "over65Count": 640,
     "nonEnglishHomePct": 12.7,
     "foreignBornPct": 11.1,
@@ -176,8 +564,50 @@
     "livingAlonePct": 44.4,
     "broadbandPct": 92.6,
     "noInternetPct": 2.2,
+    "range90": {
+      "under18Pct": [
+        1.7,
+        3.3
+      ],
+      "over65Pct": [
+        2.6,
+        4.4
+      ],
+      "age18to24Pct": [
+        67.1,
+        77.1
+      ],
+      "noInternetPct": [
+        0.8,
+        3.5
+      ],
+      "livingAlonePct": [
+        39.1,
+        49.7
+      ],
+      "foreignBornPct": [
+        9.1,
+        13.2
+      ],
+      "hsCompletionPct": [
+        85.3,
+        95.6
+      ],
+      "bachelorsPlusPct": [
+        42.5,
+        53.8
+      ],
+      "broadbandPct": [
+        90.1,
+        95.1
+      ],
+      "nonEnglishHomePct": [
+        9.6,
+        15.7
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "downtown": {
     "name": "Downtown",
@@ -186,6 +616,7 @@
     "medianAge": 32.1,
     "under18Pct": 4.7,
     "over65Pct": 7.7,
+    "age18to24Pct": 12.8,
     "over65Count": 475,
     "nonEnglishHomePct": 14.2,
     "foreignBornPct": 10.2,
@@ -194,8 +625,50 @@
     "livingAlonePct": 57.7,
     "broadbandPct": 91.6,
     "noInternetPct": 3.4,
+    "range90": {
+      "under18Pct": [
+        2.3,
+        7.0
+      ],
+      "over65Pct": [
+        5.6,
+        9.8
+      ],
+      "age18to24Pct": [
+        9.2,
+        16.4
+      ],
+      "noInternetPct": [
+        0.4,
+        6.5
+      ],
+      "livingAlonePct": [
+        51.4,
+        63.9
+      ],
+      "foreignBornPct": [
+        6.7,
+        13.7
+      ],
+      "hsCompletionPct": [
+        88.0,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        54.7,
+        70.9
+      ],
+      "broadbandPct": [
+        89.6,
+        93.5
+      ],
+      "nonEnglishHomePct": [
+        7.9,
+        20.6
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "eastend": {
     "name": "East End",
@@ -204,6 +677,7 @@
     "medianAge": 44.4,
     "under18Pct": 5.4,
     "over65Pct": 20.6,
+    "age18to24Pct": 6.9,
     "over65Count": 272,
     "nonEnglishHomePct": 4.2,
     "foreignBornPct": 5.4,
@@ -212,8 +686,50 @@
     "livingAlonePct": 39.5,
     "broadbandPct": 95.0,
     "noInternetPct": 2.7,
+    "range90": {
+      "under18Pct": [
+        2.8,
+        8.0
+      ],
+      "over65Pct": [
+        16.1,
+        25.0
+      ],
+      "age18to24Pct": [
+        3.2,
+        10.5
+      ],
+      "noInternetPct": [
+        0.0,
+        5.5
+      ],
+      "livingAlonePct": [
+        23.4,
+        55.5
+      ],
+      "foreignBornPct": [
+        1.7,
+        9.1
+      ],
+      "hsCompletionPct": [
+        85.8,
+        99.9
+      ],
+      "bachelorsPlusPct": [
+        49.8,
+        58.5
+      ],
+      "broadbandPct": [
+        89.3,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        9.9
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "eastpricehill": {
     "name": "East Price Hill",
@@ -222,6 +738,7 @@
     "medianAge": 31.2,
     "under18Pct": 32.9,
     "over65Pct": 11.8,
+    "age18to24Pct": 8.8,
     "over65Count": 1914,
     "nonEnglishHomePct": 14.9,
     "foreignBornPct": 9.9,
@@ -230,8 +747,50 @@
     "livingAlonePct": 38.9,
     "broadbandPct": 86.4,
     "noInternetPct": 12.2,
+    "range90": {
+      "under18Pct": [
+        29.7,
+        36.0
+      ],
+      "over65Pct": [
+        8.6,
+        14.9
+      ],
+      "age18to24Pct": [
+        6.2,
+        11.4
+      ],
+      "noInternetPct": [
+        8.0,
+        16.3
+      ],
+      "livingAlonePct": [
+        33.1,
+        44.6
+      ],
+      "foreignBornPct": [
+        5.9,
+        14.0
+      ],
+      "hsCompletionPct": [
+        73.3,
+        87.9
+      ],
+      "bachelorsPlusPct": [
+        14.5,
+        20.7
+      ],
+      "broadbandPct": [
+        81.6,
+        91.3
+      ],
+      "nonEnglishHomePct": [
+        11.1,
+        18.7
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "eastwalnuthills": {
     "name": "East Walnut Hills",
@@ -240,6 +799,7 @@
     "medianAge": 41.0,
     "under18Pct": 7.8,
     "over65Pct": 23.2,
+    "age18to24Pct": 6.8,
     "over65Count": 908,
     "nonEnglishHomePct": 6.9,
     "foreignBornPct": 6.4,
@@ -248,8 +808,50 @@
     "livingAlonePct": 59.6,
     "broadbandPct": 97.7,
     "noInternetPct": 2.2,
+    "range90": {
+      "under18Pct": [
+        5.6,
+        10.0
+      ],
+      "over65Pct": [
+        17.7,
+        28.6
+      ],
+      "age18to24Pct": [
+        4.1,
+        9.4
+      ],
+      "noInternetPct": [
+        0.5,
+        3.9
+      ],
+      "livingAlonePct": [
+        53.9,
+        65.4
+      ],
+      "foreignBornPct": [
+        3.9,
+        8.9
+      ],
+      "hsCompletionPct": [
+        91.3,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        66.0,
+        79.2
+      ],
+      "broadbandPct": [
+        95.9,
+        99.5
+      ],
+      "nonEnglishHomePct": [
+        2.2,
+        11.7
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "eastwestwood": {
     "name": "East Westwood",
@@ -258,6 +860,7 @@
     "medianAge": 34.3,
     "under18Pct": 27.8,
     "over65Pct": 13.4,
+    "age18to24Pct": 7.4,
     "over65Count": 350,
     "nonEnglishHomePct": 6.7,
     "foreignBornPct": 4.5,
@@ -266,8 +869,50 @@
     "livingAlonePct": 33.4,
     "broadbandPct": 87.8,
     "noInternetPct": 11.2,
+    "range90": {
+      "under18Pct": [
+        21.4,
+        34.2
+      ],
+      "over65Pct": [
+        9.4,
+        17.3
+      ],
+      "age18to24Pct": [
+        5.0,
+        9.8
+      ],
+      "noInternetPct": [
+        3.0,
+        19.4
+      ],
+      "livingAlonePct": [
+        23.7,
+        43.0
+      ],
+      "foreignBornPct": [
+        2.2,
+        6.9
+      ],
+      "hsCompletionPct": [
+        73.5,
+        86.6
+      ],
+      "bachelorsPlusPct": [
+        9.1,
+        18.3
+      ],
+      "broadbandPct": [
+        80.8,
+        94.8
+      ],
+      "nonEnglishHomePct": [
+        1.6,
+        11.9
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "englishwoodsnorthfairmount": {
     "name": "English Woods",
@@ -276,6 +921,7 @@
     "medianAge": 32.9,
     "under18Pct": 30.0,
     "over65Pct": 12.4,
+    "age18to24Pct": 14.5,
     "over65Count": 50,
     "nonEnglishHomePct": 6.6,
     "foreignBornPct": 4.3,
@@ -284,8 +930,50 @@
     "livingAlonePct": 39.0,
     "broadbandPct": 89.2,
     "noInternetPct": 5.1,
+    "range90": {
+      "under18Pct": [
+        24.6,
+        35.4
+      ],
+      "over65Pct": [
+        10.1,
+        14.7
+      ],
+      "age18to24Pct": [
+        5.9,
+        23.0
+      ],
+      "noInternetPct": [
+        0.9,
+        9.3
+      ],
+      "livingAlonePct": [
+        27.8,
+        50.2
+      ],
+      "foreignBornPct": [
+        0.0,
+        8.8
+      ],
+      "hsCompletionPct": [
+        67.1,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        2.2,
+        24.6
+      ],
+      "broadbandPct": [
+        75.0,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        1.1,
+        12.0
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "evanston": {
     "name": "Evanston",
@@ -294,6 +982,7 @@
     "medianAge": 34.6,
     "under18Pct": 19.4,
     "over65Pct": 17.7,
+    "age18to24Pct": 19.3,
     "over65Count": 1541,
     "nonEnglishHomePct": 11.0,
     "foreignBornPct": 6.9,
@@ -302,8 +991,50 @@
     "livingAlonePct": 47.3,
     "broadbandPct": 92.4,
     "noInternetPct": 6.5,
+    "range90": {
+      "under18Pct": [
+        16.1,
+        22.7
+      ],
+      "over65Pct": [
+        13.7,
+        21.6
+      ],
+      "age18to24Pct": [
+        16.2,
+        22.3
+      ],
+      "noInternetPct": [
+        3.2,
+        9.9
+      ],
+      "livingAlonePct": [
+        38.4,
+        56.2
+      ],
+      "foreignBornPct": [
+        2.4,
+        11.5
+      ],
+      "hsCompletionPct": [
+        90.9,
+        94.0
+      ],
+      "bachelorsPlusPct": [
+        40.9,
+        51.7
+      ],
+      "broadbandPct": [
+        88.0,
+        96.7
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        23.0
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "hartwell": {
     "name": "Hartwell",
@@ -312,6 +1043,7 @@
     "medianAge": 36.2,
     "under18Pct": 22.9,
     "over65Pct": 17.1,
+    "age18to24Pct": 6.7,
     "over65Count": 826,
     "nonEnglishHomePct": 19.0,
     "foreignBornPct": 14.2,
@@ -320,8 +1052,50 @@
     "livingAlonePct": 41.5,
     "broadbandPct": 88.7,
     "noInternetPct": 4.6,
+    "range90": {
+      "under18Pct": [
+        14.9,
+        30.8
+      ],
+      "over65Pct": [
+        13.1,
+        21.0
+      ],
+      "age18to24Pct": [
+        2.4,
+        11.1
+      ],
+      "noInternetPct": [
+        0.9,
+        8.2
+      ],
+      "livingAlonePct": [
+        30.2,
+        52.8
+      ],
+      "foreignBornPct": [
+        5.4,
+        23.1
+      ],
+      "hsCompletionPct": [
+        80.9,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        25.7,
+        40.1
+      ],
+      "broadbandPct": [
+        81.7,
+        95.8
+      ],
+      "nonEnglishHomePct": [
+        16.2,
+        21.8
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "hydepark": {
     "name": "Hyde Park",
@@ -330,6 +1104,7 @@
     "medianAge": 34.9,
     "under18Pct": 18.4,
     "over65Pct": 13.0,
+    "age18to24Pct": 6.9,
     "over65Count": 1735,
     "nonEnglishHomePct": 7.6,
     "foreignBornPct": 7.3,
@@ -338,8 +1113,50 @@
     "livingAlonePct": 41.3,
     "broadbandPct": 96.3,
     "noInternetPct": 1.4,
+    "range90": {
+      "under18Pct": [
+        16.1,
+        20.7
+      ],
+      "over65Pct": [
+        11.2,
+        14.9
+      ],
+      "age18to24Pct": [
+        4.7,
+        9.0
+      ],
+      "noInternetPct": [
+        0.1,
+        2.6
+      ],
+      "livingAlonePct": [
+        35.9,
+        46.7
+      ],
+      "foreignBornPct": [
+        4.3,
+        10.2
+      ],
+      "hsCompletionPct": [
+        86.3,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        71.8,
+        93.8
+      ],
+      "broadbandPct": [
+        93.8,
+        98.8
+      ],
+      "nonEnglishHomePct": [
+        4.9,
+        10.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "kennedyheights": {
     "name": "Kennedy Heights",
@@ -348,6 +1165,7 @@
     "medianAge": 44.0,
     "under18Pct": 14.7,
     "over65Pct": 20.3,
+    "age18to24Pct": 4.6,
     "over65Count": 886,
     "nonEnglishHomePct": 10.9,
     "foreignBornPct": 5.2,
@@ -356,8 +1174,50 @@
     "livingAlonePct": 52.1,
     "broadbandPct": 84.0,
     "noInternetPct": 13.7,
+    "range90": {
+      "under18Pct": [
+        10.3,
+        19.1
+      ],
+      "over65Pct": [
+        15.5,
+        25.0
+      ],
+      "age18to24Pct": [
+        1.8,
+        7.5
+      ],
+      "noInternetPct": [
+        6.4,
+        21.1
+      ],
+      "livingAlonePct": [
+        42.4,
+        61.8
+      ],
+      "foreignBornPct": [
+        1.0,
+        9.4
+      ],
+      "hsCompletionPct": [
+        84.4,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        29.8,
+        46.4
+      ],
+      "broadbandPct": [
+        73.9,
+        94.2
+      ],
+      "nonEnglishHomePct": [
+        3.5,
+        18.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "linwood": {
     "name": "Linwood",
@@ -366,6 +1226,7 @@
     "medianAge": 37.0,
     "under18Pct": 16.4,
     "over65Pct": 16.6,
+    "age18to24Pct": 8.1,
     "over65Count": 118,
     "nonEnglishHomePct": 1.2,
     "foreignBornPct": 1.4,
@@ -374,8 +1235,50 @@
     "livingAlonePct": 37.3,
     "broadbandPct": 98.3,
     "noInternetPct": 1.7,
+    "range90": {
+      "under18Pct": [
+        12.9,
+        19.9
+      ],
+      "over65Pct": [
+        13.3,
+        19.8
+      ],
+      "age18to24Pct": [
+        2.8,
+        13.4
+      ],
+      "noInternetPct": [
+        0.1,
+        3.4
+      ],
+      "livingAlonePct": [
+        30.8,
+        43.7
+      ],
+      "foreignBornPct": [
+        0.7,
+        2.1
+      ],
+      "hsCompletionPct": [
+        91.1,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        59.8,
+        88.8
+      ],
+      "broadbandPct": [
+        95.9,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        4.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "lowerpricehillqueensgate": {
     "name": "Lower Price Hill & Queensgate",
@@ -384,6 +1287,7 @@
     "medianAge": 28.6,
     "under18Pct": 30.0,
     "over65Pct": 9.5,
+    "age18to24Pct": 10.1,
     "over65Count": 118,
     "nonEnglishHomePct": 1.0,
     "foreignBornPct": 0.2,
@@ -392,8 +1296,50 @@
     "livingAlonePct": 26.0,
     "broadbandPct": 87.9,
     "noInternetPct": 7.4,
+    "range90": {
+      "under18Pct": [
+        22.8,
+        37.3
+      ],
+      "over65Pct": [
+        3.6,
+        15.4
+      ],
+      "age18to24Pct": [
+        3.3,
+        16.9
+      ],
+      "noInternetPct": [
+        1.4,
+        13.4
+      ],
+      "livingAlonePct": [
+        10.7,
+        41.3
+      ],
+      "foreignBornPct": [
+        0.0,
+        0.6
+      ],
+      "hsCompletionPct": [
+        53.7,
+        85.6
+      ],
+      "bachelorsPlusPct": [
+        4.0,
+        16.1
+      ],
+      "broadbandPct": [
+        75.7,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        3.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "madisonville": {
     "name": "Madisonville",
@@ -402,6 +1348,7 @@
     "medianAge": 35.8,
     "under18Pct": 14.7,
     "over65Pct": 17.3,
+    "age18to24Pct": 8.2,
     "over65Count": 1785,
     "nonEnglishHomePct": 6.2,
     "foreignBornPct": 3.0,
@@ -410,8 +1357,50 @@
     "livingAlonePct": 48.6,
     "broadbandPct": 86.9,
     "noInternetPct": 7.6,
+    "range90": {
+      "under18Pct": [
+        12.1,
+        17.4
+      ],
+      "over65Pct": [
+        14.4,
+        20.2
+      ],
+      "age18to24Pct": [
+        6.4,
+        10.0
+      ],
+      "noInternetPct": [
+        3.7,
+        11.5
+      ],
+      "livingAlonePct": [
+        44.6,
+        52.5
+      ],
+      "foreignBornPct": [
+        1.7,
+        4.3
+      ],
+      "hsCompletionPct": [
+        89.6,
+        97.0
+      ],
+      "bachelorsPlusPct": [
+        46.5,
+        53.9
+      ],
+      "broadbandPct": [
+        83.1,
+        90.8
+      ],
+      "nonEnglishHomePct": [
+        4.9,
+        7.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "millvale": {
     "name": "Millvale",
@@ -420,6 +1409,7 @@
     "medianAge": 23.1,
     "under18Pct": 43.5,
     "over65Pct": 5.2,
+    "age18to24Pct": 13.3,
     "over65Count": 141,
     "nonEnglishHomePct": 0.7,
     "foreignBornPct": 0.0,
@@ -428,8 +1418,50 @@
     "livingAlonePct": 14.3,
     "broadbandPct": 82.0,
     "noInternetPct": 2.2,
+    "range90": {
+      "under18Pct": [
+        33.6,
+        53.3
+      ],
+      "over65Pct": [
+        1.7,
+        8.8
+      ],
+      "age18to24Pct": [
+        4.6,
+        22.1
+      ],
+      "noInternetPct": [
+        0.0,
+        6.0
+      ],
+      "livingAlonePct": [
+        5.2,
+        23.5
+      ],
+      "foreignBornPct": [
+        0.0,
+        0.4
+      ],
+      "hsCompletionPct": [
+        71.0,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        0.0,
+        24.7
+      ],
+      "broadbandPct": [
+        56.4,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        4.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "mtadams": {
     "name": "Mt. Adams",
@@ -438,6 +1470,7 @@
     "medianAge": 34.0,
     "under18Pct": 5.5,
     "over65Pct": 15.7,
+    "age18to24Pct": 13.0,
     "over65Count": 256,
     "nonEnglishHomePct": 5.7,
     "foreignBornPct": 5.8,
@@ -446,8 +1479,50 @@
     "livingAlonePct": 53.1,
     "broadbandPct": 98.2,
     "noInternetPct": 1.8,
+    "range90": {
+      "under18Pct": [
+        2.4,
+        8.6
+      ],
+      "over65Pct": [
+        11.2,
+        20.2
+      ],
+      "age18to24Pct": [
+        5.3,
+        20.7
+      ],
+      "noInternetPct": [
+        0.0,
+        3.7
+      ],
+      "livingAlonePct": [
+        41.1,
+        65.2
+      ],
+      "foreignBornPct": [
+        2.9,
+        8.6
+      ],
+      "hsCompletionPct": [
+        89.3,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        73.7,
+        94.5
+      ],
+      "broadbandPct": [
+        80.2,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        1.1,
+        10.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "mtairy": {
     "name": "Mt. Airy",
@@ -456,6 +1531,7 @@
     "medianAge": 38.1,
     "under18Pct": 22.9,
     "over65Pct": 10.3,
+    "age18to24Pct": 11.3,
     "over65Count": 844,
     "nonEnglishHomePct": 8.7,
     "foreignBornPct": 7.4,
@@ -464,8 +1540,50 @@
     "livingAlonePct": 42.4,
     "broadbandPct": 84.6,
     "noInternetPct": 9.7,
+    "range90": {
+      "under18Pct": [
+        17.5,
+        28.3
+      ],
+      "over65Pct": [
+        7.3,
+        13.3
+      ],
+      "age18to24Pct": [
+        7.2,
+        15.4
+      ],
+      "noInternetPct": [
+        4.9,
+        14.5
+      ],
+      "livingAlonePct": [
+        34.4,
+        50.4
+      ],
+      "foreignBornPct": [
+        3.2,
+        11.6
+      ],
+      "hsCompletionPct": [
+        76.5,
+        94.2
+      ],
+      "bachelorsPlusPct": [
+        20.9,
+        35.3
+      ],
+      "broadbandPct": [
+        76.3,
+        92.8
+      ],
+      "nonEnglishHomePct": [
+        4.6,
+        12.9
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "mtauburn": {
     "name": "Mt. Auburn",
@@ -474,6 +1592,7 @@
     "medianAge": 34.3,
     "under18Pct": 14.0,
     "over65Pct": 15.9,
+    "age18to24Pct": 14.4,
     "over65Count": 800,
     "nonEnglishHomePct": 11.6,
     "foreignBornPct": 7.8,
@@ -482,8 +1601,50 @@
     "livingAlonePct": 59.1,
     "broadbandPct": 92.2,
     "noInternetPct": 5.3,
+    "range90": {
+      "under18Pct": [
+        10.2,
+        17.7
+      ],
+      "over65Pct": [
+        10.9,
+        20.9
+      ],
+      "age18to24Pct": [
+        10.7,
+        18.1
+      ],
+      "noInternetPct": [
+        2.2,
+        8.4
+      ],
+      "livingAlonePct": [
+        50.0,
+        68.3
+      ],
+      "foreignBornPct": [
+        4.5,
+        11.1
+      ],
+      "hsCompletionPct": [
+        84.7,
+        96.5
+      ],
+      "bachelorsPlusPct": [
+        38.2,
+        52.1
+      ],
+      "broadbandPct": [
+        86.6,
+        97.8
+      ],
+      "nonEnglishHomePct": [
+        4.9,
+        18.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "mtlookout": {
     "name": "Mt. Lookout",
@@ -492,6 +1653,7 @@
     "medianAge": 37.4,
     "under18Pct": 24.2,
     "over65Pct": 15.6,
+    "age18to24Pct": 5.4,
     "over65Count": 804,
     "nonEnglishHomePct": 1.6,
     "foreignBornPct": 2.0,
@@ -500,8 +1662,50 @@
     "livingAlonePct": 29.2,
     "broadbandPct": 98.7,
     "noInternetPct": 1.0,
+    "range90": {
+      "under18Pct": [
+        21.2,
+        27.2
+      ],
+      "over65Pct": [
+        12.3,
+        18.8
+      ],
+      "age18to24Pct": [
+        3.2,
+        7.6
+      ],
+      "noInternetPct": [
+        0.1,
+        1.9
+      ],
+      "livingAlonePct": [
+        20.6,
+        37.8
+      ],
+      "foreignBornPct": [
+        1.1,
+        2.8
+      ],
+      "hsCompletionPct": [
+        95.6,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        82.4,
+        89.2
+      ],
+      "broadbandPct": [
+        96.8,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        3.6
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "mtwashington": {
     "name": "Mt. Washington",
@@ -510,6 +1714,7 @@
     "medianAge": 38.1,
     "under18Pct": 21.3,
     "over65Pct": 14.5,
+    "age18to24Pct": 9.2,
     "over65Count": 1741,
     "nonEnglishHomePct": 5.8,
     "foreignBornPct": 3.7,
@@ -518,8 +1723,50 @@
     "livingAlonePct": 41.5,
     "broadbandPct": 92.4,
     "noInternetPct": 5.7,
+    "range90": {
+      "under18Pct": [
+        18.4,
+        24.2
+      ],
+      "over65Pct": [
+        12.9,
+        16.1
+      ],
+      "age18to24Pct": [
+        6.3,
+        12.1
+      ],
+      "noInternetPct": [
+        2.8,
+        8.6
+      ],
+      "livingAlonePct": [
+        37.3,
+        45.7
+      ],
+      "foreignBornPct": [
+        2.5,
+        4.9
+      ],
+      "hsCompletionPct": [
+        90.0,
+        99.3
+      ],
+      "bachelorsPlusPct": [
+        46.0,
+        55.9
+      ],
+      "broadbandPct": [
+        88.8,
+        96.0
+      ],
+      "nonEnglishHomePct": [
+        2.7,
+        8.9
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "northavondale": {
     "name": "North Avondale",
@@ -528,6 +1775,7 @@
     "medianAge": 37.3,
     "under18Pct": 16.8,
     "over65Pct": 17.2,
+    "age18to24Pct": 22.6,
     "over65Count": 600,
     "nonEnglishHomePct": 10.0,
     "foreignBornPct": 7.2,
@@ -536,8 +1784,50 @@
     "livingAlonePct": 31.2,
     "broadbandPct": 83.2,
     "noInternetPct": 13.5,
+    "range90": {
+      "under18Pct": [
+        13.0,
+        20.5
+      ],
+      "over65Pct": [
+        12.1,
+        22.4
+      ],
+      "age18to24Pct": [
+        19.3,
+        25.9
+      ],
+      "noInternetPct": [
+        6.1,
+        20.8
+      ],
+      "livingAlonePct": [
+        24.4,
+        38.0
+      ],
+      "foreignBornPct": [
+        2.8,
+        11.6
+      ],
+      "hsCompletionPct": [
+        88.4,
+        99.4
+      ],
+      "bachelorsPlusPct": [
+        49.0,
+        63.7
+      ],
+      "broadbandPct": [
+        72.5,
+        93.8
+      ],
+      "nonEnglishHomePct": [
+        2.9,
+        17.1
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "northfairmount": {
     "name": "North Fairmount",
@@ -546,6 +1836,7 @@
     "medianAge": 32.9,
     "under18Pct": 30.0,
     "over65Pct": 12.4,
+    "age18to24Pct": 14.5,
     "over65Count": 221,
     "nonEnglishHomePct": 6.6,
     "foreignBornPct": 4.3,
@@ -554,8 +1845,50 @@
     "livingAlonePct": 39.0,
     "broadbandPct": 89.2,
     "noInternetPct": 5.1,
+    "range90": {
+      "under18Pct": [
+        24.6,
+        35.4
+      ],
+      "over65Pct": [
+        10.1,
+        14.7
+      ],
+      "age18to24Pct": [
+        5.9,
+        23.0
+      ],
+      "noInternetPct": [
+        0.9,
+        9.3
+      ],
+      "livingAlonePct": [
+        27.8,
+        50.2
+      ],
+      "foreignBornPct": [
+        0.0,
+        8.8
+      ],
+      "hsCompletionPct": [
+        67.1,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        2.2,
+        24.6
+      ],
+      "broadbandPct": [
+        75.0,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        1.1,
+        12.0
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "northside": {
     "name": "Northside",
@@ -564,6 +1897,7 @@
     "medianAge": 40.1,
     "under18Pct": 14.9,
     "over65Pct": 13.9,
+    "age18to24Pct": 6.3,
     "over65Count": 1187,
     "nonEnglishHomePct": 3.4,
     "foreignBornPct": 3.3,
@@ -572,8 +1906,50 @@
     "livingAlonePct": 41.5,
     "broadbandPct": 88.7,
     "noInternetPct": 5.9,
+    "range90": {
+      "under18Pct": [
+        12.1,
+        17.8
+      ],
+      "over65Pct": [
+        11.5,
+        16.2
+      ],
+      "age18to24Pct": [
+        4.0,
+        8.6
+      ],
+      "noInternetPct": [
+        3.1,
+        8.7
+      ],
+      "livingAlonePct": [
+        36.6,
+        46.3
+      ],
+      "foreignBornPct": [
+        2.0,
+        4.5
+      ],
+      "hsCompletionPct": [
+        90.6,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        52.5,
+        61.3
+      ],
+      "broadbandPct": [
+        84.6,
+        92.9
+      ],
+      "nonEnglishHomePct": [
+        0.7,
+        6.0
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "oakley": {
     "name": "Oakley",
@@ -582,6 +1958,7 @@
     "medianAge": 33.6,
     "under18Pct": 11.0,
     "over65Pct": 12.9,
+    "age18to24Pct": 6.1,
     "over65Count": 1500,
     "nonEnglishHomePct": 6.8,
     "foreignBornPct": 5.6,
@@ -590,8 +1967,50 @@
     "livingAlonePct": 52.9,
     "broadbandPct": 94.8,
     "noInternetPct": 3.2,
+    "range90": {
+      "under18Pct": [
+        9.0,
+        13.1
+      ],
+      "over65Pct": [
+        11.0,
+        14.8
+      ],
+      "age18to24Pct": [
+        4.7,
+        7.6
+      ],
+      "noInternetPct": [
+        2.0,
+        4.4
+      ],
+      "livingAlonePct": [
+        46.8,
+        59.0
+      ],
+      "foreignBornPct": [
+        3.4,
+        7.8
+      ],
+      "hsCompletionPct": [
+        92.2,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        70.5,
+        80.0
+      ],
+      "broadbandPct": [
+        92.2,
+        97.3
+      ],
+      "nonEnglishHomePct": [
+        5.5,
+        8.2
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "overtherhine": {
     "name": "Over-the-Rhine",
@@ -600,6 +2019,7 @@
     "medianAge": 35.1,
     "under18Pct": 11.4,
     "over65Pct": 10.2,
+    "age18to24Pct": 11.2,
     "over65Count": 643,
     "nonEnglishHomePct": 6.2,
     "foreignBornPct": 3.7,
@@ -608,8 +2028,50 @@
     "livingAlonePct": 52.6,
     "broadbandPct": 82.5,
     "noInternetPct": 7.4,
+    "range90": {
+      "under18Pct": [
+        7.6,
+        15.2
+      ],
+      "over65Pct": [
+        8.0,
+        12.5
+      ],
+      "age18to24Pct": [
+        7.9,
+        14.5
+      ],
+      "noInternetPct": [
+        4.5,
+        10.3
+      ],
+      "livingAlonePct": [
+        46.2,
+        58.9
+      ],
+      "foreignBornPct": [
+        1.9,
+        5.4
+      ],
+      "hsCompletionPct": [
+        74.7,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        53.4,
+        54.4
+      ],
+      "broadbandPct": [
+        77.7,
+        87.3
+      ],
+      "nonEnglishHomePct": [
+        2.6,
+        9.8
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "paddockhills": {
     "name": "Paddock Hills",
@@ -618,6 +2080,7 @@
     "medianAge": 42.2,
     "under18Pct": 19.9,
     "over65Pct": 17.0,
+    "age18to24Pct": 11.0,
     "over65Count": 185,
     "nonEnglishHomePct": 10.3,
     "foreignBornPct": 7.7,
@@ -626,8 +2089,50 @@
     "livingAlonePct": 36.3,
     "broadbandPct": 83.7,
     "noInternetPct": 12.9,
+    "range90": {
+      "under18Pct": [
+        14.9,
+        24.9
+      ],
+      "over65Pct": [
+        13.0,
+        21.1
+      ],
+      "age18to24Pct": [
+        7.2,
+        14.9
+      ],
+      "noInternetPct": [
+        2.9,
+        23.0
+      ],
+      "livingAlonePct": [
+        24.8,
+        47.8
+      ],
+      "foreignBornPct": [
+        1.8,
+        13.5
+      ],
+      "hsCompletionPct": [
+        83.2,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        45.4,
+        60.0
+      ],
+      "broadbandPct": [
+        76.7,
+        90.6
+      ],
+      "nonEnglishHomePct": [
+        1.3,
+        19.2
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "pendleton": {
     "name": "Pendleton",
@@ -636,6 +2141,7 @@
     "medianAge": 32.6,
     "under18Pct": 18.3,
     "over65Pct": 1.8,
+    "age18to24Pct": 7.2,
     "over65Count": 21,
     "nonEnglishHomePct": 3.0,
     "foreignBornPct": 6.5,
@@ -644,8 +2150,50 @@
     "livingAlonePct": 46.1,
     "broadbandPct": 91.8,
     "noInternetPct": 5.9,
+    "range90": {
+      "under18Pct": [
+        12.7,
+        23.9
+      ],
+      "over65Pct": [
+        0.0,
+        4.2
+      ],
+      "age18to24Pct": [
+        2.9,
+        11.6
+      ],
+      "noInternetPct": [
+        0.0,
+        12.0
+      ],
+      "livingAlonePct": [
+        36.7,
+        55.5
+      ],
+      "foreignBornPct": [
+        2.6,
+        10.3
+      ],
+      "hsCompletionPct": [
+        88.9,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        59.5,
+        85.7
+      ],
+      "broadbandPct": [
+        86.9,
+        96.6
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        24.5
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "pleasantridge": {
     "name": "Pleasant Ridge",
@@ -654,6 +2202,7 @@
     "medianAge": 34.7,
     "under18Pct": 21.6,
     "over65Pct": 16.6,
+    "age18to24Pct": 5.9,
     "over65Count": 1348,
     "nonEnglishHomePct": 4.7,
     "foreignBornPct": 3.6,
@@ -662,8 +2211,50 @@
     "livingAlonePct": 45.3,
     "broadbandPct": 96.0,
     "noInternetPct": 3.7,
+    "range90": {
+      "under18Pct": [
+        17.0,
+        26.2
+      ],
+      "over65Pct": [
+        14.1,
+        19.1
+      ],
+      "age18to24Pct": [
+        3.6,
+        8.3
+      ],
+      "noInternetPct": [
+        1.4,
+        6.0
+      ],
+      "livingAlonePct": [
+        39.9,
+        50.8
+      ],
+      "foreignBornPct": [
+        1.0,
+        6.2
+      ],
+      "hsCompletionPct": [
+        89.2,
+        98.6
+      ],
+      "bachelorsPlusPct": [
+        54.8,
+        66.4
+      ],
+      "broadbandPct": [
+        92.7,
+        99.2
+      ],
+      "nonEnglishHomePct": [
+        1.2,
+        8.1
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "riverside": {
     "name": "Riverside",
@@ -672,6 +2263,7 @@
     "medianAge": 33.5,
     "under18Pct": 22.5,
     "over65Pct": 18.9,
+    "age18to24Pct": 12.0,
     "over65Count": 217,
     "nonEnglishHomePct": 9.8,
     "foreignBornPct": 1.5,
@@ -680,8 +2272,50 @@
     "livingAlonePct": 44.8,
     "broadbandPct": 94.4,
     "noInternetPct": 4.9,
+    "range90": {
+      "under18Pct": [
+        13.6,
+        31.5
+      ],
+      "over65Pct": [
+        13.0,
+        24.8
+      ],
+      "age18to24Pct": [
+        4.9,
+        19.1
+      ],
+      "noInternetPct": [
+        0.0,
+        10.1
+      ],
+      "livingAlonePct": [
+        37.4,
+        52.3
+      ],
+      "foreignBornPct": [
+        0.0,
+        3.0
+      ],
+      "hsCompletionPct": [
+        50.0,
+        93.2
+      ],
+      "bachelorsPlusPct": [
+        7.8,
+        19.7
+      ],
+      "broadbandPct": [
+        88.7,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        19.5
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "riversidesedamsville": {
     "name": "Sedamsville",
@@ -690,6 +2324,7 @@
     "medianAge": 25.1,
     "under18Pct": 35.8,
     "over65Pct": 11.6,
+    "age18to24Pct": 14.1,
     "over65Count": 213,
     "nonEnglishHomePct": 15.6,
     "foreignBornPct": 4.2,
@@ -698,8 +2333,50 @@
     "livingAlonePct": 22.0,
     "broadbandPct": 77.0,
     "noInternetPct": 22.4,
+    "range90": {
+      "under18Pct": [
+        25.9,
+        45.7
+      ],
+      "over65Pct": [
+        7.8,
+        15.4
+      ],
+      "age18to24Pct": [
+        8.7,
+        19.5
+      ],
+      "noInternetPct": [
+        5.4,
+        39.4
+      ],
+      "livingAlonePct": [
+        9.1,
+        34.9
+      ],
+      "foreignBornPct": [
+        0.3,
+        8.2
+      ],
+      "hsCompletionPct": [
+        71.5,
+        85.1
+      ],
+      "bachelorsPlusPct": [
+        5.5,
+        20.6
+      ],
+      "broadbandPct": [
+        71.0,
+        83.0
+      ],
+      "nonEnglishHomePct": [
+        5.6,
+        25.5
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "rollhill": {
     "name": "Roll Hill",
@@ -708,6 +2385,7 @@
     "medianAge": 17.6,
     "under18Pct": 51.4,
     "over65Pct": 4.5,
+    "age18to24Pct": 17.8,
     "over65Count": 98,
     "nonEnglishHomePct": 4.2,
     "foreignBornPct": 0.0,
@@ -716,8 +2394,50 @@
     "livingAlonePct": 18.4,
     "broadbandPct": 84.1,
     "noInternetPct": 13.6,
+    "range90": {
+      "under18Pct": [
+        39.9,
+        62.8
+      ],
+      "over65Pct": [
+        1.9,
+        7.0
+      ],
+      "age18to24Pct": [
+        10.6,
+        25.1
+      ],
+      "noInternetPct": [
+        2.7,
+        24.6
+      ],
+      "livingAlonePct": [
+        9.2,
+        27.7
+      ],
+      "foreignBornPct": [
+        0.0,
+        0.6
+      ],
+      "hsCompletionPct": [
+        68.6,
+        97.1
+      ],
+      "bachelorsPlusPct": [
+        0.0,
+        10.3
+      ],
+      "broadbandPct": [
+        78.1,
+        90.1
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        29.9
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "roselawn": {
     "name": "Roselawn",
@@ -726,6 +2446,7 @@
     "medianAge": 40.2,
     "under18Pct": 19.4,
     "over65Pct": 21.2,
+    "age18to24Pct": 10.0,
     "over65Count": 1478,
     "nonEnglishHomePct": 4.3,
     "foreignBornPct": 3.9,
@@ -734,8 +2455,50 @@
     "livingAlonePct": 52.5,
     "broadbandPct": 78.2,
     "noInternetPct": 16.7,
+    "range90": {
+      "under18Pct": [
+        15.1,
+        23.7
+      ],
+      "over65Pct": [
+        15.5,
+        26.9
+      ],
+      "age18to24Pct": [
+        5.7,
+        14.3
+      ],
+      "noInternetPct": [
+        10.3,
+        23.0
+      ],
+      "livingAlonePct": [
+        43.0,
+        62.0
+      ],
+      "foreignBornPct": [
+        0.0,
+        8.9
+      ],
+      "hsCompletionPct": [
+        77.6,
+        87.3
+      ],
+      "bachelorsPlusPct": [
+        15.3,
+        29.2
+      ],
+      "broadbandPct": [
+        68.5,
+        88.0
+      ],
+      "nonEnglishHomePct": [
+        1.2,
+        7.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "saylerpark": {
     "name": "Sayler Park",
@@ -744,6 +2507,7 @@
     "medianAge": 40.0,
     "under18Pct": 27.2,
     "over65Pct": 17.6,
+    "age18to24Pct": 3.5,
     "over65Count": 478,
     "nonEnglishHomePct": 1.5,
     "foreignBornPct": 0.6,
@@ -752,8 +2516,50 @@
     "livingAlonePct": 33.7,
     "broadbandPct": 93.8,
     "noInternetPct": 5.5,
+    "range90": {
+      "under18Pct": [
+        21.6,
+        32.8
+      ],
+      "over65Pct": [
+        15.5,
+        19.7
+      ],
+      "age18to24Pct": [
+        2.0,
+        4.9
+      ],
+      "noInternetPct": [
+        2.1,
+        8.9
+      ],
+      "livingAlonePct": [
+        28.5,
+        38.9
+      ],
+      "foreignBornPct": [
+        0.0,
+        1.3
+      ],
+      "hsCompletionPct": [
+        86.7,
+        94.3
+      ],
+      "bachelorsPlusPct": [
+        20.7,
+        34.1
+      ],
+      "broadbandPct": [
+        89.0,
+        98.6
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        4.1
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "southcumminsville": {
     "name": "South Cumminsville",
@@ -762,6 +2568,7 @@
     "medianAge": 23.1,
     "under18Pct": 43.5,
     "over65Pct": 5.2,
+    "age18to24Pct": 13.3,
     "over65Count": 51,
     "nonEnglishHomePct": 0.7,
     "foreignBornPct": 0.0,
@@ -770,8 +2577,50 @@
     "livingAlonePct": 14.3,
     "broadbandPct": 82.0,
     "noInternetPct": 2.2,
+    "range90": {
+      "under18Pct": [
+        33.6,
+        53.3
+      ],
+      "over65Pct": [
+        1.7,
+        8.8
+      ],
+      "age18to24Pct": [
+        4.6,
+        22.1
+      ],
+      "noInternetPct": [
+        0.0,
+        6.0
+      ],
+      "livingAlonePct": [
+        5.2,
+        23.5
+      ],
+      "foreignBornPct": [
+        0.0,
+        0.4
+      ],
+      "hsCompletionPct": [
+        71.0,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        0.0,
+        24.7
+      ],
+      "broadbandPct": [
+        56.4,
+        100.0
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        4.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "southfairmount": {
     "name": "South Fairmount",
@@ -780,6 +2629,7 @@
     "medianAge": 31.5,
     "under18Pct": 28.8,
     "over65Pct": 14.1,
+    "age18to24Pct": 9.1,
     "over65Count": 328,
     "nonEnglishHomePct": 7.3,
     "foreignBornPct": 2.1,
@@ -788,8 +2638,50 @@
     "livingAlonePct": 42.6,
     "broadbandPct": 86.5,
     "noInternetPct": 8.3,
+    "range90": {
+      "under18Pct": [
+        16.8,
+        40.7
+      ],
+      "over65Pct": [
+        10.2,
+        18.1
+      ],
+      "age18to24Pct": [
+        3.6,
+        14.7
+      ],
+      "noInternetPct": [
+        2.1,
+        14.6
+      ],
+      "livingAlonePct": [
+        31.3,
+        53.9
+      ],
+      "foreignBornPct": [
+        0.2,
+        3.9
+      ],
+      "hsCompletionPct": [
+        78.7,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        7.0,
+        19.8
+      ],
+      "broadbandPct": [
+        76.1,
+        96.8
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        20.6
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "springgrovevillage": {
     "name": "Spring Grove Village",
@@ -798,6 +2690,7 @@
     "medianAge": 38.4,
     "under18Pct": 23.5,
     "over65Pct": 10.4,
+    "age18to24Pct": 13.3,
     "over65Count": 208,
     "nonEnglishHomePct": 16.5,
     "foreignBornPct": 11.8,
@@ -806,8 +2699,50 @@
     "livingAlonePct": 47.3,
     "broadbandPct": 87.6,
     "noInternetPct": 10.8,
+    "range90": {
+      "under18Pct": [
+        17.1,
+        29.9
+      ],
+      "over65Pct": [
+        7.4,
+        13.4
+      ],
+      "age18to24Pct": [
+        5.6,
+        21.0
+      ],
+      "noInternetPct": [
+        2.8,
+        18.8
+      ],
+      "livingAlonePct": [
+        36.1,
+        58.5
+      ],
+      "foreignBornPct": [
+        4.0,
+        19.6
+      ],
+      "hsCompletionPct": [
+        69.5,
+        89.1
+      ],
+      "bachelorsPlusPct": [
+        23.9,
+        37.3
+      ],
+      "broadbandPct": [
+        78.6,
+        96.6
+      ],
+      "nonEnglishHomePct": [
+        6.3,
+        26.7
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "walnuthills": {
     "name": "Walnut Hills",
@@ -816,6 +2751,7 @@
     "medianAge": 34.6,
     "under18Pct": 11.9,
     "over65Pct": 13.9,
+    "age18to24Pct": 10.5,
     "over65Count": 857,
     "nonEnglishHomePct": 5.5,
     "foreignBornPct": 2.2,
@@ -824,8 +2760,50 @@
     "livingAlonePct": 59.7,
     "broadbandPct": 80.9,
     "noInternetPct": 15.3,
+    "range90": {
+      "under18Pct": [
+        8.4,
+        15.5
+      ],
+      "over65Pct": [
+        11.1,
+        16.7
+      ],
+      "age18to24Pct": [
+        7.4,
+        13.6
+      ],
+      "noInternetPct": [
+        9.0,
+        21.6
+      ],
+      "livingAlonePct": [
+        52.1,
+        67.3
+      ],
+      "foreignBornPct": [
+        1.1,
+        3.3
+      ],
+      "hsCompletionPct": [
+        75.5,
+        87.2
+      ],
+      "bachelorsPlusPct": [
+        35.0,
+        47.2
+      ],
+      "broadbandPct": [
+        76.4,
+        85.4
+      ],
+      "nonEnglishHomePct": [
+        1.0,
+        10.0
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "westend": {
     "name": "West End",
@@ -834,6 +2812,7 @@
     "medianAge": 29.9,
     "under18Pct": 30.1,
     "over65Pct": 11.7,
+    "age18to24Pct": 7.2,
     "over65Count": 799,
     "nonEnglishHomePct": 7.3,
     "foreignBornPct": 3.3,
@@ -842,8 +2821,50 @@
     "livingAlonePct": 49.2,
     "broadbandPct": 87.7,
     "noInternetPct": 7.7,
+    "range90": {
+      "under18Pct": [
+        24.2,
+        36.0
+      ],
+      "over65Pct": [
+        8.4,
+        15.0
+      ],
+      "age18to24Pct": [
+        4.3,
+        10.2
+      ],
+      "noInternetPct": [
+        4.9,
+        10.6
+      ],
+      "livingAlonePct": [
+        40.8,
+        57.5
+      ],
+      "foreignBornPct": [
+        0.5,
+        6.1
+      ],
+      "hsCompletionPct": [
+        81.4,
+        96.8
+      ],
+      "bachelorsPlusPct": [
+        26.5,
+        40.4
+      ],
+      "broadbandPct": [
+        82.1,
+        93.4
+      ],
+      "nonEnglishHomePct": [
+        4.4,
+        10.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "westpricehill": {
     "name": "West Price Hill",
@@ -852,6 +2873,7 @@
     "medianAge": 34.8,
     "under18Pct": 28.3,
     "over65Pct": 13.4,
+    "age18to24Pct": 8.8,
     "over65Count": 2363,
     "nonEnglishHomePct": 10.2,
     "foreignBornPct": 5.7,
@@ -860,8 +2882,50 @@
     "livingAlonePct": 38.0,
     "broadbandPct": 88.9,
     "noInternetPct": 7.6,
+    "range90": {
+      "under18Pct": [
+        25.4,
+        31.1
+      ],
+      "over65Pct": [
+        11.8,
+        14.9
+      ],
+      "age18to24Pct": [
+        7.1,
+        10.5
+      ],
+      "noInternetPct": [
+        4.7,
+        10.6
+      ],
+      "livingAlonePct": [
+        33.1,
+        42.9
+      ],
+      "foreignBornPct": [
+        2.9,
+        8.5
+      ],
+      "hsCompletionPct": [
+        82.1,
+        91.8
+      ],
+      "bachelorsPlusPct": [
+        21.2,
+        29.7
+      ],
+      "broadbandPct": [
+        86.7,
+        91.1
+      ],
+      "nonEnglishHomePct": [
+        6.6,
+        13.8
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "westwood": {
     "name": "Westwood",
@@ -870,6 +2934,7 @@
     "medianAge": 33.2,
     "under18Pct": 28.1,
     "over65Pct": 10.6,
+    "age18to24Pct": 7.2,
     "over65Count": 3561,
     "nonEnglishHomePct": 17.3,
     "foreignBornPct": 13.8,
@@ -878,8 +2943,50 @@
     "livingAlonePct": 42.6,
     "broadbandPct": 89.2,
     "noInternetPct": 8.3,
+    "range90": {
+      "under18Pct": [
+        24.8,
+        31.5
+      ],
+      "over65Pct": [
+        9.4,
+        11.8
+      ],
+      "age18to24Pct": [
+        5.8,
+        8.6
+      ],
+      "noInternetPct": [
+        6.2,
+        10.5
+      ],
+      "livingAlonePct": [
+        37.5,
+        47.7
+      ],
+      "foreignBornPct": [
+        10.5,
+        17.1
+      ],
+      "hsCompletionPct": [
+        82.2,
+        90.9
+      ],
+      "bachelorsPlusPct": [
+        20.1,
+        26.7
+      ],
+      "broadbandPct": [
+        86.1,
+        92.4
+      ],
+      "nonEnglishHomePct": [
+        14.3,
+        20.4
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   },
   "wintonhills": {
     "name": "Winton Hills",
@@ -888,6 +2995,7 @@
     "medianAge": 28.7,
     "under18Pct": 28.9,
     "over65Pct": 12.7,
+    "age18to24Pct": 8.3,
     "over65Count": 593,
     "nonEnglishHomePct": 0.9,
     "foreignBornPct": 0.0,
@@ -896,7 +3004,49 @@
     "livingAlonePct": 51.9,
     "broadbandPct": 75.6,
     "noInternetPct": 14.8,
+    "range90": {
+      "under18Pct": [
+        16.0,
+        41.7
+      ],
+      "over65Pct": [
+        8.3,
+        17.0
+      ],
+      "age18to24Pct": [
+        2.5,
+        14.1
+      ],
+      "noInternetPct": [
+        6.8,
+        22.7
+      ],
+      "livingAlonePct": [
+        40.6,
+        63.2
+      ],
+      "foreignBornPct": [
+        0.0,
+        0.3
+      ],
+      "hsCompletionPct": [
+        62.1,
+        100.0
+      ],
+      "bachelorsPlusPct": [
+        0.0,
+        12.9
+      ],
+      "broadbandPct": [
+        65.3,
+        85.8
+      ],
+      "nonEnglishHomePct": [
+        0.0,
+        18.3
+      ]
+    },
     "dataYear": "2024",
-    "asOf": "2026-12-23"
+    "asOf": "2026-12-24"
   }
 }

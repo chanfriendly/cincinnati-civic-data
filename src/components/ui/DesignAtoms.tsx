@@ -79,30 +79,10 @@ export const Lede: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </p>
 )
 
-// ── Eyebrow — section label with optional number and rule ─────────────────────
-interface EyebrowProps { children: React.ReactNode; num?: number }
-
-export const Eyebrow: React.FC<EyebrowProps> = ({ children, num }) => (
-  <div className="flex items-baseline gap-3 mb-4">
-    {num != null && (
-      <span
-        className="serif tnum font-light"
-        style={{ fontSize: 34, lineHeight: 1, color: C.ochre }}
-      >
-        {String(num).padStart(2, '0')}
-      </span>
-    )}
-    <span className="smallcaps" style={{ color: C.muted }}>{children}</span>
-    <div className="flex-1" style={{ height: 1, background: C.rule }} />
-  </div>
-)
-
-// ── Section — numbered section wrapper ────────────────────────────────────────
-interface SectionProps { num: number; eyebrow: string; children: React.ReactNode }
-
-export const Section: React.FC<SectionProps> = ({ num, eyebrow, children }) => (
+// ── Section — a heading and what belongs under it ─────────────────────────────
+export const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <section>
-    <Eyebrow num={num}>{eyebrow}</Eyebrow>
+    <h2 className="heading" style={{ marginBottom: 14 }}>{title}</h2>
     {children}
   </section>
 )
@@ -120,7 +100,7 @@ export const Tag: React.FC<TagProps> = ({ children, tone = 'neutral' }) => {
   }
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-sm text-[11px] font-medium"
+      className="inline-flex items-center gap-1 rounded-sm text-[13px] font-medium"
       style={{ padding: '2px 8px', ...styles[tone] }}
     >
       {children}
@@ -159,8 +139,8 @@ export const Stat: React.FC<StatProps> = ({
           </span>
         )}
       </div>
-      <div className="text-[13px] mt-2 leading-tight" style={{ color: C.ink }}>{label}</div>
-      {sub && <div className="text-[11px] mt-1 leading-snug" style={{ color: C.muted }}>{sub}</div>}
+      <div className="text-[15px] mt-2 leading-tight" style={{ color: C.ink }}>{label}</div>
+      {sub && <div className="text-[13px] mt-1 leading-snug" style={{ color: C.muted }}>{sub}</div>}
     </div>
   )
 }
@@ -187,7 +167,7 @@ export const CompareBar: React.FC<CompareBarProps> = ({
 
   return (
     <div className="grid py-2" style={{ gridTemplateColumns: '1fr auto', gap: '0 12px' }}>
-      <div className="text-[13px] col-span-2 mb-1.5" style={{ color: C.ink }}>{label}</div>
+      <div className="text-[15px] col-span-2 mb-1.5" style={{ color: C.ink }}>{label}</div>
       <div className="space-y-1.5">
         {/* Neighborhood bar */}
         <div className="flex items-center gap-2">
@@ -321,18 +301,3 @@ export const MiniBarChart: React.FC<MiniBarChartProps> = ({
     </svg>
   )
 }
-
-// ── BriefItem — numbered item in the Visit Brief sidebar ─────────────────────
-interface BriefItemProps { n: string; children: React.ReactNode }
-
-export const BriefItem: React.FC<BriefItemProps> = ({ n, children }) => (
-  <li className="flex gap-3">
-    <span
-      className="serif tnum font-light shrink-0 mt-0.5"
-      style={{ fontSize: 20, lineHeight: 1, color: C.ochre, minWidth: 24 }}
-    >
-      {n}
-    </span>
-    <div className="min-w-0 flex-1">{children}</div>
-  </li>
-)

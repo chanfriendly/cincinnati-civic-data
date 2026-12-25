@@ -107,7 +107,7 @@ function IncidentMap({ year, latest }: { year: number; latest?: string }) {
 
   return (
     <div className="page-paper rounded-md p-6 space-y-3">
-      <h3 className="smallcaps" style={{ color: C.muted }}>Map of incidents, {yearPhrase(year, latest)}</h3>
+      <h3 className="label" style={{ color: C.muted }}>Map of incidents, {yearPhrase(year, latest)}</h3>
       <div
         ref={mapRef}
         role="region"
@@ -115,7 +115,7 @@ function IncidentMap({ year, latest }: { year: number; latest?: string }) {
         style={{ height: 380, width: '100%', position: 'relative', borderRadius: 6, overflow: 'hidden', border: `1px solid ${C.rule}` }}
       />
       {mapFailed && (
-        <p role="status" className="text-[12px]" style={{ color: C.brick }}>
+        <p role="status" className="text-[13px]" style={{ color: C.brick }}>
           Incident locations could not be loaded right now. An empty map does not mean there were no incidents.
         </p>
       )}
@@ -199,7 +199,7 @@ export default function ForceSection() {
             and {last.incidents.toLocaleString()} in {yearPhrase(last.year, FORCE_DASHBOARD_COPIED)}.
           </p>
           <div>
-            <div className="smallcaps mb-2" style={{ color: C.muted }}>Incidents per year</div>
+            <div className="label mb-2" style={{ color: C.muted }}>Incidents per year</div>
             <YearColumns rows={FORCE_DASHBOARD.map((r) => ({ year: r.year, value: r.incidents }))} color={C.brick}
               unit="incidents" latest={FORCE_DASHBOARD_COPIED} />
           </div>
@@ -244,7 +244,7 @@ export default function ForceSection() {
       <YearSelect id="force-year" label="Year" years={yearsSince(FIRST_YEAR)} value={year} onChange={setYear} />
 
       {staleDays > 45 && latestDay && (
-        <div className="rounded-md p-3 text-[12px]" style={{ background: C.brickLight, border: `1px solid ${C.brickBorder}`, color: C.ink }}>
+        <div className="rounded-md p-3 text-[13px]" style={{ background: C.brickLight, border: `1px solid ${C.brickBorder}`, color: C.ink }}>
           The City's use-of-force data has not been updated since its latest record on {latestDay}, although
           the City describes it as updated daily. Recent months may be missing.
         </div>
@@ -268,14 +268,14 @@ export default function ForceSection() {
           </div>
 
           <div>
-            <div className="smallcaps mb-2" style={{ color: C.muted }}>Most severe force used in each incident</div>
+            <div className="label mb-2" style={{ color: C.muted }}>Most severe force used in each incident</div>
             <HBars items={severityItems} color={C.brick} />
           </div>
           </>
           )}
 
           <div>
-            <div className="smallcaps mb-2" style={{ color: C.muted }}>Incidents per year</div>
+            <div className="label mb-2" style={{ color: C.muted }}>Incidents per year</div>
             <YearColumns rows={years} color={C.brick} selected={year} unit="incidents" latest={latestTs} />
           </div>
 
@@ -300,7 +300,7 @@ export default function ForceSection() {
 
       {!noneThisYear && <DataCard title="Where force was used" loading={places.loading || latest.loading} error={places.error || latest.error}>
         <div className="space-y-4">
-          <p className="text-[12px]" style={{ color: C.muted }}>
+          <p className="text-[13px]" style={{ color: C.muted }}>
             Neighborhoods with the most incidents, {yearPhrase(year, latestTs)}. Counts are not
             adjusted for population.
           </p>

@@ -51,12 +51,12 @@ export default function NeighborhoodComparison({ scores, dimensions }: Props) {
 
   const select = (value: string, onChange: (v: string) => void, other: string, label: string, color: string) => (
     <div className="flex-1">
-      <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color }}>
+      <label className="block text-[13px] font-semibold mb-1" style={{ color }}>
         {label}
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="mt-1 w-full text-sm px-3 py-2 rounded-md normal-case tracking-normal font-normal"
+          className="mt-1 w-full text-[15px] px-3 py-2 rounded-md normal-case tracking-normal font-normal"
           style={{ border: `1px solid ${color}`, color: C.ink, background: '#fff' }}
         >
           <option value="">Select…</option>
@@ -70,8 +70,8 @@ export default function NeighborhoodComparison({ scores, dimensions }: Props) {
 
   return (
     <div className="rounded-md p-5" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
-      <h2 className="text-lg font-bold mb-1" style={{ color: C.ink }}>Compare two neighborhoods</h2>
-      <p className="text-[12px] mb-4" style={{ color: C.muted }}>
+      <h2 className="text-lg font-semibold mb-1" style={{ color: C.ink }}>Compare two neighborhoods</h2>
+      <p className="text-[13px] mb-4" style={{ color: C.muted }}>
         Scores on the measures you chose, with the numbers behind them.
       </p>
 
@@ -81,25 +81,25 @@ export default function NeighborhoodComparison({ scores, dimensions }: Props) {
       </div>
 
       {(!A || !B) && (
-        <p className="text-center text-sm py-8" style={{ color: C.muted }}>Choose two neighborhoods to compare them.</p>
+        <p className="text-center text-[15px] py-8" style={{ color: C.muted }}>Choose two neighborhoods to compare them.</p>
       )}
 
       {A && B && active.length === 0 && (
-        <p className="text-center text-sm py-8" style={{ color: C.muted }}>
+        <p className="text-center text-[15px] py-8" style={{ color: C.muted }}>
           Turn on at least one measure in the panel to compare these neighborhoods.
         </p>
       )}
 
       {A && B && active.length > 0 && (
         <>
-          <p className="text-sm mb-4" style={{ color: C.ink }}>
+          <p className="text-[15px] mb-4" style={{ color: C.ink }}>
             Overall score for your choices:{' '}
             <strong style={{ color: COLOR_A }}>{A.name} {A.hasInsufficientData ? '(not enough data)' : A.compositeScore}</strong>
             {' · '}
             <strong style={{ color: COLOR_B }}>{B.name} {B.hasInsufficientData ? '(not enough data)' : B.compositeScore}</strong>
           </p>
 
-          <div className="flex gap-5 mb-2 text-[11px]" style={{ color: C.ink }}>
+          <div className="flex gap-5 mb-2 text-[13px]" style={{ color: C.ink }}>
             {[{ n: A.name, c: COLOR_A }, { n: B.name, c: COLOR_B }].map(({ n, c }) => (
               <span key={n} className="inline-flex items-center gap-1.5">
                 <span aria-hidden style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 2, background: c }} />
@@ -133,7 +133,7 @@ export default function NeighborhoodComparison({ scores, dimensions }: Props) {
           </div>
 
           <div className="overflow-x-auto mt-4">
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[13px]">
               <caption className="sr-only">Scores and values for {A.name} and {B.name}</caption>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${C.rule}` }}>
@@ -147,14 +147,14 @@ export default function NeighborhoodComparison({ scores, dimensions }: Props) {
                   <tr key={r.id} style={{ borderTop: `1px solid ${C.rule}` }}>
                     <th scope="row" className="py-2 pr-3 text-left font-medium" style={{ color: C.ink }}>{r.label}</th>
                     <td className="py-2 px-2 text-right tnum">
-                      <span className={r.a !== null && r.b !== null && r.a > r.b ? 'font-bold' : ''} style={{ color: C.ink }}>
+                      <span className={r.a !== null && r.b !== null && r.a > r.b ? 'font-semibold' : ''} style={{ color: C.ink }}>
                         {r.a === null ? (r.valueA === 'No data' ? '—' : 'Not ranked') : `${r.a} / 100`}
                       </span>
                       <br />
                       <span style={{ color: C.muted }}>{r.valueA}</span>
                     </td>
                     <td className="py-2 pl-2 text-right tnum">
-                      <span className={r.a !== null && r.b !== null && r.b > r.a ? 'font-bold' : ''} style={{ color: C.ink }}>
+                      <span className={r.a !== null && r.b !== null && r.b > r.a ? 'font-semibold' : ''} style={{ color: C.ink }}>
                         {r.b === null ? (r.valueB === 'No data' ? '—' : 'Not ranked') : `${r.b} / 100`}
                       </span>
                       <br />
@@ -166,7 +166,7 @@ export default function NeighborhoodComparison({ scores, dimensions }: Props) {
             </table>
           </div>
 
-          <p className="text-[11px] mt-3" style={{ color: C.muted }}>
+          <p className="text-[13px] mt-3" style={{ color: C.muted }}>
             A score of 70 means as good as or better than 70% of the other neighborhoods on that measure.
             Scores show order, not the size of a difference; compare the values underneath.
           </p>

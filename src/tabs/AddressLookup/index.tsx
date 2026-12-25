@@ -31,7 +31,7 @@ import {
   fetchOHGOIncidents, fetchOHGOConstruction, ohgoEnabled,
 } from '../../utils/api';
 import type { OHGOIncident, OHGOConstruction, TabChange } from '../../types';
-import { DataCard, EmptyState, DataAttribution, CivicCalendar } from '../../components/ui';
+import { DataCard, DataAttribution, CivicCalendar } from '../../components/ui';
 import { C } from '../../components/ui/DesignAtoms';
 import { neighborhoodAt } from '../../utils/geo';
 import { escapeHtml } from '../../utils/address';
@@ -133,7 +133,7 @@ function floodSummary(zone: string, subtype: string): { label: string; text: str
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <h2 className="text-xs font-bold uppercase tracking-widest" style={{ color: C.muted }}>{children}</h2>
+      <h2 className="text-[13px] font-semibold" style={{ color: C.muted }}>{children}</h2>
       <div className="flex-1 h-px" style={{ background: C.rule }} />
     </div>
   );
@@ -143,11 +143,11 @@ function GlanceChip({ icon, label, value, loading }: { icon: string; label: stri
   return (
     <div className="flex flex-col items-center rounded-md px-2 py-2.5 text-center" style={{ background: C.limestone }}>
       <span className="text-base mb-0.5" aria-hidden="true">{icon}</span>
-      <span className="text-[10px] uppercase tracking-wide" style={{ color: C.muted }}>{label}</span>
+      <span className="text-[13px]" style={{ color: C.muted }}>{label}</span>
       {loading ? (
         <span className="h-4 w-10 animate-pulse rounded mt-0.5" style={{ background: C.rule }} />
       ) : (
-        <span className="text-xs font-bold mt-0.5 truncate max-w-full" style={{ color: C.riverDeep }}>{value}</span>
+        <span className="text-[13px] font-semibold mt-0.5 truncate max-w-full" style={{ color: C.riverDeep }}>{value}</span>
       )}
     </div>
   );
@@ -426,8 +426,8 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
   return (
     <div className="space-y-6">
       {/* Address Search */}
-      <div className="rounded-md shadow-sm p-6" style={{ background: C.paper }}>
-        <label htmlFor="address-search" className="block text-sm font-medium mb-2" style={{ color: C.ink }}>
+      <div className="rounded-md p-6" style={{ background: C.paper }}>
+        <label htmlFor="address-search" className="block text-[15px] font-medium mb-2" style={{ color: C.ink }}>
           Enter a Cincinnati address
         </label>
         <div className="relative">
@@ -444,17 +444,17 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             style={{ border: `1px solid ${C.rule}` }}
           />
           {suggestions.length > 0 && (
-            <ul aria-label="Address suggestions" className="absolute z-[1000] top-full left-0 right-0 rounded-md shadow-lg mt-1 overflow-hidden" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
+            <ul aria-label="Address suggestions" className="absolute z-[1000] top-full left-0 right-0 rounded-md mt-1 overflow-hidden" style={{ background: C.paper, border: `1px solid ${C.rule}` }}>
               {suggestions.map((feature, idx) => (
                 <li key={idx}>
                   <button
                     type="button"
                     onClick={() => handleAddressSelect(feature)}
-                    className="w-full text-left px-4 py-2.5 text-sm last:border-0 hover:underline focus:underline"
+                    className="w-full text-left px-4 py-2.5 text-[15px] last:border-0 hover:underline focus:underline"
                     style={{ borderBottom: `1px solid ${C.rule}` }}
                   >
                     <span className="font-medium">{feature.place_name.split(',')[0]}</span>
-                    <span className="ml-1 text-xs" style={{ color: C.muted }}>
+                    <span className="ml-1 text-[13px]" style={{ color: C.muted }}>
                       {feature.place_name.split(',').slice(1).join(',').trim()}
                     </span>
                   </button>
@@ -463,7 +463,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             </ul>
           )}
         </div>
-        <p id="address-search-help" className="text-xs mt-1.5" style={{ color: C.muted }} aria-live="polite">
+        <p id="address-search-help" className="text-[13px] mt-1.5" style={{ color: C.muted }} aria-live="polite">
           {!GEOCODING_KEY
             ? 'Address search is not available right now.'
             : searchState === 'none'
@@ -478,7 +478,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
       {!selectedAddress && (
         <div className="rounded-md p-6" style={{ background: C.riverDeep, color: '#fff' }}>
           <p className="text-base font-semibold mb-2">What you'll find for a Cincinnati address</p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 text-sm" style={{ color: 'rgba(255,255,255,0.85)' }}>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 text-[15px]" style={{ color: 'rgba(255,255,255,0.85)' }}>
             {[
               'City code enforcement and inspection records',
               'Lead service line program records',
@@ -494,14 +494,14 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
               <li key={item}>{item}</li>
             ))}
           </ul>
-          <p className="text-xs mt-4" style={{ color: 'rgba(255,255,255,0.7)' }}>
+          <p className="text-[13px] mt-4" style={{ color: 'rgba(255,255,255,0.7)' }}>
             Most City records update daily; crime data weekly.
           </p>
         </div>
       )}
 
       {/* Map container: always in the DOM so the ref is set; hidden until an address is chosen. */}
-      <div className={selectedAddress ? 'rounded-md shadow-sm p-6' : 'hidden'} style={selectedAddress ? { background: C.paper } : {}}>
+      <div className={selectedAddress ? 'rounded-md p-6' : 'hidden'} style={selectedAddress ? { background: C.paper } : {}}>
         <h2 className="text-lg font-semibold mb-4" style={{ color: C.ink }}>
           {inCity ? 'Location and reported crime nearby' : 'Location'}
         </h2>
@@ -513,7 +513,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
           style={{ border: `1px solid ${C.rule}` }}
         />
         {inCity && (
-          <p className="text-xs mt-2" style={{ color: C.muted }}>
+          <p className="text-[13px] mt-2" style={{ color: C.muted }}>
             Dots are offenses reported within ¼ mile (dashed circle) in the past 12 months, at approximate block
             locations. Rape and strangulation reports are not mapped.
           </p>
@@ -523,8 +523,8 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
       {selectedAddress && (
         <>
           {/* ── At a glance ────────────────────────────────────────────────── */}
-          <div className="rounded-md shadow-sm px-5 py-4" style={{ background: C.paper }}>
-            <p className="text-[10px] font-bold uppercase tracking-widest mb-3" style={{ color: C.muted }}>
+          <div className="rounded-md px-5 py-4" style={{ background: C.paper }}>
+            <p className="text-[13px] font-semibold mb-3" style={{ color: C.muted }}>
               At a glance{nb ? ` · ${nb.name}` : ''}
             </p>
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -542,14 +542,14 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                 value={parksStatus === 'error' ? 'Unavailable' : `${nearbyParks.length} within ½ mi`} />
             </div>
             {inCity && (
-              <p className="text-[11px] mt-2" style={{ color: C.muted }}>
+              <p className="text-[13px] mt-2" style={{ color: C.muted }}>
                 Reported crime: offenses within ¼ mile in the past 12 months. See the crime card below for what the count means.
               </p>
             )}
           </div>
 
           {outsideCity && (
-            <div className="rounded-md p-4 text-sm" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
+            <div className="rounded-md p-4 text-[15px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
               <p className="font-semibold mb-1">This address is outside the City of Cincinnati</p>
               <p style={{ color: C.muted }}>
                 It may be in a suburb or in one of the separate cities surrounded by Cincinnati, such as Norwood,
@@ -583,18 +583,18 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                 <div className="space-y-3">
                   {flood ? (
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 px-2 py-0.5 rounded-md text-sm font-bold shrink-0 text-white"
+                      <span className="mt-0.5 px-2 py-0.5 rounded-md text-[15px] font-semibold shrink-0 text-white"
                         style={{ background: flood.high ? C.brick : C.riverDeep }}>
                         {flood.label}
                       </span>
-                      <p className="text-sm" style={{ color: C.ink }}>{flood.text}</p>
+                      <p className="text-[15px]" style={{ color: C.ink }}>{flood.text}</p>
                     </div>
                   ) : (
-                    <p className="text-sm" style={{ color: C.ink }}>FEMA's flood map has no flood zone at this point.</p>
+                    <p className="text-[15px]" style={{ color: C.ink }}>FEMA's flood map has no flood zone at this point.</p>
                   )}
 
                   {flood?.high ? (
-                    <div className="rounded-md p-3 space-y-2 text-xs" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
+                    <div className="rounded-md p-3 space-y-2 text-[13px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
                       <p className="font-semibold">If you own or rent here</p>
                       <p>
                         Homeowners and renters insurance do not cover flooding. Flood insurance is sold through the
@@ -613,7 +613,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                       </p>
                     </div>
                   ) : (
-                    <p className="text-xs" style={{ color: C.muted }}>
+                    <p className="text-[13px]" style={{ color: C.muted }}>
                       Places outside high-risk zones can still flood from heavy rain and backed-up drains, and many
                       flood insurance claims come from outside them. Flood insurance is available through the{' '}
                       <a href="https://www.floodsmart.gov" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.river }}>NFIP</a>.
@@ -622,7 +622,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                 </div>
               )}
               {floodZone[0]?.VIA_CAGIS === true && (
-                <p className="text-[11px] mt-2" style={{ color: C.muted }}>
+                <p className="text-[13px] mt-2" style={{ color: C.muted }}>
                   FEMA's map service did not respond, so this comes from Hamilton County's copy of FEMA's flood map.
                 </p>
               )}
@@ -641,19 +641,19 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
               {zoningStatus === 'done' && (
                 zoningCode ? (
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 px-2 py-0.5 rounded-md text-sm font-bold text-white shrink-0" style={{ background: C.riverDeep }}>
+                    <span className="mt-0.5 px-2 py-0.5 rounded-md text-[15px] font-semibold text-white shrink-0" style={{ background: C.riverDeep }}>
                       {zoningCode}
                     </span>
                     <div>
-                      <p className="text-sm" style={{ color: C.ink }}>{zoningFamily(zoningCode) ?? 'Zoning district'}</p>
-                      <p className="text-xs mt-1" style={{ color: C.muted }}>
+                      <p className="text-[15px]" style={{ color: C.ink }}>{zoningFamily(zoningCode) ?? 'Zoning district'}</p>
+                      <p className="text-[13px] mt-1" style={{ color: C.muted }}>
                         The district sets what can be built or operated here. Cincinnati's Zoning Code defines what
                         each district allows.
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <EmptyState message="Not on the City of Cincinnati zoning map" />
+                  <p className="fine">Not on the City of Cincinnati zoning map.</p>
                 )
               )}
               <DataAttribution source="Cincinnati Zoning — CAGIS" url="https://cagis.hamilton-co.org/" />
@@ -671,8 +671,8 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                       <div key={i} className="flex items-start gap-2">
                         <span className="text-lg shrink-0" style={{ color: C.ochre }} aria-hidden="true">🏛</span>
                         <div>
-                          <p className="text-sm font-semibold" style={{ color: C.ink }}>{String(h.HD_NAME ?? 'Historic district')}</p>
-                          <p className="text-xs mt-1" style={{ color: C.muted }}>
+                          <p className="text-[15px] font-semibold" style={{ color: C.ink }}>{String(h.HD_NAME ?? 'Historic district')}</p>
+                          <p className="text-[13px] mt-1" style={{ color: C.muted }}>
                             Exterior work here may need approval from the City's historic conservation staff before it starts.
                           </p>
                         </div>
@@ -680,7 +680,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                     ))}
                   </div>
                 ) : (
-                  <EmptyState message="Not in a Cincinnati historic district" />
+                  <p className="fine">Not in a Cincinnati historic district.</p>
                 )
               )}
               <DataAttribution source="Cincinnati Historic Districts — CAGIS" url="https://cagis.hamilton-co.org/" />
@@ -690,7 +690,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
           {/* ── Amenities & access ────────────────────────────────────────── */}
           <SectionHeading>Amenities &amp; access</SectionHeading>
 
-          <div className="rounded-md shadow-sm p-6" style={{ background: C.paper }}>
+          <div className="rounded-md p-6" style={{ background: C.paper }}>
             <div className="flex flex-wrap gap-1 rounded-md p-1 mb-5 self-start w-fit" style={{ background: C.limestone }} role="tablist" aria-label="Nearby amenities">
               {(['parks', 'schools', 'transit', 'healthcare'] as const).map((tab) => {
                 const counts = {
@@ -713,7 +713,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                     role="tab"
                     aria-selected={amenitiesTab === tab}
                     onClick={() => setAmenitiesTab(tab)}
-                    className="px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-md text-[13px] font-medium transition-colors flex items-center gap-1.5"
                     style={amenitiesTab === tab
                       ? { background: C.paper, color: C.riverDeep, boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
                       : { color: C.muted }}
@@ -721,7 +721,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                     <span aria-hidden="true">{icons[tab]}</span>
                     {labels[tab]}
                     {!loading[tab] && !(tab === 'parks' && parksStatus === 'error') && (
-                      <span className="text-[10px] rounded-full px-1.5 py-0.5 font-bold"
+                      <span className="text-[13px] rounded-full px-1.5 py-0.5 font-semibold"
                         style={amenitiesTab === tab
                           ? { background: C.riverDeep, color: '#fff' }
                           : { background: C.rule, color: C.muted }}>
@@ -736,9 +736,9 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             {amenitiesTab === 'parks' && (
               <>
                 {parksStatus === 'loading' ? (
-                  <p className="text-sm" style={{ color: C.muted }}>Loading parks…</p>
+                  <p className="text-[15px]" style={{ color: C.muted }}>Loading parks…</p>
                 ) : parksStatus === 'error' ? (
-                  <p className="text-sm" style={{ color: C.brick }}>Park data is unavailable right now (CAGIS).</p>
+                  <p className="text-[15px]" style={{ color: C.brick }}>Park data is unavailable right now (CAGIS).</p>
                 ) : nearbyParks.length > 0 ? (
                   <div className="space-y-2">
                     {nearbyParks.slice(0, 8).map((p, i) => {
@@ -748,19 +748,19 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                       return (
                         <div key={i} className="flex items-center justify-between pb-1.5 last:border-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
                           <div>
-                            <p className="text-sm font-medium" style={{ color: C.ink }}>{name}</p>
-                            {designation && <p className="text-xs" style={{ color: C.muted }}>{designation}</p>}
+                            <p className="text-[15px] font-medium" style={{ color: C.ink }}>{name}</p>
+                            {designation && <p className="text-[13px]" style={{ color: C.muted }}>{designation}</p>}
                           </div>
-                          {acres && <span className="text-xs font-medium shrink-0 ml-2" style={{ color: C.riverDeep }}>{acres}</span>}
+                          {acres && <span className="text-[13px] font-medium shrink-0 ml-2" style={{ color: C.riverDeep }}>{acres}</span>}
                         </div>
                       );
                     })}
                     {nearbyParks.length > 8 && (
-                      <p className="text-[11px]" style={{ color: C.muted }}>and {nearbyParks.length - 8} more</p>
+                      <p className="text-[13px]" style={{ color: C.muted }}>and {nearbyParks.length - 8} more</p>
                     )}
                   </div>
                 ) : (
-                  <EmptyState message="No parks within about ½ mile" />
+                  <p className="fine">No parks within about ½ mile.</p>
                 )}
                 <DataAttribution source="Parks and Green Spaces — CAGIS" url="https://cagis.hamilton-co.org/" />
               </>
@@ -769,7 +769,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             {amenitiesTab === 'schools' && (
               <>
                 {loadingSchools ? (
-                  <p className="text-sm" style={{ color: C.muted }}>Loading schools…</p>
+                  <p className="text-[15px]" style={{ color: C.muted }}>Loading schools…</p>
                 ) : nearbySchools.length > 0 ? (
                   <div className="space-y-3">
                     {nearbySchools.slice(0, 8).map((school, idx) => {
@@ -777,24 +777,24 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                       return (
                         <div key={idx} className="pb-2 last:border-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-medium leading-tight" style={{ color: C.ink }}>{school.name}</p>
-                            <span className="text-xs shrink-0 mt-0.5" style={{ color: C.muted }}>{school.distance.toFixed(2)} mi</span>
+                            <p className="text-[15px] font-medium leading-tight" style={{ color: C.ink }}>{school.name}</p>
+                            <span className="text-[13px] shrink-0 mt-0.5" style={{ color: C.muted }}>{school.distance.toFixed(2)} mi</span>
                           </div>
-                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[10px]" style={{ color: C.muted }}>
+                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap text-[13px]" style={{ color: C.muted }}>
                             {school.type && <span className="font-semibold px-1.5 py-0.5 rounded-md" style={{ background: C.limestone }}>{school.type}</span>}
                             {school.grade && <span>Grades {school.grade}</span>}
                             <span>· {isPublic ? 'Public' : 'Private'}</span>
                           </div>
-                          {school.district && <p className="text-[10px] mt-0.5 truncate" style={{ color: C.muted }}>{school.district}</p>}
+                          {school.district && <p className="text-[13px] mt-0.5 truncate" style={{ color: C.muted }}>{school.district}</p>}
                         </div>
                       );
                     })}
                     {nearbySchools.length > 8 && (
-                      <p className="text-[11px]" style={{ color: C.muted }}>and {nearbySchools.length - 8} more within 1 mile</p>
+                      <p className="text-[13px]" style={{ color: C.muted }}>and {nearbySchools.length - 8} more within 1 mile</p>
                     )}
                   </div>
                 ) : (
-                  <EmptyState message="No schools within 1 mile" />
+                  <p className="fine">No schools within 1 mile.</p>
                 )}
                 <DataAttribution source="Countywide School Locations — CAGIS" url="https://cagis.hamilton-co.org/" />
               </>
@@ -803,23 +803,23 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             {amenitiesTab === 'transit' && (
               <>
                 {loadingTransit ? (
-                  <p className="text-sm" style={{ color: C.muted }}>Loading bus stops…</p>
+                  <p className="text-[15px]" style={{ color: C.muted }}>Loading bus stops…</p>
                 ) : transitStops.length > 0 ? (
                   <div className="space-y-3">
                     {transitStops.slice(0, 12).map((stop, idx) => (
                       <div key={idx} className="pb-2 last:border-b-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
-                        <div className="text-sm font-medium" style={{ color: C.ink }}>{stop.stop_name}</div>
-                        <div className="text-xs" style={{ color: C.muted }}>
+                        <div className="text-[15px] font-medium" style={{ color: C.ink }}>{stop.stop_name}</div>
+                        <div className="text-[13px]" style={{ color: C.muted }}>
                           {stop.distance.toFixed(2)} mi{stop.routes.length > 0 ? ` · Routes: ${stop.routes.join(', ')}` : ''}
                         </div>
                       </div>
                     ))}
                     {transitStops.length > 12 && (
-                      <p className="text-[11px]" style={{ color: C.muted }}>and {transitStops.length - 12} more within ½ mile</p>
+                      <p className="text-[13px]" style={{ color: C.muted }}>and {transitStops.length - 12} more within ½ mile</p>
                     )}
                   </div>
                 ) : (
-                  <EmptyState message="No bus stops within ½ mile" />
+                  <p className="fine">No bus stops within ½ mile.</p>
                 )}
                 <DataAttribution source="SORTA (Metro) GTFS bus stops" url="https://www.go-metro.com/" />
               </>
@@ -844,16 +844,16 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
               return (
                 <>
                   {loadingHealthcare ? (
-                    <p className="text-sm" style={{ color: C.muted }}>Loading health care…</p>
+                    <p className="text-[15px]" style={{ color: C.muted }}>Loading health care…</p>
                   ) : nearbyHealthcare.length > 0 ? (
                     <div className="space-y-4">
                       {grouped.map(({ type, facilities }) => (
                         <div key={type}>
-                          <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: C.muted }}>
+                          <div className="text-[13px] font-semibold mb-1.5" style={{ color: C.muted }}>
                             {TYPE_LABELS[type] ?? type} ({facilities.length})
                           </div>
                           {type === 'fqhc' && (
-                            <p className="text-[11px] mb-1.5" style={{ color: C.ink }}>
+                            <p className="text-[13px] mb-1.5" style={{ color: C.ink }}>
                               Federally qualified health centers see patients regardless of insurance, with fees on a sliding scale by income.
                             </p>
                           )}
@@ -862,25 +862,25 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                               <div key={idx} className="pb-2 last:border-b-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-medium" style={{ color: C.ink }}>{f.name}</div>
-                                    {f.address && <div className="text-[11px] truncate" style={{ color: C.muted }}>{f.address}</div>}
+                                    <div className="text-[15px] font-medium" style={{ color: C.ink }}>{f.name}</div>
+                                    {f.address && <div className="text-[13px] truncate" style={{ color: C.muted }}>{f.address}</div>}
                                     {f.phone && (
-                                      <a href={`tel:${f.phone}`} className="text-[11px] hover:underline" style={{ color: C.river }}>{f.phone}</a>
+                                      <a href={`tel:${f.phone}`} className="text-[13px] hover:underline" style={{ color: C.river }}>{f.phone}</a>
                                     )}
                                   </div>
-                                  <div className="text-xs shrink-0" style={{ color: C.muted }}>{f.distance.toFixed(2)} mi</div>
+                                  <div className="text-[13px] shrink-0" style={{ color: C.muted }}>{f.distance.toFixed(2)} mi</div>
                                 </div>
                               </div>
                             ))}
                             {facilities.length > 6 && (
-                              <p className="text-[10px] italic" style={{ color: C.muted }}>and {facilities.length - 6} more within 1 mile</p>
+                              <p className="text-[13px] italic" style={{ color: C.muted }}>and {facilities.length - 6} more within 1 mile</p>
                             )}
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <EmptyState message="No health care facilities within 1 mile" />
+                    <p className="fine">No health care facilities within 1 mile.</p>
                   )}
                   <DataAttribution source="HRSA health center sites · OpenStreetMap contributors" url="https://data.hrsa.gov/data/download" />
                 </>
@@ -897,34 +897,34 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
             error={precinctStatus === 'error' ? 'Precinct data is unavailable right now (CAGIS).' : null}
           >
             {precinctStatus === 'done' && !votingPrecinct && (
-              <p className="text-sm" style={{ color: C.muted }}>No Hamilton County voting precinct was found at this point.</p>
+              <p className="text-[15px]" style={{ color: C.muted }}>No Hamilton County voting precinct was found at this point.</p>
             )}
             {votingPrecinct && (
               <div className="space-y-3">
                 <div>
-                  <div className="text-sm font-semibold" style={{ color: C.ink }}>Precinct {votingPrecinct.name || votingPrecinct.code}</div>
+                  <div className="text-[15px] font-semibold" style={{ color: C.ink }}>Precinct {votingPrecinct.name || votingPrecinct.code}</div>
                   {votingPrecinct.code && votingPrecinct.name && (
-                    <div className="text-xs mt-0.5" style={{ color: C.muted }}>Board of Elections code {votingPrecinct.code}</div>
+                    <div className="text-[13px] mt-0.5" style={{ color: C.muted }}>Board of Elections code {votingPrecinct.code}</div>
                   )}
                 </div>
                 {votingPrecinct.location && (
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-widest mb-0.5" style={{ color: C.muted }}>Polling place</div>
-                    <div className="text-sm" style={{ color: C.ink }}>{votingPrecinct.location}</div>
+                    <div className="text-[13px] font-semibold mb-0.5" style={{ color: C.muted }}>Polling place</div>
+                    <div className="text-[15px]" style={{ color: C.ink }}>{votingPrecinct.location}</div>
                     {votingPrecinct.address && (
-                      <div className="text-xs" style={{ color: C.muted }}>
+                      <div className="text-[13px]" style={{ color: C.muted }}>
                         {votingPrecinct.address}{votingPrecinct.city ? `, ${votingPrecinct.city}` : ''}{votingPrecinct.zip ? ` ${votingPrecinct.zip}` : ''}
                       </div>
                     )}
                     {votingPrecinct.entrance && (
-                      <div className="text-xs" style={{ color: C.muted }}>Entrance: {votingPrecinct.entrance.toLowerCase()}</div>
+                      <div className="text-[13px]" style={{ color: C.muted }}>Entrance: {votingPrecinct.entrance.toLowerCase()}</div>
                     )}
                   </div>
                 )}
-                <p className="text-xs" style={{ color: C.muted }}>
+                <p className="text-[13px]" style={{ color: C.muted }}>
                   Polling places can change before an election. Confirm yours with the Board of Elections before you go.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-3 text-xs" style={{ borderTop: `1px solid ${C.rule}` }}>
+                <div className="pt-2 flex flex-wrap gap-3 text-[13px]" style={{ borderTop: `1px solid ${C.rule}` }}>
                   <a href="https://voterlookup.ohiosos.gov/voterlookup.aspx" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: C.river }}>
                     Check your registration and polling place →
                   </a>
@@ -942,15 +942,15 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
           {/* ── Public meetings ─────────────────────────────────────────── */}
           <SectionHeading>Public meetings</SectionHeading>
 
-          <div className="rounded-md shadow-sm p-6" style={{ background: C.paper }}>
+          <div className="rounded-md p-6" style={{ background: C.paper }}>
             <div className="flex items-baseline justify-between mb-1">
               <h3 className="text-lg font-semibold" style={{ color: C.ink }}>When the City meets</h3>
               <a href="https://cincinnatioh.legistar.com/Calendar.aspx" target="_blank" rel="noopener noreferrer"
-                className="text-xs hover:underline shrink-0 ml-3" style={{ color: C.river }}>
+                className="text-[13px] hover:underline shrink-0 ml-3" style={{ color: C.river }}>
                 Full calendar →
               </a>
             </div>
-            <p className="text-xs mb-4" style={{ color: C.muted }}>
+            <p className="text-[13px] mb-4" style={{ color: C.muted }}>
               City Council and its committees take public comment on zoning, development, policing, housing and the budget.
             </p>
             <CivicCalendar />
@@ -960,7 +960,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
           {ohgoEnabled && (
             <>
               <SectionHeading>Traffic on state roads</SectionHeading>
-              <p className="text-xs -mt-3" style={{ color: C.muted }}>
+              <p className="text-[13px] -mt-3" style={{ color: C.muted }}>
                 OHGO data comes from the Ohio Department of Transportation and covers state-managed roads only
                 (interstates and state routes), not city streets.
               </p>
@@ -977,22 +977,22 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                         const isBlock = /clos|block/i.test(inc.roadStatus);
                         return (
                           <div key={inc.id} className="pb-2 last:border-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
-                            <div className="text-sm font-medium" style={{ color: C.ink }}>
+                            <div className="text-[15px] font-medium" style={{ color: C.ink }}>
                               {inc.category || 'Incident'}{inc.routeName ? ` — ${inc.routeName}` : ''}
                             </div>
-                            <div className="text-xs" style={{ color: C.muted }}>{inc.location}</div>
+                            <div className="text-[13px]" style={{ color: C.muted }}>{inc.location}</div>
                             {inc.description && inc.description !== inc.location && (
-                              <div className="text-xs italic" style={{ color: C.muted }}>{inc.description}</div>
+                              <div className="text-[13px] italic" style={{ color: C.muted }}>{inc.description}</div>
                             )}
                             {isBlock && (
-                              <span className="inline-block mt-1 text-xs text-white px-1.5 py-0.5 rounded-md" style={{ background: C.brick }}>Road affected</span>
+                              <span className="inline-block mt-1 text-[13px] text-white px-1.5 py-0.5 rounded-md" style={{ background: C.brick }}>Road affected</span>
                             )}
                           </div>
                         );
                       })}
                     </div>
                   ) : ohgoStatus === 'done' ? (
-                    <EmptyState message="No active incidents within 1 mile" />
+                    <p className="fine">No active incidents within 1 mile.</p>
                   ) : null}
                   <DataAttribution source="OHGO — Ohio Dept. of Transportation" url="https://www.ohgo.com/" />
                 </DataCard>
@@ -1002,16 +1002,16 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
                     <div className="space-y-2">
                       {ohgoConstruction.slice(0, 5).map((c) => (
                         <div key={c.id} className="pb-2 last:border-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
-                          <p className="text-sm font-medium" style={{ color: C.ink }}>{c.routeName || 'Work zone'}</p>
-                          <p className="text-xs" style={{ color: C.muted }}>{c.location}</p>
+                          <p className="text-[15px] font-medium" style={{ color: C.ink }}>{c.routeName || 'Work zone'}</p>
+                          <p className="text-[13px]" style={{ color: C.muted }}>{c.location}</p>
                           {c.description && c.description !== c.location && (
-                            <p className="text-xs" style={{ color: C.muted }}>{c.description}</p>
+                            <p className="text-[13px]" style={{ color: C.muted }}>{c.description}</p>
                           )}
                         </div>
                       ))}
                     </div>
                   ) : ohgoStatus === 'done' ? (
-                    <EmptyState message="No active work zones within 2 miles" />
+                    <p className="fine">No active work zones within 2 miles.</p>
                   ) : null}
                   <DataAttribution source="OHGO — Ohio Dept. of Transportation" url="https://www.ohgo.com/" />
                 </DataCard>
@@ -1023,7 +1023,7 @@ export default function AddressLookup({ onTabChange }: AddressLookupProps = {}) 
       )}
 
       {/* ── Sources footnote ─────────────────────────────────────────────────── */}
-      <p className="serif italic text-[12px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
+      <p className="serif italic text-[13px] pt-6" style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
         Sources: Mapbox geocoding; City of Cincinnati neighborhood boundaries (SNA 2020); Cincinnati Open Data:
         Reported Crime (t9kw-3jfx), Code Enforcement (cncm-znd6), Inspections &amp; Certificates (ivda-umw7), Private
         Lot Abatement Program (pk9w-99n6), Residential Tax Abatements (tkp7-yf64), GCWW Lead Service Line Replacement

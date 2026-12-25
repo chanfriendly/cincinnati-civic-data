@@ -120,18 +120,18 @@ export default function NeighborhoodExplorer({ onOpenProfile }: Props) {
   return (
     <div className="px-4 lg:px-8 py-6">
       <header className="mb-5 max-w-3xl">
-        <h1 className="text-3xl font-bold" style={{ color: C.riverDeep }}>
+        <h1 className="text-3xl font-semibold" style={{ color: C.riverDeep }}>
           {t('explorer.title', 'Neighborhood Explorer')}
         </h1>
-        <p className="mt-2 text-[14px]" style={{ color: C.ink }}>
+        <p className="mt-2 text-[15px]" style={{ color: C.ink }}>
           Rank Cincinnati's 50 neighborhoods by the measures you choose. A rank reflects only those measures,
           not everything about a place.
         </p>
         <details className="mt-2">
-          <summary className="text-[13px] cursor-pointer select-none hover:underline" style={{ color: C.river }}>
+          <summary className="text-[15px] cursor-pointer select-none hover:underline" style={{ color: C.river }}>
             How the scores work
           </summary>
-          <div className="mt-2 space-y-2 text-[13px] leading-relaxed" style={{ color: C.muted }}>
+          <div className="mt-2 space-y-2 text-[15px] leading-relaxed" style={{ color: C.muted }}>
             <p>
               Each measure scores a neighborhood by how many of the other 49 it does as well as or better than:
               a score of 80 means as good as or better than 80% of them. The overall score is the average of the
@@ -150,7 +150,7 @@ export default function NeighborhoodExplorer({ onOpenProfile }: Props) {
           </div>
         </details>
         {failed.length > 0 && (
-          <p className="mt-3 text-[13px]" role="status" style={{ color: C.brick }}>
+          <p className="mt-3 text-[15px]" role="status" style={{ color: C.brick }}>
             Some data could not be loaded right now ({failed.map((s) => SOURCE_LABEL[s]).join(', ')}), so those
             measures are unavailable. Reload the page to try again.
           </p>
@@ -176,7 +176,7 @@ export default function NeighborhoodExplorer({ onOpenProfile }: Props) {
                 key={id}
                 onClick={() => setView(id)}
                 aria-pressed={view === id}
-                className="px-4 py-1.5 rounded-md text-sm font-medium transition-colors"
+                className="px-4 py-1.5 rounded-md text-[15px] font-medium transition-colors"
                 style={view === id ? { background: C.paper, color: C.riverDeep, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' } : { color: C.muted }}
               >
                 {label}
@@ -185,7 +185,7 @@ export default function NeighborhoodExplorer({ onOpenProfile }: Props) {
           </div>
 
           {waiting.length > 0 && (
-            <p className="text-[12px]" role="status" style={{ color: C.muted }}>
+            <p className="text-[13px]" role="status" style={{ color: C.muted }}>
               Still loading: {waiting.map((d) => t(DIMENSION_BY_ID.get(d.id)!.labelKey, DIMENSION_BY_ID.get(d.id)!.label)).join(', ')}.
               The ranking updates when they arrive.
             </p>
@@ -196,7 +196,7 @@ export default function NeighborhoodExplorer({ onOpenProfile }: Props) {
           ) : (
             <>
               {boundaryError ? (
-                <p className="text-sm rounded-md p-4" style={{ background: C.limestone, color: C.muted }}>
+                <p className="text-[15px] rounded-md p-4" style={{ background: C.limestone, color: C.muted }}>
                   The map could not be loaded. The ranking below still works.
                 </p>
               ) : (

@@ -2,451 +2,631 @@
   "avondale": {
     "name": "Avondale",
     "lifeExpectancy": 70.6,
+    "range90": [
+      69.0,
+      72.2
+    ],
     "tractCount": 4,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "bondhill": {
     "name": "Bond Hill",
     "lifeExpectancy": 71.9,
+    "range90": [
+      69.5,
+      74.3
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "carthage": {
     "name": "Carthage",
     "lifeExpectancy": 71.3,
+    "range90": [
+      68.7,
+      73.9
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "clifton": {
     "name": "Clifton",
     "lifeExpectancy": 78.3,
+    "range90": [
+      75.6,
+      81.1
+    ],
     "tractCount": 2,
     "tractSuppressed": 1,
     "coverage": 0.727,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "collegehill": {
     "name": "College Hill",
     "lifeExpectancy": 74.9,
+    "range90": [
+      73.0,
+      76.8
+    ],
     "tractCount": 5,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "columbiatusculum": {
     "name": "Columbia-Tusculum",
     "lifeExpectancy": 84.2,
+    "range90": [
+      80.1,
+      88.3
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "corryville": {
     "name": "Corryville",
     "lifeExpectancy": 63.4,
+    "range90": [
+      58.7,
+      68.1
+    ],
     "tractCount": 1,
     "tractSuppressed": 1,
     "coverage": 0.512,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "cuf": {
     "name": "CUF",
     "lifeExpectancy": 78.0,
+    "range90": [
+      75.8,
+      80.3
+    ],
     "tractCount": 2,
     "tractSuppressed": 3,
     "coverage": 0.558,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "downtown": {
     "name": "Downtown",
     "lifeExpectancy": 80.2,
+    "range90": [
+      77.9,
+      82.4
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastend": {
     "name": "East End",
     "lifeExpectancy": 78.8,
+    "range90": [
+      73.1,
+      84.5
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastpricehill": {
     "name": "East Price Hill",
     "lifeExpectancy": 70.3,
+    "range90": [
+      68.7,
+      71.9
+    ],
     "tractCount": 5,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastwalnuthills": {
     "name": "East Walnut Hills",
     "lifeExpectancy": 79.7,
+    "range90": [
+      78.3,
+      81.2
+    ],
     "tractCount": 2,
     "tractSuppressed": 1,
     "coverage": 0.836,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastwestwood": {
     "name": "East Westwood",
     "lifeExpectancy": 72.8,
+    "range90": [
+      70.9,
+      74.7
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "englishwoodsnorthfairmount": {
     "name": "English Woods",
     "lifeExpectancy": 68.7,
+    "range90": [
+      63.8,
+      73.6
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "evanston": {
     "name": "Evanston",
     "lifeExpectancy": 75.5,
+    "range90": [
+      73.7,
+      77.2
+    ],
     "tractCount": 4,
     "tractSuppressed": 1,
     "coverage": 0.898,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "hartwell": {
     "name": "Hartwell",
     "lifeExpectancy": 73.5,
+    "range90": [
+      71.1,
+      75.9
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "hydepark": {
     "name": "Hyde Park",
     "lifeExpectancy": 83.4,
+    "range90": [
+      81.4,
+      85.3
+    ],
     "tractCount": 3,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "kennedyheights": {
     "name": "Kennedy Heights",
     "lifeExpectancy": 80.1,
+    "range90": [
+      76.5,
+      83.7
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "lowerpricehillqueensgate": {
     "name": "Lower Price Hill & Queensgate",
     "lifeExpectancy": 73.0,
+    "range90": [
+      68.4,
+      77.6
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "madisonville": {
     "name": "Madisonville",
     "lifeExpectancy": 74.8,
+    "range90": [
+      72.8,
+      76.8
+    ],
     "tractCount": 4,
     "tractSuppressed": 1,
     "coverage": 0.93,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "millvale": {
     "name": "Millvale",
     "lifeExpectancy": 73.6,
+    "range90": [
+      68.4,
+      78.8
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtadams": {
     "name": "Mt. Adams",
     "lifeExpectancy": 86.7,
+    "range90": [
+      80.6,
+      92.8
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtairy": {
     "name": "Mt. Airy",
     "lifeExpectancy": 72.1,
+    "range90": [
+      69.1,
+      75.0
+    ],
     "tractCount": 2,
     "tractSuppressed": 1,
     "coverage": 0.527,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtauburn": {
     "name": "Mt. Auburn",
     "lifeExpectancy": 72.2,
+    "range90": [
+      69.5,
+      74.9
+    ],
     "tractCount": 3,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtlookout": {
     "name": "Mt. Lookout",
     "lifeExpectancy": 84.5,
+    "range90": [
+      81.5,
+      87.4
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtwashington": {
     "name": "Mt. Washington",
     "lifeExpectancy": 77.1,
+    "range90": [
+      75.3,
+      78.8
+    ],
     "tractCount": 4,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northavondale": {
     "name": "North Avondale",
     "lifeExpectancy": 78.8,
+    "range90": [
+      76.9,
+      80.7
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northfairmount": {
     "name": "North Fairmount",
     "lifeExpectancy": 68.7,
+    "range90": [
+      63.8,
+      73.6
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northside": {
     "name": "Northside",
     "lifeExpectancy": 73.6,
+    "range90": [
+      71.2,
+      76.1
+    ],
     "tractCount": 3,
     "tractSuppressed": 1,
     "coverage": 0.786,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "oakley": {
     "name": "Oakley",
     "lifeExpectancy": 74.9,
+    "range90": [
+      73.2,
+      76.5
+    ],
     "tractCount": 4,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "overtherhine": {
     "name": "Over-the-Rhine",
     "lifeExpectancy": 73.4,
+    "range90": [
+      68.6,
+      78.2
+    ],
     "tractCount": 1,
     "tractSuppressed": 3,
     "coverage": 0.245,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "paddockhills": {
     "name": "Paddock Hills",
     "lifeExpectancy": 78.8,
+    "range90": [
+      76.9,
+      80.7
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "pleasantridge": {
     "name": "Pleasant Ridge",
     "lifeExpectancy": 74.6,
+    "range90": [
+      72.4,
+      76.7
+    ],
     "tractCount": 2,
     "tractSuppressed": 1,
     "coverage": 0.859,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "riverside": {
     "name": "Riverside",
     "lifeExpectancy": 75.8,
+    "range90": [
+      70.6,
+      81.0
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "riversidesedamsville": {
     "name": "Sedamsville",
     "lifeExpectancy": 71.8,
+    "range90": [
+      69.0,
+      74.6
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "roselawn": {
     "name": "Roselawn",
     "lifeExpectancy": 70.0,
+    "range90": [
+      66.8,
+      73.3
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "saylerpark": {
     "name": "Sayler Park",
     "lifeExpectancy": 75.6,
+    "range90": [
+      73.2,
+      78.0
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "southcumminsville": {
     "name": "South Cumminsville",
     "lifeExpectancy": 73.6,
+    "range90": [
+      68.4,
+      78.8
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "southfairmount": {
     "name": "South Fairmount",
     "lifeExpectancy": 72.1,
+    "range90": [
+      70.1,
+      74.1
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "springgrovevillage": {
     "name": "Spring Grove Village",
     "lifeExpectancy": 73.5,
+    "range90": [
+      68.7,
+      78.3
+    ],
     "tractCount": 1,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "walnuthills": {
     "name": "Walnut Hills",
     "lifeExpectancy": 69.6,
+    "range90": [
+      67.7,
+      71.5
+    ],
     "tractCount": 4,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westend": {
     "name": "West End",
     "lifeExpectancy": 71.4,
+    "range90": [
+      69.5,
+      73.3
+    ],
     "tractCount": 4,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westpricehill": {
     "name": "West Price Hill",
     "lifeExpectancy": 72.6,
+    "range90": [
+      71.3,
+      73.8
+    ],
     "tractCount": 7,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westwood": {
     "name": "Westwood",
     "lifeExpectancy": 73.8,
+    "range90": [
+      72.6,
+      75.0
+    ],
     "tractCount": 9,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "wintonhills": {
     "name": "Winton Hills",
     "lifeExpectancy": 68.2,
+    "range90": [
+      65.0,
+      71.4
+    ],
     "tractCount": 2,
     "tractSuppressed": 0,
     "coverage": 1.0,
     "cityLifeExpectancy": 74.5,
     "dataYears": "2010-2015",
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   }
 }

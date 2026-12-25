@@ -148,14 +148,14 @@ export default function ComplaintsSection() {
           </div>
 
           <div>
-            <div className="smallcaps mb-2" style={{ color: C.muted }}>What CCA found</div>
+            <div className="label mb-2" style={{ color: C.muted }}>What CCA found</div>
             <div className="flex h-3 rounded-sm overflow-hidden" role="img"
               aria-label={findings.map((x) => `${x.label} ${fmtPct(pct(x.n, allegations))}`).join(', ')}>
               {findings.map((x) => (
                 <div key={x.key} style={{ width: `${pct(x.n, allegations)}%`, background: x.color }} />
               ))}
             </div>
-            <ul className="mt-3 space-y-1 text-[12px]">
+            <ul className="mt-3 space-y-1 text-[13px]">
               {findings.map((x) => (
                 <li key={x.key} className="flex items-baseline gap-2">
                   <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: x.color }} />
@@ -169,7 +169,7 @@ export default function ComplaintsSection() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
+            <table className="w-full text-[13px]">
               <caption className="sr-only">Allegations by type and share sustained, {period}</caption>
               <thead>
                 <tr style={{ borderBottom: `2px solid ${C.rule}` }}>
@@ -193,7 +193,7 @@ export default function ComplaintsSection() {
           </div>
 
           {seriousItems.length > 0 && (
-            <p className="text-[12px] leading-relaxed" style={{ color: C.ink }}>
+            <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>
               CCA also investigates every police shooting and death in custody. Closed cases {period}:{' '}
               {seriousItems.map((r) => `${SERIOUS[r.c!] ?? r.c!.toLowerCase()}, ${num(r.n)}`).join('; ')}.
             </p>

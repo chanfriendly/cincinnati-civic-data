@@ -2,7 +2,7 @@
   "avondale": {
     "name": "Avondale",
     "tractCount": 4,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 12501,
     "popWhiteNH": 1583,
@@ -29,7 +29,7 @@
   "bondhill": {
     "name": "Bond Hill",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 6399,
     "popWhiteNH": 465,
@@ -56,7 +56,7 @@
   "california": {
     "name": "California",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 356,
     "popWhiteNH": 324,
@@ -83,7 +83,7 @@
   "campwashington": {
     "name": "Camp Washington",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1143,
     "popWhiteNH": 563,
@@ -110,7 +110,7 @@
   "carthage": {
     "name": "Carthage",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 3183,
     "popWhiteNH": 767,
@@ -137,7 +137,7 @@
   "clifton": {
     "name": "Clifton",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 8028,
     "popWhiteNH": 5527,
@@ -164,7 +164,7 @@
   "collegehill": {
     "name": "College Hill",
     "tractCount": 5,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 14928,
     "popWhiteNH": 5411,
@@ -191,7 +191,7 @@
   "columbiatusculum": {
     "name": "Columbia-Tusculum",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1544,
     "popWhiteNH": 1311,
@@ -218,7 +218,7 @@
   "corryville": {
     "name": "Corryville",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 4277,
     "popWhiteNH": 2871,
@@ -245,7 +245,7 @@
   "cuf": {
     "name": "CUF",
     "tractCount": 6,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 18282,
     "popWhiteNH": 12769,
@@ -272,7 +272,7 @@
   "downtown": {
     "name": "Downtown",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 6169,
     "popWhiteNH": 3857,
@@ -299,7 +299,7 @@
   "eastend": {
     "name": "East End",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1323,
     "popWhiteNH": 1152,
@@ -326,7 +326,7 @@
   "eastpricehill": {
     "name": "East Price Hill",
     "tractCount": 5,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 16286,
     "popWhiteNH": 4985,
@@ -353,7 +353,7 @@
   "eastwalnuthills": {
     "name": "East Walnut Hills",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 3924,
     "popWhiteNH": 2892,
@@ -380,7 +380,7 @@
   "eastwestwood": {
     "name": "East Westwood",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 2619,
     "popWhiteNH": 560,
@@ -407,7 +407,7 @@
   "englishwoodsnorthfairmount": {
     "name": "English Woods",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 406,
     "popWhiteNH": 56,
@@ -434,7 +434,7 @@
   "evanston": {
     "name": "Evanston",
     "tractCount": 5,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 8724,
     "popWhiteNH": 4565,
@@ -461,7 +461,7 @@
   "hartwell": {
     "name": "Hartwell",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 4836,
     "popWhiteNH": 2174,
@@ -488,7 +488,7 @@
   "hydepark": {
     "name": "Hyde Park",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 13303,
     "popWhiteNH": 11028,
@@ -515,7 +515,7 @@
   "kennedyheights": {
     "name": "Kennedy Heights",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 4369,
     "popWhiteNH": 1790,
@@ -542,7 +542,7 @@
   "linwood": {
     "name": "Linwood",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 715,
     "popWhiteNH": 607,
@@ -569,7 +569,7 @@
   "lowerpricehillqueensgate": {
     "name": "Lower Price Hill & Queensgate",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1245,
     "popWhiteNH": 472,
@@ -596,7 +596,7 @@
   "madisonville": {
     "name": "Madisonville",
     "tractCount": 5,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 10314,
     "popWhiteNH": 6793,
@@ -623,7 +623,7 @@
   "millvale": {
     "name": "Millvale",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 2697,
     "popWhiteNH": 329,
@@ -650,7 +650,7 @@
   "mtadams": {
     "name": "Mt. Adams",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1631,
     "popWhiteNH": 1388,
@@ -677,7 +677,7 @@
   "mtairy": {
     "name": "Mt. Airy",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 8206,
     "popWhiteNH": 2382,
@@ -704,7 +704,7 @@
   "mtauburn": {
     "name": "Mt. Auburn",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 5046,
     "popWhiteNH": 2145,
@@ -731,7 +731,7 @@
   "mtlookout": {
     "name": "Mt. Lookout",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 5167,
     "popWhiteNH": 4369,
@@ -758,7 +758,7 @@
   "mtwashington": {
     "name": "Mt. Washington",
     "tractCount": 4,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 12022,
     "popWhiteNH": 9719,
@@ -785,7 +785,7 @@
   "northavondale": {
     "name": "North Avondale",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 3484,
     "popWhiteNH": 1561,
@@ -812,7 +812,7 @@
   "northfairmount": {
     "name": "North Fairmount",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1787,
     "popWhiteNH": 246,
@@ -839,7 +839,7 @@
   "northside": {
     "name": "Northside",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 8550,
     "popWhiteNH": 6232,
@@ -866,7 +866,7 @@
   "oakley": {
     "name": "Oakley",
     "tractCount": 4,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 11636,
     "popWhiteNH": 9078,
@@ -893,7 +893,7 @@
   "overtherhine": {
     "name": "Over-the-Rhine",
     "tractCount": 4,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 6291,
     "popWhiteNH": 4022,
@@ -920,7 +920,7 @@
   "paddockhills": {
     "name": "Paddock Hills",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1087,
     "popWhiteNH": 369,
@@ -947,7 +947,7 @@
   "pendleton": {
     "name": "Pendleton",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1146,
     "popWhiteNH": 821,
@@ -974,7 +974,7 @@
   "pleasantridge": {
     "name": "Pleasant Ridge",
     "tractCount": 3,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 8103,
     "popWhiteNH": 5128,
@@ -1001,7 +1001,7 @@
   "riverside": {
     "name": "Riverside",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1146,
     "popWhiteNH": 999,
@@ -1028,7 +1028,7 @@
   "riversidesedamsville": {
     "name": "Sedamsville",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1838,
     "popWhiteNH": 729,
@@ -1055,7 +1055,7 @@
   "rollhill": {
     "name": "Roll Hill",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 2196,
     "popWhiteNH": 145,
@@ -1082,7 +1082,7 @@
   "roselawn": {
     "name": "Roselawn",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 6974,
     "popWhiteNH": 765,
@@ -1109,7 +1109,7 @@
   "saylerpark": {
     "name": "Sayler Park",
     "tractCount": 2,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 2713,
     "popWhiteNH": 2341,
@@ -1136,7 +1136,7 @@
   "southcumminsville": {
     "name": "South Cumminsville",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 963,
     "popWhiteNH": 118,
@@ -1163,7 +1163,7 @@
   "southfairmount": {
     "name": "South Fairmount",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 2319,
     "popWhiteNH": 605,
@@ -1190,7 +1190,7 @@
   "springgrovevillage": {
     "name": "Spring Grove Village",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 1996,
     "popWhiteNH": 680,
@@ -1217,7 +1217,7 @@
   "walnuthills": {
     "name": "Walnut Hills",
     "tractCount": 4,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 6176,
     "popWhiteNH": 2365,
@@ -1244,7 +1244,7 @@
   "westend": {
     "name": "West End",
     "tractCount": 4,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 6831,
     "popWhiteNH": 1543,
@@ -1271,7 +1271,7 @@
   "westpricehill": {
     "name": "West Price Hill",
     "tractCount": 7,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 17679,
     "popWhiteNH": 8818,
@@ -1298,7 +1298,7 @@
   "westwood": {
     "name": "Westwood",
     "tractCount": 9,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 33682,
     "popWhiteNH": 10872,
@@ -1325,7 +1325,7 @@
   "wintonhills": {
     "name": "Winton Hills",
     "tractCount": 1,
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-24",
     "dataYear": "2024",
     "totalPop": 4681,
     "popWhiteNH": 353,

@@ -1,6 +1,6 @@
 /** Metro bus service and PFAS in drinking water. */
 
-import { C, Chip, Span } from '../../components/ui/DesignAtoms';
+import { C, Chip } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink } from './Topic';
@@ -17,8 +17,7 @@ export function Buses() {
   const mark = [String(first.year), '2019', String(latest.year)];
   return (
     <Topic
-      id="buses" name="Metro buses" area="Metro bus system"
-      headline={<>Metro runs more bus service than in {first.year}, for <Span color={C.brick}>half as many trips</Span>.</>}
+      id="buses"
       chart={
         <div className="space-y-6">
           <LineTrend title="Bus trips a year" unit="Trips" color={C.brick} height={150} mark={mark} fmt={millions}
@@ -31,12 +30,6 @@ export function Buses() {
         <>
           Metro&rsquo;s board holds <ExtLink href="https://www.go-metro.com/about/sorta-board/meetings/">public meetings</ExtLink>.
           Each neighborhood&rsquo;s access to stops is on the Neighborhoods tab.
-        </>
-      }
-      limits={
-        <>
-          Why riders have not come back, or how many people ride. Each boarding counts as one trip, so a ride with a
-          transfer counts twice.
         </>
       }
       source={
@@ -67,13 +60,7 @@ export function Water() {
   const show = (tests: number[]) => (average(tests) === 0 ? 'none found' : average(tests).toFixed(1));
   return (
     <Topic
-      id="water" name="Drinking water" area="Greater Cincinnati Water Works customers"
-      headline={
-        <>
-          One of our two water plants removes &ldquo;forever chemicals.&rdquo;{' '}
-          <Span color={C.brick}>The other does not yet.</Span>
-        </>
-      }
+      id="water"
       chart={
         <Bars title="PFOA, parts per trillion, average of 12 monthly tests" max={8} line={{ value: limit, label: `the federal limit, ${limit}` }}
           rows={[
@@ -88,12 +75,6 @@ export function Water() {
         <>
           Ask Water Works which plant serves your address: <ExtLink href="https://www.cincinnati-oh.gov/water/contact-us/">contact page</ExtLink>.
           Council also approved bill discounts for seniors, disabled veterans and lower-income customers.
-        </>
-      }
-      limits={
-        <>
-          What is in the water at your tap, or any one person&rsquo;s health risk. Water Works does not list
-          which neighborhoods get Bolton water.
         </>
       }
       source={

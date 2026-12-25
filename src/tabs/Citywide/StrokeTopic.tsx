@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { C, Chip, CompareBar, Span } from '../../components/ui/DesignAtoms';
+import { C, Chip, CompareBar } from '../../components/ui/DesignAtoms';
 import Topic, { ExtLink } from './Topic';
 import strokeData from '../../../public/data/regional_young_stroke.json';
 
@@ -41,7 +41,7 @@ function Heading({ children }: { children: React.ReactNode }) {
 function Block({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mt-7 pt-6" style={{ borderTop: `1px solid ${C.rule}` }}>
-      <p className="smallcaps" style={{ color: C.muted }}>{label}</p>
+      <p className="label" style={{ color: C.muted }}>{label}</p>
       {children}
     </div>
   );
@@ -154,7 +154,7 @@ export default function StrokeTopic() {
 
       <div className="mt-7">
         <div className="rounded-md p-5 text-[13px] leading-relaxed" style={{ background: C.riverLight, color: C.riverDeep }}>
-          <p className="smallcaps">Check your blood pressure</p>
+          <p className="label">Check your blood pressure</p>
           <h4 className="serif font-medium mt-1.5 mb-2" style={{ fontSize: 19, lineHeight: 1.3 }}>
             High blood pressure is not only a condition of older age.
           </h4>
@@ -175,17 +175,10 @@ export default function StrokeTopic() {
 
   return (
     <Topic
-      id="stroke" name="Stroke in younger adults" area="Five counties around Cincinnati"
-      headline={
-        <>
-          In {latestYear}, adults in their 20s and 30s had strokes about{' '}
-          <Span color={C.brick}>{pctChange(ages20to39.first, ages20to39.latest)}% more often</Span>{' '}
-          than in the early 1990s.
-        </>
-      }
+      id="stroke"
       chart={
         <>
-          <p className="smallcaps" style={{ color: C.muted }}>First strokes per 100,000 residents a year</p>
+          <p className="label" style={{ color: C.muted }}>First strokes per 100,000 residents a year</p>
           <CompareBar
             label="Ages 20–39" value={ages20to39.latest} cityValue={ages20to39.first}
             max={SHARED_BAR_MAX} format={whole} tone="negative" baselineLabel="was"
@@ -203,12 +196,6 @@ export default function StrokeTopic() {
           Call 911 right away, at any age, for sudden numbness or weakness on one side, trouble speaking, trouble seeing,
           loss of balance, or a severe headache with no known cause. Note the time it began. See{' '}
           <ExtLink href={STROKE_SIGNS_URL}>all the signs</ExtLink>.
-        </>
-      }
-      limits={
-        <>
-          Why it is happening: the study could not identify a cause. It also stops at {latestYear}, and its results do not
-          represent Hispanic, Asian or American Indian residents.
         </>
       }
       source={

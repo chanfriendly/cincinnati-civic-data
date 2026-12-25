@@ -8,25 +8,18 @@ Format:    { "<stripped_neighborhood_key>": { NeighborhoodHUDStats }, ... }
 Run locally before deploying:
     python3 scripts/build_hud.py
 
-Requires: requests (pip install requests)
-
 ── Data Source ───────────────────────────────────────────────────────────────
 
 HUD Multifamily Properties - Assisted (ArcGIS FeatureServer)
   URL: https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/
             Multifamily_Properties_Assisted/FeatureServer/0/query
   Auth: None (fully public ArcGIS REST API)
-  Filter: STATE_CD = 'OH' and CITY = 'CINCINNATI'
+  Fields: see FIELDS below. EXPIRATION_DATE1 is the contract's end date, written
+  like 31-JUL-27. (Until December 2026 this script could not read that format and
+  silently reported that no contract anywhere was ending.)
 
-Key fields queried:
-  PROPERTY_NAME, PROPERTY_ADDRESS, CITY, STATE_CD, ZIP_CODE
-  TOTAL_ASSISTED_UNIT_COUNT, TOTAL_UNIT_COUNT
-  ASSISTED_UNITS_COUNT (alternate field name in some layers)
-  LATITUDE, LONGITUDE (or geometry)
-  Program type flags:
-    IS_SUBSIDIZED_IND
-    PROGRAM_TYPE (or PROGRAM_NAME)
-    TRACS_OVERALL_EXPIRATION_DATE  — contract end date
+`expiringProperties` lists contracts ending within five years where the owner
+could leave the program (see ROUTINE_RENEWAL for the ones left out).
 
 ── Neighborhood matching ─────────────────────────────────────────────────────
 
@@ -45,7 +38,7 @@ suburban properties to city neighborhoods.)
     "propertyCount": 8,
     "byProgram": { "Section 8 New Construction": 180, "Public Housing": 132 },
     "expiringProperties": [
-      { "name": "OTR Towers", "address": "...", "units": 48, "contractEnd": "2027-06-30" }
+      { "name": "OTR Towers", "address": "...", "units": 48, "program": "LMSA", "contractEnd": "2027-06-30" }
     ],
     "asOf": "2026-04-03"
   },
@@ -113,6 +106,13 @@ from sna_common import find_sna, load_snas  # noqa: E402
 SNAS = load_snas()
 
 
+# Buildings run by HUD contract types whose end date is routine. Section 202/811
+# contracts (PRAC) are all renewed on five-year cycles (HUD Notice H 2022-05), so
+# every one of them "ends within five years"; RAD contracts must be renewed. With
+# the other Section 8 contracts the owner can leave when the contract ends.
+ROUTINE_RENEWAL = ('PRAC', '811', 'RAD')
+
+
 def get_field(attrs: dict, *keys: str, default=None):
     """Return first non-null value from a list of candidate field names."""
     for k in keys:
@@ -134,13 +134,13 @@ def parse_expiry(val) -> Optional[str]:
             return dt.strftime('%Y-%m-%d')
         except Exception:
             return None
-    # Try common date strings
-    for fmt in ('%Y-%m-%d', '%m/%d/%Y', '%Y/%m/%d'):
+    # HUD's own format is 31-JUL-27; the others are here in case it changes again.
+    for text, fmt in ((s, '%d-%b-%y'), (s[:10], '%Y-%m-%d'), (s[:10], '%m/%d/%Y'), (s[:10], '%Y/%m/%d')):
         try:
-            return datetime.strptime(s[:10], fmt).strftime('%Y-%m-%d')
+            return datetime.strptime(text, fmt).strftime('%Y-%m-%d')
         except ValueError:
             continue
-    return None
+    raise ValueError(f'HUD contract date in a format this script does not know: {s!r}')
 
 
 def fetch_hud_properties() -> list[dict]:
@@ -238,12 +238,14 @@ def main():
         prog_label = str(program).strip() or 'HUD Assisted'
         entry['byProgram'][prog_label] = entry['byProgram'].get(prog_label, 0) + assisted_units
 
-        # Flag expiring within 5 years
-        if expiry and today <= expiry <= five_years and assisted_units > 0:
+        # Contracts ending within 5 years, where the owner could leave the program
+        if (expiry and today <= expiry <= five_years and assisted_units > 0
+                and not prog_label.startswith(ROUTINE_RENEWAL)):
             entry['expiringProperties'].append({
                 'name': str(prop_name),
                 'address': str(address),
                 'units': assisted_units,
+                'program': prog_label,
                 'contractEnd': expiry,
             })
 
