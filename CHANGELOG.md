@@ -48,7 +48,7 @@
 ### The front page
 
 "Every number says how sure we are" is gone, because a legend isn't worth space on the front page. Every topic page still
-labels its figures, and About explains the labels. The four stories have the space, two by two. In the list of questions under
+labels its figures, and About explains the labels. The four stories have the space, two by two, under "Not sure where to start?". In the list of questions under
 them, homelessness took the place of evictions, so that nothing there repeats a story.
 
 ### Two more stories

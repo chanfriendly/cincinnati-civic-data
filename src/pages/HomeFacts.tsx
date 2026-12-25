@@ -15,7 +15,7 @@ const story = (id: string) => TOPICS.find((t) => t.id === id)!;
 function Teaser({ story: { id, question, answer, to }, title, children }: { story: Topic; title: string; children: React.ReactNode }) {
   return (
     <section className="home-story" aria-labelledby={`home-${id}`}>
-      <h2 id={`home-${id}`} className="heading">{question}</h2>
+      <h3 id={`home-${id}`} className="heading">{question}</h3>
       <p className="lead">{answer}</p>
       <div>
         <p className="home-story-title">{title}</p>
@@ -82,7 +82,11 @@ function Cases() {
 
 export default function HomeFacts() {
   return (
-    <div className="band band-paper">
+    <section className="band band-paper" aria-labelledby="home-stories">
+      <div className="wrap home-start">
+        <h2 id="home-stories" className="heading">Not sure where to start?</h2>
+        <p className="lead">Here are four stories from the records to get you going.</p>
+      </div>
       <div className="wrap home-stories">
         <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
           <Strip fact={fact('life', 'avondale')!} also={fact('life', 'hydepark')!} />
@@ -103,6 +107,6 @@ export default function HomeFacts() {
           <Cases />
         </Teaser>
       </div>
-    </div>
+    </section>
   );
 }

@@ -311,7 +311,9 @@ details > summary { cursor: pointer; }
 .band-paper { background: var(--paper); border-block: 1px solid var(--rule); }
 /* Two stories side by side share their rows, so the pictures and buttons line up. */
 .home-stories { display: grid; gap: 56px clamp(40px, 6.5vw, 104px); }
+.home-start { display: grid; gap: 10px; margin-bottom: clamp(32px, 3.4vw, 46px); }
 .home-story { display: grid; gap: 20px; align-content: start; }
+.home-story .heading { font-size: clamp(22px, 2vw, 27px); }
 .home-story-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; text-wrap: balance; }
 .home-shares { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 9px; font-size: 14px; line-height: 1.35; }
 .home-shares span { display: block; height: 11px; margin-top: 3px; border-radius: 3px; background: #cfe0e0; overflow: hidden; }
@@ -1032,6 +1034,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
   .record-chart { max-width: 27rem; }
   .record-main [data-label='Likely range'] { white-space: nowrap; }
   .home-stories { break-inside: avoid; }
+  .home-start { break-after: avoid; }
   .count-table:not(:has(tr:nth-child(16))) { break-inside: avoid; } /* split over two pages, the heading after it printed on its last row */
   /* The story prints as its words and the picture that was showing. */
   .story { display: block; padding: 0; }
