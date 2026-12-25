@@ -30,7 +30,8 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 
-# Order matters: build_transit.py reads the median incomes build_acs.py writes.
+# Order matters: build_transit.py reads the median incomes build_acs.py writes,
+# and build_tax_breaks.py the houses build_house_owners.py counts.
 PIPELINE = [
     ('build_acs', 'U.S. Census Bureau ACS 5-year (needs CENSUS_API_KEY)'),
     ('build_income_percentiles', 'U.S. Census Bureau ACS table B19080 (needs CENSUS_API_KEY)'),
@@ -47,6 +48,7 @@ PIPELINE = [
     ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),
     ('build_recreation_centers', 'Cincinnati Recreation Commission website + City permit locations'),
     ('build_house_owners', 'Hamilton County Auditor property records (CAGIS)'),
+    ('build_tax_breaks', 'City of Cincinnati tax breaks and permits + Hamilton County condominiums'),
     ('build_city_money', 'City of Cincinnati expenses and revenue (finished fiscal years)'),
     ('build_citywide', 'Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders)'),
 ]

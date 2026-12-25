@@ -15,6 +15,7 @@ import lead from '../../public/data/lead_service_lines.json';
 import life from '../../public/data/neighborhood_life_expectancy.json';
 import proximity from '../../public/data/neighborhood_proximity.json';
 import centers from '../../public/data/recreation_centers.json';
+import breaks from '../../public/data/tax_breaks.json';
 import transit from '../../public/data/neighborhood_transit_equity.json';
 
 export interface Source {
@@ -102,6 +103,13 @@ export const SOURCES = {
     years: `HUD’s list as of ${month(hud.avondale.asOf)}`,
     url: 'https://www.hud.gov/hud-partners/multifamily',
     copied: hud.avondale.asOf,
+  },
+  taxBreaks: {
+    name: 'City of Cincinnati, residential tax abatements, with houses and condos from the Hamilton County Auditor',
+    short: 'City tax break records',
+    years: `Applications from ${month(breaks.meta.appliedFrom)} through ${month(breaks.meta.appliedThrough)}`,
+    url: breaks.meta.url,
+    copied: breaks.meta.generatedAt,
   },
   metro: {
     name: 'Metro (SORTA) bus schedule, with residents from the 2020 Census',

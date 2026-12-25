@@ -58,7 +58,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **SODA key encoding:** never percent-encode `$where`, `$limit` and other keys. Only values get `encodeURIComponent`.
 - **Building permits derived view:** `tsjj-dcaf` has no queryable columns. Use `uhjb-xac9`.
 - **Rows are not events.** Police contact cards repeat many people (22% of 2025 stops list the driver twice), so `stops.ts` counts stops per race, never rows. Permits: `count(distinct permitnum)`. Lot clean-ups: `distinct sr_number_key`. Crime reports: `distinct reportnumber`. Complaints: `unique_case_number`. Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats a deal's full value on every parcel it covers (count each deal once).
-- **Residential tax breaks are in two files.** "Current" in the name of `tkp7-yf64` means since November 2023. Everything before is in `6ck4-ukva`. Neither has an end date.
+- **Residential tax breaks are in two files.** "Current" in the name of `tkp7-yf64` means since November 2023. Everything before is in `6ck4-ukva`. Neither has an end date. A break's value is what goes untaxed, which stops at the City's limit: never call it what the work added. The newer file runs months late, so an empty month isn't a drop.
 - **City spending is `55e3-bbia`.** `qmwc-pyt8` is only payments to vendors. Sort by the City's code numbers, never by the words in a line's name.
 - **People's names are never shown.** The county's owner list, permits and complaint reports hold them. `src/utils/companies.ts` decides which names are companies; when in doubt a name is a person's. Never request `HMSD_FLAG`, `DELQ_TAXES` or `FORECL_FLAG` from the parcel layer.
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
@@ -92,6 +92,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 | | `#lead`, `#accessibility` | `src/tabs/LeadSafety/`, `src/tabs/Accessibility/` | Lead pipes; disability |
 | | `#citywide/<topic>` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region. The rules for what belongs are at the top of `index.tsx`; keep it to eight |
 | | `#story` | `src/pages/Story.tsx` | How long people live, told as you scroll |
+| | `#story/tax-breaks` | `src/pages/TaxBreakStory.tsx` | Who gets a tax break for fixing up a house or building one, told the same way |
 | (button) | `#sheet` | `src/pages/MeetingSheet.tsx`, `src/sheet/` | Up to four findings on one page to print. Kept in the visitor's browser |
 | About | `#about`, `#about/future` | `src/tabs/About/`, `Limitations/`, `Roadmap/` | How the site works, every source, ideas for later |
 
@@ -105,6 +106,7 @@ src/data/topics.ts                Every citywide question and its answer in a li
 src/data/topicNotes.ts            What stands behind each answer: caveat, certainty, sources, method, limits
 src/data/neighborhoods.ts/.json   The 50 neighborhoods, spellings, populations, tract fit
 src/components/v2/                Shared parts: map, line of fifty, bars, evidence panel, search
+src/pages/story/                  How a story is told (Telling.tsx), the drawing parts both share, and each one's picture and figures
 src/components/ui/                Groups that can help, council, meeting times, error and waiting states
 src/v2.css                        Styles for every page, and for print
 src/utils/api.ts                  Socrata, CAGIS, FEMA and OHGO helpers
@@ -132,8 +134,8 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | CPD Use of Force Incidents | `7mnm-yh6m` | Use of force (**unusable since 8 December 2026**: 7 records, no dates; yearly totals and race are copied by hand from the City's dashboard into `src/data/forceDashboard.ts`) |
 | CCA Closed Complaints | `ii65-eyg6` | Complaints |
 | Building Permits | `uhjb-xac9` | Rising costs, Zoning reform, Who owns a building, every number for a neighborhood |
-| Residential Tax Abatements (Current) | `tkp7-yf64` | Approvals since November 2023: Address, Who owns a building, Rising costs, every number for a neighborhood |
-| Residential Tax Abatements, earlier | `6ck4-ukva` | Applications from 2012 to October 2023: Address, Who owns a building |
+| Residential Tax Abatements (Current) | `tkp7-yf64` | Approvals since November 2023: Address, Who owns a building, Rising costs, every number for a neighborhood, and the tax break story through `scripts/build_tax_breaks.py` |
+| Residential Tax Abatements, earlier | `6ck4-ukva` | Applications from 2012 to October 2023: Address, Who owns a building, and the tax break story through the same script |
 | Private Lot Abatement Program | `pk9w-99n6` | Address, Who owns a building, neighborhood pages. **Always describe as "City lot clean-ups"; never "blight", "problem properties" or "problem landlords".** |
 | Code Enforcement | `cncm-znd6` | Address, Who owns a building, Rising costs |
 | Inspections & Certificates | `ivda-umw7` | Address, Who owns a building |
@@ -159,7 +161,7 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | OHGO | Traffic incidents and work zones (optional) | `VITE_OHGO_API_KEY` |
 | CARTO basemap | Map tiles (OpenStreetMap's own, drained of color, when there is no key) | `VITE_CARTO_BASEMAPS_KEY` |
 
-Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
+Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts, tax breaks on houses) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
 
 ## Data Maintenance & Automated Refresh
 

@@ -14,6 +14,7 @@ import evictions from '../../public/data/neighborhood_evictions.json';
 import itep from '../../public/data/itep_ohio_incidence.json';
 import trends from '../../public/data/citywide_trends.json';
 import stroke from '../../public/data/regional_young_stroke.json';
+import breaks from '../../public/data/tax_breaks.json';
 import { dayOf } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED } from './forceDashboard';
 
@@ -49,6 +50,9 @@ const firstBusYear = trends.bus.years[0].year;
 const { first, latest } = stroke.incidence.ages20to39;
 const strokeRise = Math.round((latest / first - 1) * 100);
 const taxShare = (id: string) => itep.groups.find((g) => g.id === id)!.effective_tax_rate_pct;
+/** What the four neighborhoods in the tax break story have of the city's homes, or of the untaxed value. */
+const eastSide = (field: 'homes' | 'value') =>
+  Math.round((breaks.groups.east.keys.reduce((n, k) => n + breaks.neighborhoods[k as 'hydepark'][field], 0) / breaks.city[field]) * 100);
 const nearest = (n: number, step: number) => (Math.round(n / step) * step).toLocaleString('en-US');
 
 export const TOPIC_GROUPS: TopicGroup[] = ['Health', 'Housing and money', 'Police and justice', 'Water and buses', 'Look it up yourself'];
@@ -111,6 +115,12 @@ export const TOPICS: Topic[] = [
     question: 'Did the 2024 zoning reform bring more small apartment buildings?',
     answer: 'Not so far. Permits for new buildings with two to four homes went from 16 a year to 11, then 13.',
     words: ['zoning', 'connected communities', 'permits', 'construction', 'apartments', 'duplex', 'density', 'reform'],
+  },
+  {
+    id: 'breaks', to: 'story/tax-breaks', short: 'Tax breaks on houses', group: 'Housing and money', area: 'City, by neighborhood',
+    question: 'Who gets a tax break for fixing up a house or building one?',
+    answer: `Four neighborhoods on the east side have ${eastSide('homes')}% of the city’s houses and condos. They got ${eastSide('value')}% of the tax breaks, by value.`,
+    words: ['tax break', 'tax breaks', 'tax abatement', 'abatement', 'cra', 'property tax', 'remodel', 'renovation', 'fixing up', 'home repair', 'new house', 'homeowner'],
   },
   {
     // From the page: City incentives approved 2012 to 2023, read 2026-12-24.

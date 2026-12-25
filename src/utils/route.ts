@@ -14,7 +14,8 @@
  *   #displacement/owners/VB%20ONE%20LLC   everything the county lists under one company's name
  *   #citywide/overdoses             a topic that exists only for the whole city or county
  *   #about/future                   ideas nobody has built yet
- *   #story                          the life expectancy story
+ *   #story                          the life expectancy story; #story/avondale starts with Avondale chosen
+ *   #story/tax-breaks               the story about tax breaks for fixing up or building a home
  *   #sheet                          your meeting sheet
  *
  * A hash is used rather than a path because the site is one static page: a

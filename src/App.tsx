@@ -10,6 +10,7 @@ const AddressLookup = React.lazy(() => import('./tabs/AddressLookup'));
 const Neighborhoods = React.lazy(() => import('./pages/Neighborhoods'));
 const Topics = React.lazy(() => import('./pages/Topics'));
 const Story = React.lazy(() => import('./pages/Story'));
+const TaxBreakStory = React.lazy(() => import('./pages/TaxBreakStory'));
 const MeetingSheet = React.lazy(() => import('./pages/MeetingSheet'));
 const PoliceAccountability = React.lazy(() => import('./tabs/PoliceAccountability'));
 const Housing = React.lazy(() => import('./pages/Housing'));
@@ -27,7 +28,7 @@ function Page({ route }: { route: Route }) {
     address: () => <AddressLookup />,
     neighborhoods: () => <Neighborhoods route={route} />,
     topics: () => <Topics />,
-    story: () => <Story route={route} />,
+    story: () => (route.parts[0] === 'tax-breaks' ? <TaxBreakStory route={route} /> : <Story route={route} />),
     sheet: () => <MeetingSheet route={route} />,
     displacement: () => <Housing route={route} />,
     lead: () => <LeadSafety route={route} />,

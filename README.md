@@ -113,6 +113,7 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `neighborhood_hmda.json` | FFIEC HMDA (newest year available) | `build_hmda.py` | Mortgage applications and denials by race |
 | `hud_affordable_housing.json` | HUD Multifamily Assisted Properties | `build_hud.py` | 110 subsidized properties, 8,113 assisted units, in 33 neighborhoods, and contracts ending within five years |
 | `house_owners.json` | Hamilton County Auditor's records, through CAGIS | `build_house_owners.py` | How many one- to three-family houses are listed under a company or an organization. No person's name is in it |
+| `tax_breaks.json` | City tax breaks and building permits (City open data); Hamilton County Auditor's records, through CAGIS | `build_tax_breaks.py` | Tax breaks for building or fixing up a house, by neighborhood, 2012 to October 2023, and counts since then. No address or person's name is in it |
 | `city_money.json` | City expenses and revenue (City open data) | `build_city_money.py` | What the City took in and spent in each finished fiscal year since 2015 |
 | `neighborhood_ejscreen.json` | EPA AirToxScreen 2019 | `build_ejscreen.py` | Air-toxics indicators (the file name is historical; EPA's EJScreen tool went offline in 2025). EPA has since published 2020 estimates; see the script's notes |
 | `cagis_neighborhood_parks.json` | CAGIS Parks and Green Spaces | `build_parks.py` | Park count and acreage per neighborhood (built and checked, but not shown on the site; the park figures use `neighborhood_proximity.json`) |
@@ -159,7 +160,7 @@ The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_ci
 | Cincinnati Food Safety Program | `rg6p-b3h3` | Every number for a neighborhood |
 | GCWW Private-Side Lead Service Line Replacement | `b4xq-u3su` | Lead pipes, Address |
 
-The tax page reads the City's revenue (`a9hy-bv25`) and expenses (`55e3-bbia`) from a saved file, because adding them up live took too long.
+The tax page reads the City's revenue (`a9hy-bv25`) and expenses (`55e3-bbia`) from a saved file, because adding them up live took too long. The story about tax breaks on houses reads a saved file too, for the same reason.
 
 ### Other live sources
 

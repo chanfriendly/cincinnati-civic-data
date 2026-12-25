@@ -12,6 +12,7 @@
 
 import { CCA_ANNUAL_URL, CCA_REPORTS_URL, INTAKE } from './complaintIntake';
 import evictions from '../../public/data/neighborhood_evictions.json';
+import breaks from '../../public/data/tax_breaks.json';
 import trends from '../../public/data/citywide_trends.json';
 import acs from '../../public/data/neighborhood_acs.json';
 import stroke from '../../public/data/regional_young_stroke.json';
@@ -19,6 +20,7 @@ import type { DeciderId } from '../facts/deciders';
 import type { Certainty } from '../facts/types';
 import { fmtDay } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from './forceDashboard';
+import { BREAK_DASHBOARD, BREAK_DASHBOARD_URL } from './taxBreakDashboard';
 
 export interface TopicNotes {
   know: string;
@@ -36,6 +38,7 @@ export interface TopicNotes {
 
 const city = (uid: string) => `https://data.cincinnati-oh.gov/d/${uid}`;
 const ACS = 'https://www.census.gov/programs-surveys/acs';
+const PARCELS = 'https://www.arcgis.com/home/item.html?id=b9c115e7b74a44fd95b951905101cdb2';
 const acsYears = `${acs.meta.year - 4} to ${acs.meta.year}`;
 const first = <T>(list: T[]) => list[0];
 const last = <T>(list: T[]) => list[list.length - 1];
@@ -161,6 +164,29 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     limits: [
       'What the reform caused. Interest rates, building costs and other City programs changed over the same years.',
       'How many homes were finished. A permit is an application, and some projects are never built.',
+    ],
+    deciders: ['councilHousing'],
+  },
+  breaks: {
+    know: 'These records show where the breaks went. They can’t show why.',
+    certainty: 'counted',
+    sure: `Every break in the City’s file, at the value the county leaves untaxed. Two parts are less exact. We matched remodeled buildings to breaks by street address, and about ${Math.round((breaks.city.noValue / breaks.city.breaks) * 100)}% of the breaks have no value on file.`,
+    years: `Applications from January 2012 through October 2023, approvals since then through ${fmtDay(BREAK_DASHBOARD.through)}, and permits from 2017 to 2021`,
+    sources: [
+      { name: 'City of Cincinnati, residential tax abatements, 2012 to October 2023', url: city('6ck4-ukva') },
+      { name: 'City of Cincinnati, residential tax abatements since November 2023', url: city('tkp7-yf64') },
+      { name: 'City of Cincinnati, residential tax abatement dashboard', url: BREAK_DASHBOARD_URL },
+      { name: 'City of Cincinnati, building permits', url: city('uhjb-xac9') },
+      { name: 'Hamilton County parcels, from the Auditor’s records', url: PARCELS },
+      { name: 'WVXU on the limits, February 2023', url: 'https://www.wvxu.org/politics/2023-02-21/how-cincinnati-residential-tax-abatement-program-works' },
+      { name: 'WVXU on what Council changed, March 2023', url: 'https://www.wvxu.org/politics/2023-03-28/big-changes-cincinnatis-residential-tax-abatement-program' },
+      { name: 'WVXU on the overdue review, October 2026', url: 'https://www.wvxu.org/politics/2026-10-13/cincinnati-overdue-residential-tax-abatement-reforms' },
+    ],
+    how: 'Each break goes to the neighborhood its address is in. Its value stops at the limit the City sets, even when the work added more. Homes are houses with one to three units and condos. The break also covers buildings with four units, but the county doesn’t list those separately. The first group is four neighborhoods that touch each other on the east side. The second is the four with the most homes of the rest.',
+    limits: [
+      'Who owns a house, what they earn, or whether they would have done the work anyway.',
+      'Who applied and was turned down, or never heard of the break.',
+      'What anyone’s tax bill was. The savings figure is the City’s own formula.',
     ],
     deciders: ['councilHousing'],
   },
@@ -358,7 +384,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     sure: 'We count every house on the county’s list, and tell companies from people by the words in their names. When we aren’t sure we count a person, so the true share is probably a little higher.',
     years: 'The county updates its list every quarter. We count the houses again every month',
     sources: [
-      { name: 'Hamilton County parcels, from the Auditor’s records', url: 'https://www.arcgis.com/home/item.html?id=b9c115e7b74a44fd95b951905101cdb2' },
+      { name: 'Hamilton County parcels, from the Auditor’s records', url: PARCELS },
       { name: 'Building permits', url: city('uhjb-xac9') },
       { name: 'Code enforcement cases', url: city('cncm-znd6') },
       { name: 'Economic incentives', url: city('m76i-p5p9') },

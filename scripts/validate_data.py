@@ -277,6 +277,35 @@ def main() -> int:
         if len(owners.get('largest') or []) < 10 or people:
             problems.append(f'house_owners.json: the largest addresses are incomplete, or {len(people)} names read as people’s')
 
+    breaks = load('tax_breaks.json')
+    if breaks is not None:
+        nb, city, groups = breaks.get('neighborhoods') or {}, breaks.get('city') or {}, breaks.get('groups') or {}
+        check_keys('tax_breaks.json', nb, 50)
+        # The City closed this file in October 2023, so its totals should hardly move.
+        for field, lo, hi in (('breaks', 4_300, 4_650), ('value', 1_050e6, 1_150e6), ('homes', 70_000, 78_000), ('remodeled', 3_200, 3_800)):
+            if not lo <= (city.get(field) or 0) <= hi:
+                problems.append(f'tax_breaks.json: {field} is {city.get(field)!r} for the city (expected {lo:,.0f}–{hi:,.0f})')
+            elif sum(r[field] for r in nb.values()) != city[field]:
+                problems.append(f'tax_breaks.json: {field} in the neighborhoods does not add up to the city')
+        for part, whole in (('newHouses', 'breaks'), ('buildings', 'breaks'), ('remodeledWithBreak', 'remodeled')):
+            if any(r[part] > r[whole] for r in nb.values()):
+                problems.append(f'tax_breaks.json: a neighborhood has more {part} than {whole}')
+        # Homes are those houses and the condos. The margin is for a month when only one of the two scripts ran.
+        if owners is not None and any(r['homes'] < 0.95 * owners['neighborhoods'][k]['houses'] for k, r in nb.items()):
+            problems.append('tax_breaks.json: fewer homes than houses — run build_house_owners.py first, then build_tax_breaks.py')
+        years = breaks.get('years') or []
+        if [y['year'] for y in years] != list(range(2012, 2023)) or any(not 0 < y['east'] + y['biggest'] < y['value'] for y in years):
+            problems.append('tax_breaks.json: a year is missing, or its parts are more than the whole')
+        terms = breaks.get('terms') or {}
+        for kind in ('fixedUp', 'newHouse'):
+            lasts = [(terms.get(t) or {}).get(kind) or 0 for t in ('Lift', 'Expand', 'Sustain')]
+            if not 15 >= lasts[0] >= lasts[1] >= lasts[2] >= 1:
+                problems.append(f'tax_breaks.json: breaks last {lasts} years in the three groups, which is not the order Council set')
+        if any(not g.get('typical') or g['largeJobs'][1] > g['largeJobs'][0] for g in groups.values()):
+            problems.append('tax_breaks.json: a group of neighborhoods is incomplete')
+        if len(groups) != 3 or sorted(k for g in groups.values() for k in g['keys']) != sorted(nb):
+            problems.append('tax_breaks.json: the three groups do not cover each neighborhood once')
+
     money = load('city_money.json')
     if money is not None:
         years = money.get('years') or []

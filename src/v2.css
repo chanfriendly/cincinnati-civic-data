@@ -65,6 +65,7 @@ main:focus { outline: none; }
 /* A phone number that breaks across two lines is hard to read and to copy. */
 a[href^="tel:"] { white-space: nowrap; }
 .sources { font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.sources button { font: inherit; }
 
 /* ── Header ── */
 
@@ -933,7 +934,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .story-river { fill: #d9cfc1; }
 .story-map path { vector-effect: non-scaling-stroke; }
 .story-place { fill: var(--paper); stroke: var(--ink); stroke-width: .9px; stroke-linejoin: round; }
-.is-two .story-place, .is-care .story-place { stroke: #9a8f82; }
+.is-two .story-place, .is-care .story-place, .is-groups .story-place { stroke: #9a8f82; }
 .story-place:hover { stroke: var(--ink); stroke-width: 2px; }
 .story-road { fill: none; stroke: var(--limestone); stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
 .story-miles { stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 2 4; stroke-linecap: round; }
@@ -942,6 +943,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .story-fade { pointer-events: none; }
 .story-canvas text { font-family: 'Public Sans', sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--limestone); stroke-width: 4px; stroke-linejoin: round; }
 .story-canvas .story-big { font: 500 34px/1 Newsreader, Georgia, serif; letter-spacing: -.02em; }
+.story-big tspan { font-family: 'Public Sans', sans-serif; letter-spacing: 0; }
 .story-name { font-size: 15px; font-weight: 600; }
 .story-note { font-size: 13px; font-weight: 600; }
 .story-canvas .story-tick, .story-canvas .story-axis { font-size: 13px; fill: var(--muted); }
@@ -955,9 +957,12 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .story-dot.is-lit line { stroke-opacity: .5; }
 .story-dot.is-near circle { fill: var(--ink); fill-opacity: 1; }
 .story-dot.is-near line { stroke: var(--ink); stroke-opacity: .4; }
-.story-tag line { stroke: var(--ink); stroke-width: 1px; }
+.story-tag line, .story-lead { stroke: var(--ink); stroke-width: 1px; }
 .story-tag { pointer-events: none; }
 .story-tag text { font-size: 14px; font-weight: 600; }
+.story-chosen { fill: none; stroke: var(--ink); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.story-line { fill: none; stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
+.story-point { stroke: var(--limestone); stroke-width: 2px; }
 .story-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .story-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .story-key i { width: 18px; height: 12px; border: 1px solid var(--ink); }
@@ -1007,9 +1012,12 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
   .record-main [data-label='Likely range'] { white-space: nowrap; }
   /* The story prints as its words and the picture that was showing. */
   .story { display: block; padding: 0; }
-  .story :is(.story-cover, .story-step) { display: block; min-height: 0; padding-block: 0 14px; }
+  .story :is(.story-cover, .story-step) { display: block; min-height: 0; padding-block: 0 11px; }
+  .story-step > p + p { margin-top: 8px; }
   .story-picture { position: static; height: auto; min-height: 0; max-width: 36rem; margin: 6px 0 20px; padding: 0; border: 0; background: none; }
   .story-canvas svg { width: 100%; height: auto; }
+  .story-next { gap: 12px; margin-top: 12px; }
+  .story-next p + p { margin-top: 2px; }
   main .sources { margin-top: 14px !important; }
   .print-from { zoom: .82; margin-top: 12px; padding-top: 7px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
   .sheet { padding: 0; }
