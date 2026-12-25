@@ -1,0 +1,993 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-25",
+    "appliedFrom": "2012-01-03",
+    "appliedThrough": "2023-10-31",
+    "permitYears": [
+      2017,
+      2021
+    ],
+    "recentThrough": "2026-12-07",
+    "source": "City of Cincinnati, Residential Tax Abatements and Building Permits; Hamilton County Auditor, through CAGIS",
+    "url": "https://data.cincinnati-oh.gov/d/6ck4-ukva",
+    "note": "No address and no person’s name is in this file."
+  },
+  "city": {
+    "homes": 73352,
+    "breaks": 4467,
+    "value": 1099729735,
+    "newHouses": 1578,
+    "remodeled": 3506,
+    "remodeledWithBreak": 980,
+    "built": 762,
+    "newHousesValue": 655038279,
+    "greenNewHouses": 892,
+    "filledIn": 1150086630,
+    "noValue": 267,
+    "savedPerYear": 2822
+  },
+  "groups": {
+    "east": {
+      "keys": [
+        "hydepark",
+        "oakley",
+        "mtlookout",
+        "columbiatusculum"
+      ],
+      "typical": {
+        "newHouse": 542240,
+        "fixedUp": 152600
+      },
+      "newHousesValue": 308340879,
+      "greenNewHouses": 433,
+      "filledIn": 424390062,
+      "smallJobs": [
+        333,
+        65
+      ],
+      "largeJobs": [
+        493,
+        200
+      ]
+    },
+    "biggest": {
+      "keys": [
+        "westwood",
+        "westpricehill",
+        "collegehill",
+        "eastpricehill"
+      ],
+      "typical": {
+        "newHouse": 198450,
+        "fixedUp": 119070
+      },
+      "newHousesValue": 15025661,
+      "greenNewHouses": 10,
+      "filledIn": 32649009,
+      "smallJobs": [
+        305,
+        34
+      ],
+      "largeJobs": [
+        107,
+        23
+      ]
+    },
+    "rest": {
+      "keys": [
+        "avondale",
+        "bondhill",
+        "california",
+        "campwashington",
+        "carthage",
+        "clifton",
+        "corryville",
+        "cuf",
+        "downtown",
+        "eastend",
+        "eastwalnuthills",
+        "eastwestwood",
+        "englishwoodsnorthfairmount",
+        "evanston",
+        "hartwell",
+        "kennedyheights",
+        "linwood",
+        "lowerpricehillqueensgate",
+        "madisonville",
+        "millvale",
+        "mtadams",
+        "mtairy",
+        "mtauburn",
+        "mtwashington",
+        "northavondale",
+        "northfairmount",
+        "northside",
+        "overtherhine",
+        "paddockhills",
+        "pendleton",
+        "pleasantridge",
+        "riverside",
+        "rollhill",
+        "roselawn",
+        "saylerpark",
+        "riversidesedamsville",
+        "southcumminsville",
+        "southfairmount",
+        "springgrovevillage",
+        "walnuthills",
+        "westend",
+        "wintonhills"
+      ],
+      "typical": {
+        "newHouse": 275000,
+        "fixedUp": 173300
+      },
+      "newHousesValue": 331671739,
+      "greenNewHouses": 449,
+      "filledIn": 692833399,
+      "smallJobs": [
+        1231,
+        255
+      ],
+      "largeJobs": [
+        1037,
+        403
+      ]
+    }
+  },
+  "typical": {
+    "city": {
+      "newHouse": 283825,
+      "fixedUp": 165720
+    },
+    "elsewhere": {
+      "newHouse": 275000,
+      "fixedUp": 168940
+    }
+  },
+  "years": [
+    {
+      "year": 2012,
+      "value": 16766525,
+      "east": 5991969,
+      "biggest": 655164
+    },
+    {
+      "year": 2013,
+      "value": 16775224,
+      "east": 5344378,
+      "biggest": 212140
+    },
+    {
+      "year": 2014,
+      "value": 34095931,
+      "east": 10831080,
+      "biggest": 336084
+    },
+    {
+      "year": 2015,
+      "value": 75612430,
+      "east": 22624026,
+      "biggest": 5098241
+    },
+    {
+      "year": 2016,
+      "value": 97486770,
+      "east": 36843620,
+      "biggest": 3655440
+    },
+    {
+      "year": 2017,
+      "value": 133269570,
+      "east": 62259040,
+      "biggest": 4573950
+    },
+    {
+      "year": 2018,
+      "value": 136276110,
+      "east": 49786960,
+      "biggest": 3552910
+    },
+    {
+      "year": 2019,
+      "value": 140586350,
+      "east": 53391150,
+      "biggest": 2740650
+    },
+    {
+      "year": 2020,
+      "value": 133846590,
+      "east": 52407970,
+      "biggest": 3648390
+    },
+    {
+      "year": 2021,
+      "value": 133670140,
+      "east": 47113360,
+      "biggest": 2977010
+    },
+    {
+      "year": 2022,
+      "value": 124398020,
+      "east": 42700650,
+      "biggest": 1132260
+    }
+  ],
+  "lift": [
+    {
+      "year": 2012,
+      "fixedUp": [
+        41,
+        174
+      ],
+      "newHouse": [
+        34,
+        115
+      ]
+    },
+    {
+      "year": 2013,
+      "fixedUp": [
+        33,
+        136
+      ],
+      "newHouse": [
+        30,
+        98
+      ]
+    },
+    {
+      "year": 2014,
+      "fixedUp": [
+        63,
+        195
+      ],
+      "newHouse": [
+        37,
+        106
+      ]
+    },
+    {
+      "year": 2015,
+      "fixedUp": [
+        98,
+        269
+      ],
+      "newHouse": [
+        43,
+        112
+      ]
+    },
+    {
+      "year": 2016,
+      "fixedUp": [
+        63,
+        246
+      ],
+      "newHouse": [
+        45,
+        121
+      ]
+    },
+    {
+      "year": 2017,
+      "fixedUp": [
+        56,
+        283
+      ],
+      "newHouse": [
+        52,
+        187
+      ]
+    },
+    {
+      "year": 2018,
+      "fixedUp": [
+        77,
+        284
+      ],
+      "newHouse": [
+        53,
+        152
+      ]
+    },
+    {
+      "year": 2019,
+      "fixedUp": [
+        98,
+        335
+      ],
+      "newHouse": [
+        35,
+        141
+      ]
+    },
+    {
+      "year": 2020,
+      "fixedUp": [
+        94,
+        256
+      ],
+      "newHouse": [
+        54,
+        140
+      ]
+    },
+    {
+      "year": 2021,
+      "fixedUp": [
+        105,
+        261
+      ],
+      "newHouse": [
+        43,
+        160
+      ]
+    },
+    {
+      "year": 2022,
+      "fixedUp": [
+        91,
+        247
+      ],
+      "newHouse": [
+        54,
+        154
+      ]
+    },
+    {
+      "year": 2023,
+      "fixedUp": [
+        80,
+        203
+      ],
+      "newHouse": [
+        32,
+        92
+      ]
+    }
+  ],
+  "terms": {
+    "Lift": {
+      "fixedUp": 15,
+      "newHouse": 15
+    },
+    "Expand": {
+      "fixedUp": 12,
+      "newHouse": 10
+    },
+    "Sustain": {
+      "fixedUp": 8,
+      "newHouse": 5
+    }
+  },
+  "neighborhoods": {
+    "avondale": {
+      "name": "Avondale",
+      "tier": "Lift",
+      "homes": 1817,
+      "breaks": 81,
+      "buildings": 79,
+      "value": 14695198,
+      "newHouses": 47,
+      "remodeled": 77,
+      "remodeledWithBreak": 9,
+      "built": 23
+    },
+    "bondhill": {
+      "name": "Bond Hill",
+      "tier": "Lift",
+      "homes": 2369,
+      "breaks": 113,
+      "buildings": 113,
+      "value": 18146704,
+      "newHouses": 95,
+      "remodeled": 29,
+      "remodeledWithBreak": 5,
+      "built": 29
+    },
+    "california": {
+      "name": "California",
+      "tier": "Expand",
+      "homes": 191,
+      "breaks": 15,
+      "buildings": 13,
+      "value": 6646114,
+      "newHouses": 11,
+      "remodeled": 10,
+      "remodeledWithBreak": 3,
+      "built": 11
+    },
+    "campwashington": {
+      "name": "Camp Washington",
+      "tier": "Lift",
+      "homes": 206,
+      "breaks": 16,
+      "buildings": 16,
+      "value": 1513936,
+      "newHouses": 1,
+      "remodeled": 21,
+      "remodeledWithBreak": 6,
+      "built": 1
+    },
+    "carthage": {
+      "name": "Carthage",
+      "tier": "Lift",
+      "homes": 841,
+      "breaks": 3,
+      "buildings": 3,
+      "value": 275000,
+      "newHouses": 0,
+      "remodeled": 12,
+      "remodeledWithBreak": 1,
+      "built": 0
+    },
+    "clifton": {
+      "name": "Clifton",
+      "tier": "Expand",
+      "homes": 1689,
+      "breaks": 64,
+      "buildings": 59,
+      "value": 10437135,
+      "newHouses": 17,
+      "remodeled": 117,
+      "remodeledWithBreak": 24,
+      "built": 7
+    },
+    "collegehill": {
+      "name": "College Hill",
+      "tier": "Lift",
+      "homes": 4364,
+      "breaks": 63,
+      "buildings": 60,
+      "value": 10978441,
+      "newHouses": 36,
+      "remodeled": 90,
+      "remodeledWithBreak": 7,
+      "built": 21
+    },
+    "columbiatusculum": {
+      "name": "Columbia-Tusculum",
+      "tier": "Sustain",
+      "homes": 639,
+      "breaks": 123,
+      "buildings": 121,
+      "value": 43047596,
+      "newHouses": 98,
+      "remodeled": 29,
+      "remodeledWithBreak": 8,
+      "built": 18
+    },
+    "corryville": {
+      "name": "Corryville",
+      "tier": "Lift",
+      "homes": 537,
+      "breaks": 53,
+      "buildings": 49,
+      "value": 7314469,
+      "newHouses": 20,
+      "remodeled": 24,
+      "remodeledWithBreak": 9,
+      "built": 2
+    },
+    "cuf": {
+      "name": "CUF",
+      "tier": "Lift",
+      "homes": 2593,
+      "breaks": 126,
+      "buildings": 50,
+      "value": 10263480,
+      "newHouses": 11,
+      "remodeled": 128,
+      "remodeledWithBreak": 13,
+      "built": 17
+    },
+    "downtown": {
+      "name": "Downtown",
+      "tier": "Expand",
+      "homes": 533,
+      "breaks": 92,
+      "buildings": 38,
+      "value": 18583092,
+      "newHouses": 6,
+      "remodeled": 20,
+      "remodeledWithBreak": 6,
+      "built": 2
+    },
+    "eastend": {
+      "name": "East End",
+      "tier": "Expand",
+      "homes": 670,
+      "breaks": 90,
+      "buildings": 87,
+      "value": 51916864,
+      "newHouses": 77,
+      "remodeled": 35,
+      "remodeledWithBreak": 8,
+      "built": 53
+    },
+    "eastpricehill": {
+      "name": "East Price Hill",
+      "tier": "Lift",
+      "homes": 3897,
+      "breaks": 65,
+      "buildings": 65,
+      "value": 8791456,
+      "newHouses": 13,
+      "remodeled": 128,
+      "remodeledWithBreak": 31,
+      "built": 7
+    },
+    "eastwalnuthills": {
+      "name": "East Walnut Hills",
+      "tier": "Expand",
+      "homes": 1404,
+      "breaks": 167,
+      "buildings": 89,
+      "value": 29010712,
+      "newHouses": 33,
+      "remodeled": 86,
+      "remodeledWithBreak": 29,
+      "built": 21
+    },
+    "eastwestwood": {
+      "name": "East Westwood",
+      "tier": "Lift",
+      "homes": 475,
+      "breaks": 1,
+      "buildings": 1,
+      "value": 31406,
+      "newHouses": 1,
+      "remodeled": 9,
+      "remodeledWithBreak": 0,
+      "built": 0
+    },
+    "englishwoodsnorthfairmount": {
+      "name": "English Woods",
+      "tier": "Lift",
+      "homes": 8,
+      "breaks": 0,
+      "buildings": 0,
+      "value": 0,
+      "newHouses": 0,
+      "remodeled": 22,
+      "remodeledWithBreak": 0,
+      "built": 0
+    },
+    "evanston": {
+      "name": "Evanston",
+      "tier": "Lift",
+      "homes": 2386,
+      "breaks": 255,
+      "buildings": 245,
+      "value": 60333794,
+      "newHouses": 92,
+      "remodeled": 185,
+      "remodeledWithBreak": 85,
+      "built": 90
+    },
+    "hartwell": {
+      "name": "Hartwell",
+      "tier": "Lift",
+      "homes": 805,
+      "breaks": 4,
+      "buildings": 4,
+      "value": 509855,
+      "newHouses": 2,
+      "remodeled": 20,
+      "remodeledWithBreak": 1,
+      "built": 2
+    },
+    "hydepark": {
+      "name": "Hyde Park",
+      "tier": "Sustain",
+      "homes": 4559,
+      "breaks": 501,
+      "buildings": 458,
+      "value": 193916943,
+      "newHouses": 180,
+      "remodeled": 415,
+      "remodeledWithBreak": 138,
+      "built": 90
+    },
+    "kennedyheights": {
+      "name": "Kennedy Heights",
+      "tier": "Lift",
+      "homes": 1587,
+      "breaks": 41,
+      "buildings": 37,
+      "value": 4628976,
+      "newHouses": 4,
+      "remodeled": 51,
+      "remodeledWithBreak": 7,
+      "built": 2
+    },
+    "linwood": {
+      "name": "Linwood",
+      "tier": "Sustain",
+      "homes": 259,
+      "breaks": 5,
+      "buildings": 5,
+      "value": 1693490,
+      "newHouses": 1,
+      "remodeled": 15,
+      "remodeledWithBreak": 3,
+      "built": 1
+    },
+    "lowerpricehillqueensgate": {
+      "name": "Lower Price Hill & Queensgate",
+      "tier": "Lift",
+      "homes": 116,
+      "breaks": 13,
+      "buildings": 7,
+      "value": 1395850,
+      "newHouses": 0,
+      "remodeled": 13,
+      "remodeledWithBreak": 5,
+      "built": 1
+    },
+    "madisonville": {
+      "name": "Madisonville",
+      "tier": "Expand",
+      "homes": 3193,
+      "breaks": 215,
+      "buildings": 209,
+      "value": 42109668,
+      "newHouses": 61,
+      "remodeled": 165,
+      "remodeledWithBreak": 89,
+      "built": 69
+    },
+    "millvale": {
+      "name": "Millvale",
+      "tier": "Lift",
+      "homes": 173,
+      "breaks": 0,
+      "buildings": 0,
+      "value": 0,
+      "newHouses": 0,
+      "remodeled": 2,
+      "remodeledWithBreak": 0,
+      "built": 0
+    },
+    "mtadams": {
+      "name": "Mt. Adams",
+      "tier": "Sustain",
+      "homes": 609,
+      "breaks": 81,
+      "buildings": 70,
+      "value": 43895504,
+      "newHouses": 50,
+      "remodeled": 55,
+      "remodeledWithBreak": 18,
+      "built": 16
+    },
+    "mtairy": {
+      "name": "Mt. Airy",
+      "tier": "Lift",
+      "homes": 1524,
+      "breaks": 13,
+      "buildings": 13,
+      "value": 1367032,
+      "newHouses": 2,
+      "remodeled": 52,
+      "remodeledWithBreak": 2,
+      "built": 0
+    },
+    "mtauburn": {
+      "name": "Mt. Auburn",
+      "tier": "Lift",
+      "homes": 1251,
+      "breaks": 136,
+      "buildings": 124,
+      "value": 41915260,
+      "newHouses": 61,
+      "remodeled": 103,
+      "remodeledWithBreak": 29,
+      "built": 61
+    },
+    "mtlookout": {
+      "name": "Mt. Lookout",
+      "tier": "Sustain",
+      "homes": 1837,
+      "breaks": 262,
+      "buildings": 234,
+      "value": 97116124,
+      "newHouses": 112,
+      "remodeled": 178,
+      "remodeledWithBreak": 48,
+      "built": 54
+    },
+    "mtwashington": {
+      "name": "Mt. Washington",
+      "tier": "Lift",
+      "homes": 3406,
+      "breaks": 33,
+      "buildings": 33,
+      "value": 4424628,
+      "newHouses": 19,
+      "remodeled": 101,
+      "remodeledWithBreak": 4,
+      "built": 4
+    },
+    "northavondale": {
+      "name": "North Avondale",
+      "tier": "Lift",
+      "homes": 1007,
+      "breaks": 37,
+      "buildings": 36,
+      "value": 6142184,
+      "newHouses": 1,
+      "remodeled": 47,
+      "remodeledWithBreak": 15,
+      "built": 1
+    },
+    "northfairmount": {
+      "name": "North Fairmount",
+      "tier": "Lift",
+      "homes": 574,
+      "breaks": 3,
+      "buildings": 3,
+      "value": 285230,
+      "newHouses": 0,
+      "remodeled": 10,
+      "remodeledWithBreak": 1,
+      "built": 0
+    },
+    "northside": {
+      "name": "Northside",
+      "tier": "Expand",
+      "homes": 2846,
+      "breaks": 405,
+      "buildings": 395,
+      "value": 68102290,
+      "newHouses": 108,
+      "remodeled": 280,
+      "remodeledWithBreak": 123,
+      "built": 25
+    },
+    "oakley": {
+      "name": "Oakley",
+      "tier": "Sustain",
+      "homes": 3578,
+      "breaks": 339,
+      "buildings": 296,
+      "value": 81224600,
+      "newHouses": 160,
+      "remodeled": 204,
+      "remodeledWithBreak": 71,
+      "built": 44
+    },
+    "overtherhine": {
+      "name": "Over-the-Rhine",
+      "tier": "Expand",
+      "homes": 1115,
+      "breaks": 542,
+      "buildings": 267,
+      "value": 130692150,
+      "newHouses": 122,
+      "remodeled": 147,
+      "remodeledWithBreak": 50,
+      "built": 20
+    },
+    "paddockhills": {
+      "name": "Paddock Hills",
+      "tier": "Lift",
+      "homes": 215,
+      "breaks": 3,
+      "buildings": 3,
+      "value": 594882,
+      "newHouses": 1,
+      "remodeled": 13,
+      "remodeledWithBreak": 1,
+      "built": 0
+    },
+    "pendleton": {
+      "name": "Pendleton",
+      "tier": "Expand",
+      "homes": 147,
+      "breaks": 74,
+      "buildings": 42,
+      "value": 16960626,
+      "newHouses": 18,
+      "remodeled": 30,
+      "remodeledWithBreak": 8,
+      "built": 3
+    },
+    "pleasantridge": {
+      "name": "Pleasant Ridge",
+      "tier": "Expand",
+      "homes": 2410,
+      "breaks": 81,
+      "buildings": 79,
+      "value": 14357706,
+      "newHouses": 12,
+      "remodeled": 130,
+      "remodeledWithBreak": 28,
+      "built": 9
+    },
+    "riverside": {
+      "name": "Riverside",
+      "tier": "Lift",
+      "homes": 324,
+      "breaks": 0,
+      "buildings": 0,
+      "value": 0,
+      "newHouses": 0,
+      "remodeled": 9,
+      "remodeledWithBreak": 0,
+      "built": 0
+    },
+    "rollhill": {
+      "name": "Roll Hill",
+      "tier": "Lift",
+      "homes": 44,
+      "breaks": 0,
+      "buildings": 0,
+      "value": 0,
+      "newHouses": 0,
+      "remodeled": 0,
+      "remodeledWithBreak": 0,
+      "built": 0
+    },
+    "roselawn": {
+      "name": "Roselawn",
+      "tier": "Lift",
+      "homes": 1177,
+      "breaks": 7,
+      "buildings": 7,
+      "value": 743846,
+      "newHouses": 2,
+      "remodeled": 54,
+      "remodeledWithBreak": 1,
+      "built": 2
+    },
+    "saylerpark": {
+      "name": "Sayler Park",
+      "tier": "Lift",
+      "homes": 969,
+      "breaks": 35,
+      "buildings": 35,
+      "value": 13052310,
+      "newHouses": 35,
+      "remodeled": 12,
+      "remodeledWithBreak": 0,
+      "built": 27
+    },
+    "riversidesedamsville": {
+      "name": "Sedamsville",
+      "tier": "Lift",
+      "homes": 395,
+      "breaks": 0,
+      "buildings": 0,
+      "value": 0,
+      "newHouses": 0,
+      "remodeled": 11,
+      "remodeledWithBreak": 1,
+      "built": 0
+    },
+    "southcumminsville": {
+      "name": "South Cumminsville",
+      "tier": "Lift",
+      "homes": 291,
+      "breaks": 5,
+      "buildings": 5,
+      "value": 258440,
+      "newHouses": 1,
+      "remodeled": 8,
+      "remodeledWithBreak": 2,
+      "built": 3
+    },
+    "southfairmount": {
+      "name": "South Fairmount",
+      "tier": "Lift",
+      "homes": 542,
+      "breaks": 2,
+      "buildings": 2,
+      "value": 139180,
+      "newHouses": 0,
+      "remodeled": 8,
+      "remodeledWithBreak": 0,
+      "built": 0
+    },
+    "springgrovevillage": {
+      "name": "Spring Grove Village",
+      "tier": "Lift",
+      "homes": 633,
+      "breaks": 8,
+      "buildings": 7,
+      "value": 1153680,
+      "newHouses": 1,
+      "remodeled": 13,
+      "remodeledWithBreak": 4,
+      "built": 1
+    },
+    "walnuthills": {
+      "name": "Walnut Hills",
+      "tier": "Lift",
+      "homes": 1149,
+      "breaks": 153,
+      "buildings": 107,
+      "value": 21807048,
+      "newHouses": 35,
+      "remodeled": 74,
+      "remodeledWithBreak": 43,
+      "built": 12
+    },
+    "westend": {
+      "name": "West End",
+      "tier": "Lift",
+      "homes": 628,
+      "breaks": 47,
+      "buildings": 45,
+      "value": 8796354,
+      "newHouses": 3,
+      "remodeled": 66,
+      "remodeledWithBreak": 24,
+      "built": 0
+    },
+    "westpricehill": {
+      "name": "West Price Hill",
+      "tier": "Lift",
+      "homes": 5000,
+      "breaks": 40,
+      "buildings": 40,
+      "value": 3751725,
+      "newHouses": 4,
+      "remodeled": 79,
+      "remodeledWithBreak": 11,
+      "built": 0
+    },
+    "westwood": {
+      "name": "Westwood",
+      "tier": "Lift",
+      "homes": 6282,
+      "breaks": 54,
+      "buildings": 52,
+      "value": 6507847,
+      "newHouses": 25,
+      "remodeled": 115,
+      "remodeledWithBreak": 8,
+      "built": 13
+    },
+    "wintonhills": {
+      "name": "Winton Hills",
+      "tier": "Lift",
+      "homes": 88,
+      "breaks": 1,
+      "buildings": 1,
+      "value": 200910,
+      "newHouses": 0,
+      "remodeled": 4,
+      "remodeledWithBreak": 1,
+      "built": 0
+    }
+  },
+  "recent": {
+    "olderRules": {
+      "fixedUp": {
+        "Lift": 138,
+        "Expand": 92,
+        "Sustain": 41
+      },
+      "newHouse": {
+        "Lift": 57,
+        "Expand": 60,
+        "Sustain": 120
+      }
+    },
+    "newRules": {
+      "fixedUp": {
+        "Lift": 100,
+        "Expand": 89,
+        "Sustain": 26
+      },
+      "newHouse": {
+        "Lift": 34,
+        "Expand": 14,
+        "Sustain": 3
+      }
+    }
+  },
+  "tierDisagrees": []
+}

@@ -49,9 +49,9 @@ async function site(modules) {
   }
 }
 
-const { facts, measures, answers, places, questions, lives, live } = await site({
-  facts: 'facts/facts.ts', measures: 'facts/measures.ts', answers: 'facts/answers.ts',
-  places: 'data/neighborhoods.ts', questions: 'facts/questions.ts', lives: 'pages/story/lives.ts', live: 'facts/live.ts',
+const { facts, measures, answers, places, questions, lives, breaks, live } = await site({
+  facts: 'facts/facts.ts', measures: 'facts/measures.ts', answers: 'facts/answers.ts', places: 'data/neighborhoods.ts',
+  questions: 'facts/questions.ts', lives: 'pages/story/lives.ts', breaks: 'pages/story/breaks.ts', live: 'facts/live.ts',
 });
 
 // ── Every sentence about one neighborhood ────────────────────────────────────
@@ -84,7 +84,8 @@ function sentences(nb) {
       said.push(...partsOf(fact, label));
     }
   }
-  for (const m of liveMeasures) {
+  // The City's live files, and any measure that only a story shows.
+  for (const m of [...measures.MEASURES.filter((m) => !m.listed && !m.canStandOut), ...liveMeasures]) {
     const fact = facts.factFor(m, nb);
     if (fact) said.push(...partsOf(fact, `${m.question}, ${m.id}`));
   }
@@ -139,6 +140,9 @@ const last = (list) => list[list.length - 1];
 const between = (n, low, high) => n >= low && n <= high;
 const pct = (n) => `${Math.round(n * 100)}%`;
 const TOPICS = 'src/data/topics.ts';
+const BREAKS = 'src/pages/TaxBreakStory.tsx';
+const same = (keys, others) => [...keys].sort().join() === [...others].sort().join();
+const points = (...shares) => shares.map((s) => `${s.toFixed(1)}%`).join(' and ');
 
 /** file, words that must be in it, and a test giving [still true?, what the data says now] */
 const TYPED = [
@@ -203,6 +207,94 @@ const TYPED = [
     const a = race.avondale.race.black, h = race.hydepark.race.white;
     return [Math.round(a) === 81 && Math.round(h) === 85, `${a}% and ${h}%`];
   }],
+  // The tax break story. Its numbers are worked out in pages/story/breaks.ts. These are the words around them.
+  [BREAKS, 'Hyde Park, Oakley, Mt. Lookout and Columbia-Tusculum have', () => {
+    const { EAST } = breaks;
+    return [same(EAST.keys, ['hydepark', 'oakley', 'mtlookout', 'columbiatusculum']) && EAST.value > 2 * EAST.homes,
+      `${points(EAST.homes, EAST.value)} of the homes and the value`];
+  }],
+  [BREAKS, 'Westwood, College Hill and both Price Hills have nearly twice as many homes', () => {
+    const { EAST, BIGGEST } = breaks, times = BIGGEST.homes / EAST.homes;
+    return [same(BIGGEST.keys, ['westwood', 'collegehill', 'westpricehill', 'eastpricehill']) && between(times, 1.75, 2), `${times.toFixed(2)} times as many`];
+  }],
+  ['src/data/topicNotes.ts', 'The second is the four with the most homes of the rest.', () => {
+    const { EAST, BIGGEST, PLACES } = breaks, rest = Object.keys(PLACES).filter((k) => !EAST.keys.includes(k)).sort((a, b) => PLACES[b].homes - PLACES[a].homes);
+    return [same(BIGGEST.keys, rest.slice(0, 4)), rest.slice(0, 5).map((k) => `${PLACES[k].name} ${PLACES[k].homes}`).join(', ')];
+  }],
+  [BREAKS, 'most of the value went to new houses.', () => [breaks.NEW_HOUSES > 55, `${breaks.NEW_HOUSES.toFixed(1)}% of it`]],
+  [BREAKS, 'Fixing up a house typically left no more untaxed there than in the rest of the city.', () => {
+    const { east, elsewhere } = breaks.TYPICAL;
+    return [east.fixedUp <= elsewhere.fixedUp * 1.03, `$${east.fixedUp} there, $${elsewhere.fixedUp} elsewhere`];
+  }],
+  [BREAKS, 'Over-the-Rhine and Pendleton had about 50, or one for every two homes. Many of those are condos', () => {
+    const two = ['overtherhine', 'pendleton'], perBuilding = two.map((k) => breaks.PLACES[k].breaks / breaks.PLACES[k].buildings);
+    return [two.every((k) => between(breaks.rateOf(k), 45, 55)) && perBuilding.every((n) => n > 1.5),
+      `${two.map((k) => breaks.rateOf(k).toFixed(1)).join(' and ')} for every 100, and ${perBuilding.map((n) => n.toFixed(1)).join(' and ')} breaks per building`];
+  }],
+  ['src/pages/story/BreakPicture.tsx', 'The darkest are downtown, along the river to the east, and in Northside. Most of the west side is the lightest.', () => {
+    const dark = ['downtown', 'overtherhine', 'pendleton', 'mtadams', 'walnuthills', 'eastend', 'columbiatusculum', 'northside'].map(breaks.rateOf);
+    const light = ['westwood', 'westpricehill', 'eastpricehill', 'riverside', 'riversidesedamsville', 'southfairmount'].map((k) => breaks.rateOf(k) ?? 0);
+    return [dark.every((r) => r >= 12) && light.every((r) => r < 2), `the darkest have ${Math.min(...dark).toFixed(1)} or more, and these on the west side ${Math.max(...light).toFixed(1)} or fewer`];
+  }],
+  [BREAKS, 'For the four on the east side, mostly. People remodeled more there', () => {
+    const { EAST, REST } = breaks;
+    return [EAST.remodeled > 1.25 * REST.remodeled, `${EAST.remodeled.toFixed(1)} for every 100 homes, ${REST.remodeled.toFixed(1)} in the other ${REST.keys.length}`];
+  }],
+  [BREAKS, 'That’s close to the', () => {
+    const { EAST, REST } = breaks;
+    return [Math.abs(EAST.helped - REST.helped) < 5, `${points(EAST.helped, REST.helped)} got the break`];
+  }],
+  [BREAKS, 'In Walnut Hills, Madisonville and Evanston it was about half.', () => [between(breaks.HALF.helped, 45, 55), `${breaks.HALF.helped.toFixed(1)}%`]],
+  [BREAKS, 'For Westwood, College Hill and both Price Hills, no. People remodeled less there, and only', () => {
+    const { BIGGEST, REST } = breaks;
+    return [BIGGEST.remodeled < 0.75 * REST.remodeled && BIGGEST.helped < 0.65 * REST.helped,
+      `${BIGGEST.remodeled.toFixed(1)} for every 100 homes, and ${points(BIGGEST.helped, REST.helped)} got the break`];
+  }],
+  [BREAKS, 'Smaller jobs explain some of that. But when the work cost $25,000 or more it was still', () => {
+    // The gap that would be left if the other 42 had the same mix of small and large jobs as these four.
+    const { biggest, rest } = data('tax_breaks').groups, rate = ([jobs, helped]) => helped / jobs, all = (g) => [0, 1].map((i) => g.smallJobs[i] + g.largeJobs[i]);
+    const large = biggest.largeJobs[0] / all(biggest)[0], gap = rate(all(rest)) - rate(all(biggest));
+    const left = (1 - large) * rate(rest.smallJobs) + large * rate(rest.largeJobs) - rate(all(biggest));
+    return [between(left / gap, 0.3, 0.9) && rate(biggest.largeJobs) < 0.7 * rate(rest.largeJobs), `with the same mix of jobs, ${pct(left / gap)} of the gap would be left`];
+  }],
+  [BREAKS, 'including Westwood, College Hill and both Price Hills, it lasts', () => {
+    const tiers = breaks.BIGGEST.keys.map(breaks.tierOf);
+    return [tiers.every((t) => t === 'Lift'), tiers.join(', ')];
+  }],
+  [BREAKS, 'In ten more it lasts', () => {
+    const [middle, short] = ['Expand', 'Sustain'].map((t) => breaks.inTier(t).keys.length);
+    return [middle === 10 && short === 6, `${middle} in Expand, ${short} in Sustain`];
+  }],
+  [BREAKS, 'All four on the east side are in that group.', () => {
+    const tiers = breaks.EAST.keys.map(breaks.tierOf);
+    return [tiers.every((t) => t === 'Sustain'), tiers.join(', ')];
+  }],
+  [BREAKS, 'WVXU reported</Out> that it hadn’t.', () => {
+    const { tierDisagrees } = data('tax_breaks');
+    return [tierDisagrees.length === 0, tierDisagrees.length ? `the City's file has another group for ${tierDisagrees.join(', ')}. Update TIERS in scripts/build_tax_breaks.py`
+      : 'the City’s file still has the 2023 groups'];
+  }],
+  ['src/data/taxBreakDashboard.ts', 'approved: 377,', () => {
+    const { fixedUp, newHouse } = data('tax_breaks').recent.newRules, inFile = [...Object.values(fixedUp), ...Object.values(newHouse)].reduce((a, b) => a + b, 0);
+    return [inFile <= 377, `the City's file has ${inFile} of them. Once it has more, copy the dashboard again`];
+  }],
+  [BREAKS, 'New houses look very different under the two.', () => {
+    const { newRules, olderRules } = breaks.LIFT.newHouse;
+    return [newRules - olderRules > 20, `${points(newRules, olderRules)} in the neighborhoods where a break lasts longest`];
+  }],
+  [BREAKS, 'Fixing up a house looks about the same under both', () => {
+    const { newRules, olderRules } = breaks.LIFT.fixedUp;
+    return [Math.abs(newRules - olderRules) < 8, points(newRules, olderRules)];
+  }],
+  [BREAKS, 'That share was already rising before the change.', () => {
+    const then = breaks.liftShare('fixedUp', 2017, 2019), later = breaks.liftShare('fixedUp', 2020, 2023);
+    return [later > then + 5, `${points(then, later)} in 2017 to 2019 and 2020 to 2023`];
+  }],
+  [BREAKS, 'This isn’t one unusual year.', () => {
+    const { EAST, EAST_LOW, EAST_HIGH, BIGGEST_HIGH, YEARS } = breaks;
+    return [EAST_LOW > 1.75 * EAST.homes && BIGGEST_HIGH < 10 && YEARS[0].year === 2012 && last(YEARS).year === 2022,
+      `${points(EAST_LOW, EAST_HIGH)} at the lowest and highest, and never over ${BIGGEST_HIGH.toFixed(1)}% in the other four`];
+  }],
   ['src/pages/compare/Behind.tsx', 'about 30 to 36 in a million', () => {
     const v = Object.values(data('neighborhood_ejscreen')).map((n) => n.ejIndex).filter(Boolean), low = Math.min(...v), high = Math.max(...v);
     return [Math.round(low) === 30 && Math.round(high) === 36, `${low.toFixed(1)} to ${high.toFixed(1)}`];
@@ -237,6 +329,16 @@ const TYPED_LIVE = [
       where: `permittypemapped = 'Building' AND workclass = 'RNEW' AND units::number >= 2 AND units::number <= 4 AND applieddate >= '${y}-07-01T00:00:00' AND applieddate < '${y + 1}-07-01T00:00:00'`,
     }))[0].n)));
     return [counts.join() === '16,11,13', counts.join(', then ')];
+  }],
+  [BREAKS, 'up to a limit. Until 2023 it lasted 10 to 15 years.', async () => {
+    const rows = await ask('6ck4-ukva', { select: 'abatement_qualifying_term as years, count(*) as n', where: "abatement_qualifying_term > 0 AND application_date >= '2012-01-01'", group: 'years' });
+    const all = rows.reduce((n, r) => n + Number(r.n), 0), fits = rows.filter((r) => between(Number(r.years), 10, 15)).reduce((n, r) => n + Number(r.n), 0);
+    return [fits / all > 0.99, `${fits} of ${all} breaks`];
+  }],
+  [BREAKS, 'The limit was higher with a green building certificate, LEED Silver or better.', async () => {
+    const rows = await ask('6ck4-ukva', { select: 'leed_class, count(*) as n', where: "construction_type = 'NEW' AND hca_abated_value > 275000", group: 'leed_class' });
+    const all = rows.reduce((n, r) => n + Number(r.n), 0), green = rows.filter((r) => ['SILVER', 'GOLD', 'PLATINUM'].includes(r.leed_class)).reduce((n, r) => n + Number(r.n), 0);
+    return [green / all > 0.95, `${green} of the ${all} new houses with more than $275,000 left untaxed had one`];
   }],
   [TOPICS, 'about $62 million of the $444 million in deals the City approved from 2012 to 2023.', async () => {
     const { file } = await site({ file: 'tabs/Displacement/incentiveFile.ts' });

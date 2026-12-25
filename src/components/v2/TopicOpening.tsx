@@ -16,7 +16,8 @@ import Panel from './Panel';
 
 const WORD = { counted: 'Counted', estimated: 'Estimated', rough: 'Rough' };
 
-function Evidence({ topic, onClose }: { topic: Topic; onClose: () => void }) {
+/** Everything behind a topic's answer. A story opens the same panel. */
+export function TopicEvidence({ topic, onClose }: { topic: Topic; onClose: () => void }) {
   const n = TOPIC_NOTES[topic.id];
   return (
     <Panel title={topic.question} onClose={onClose}>
@@ -97,7 +98,7 @@ export default function TopicOpening({ topic, back = { href: '#topics', label: '
           {family.map((t) => <a key={t.id} href={`#${t.to}`} aria-current={t.id === topic.id ? 'page' : undefined}>{t.short}</a>)}
         </nav>
       )}
-      {open && <Evidence topic={topic} onClose={() => setOpen(false)} />}
+      {open && <TopicEvidence topic={topic} onClose={() => setOpen(false)} />}
     </div>
   );
 }

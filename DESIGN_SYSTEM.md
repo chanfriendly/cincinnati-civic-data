@@ -174,7 +174,7 @@ Nothing may be reachable only through it: every page that uses it also has a pla
 - Nothing may scroll sideways except a table inside `.table-scroll`. That box must stay `position: relative`, or labels meant for
   screen readers widen the page.
 - Whatever stays pinned hides what the page scrolls to. Give the target a `scroll-margin-top` as tall as the pinned part.
-- Check sideways too (844 by 390). The story puts its words beside the picture there.
+- Check sideways too (844 by 390). A story puts its words beside the picture there.
 - Things people press are at least 44px tall, or 32px for small links in a row.
 - Text in an input is at least 16px. iPhones zoom the page otherwise.
 
@@ -198,7 +198,7 @@ Every page prints. The rules are at the end of `v2.css`.
 - Every page works by keyboard, with a visible outline on what is selected.
 - When the page changes, focus moves to it. A link to another part of the same page scrolls with a button: a bare `#id` link
   changes the page, because the hash is the address.
-- Motion happens only in the story, and stops for anyone who asks their device for less of it.
+- Motion happens only in the stories, and stops for anyone who asks their device for less of it.
 - Text on every background meets WCAG AA. Check again if you add a tint.
 - Not yet tested with a screen reader.
 
@@ -214,6 +214,17 @@ Every page prints. The rules are at the end of `v2.css`.
 6. Run `npm run check`. Look at it on a computer, on a phone, at 320px and on paper.
 
 The same question and answer then show up on the City page, in search and in the page's title.
+
+## Adding a story
+
+A story needs a gap anyone can feel, a map, an easy explanation that leaves something out, and something a reader can do.
+
+1. Do steps 1, 2, 4 and 5 above. The figures come from a file in `public/data/`, through a small module in `src/pages/story/`.
+2. Write the words with `Telling.tsx`: the question, the answer, five or six steps, then what a reader can do. Every step has to
+   make sense without its picture, because on paper only one picture prints.
+3. Draw the picture with the parts in `drawing.tsx`. Write the numbers on the marks. Give each scene its own alt text.
+4. Look at every step at 1280, 390 and 320px and at 844 by 390. Labels run into each other at the small sizes first. Press
+   "Skip to your neighborhood" on a phone, and print it.
 
 ## Adding a figure about a neighborhood
 

@@ -14,6 +14,55 @@
 
 ---
 
+## 25 December 2026 — A second story: who gets a tax break for a house
+
+`#story/tax-breaks`. `scripts/build_tax_breaks.py` makes its data, and the notes at the top of that script say what each
+figure counts. The words are in `src/pages/TaxBreakStory.tsx`. The scrolling and the map now live in
+`src/pages/story/Telling.tsx` and `drawing.tsx`, and both stories use them.
+
+### What the records get wrong, or nearly made us get wrong
+
+- **A break's value is not what the work added.** The City sets a limit. 877 of the 4,467 breaks stop at exactly $275,000,
+  $400,000 or $562,000. The first draft called the figure "what the county says the work added". Say "left untaxed".
+- **The limit explains part of the gap.** A green building certificate (LEED Silver or better) raised it. 79% of new houses in
+  the four east side neighborhoods had one, and 45% everywhere else. If no break could pass $275,000, the four would have 30%
+  of the value, not 38%.
+- **Compare each group with the rest of the city, not only with the other group.** Of every 100 remodeled homes, 32 got the
+  break in the four on the east side, and 14 in Westwood, College Hill and the Price Hills. Side by side, that makes the east
+  side look favored. In the other 42 neighborhoods it was 29, so the second four are the exception. They aren't all alike
+  either: it was 7 in Westwood and 24 in East Price Hill.
+- **"28% before the reform, 52% after" was misleading, and this file used to say it.** For fixed-up houses, the share going to
+  the "Lift" neighborhoods was already rising: 26% in 2017 to 2019, 38% in 2020 to 2023. Permits from before 1 September 2023
+  keep the old rules, so both sets of rules are still in use. Compare the two over the same months. For fixing up they look
+  alike (51% old, 48% new). For new houses they don't (24% and 71%), but that is only 85 houses.
+- **`tkp7-yf64` runs late.** On 25 December it had 266 of the 377 breaks on the City's dashboard, and all the missing ones were
+  from 2026. A month with nothing in it is not a drop. The dashboard has no download, so its totals are typed into
+  `src/data/taxBreakDashboard.ts` once a year.
+- **225 of that file's 775 breaks have no value yet.** Count breaks there. Don't add up dollars. `ordinance_number` says which
+  rules a break came under, and `106-2023` is the reform.
+- **About 160 failed address lookups sit on one point downtown** (39.10145, -84.51246). Going by the map alone gives Downtown
+  235 breaks. It has 92.
+- **The neighborhood written on a break and its point on the map disagree** for 413 of the 4,467. The script goes by the
+  point. Going by the name, the first four would have 37% of the value instead of 38%.
+- **The savings column is a formula:** value, times years, times 2.822%. It is nobody's tax bill.
+- **Our totals are higher than the City's consultant's** (HR&A, 1,889 breaks). It counted approvals. We count applications. The
+  dashboard shows 1,886 approvals from January 2017 through May 2021, so HR&A's count probably stops about there.
+
+### Decisions
+
+- **Which neighborhoods lead.** The first four touch each other. They are not the top four by value: Over-the-Rhine is second,
+  with 12% of the value and 1.5% of the homes. The other four are the ones with the most homes of the rest, so nobody
+  picked them to make a point. Never call either group rich or poor. The file doesn't say.
+- **Homes are houses with one to three units, and condos.** The break also covers buildings with four, but the county doesn't
+  say how many units its bigger buildings have. Other ways of counting put the first four at 13.9% to 14.5% of the homes.
+- **Missing values stay missing.** 267 breaks (6%) have none, about half of 2023's among them. Filling them in moves 38% to 37%.
+- **No reasons given.** The file doesn't say who applied and was turned down, who never heard of the break, or who would have
+  done the work anyway.
+- **Not read:** the City's program rules, Ordinance 106-2023, HR&A's final report and the City's January 2025 audit. All four
+  are PDFs. The groups and the years come from the City's file, and the limits from WVXU and the file.
+
+---
+
 ## 25 December 2026 — Site 2.0: what rebuilding every page turned up
 
 Every page was redesigned, and merged into `main` the same day. The last version before it is `8d97d61`. The design and its
@@ -94,18 +143,15 @@ a capital C still means the City government.
 ### Which other topics could carry a story
 
 Checked on 25 December 2026 against what makes the life expectancy story work: one gap anyone can feel, a map, an obvious
-explanation that fails, and something a reader can do. In order:
+explanation that fails, and something a reader can do. Tax breaks for houses came first, and that story is built (above). The
+rest, in order:
 
 | Topic | What the data shows | What is missing |
 |---|---|---|
-| Homeowners' tax breaks (`6ck4-ukva`, `tkp7-yf64`) | 2012 to October 2023: Hyde Park, Mt. Lookout, Oakley and Columbia-Tusculum have 14% of the houses and got 38% of the value. Westwood, West Price Hill, College Hill and Mt. Washington have 28% and got 2%. Council changed the rules in 2023. The review due by 1 September 2026 is late (WVXU, 13 October 2026) | Why our totals for 2017 to 2021 are 16% to 22% above the City's consultant's (1,889 breaks, $200 million). The file dates a break by its application |
 | Evictions | Winton Hills has about as many renters as Mt. Airy and twice the poverty, and landlords there file a fifth as many cases | Who files. The last full count by landlord covers 2014 to 2017 |
 | Company-owned houses | 17% of houses. Three in four of those last changed hands in 2018 or later | The county's list holds only each house's latest sale, so a house that a company bought and sold again is gone. The Auditor's yearly transfer files (2017 on) have every sale. They also have people's names |
 | Police stops | From 61,753 in 2009 to 16,535 in 2025. For every stop of a white person there were 1.5 of a Black person, and now 2.2 | **Don't publish that trend yet.** It jumps from 1.7 to 2.4 in 2020, the year the City changed its records. The City has to say whether the jump is real |
 
-- `ordinance_number` in `tkp7-yf64` says which rules a break came under. `106-2023` is the reform: 266 of 775 breaks so far, 52%
-  of them in the "Lift" neighborhoods, which got 28% before. 225 of the 775 have no value yet, so count breaks there and don't
-  add up dollars. Hardly any approvals are dated after July 2026.
 - The county's parcel service refuses eight requests at once. Four work, and take about two minutes.
 
 ### Unfinished years

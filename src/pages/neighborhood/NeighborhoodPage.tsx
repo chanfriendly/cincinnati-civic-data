@@ -20,7 +20,7 @@ import Questions from './Questions';
 import WhoToTalkTo from './WhoToTalkTo';
 
 /** Every source behind this page, the City's live files last. */
-const USED: SourceId[] = [...new Set<SourceId>([...MEASURES.map((m) => m.source), 'requests311', 'lots', 'fire', 'crime'])];
+const USED: SourceId[] = [...new Set<SourceId>([...MEASURES.filter((m) => m.listed || m.canStandOut).map((m) => m.source), 'requests311', 'lots', 'fire', 'crime'])];
 
 const NUMBER = ['', 'One thing', 'Two things', 'Three things'];
 

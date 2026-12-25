@@ -41,9 +41,10 @@ The full record is still there, behind "See every number we have". Old links sti
 - **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
   `/all` has every number, the City's records for dates you choose, and a spreadsheet to download.
 - **Compare** (`#neighborhoods/compare`): the choices are in the link, so an answer can be shared.
-- **City** (`#topics`): 21 questions about the whole city, in five groups. Each topic page opens with the answer, the one
+- **City** (`#topics`): 22 questions about the whole city, in five groups. Each topic page opens with the answer, the one
   thing to know first, how sure we are and where it comes from.
-- **Story** (`#story`): how long people live in Avondale and in Hyde Park, told as you scroll.
+- **Stories**, told as you scroll: how long people live in Avondale and in Hyde Park (`#story`), and who gets a tax break for
+  fixing up a house or building one (`#story/tax-breaks`).
 - **Meeting sheet** (`#sheet`): kept in the visitor's own browser. A shared link carries the findings, never what they wrote.
 - **About** (`#about`, `#about/future`): how the site works, every source, and ideas nobody has built.
 
@@ -51,7 +52,7 @@ The full record is still there, behind "See every number we have". Old links sti
 
 **One bold thing: the map.** Cincinnati is 50 neighborhoods wrapped around a bend in the Ohio River, so the front door
 is that, drawn as line art from the City's own boundaries. The question sits in the open land to the west. The three
-choices sit where Kentucky is. The same drawing returns on every neighborhood page and carries the story. Everything
+choices sit where Kentucky is. The same drawing returns on every neighborhood page and carries both stories. Everything
 around it stays quiet.
 
 **One chart, learned once: the line of fifty.** Every neighborhood is a tick on a line; yours is the dot; the city is
@@ -68,7 +69,7 @@ the number inside them.
 
 - **No small-caps labels above headings, and no 01 / 02 / 03.** The sections are questions now, and they are not a
   sequence, so numbering them said something untrue.
-- **No page-load fade.** The only motion is the story's picture changing as you scroll. It is off for people who ask
+- **No page-load fade.** The only motion is a story's picture changing as you scroll. It is off for people who ask
   their device for less motion.
 - **The strip replaces paired bars** for neighborhood-against-city comparisons.
 - **Numbers in sentences are plain bold, not colored chips.** A page with ten chips had ten things shouting. Bold keeps the
@@ -96,11 +97,14 @@ block, so it describes the right people even in small neighborhoods. Income, ren
 
 ## Judgment calls worth a second opinion
 
-- **The story does not use the 23-year gap.** That gap is Corryville (63.4) against Mt. Adams (86.7). Each end rests on a
+- **The life expectancy story does not use the 23-year gap.** That gap is Corryville (63.4) against Mt. Adams (86.7). Each end rests on a
   single census tract, and Corryville's covers only about half its residents. The story uses Avondale and Hyde Park,
   about 13 years apart, because both figures hold up.
-- **The story names race once.** 81% of Avondale's residents are Black and 85% of Hyde Park's are white. Leaving that out
+- **That story names race once.** 81% of Avondale's residents are Black and 85% of Hyde Park's are white. Leaving that out
   would hide the most obvious thing about the pair. The page doesn't say what caused the gap.
+- **The tax break story leads with four neighborhoods that touch, not the four with the most.** Over-the-Rhine is second by
+  value. Many of its breaks are for condos, and the page says so on its map. The page doesn't say who owns the houses, or why
+  some places got so few breaks, because the records don't.
 - **Five questions, not four.** "Who lives here?" earned its own place: it is the first thing students, reporters and
   new neighbors ask, and it is not a problem to be solved.
 - **Compare leaves things out.** You can't rank neighborhoods by who lives in them (income, race, age), or by lot

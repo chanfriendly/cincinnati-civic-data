@@ -23,6 +23,7 @@ import leadFile from '../../public/data/lead_service_lines.json';
 import lifeFile from '../../public/data/neighborhood_life_expectancy.json';
 import proximityFile from '../../public/data/neighborhood_proximity.json';
 import centerFile from '../../public/data/recreation_centers.json';
+import breakFile from '../../public/data/tax_breaks.json';
 import transitFile from '../../public/data/neighborhood_transit_equity.json';
 import { NEIGHBORHOODS, type Neighborhood } from '../data/neighborhoods';
 import type { NeighborhoodHUDStats } from '../types';
@@ -80,6 +81,7 @@ const hud = hudFile as unknown as ByKey<NeighborhoodHUDStats>;
 const people = census.neighborhoods as unknown as Record<string, CensusRow>;
 const nearby = proximityFile.neighborhoods as ByKey<{ pctNearPark: number; parkAcresNearby: number; pctInFloodplain: number; residentsInFloodplain: number }>;
 const food = foodFile.neighborhoods as ByKey<{ pctNearSupermarket: number | null; pctLowVehicleAccess: number | null }>;
+const breaks = breakFile.neighborhoods as Record<string, { homes: number; breaks: number; buildings: number; value: number }>;
 const transit: ByKey<(typeof transitFile)[number]> = Object.fromEntries(transitFile.map((t) => [t.key, t]));
 
 const KEYS = NEIGHBORHOODS.map((n) => n.key);
@@ -400,6 +402,10 @@ function endingSoon(key: string): string | null {
     : `Contracts covering ${homes} homes end by ${last.getFullYear()}. Each owner can then renew. Some can leave the program instead.`;
 }
 
+/** With fewer houses and condos than this, a rate for every 100 of them means little. */
+const MIN_HOMES = 100;
+const cityBreaks = (breakFile.city.breaks / breakFile.city.homes) * 100;
+
 const home: StaticMeasure[] = [
   {
     id: 'burden', question: 'home', label: 'Renters paying 30% or more of income', source: 'acs', kind: 'estimated', tracts: '2020',
@@ -488,6 +494,35 @@ const home: StaticMeasure[] = [
             ].filter(Boolean).join(' '),
             caveat: 'Public housing and vouchers that move with a family are not on this list.',
           };
+    },
+  },
+  {
+    // Not listed on the neighborhood pages. The tax break story uses it, and so can a meeting sheet.
+    id: 'breaks', question: 'home', label: 'Tax breaks for new and fixed-up homes', source: 'taxBreaks', kind: 'counted',
+    values: table((k) => (breaks[k].breaks / breaks[k].homes) * 100), city: cityBreaks,
+    format: (v) => `${exactRate(v)} per 100 houses and condos`, short: exactRate,
+    better: null, minGap: 1, canStandOut: false, listed: false,
+    method: 'We count each application the City gave a tax break, place it on the neighborhood map, and divide by the houses and condos the county lists there now.',
+    limits: [
+      'It doesn’t show who owns the home, what they earn, or whether they would have done the work anyway.',
+      'The City’s file for these years doesn’t say who applied and was turned down.',
+    ],
+    deciders: ['councilHousing'],
+    notRanked: (key) => breaks[key].homes < MIN_HOMES,
+    roughBecause: (nb) =>
+      (breaks[nb.key].homes < MIN_HOMES ? `The county lists only ${count(breaks[nb.key].homes)} houses and condos here, so this says little about the neighborhood.` : null),
+    claims: { higher: '', lower: '' },
+    say: ({ nb, v, compare }) => {
+      const b = breaks[nb.key], homes = (b.homes / breakFile.city.homes) * 100, value = (b.value / breakFile.city.value) * 100;
+      return {
+        sentence: b.breaks === 0
+          ? `From 2012 to 2023 the City approved no tax breaks here for new or fixed-up homes. The city as a whole had about ${whole(cityBreaks)} for every 100 houses and condos.`
+          : `From 2012 to 2023 the City approved ${b.breaks === 1 ? 'one tax break here for a new or fixed-up home' : `${count(b.breaks)} tax breaks here for new or fixed-up homes`}, ${v < 1 ? '' : 'about '}${whole(v)} for every 100 houses and condos. ${againstCity(compare, whole(cityBreaks), whole(v))}`,
+        detail: homes >= 1 || value >= 1
+          ? `The neighborhood has ${pct(homes)} of the city’s houses and condos, and got ${b.value > 0 ? pct(value) : 'none'} of the value left untaxed.`
+          : null,
+        caveat: b.buildings < b.breaks * 0.8 ? `Those breaks are in ${count(b.buildings)} buildings. Each condo gets its own, so one large project can move this a lot.` : null,
+      };
     },
   },
   {

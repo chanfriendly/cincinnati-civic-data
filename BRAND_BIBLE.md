@@ -33,8 +33,8 @@ The site (as of December 2026):
 1. **Front door** — one question, "What do you want to know about Cincinnati?", one search box and the drawn map.
 2. **Address** — seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote.
 3. **Neighborhoods** — what stands out in each of the 50, then five questions with their answers showing. Behind that, every number we have. **Compare** puts all 50 in order by what you care about.
-4. **City** — 21 questions about the whole city, each with its answer in a line. Eight of them exist only for the city, county or region. To add one of those, take one out.
-5. **The story** — how long people live, told as you scroll.
+4. **City** — 22 questions about the whole city, each with its answer in a line. Eight of them exist only for the city, county or region. To add one of those, take one out.
+5. **Two stories** — how long people live, and who gets a tax break for fixing up or building a house. Each is told as you scroll.
 6. **Meeting sheet** — up to four findings on one page to print.
 7. **About** — how the site works, every source, and ideas nobody has built.
 
