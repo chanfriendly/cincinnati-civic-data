@@ -1,5 +1,5 @@
 /**
- * Small charts for the Citywide tab: no axes or gridlines, a zero baseline,
+ * Small charts for the topic pages: no axes or gridlines, a zero baseline,
  * and values written on the marks (BRAND_BIBLE.md §3.2). Each chart comes with
  * its numbers in a table for screen readers and anyone who wants them all.
  */
@@ -26,7 +26,7 @@ interface Row { label: string; value: number | null }
 
 function Numbers({ rows, unit, fmt }: { rows: Row[]; unit: string; fmt: (v: number) => string }) {
   return (
-    <details className="mt-2 text-xs" style={{ color: C.muted }}>
+    <details className="mt-2 text-[13px]" style={{ color: C.muted }}>
       <summary className="cursor-pointer select-none">Show the numbers</summary>
       <table className="mt-2 tnum">
         <thead>
@@ -62,7 +62,7 @@ interface ChartProps {
 }
 
 function ChartTitle({ children }: { children: React.ReactNode }) {
-  return <p className="smallcaps mb-2" style={{ color: C.muted }}>{children}</p>;
+  return <p className="label mb-2" style={{ color: C.muted }}>{children}</p>;
 }
 
 /** Line over evenly spaced years. `mark` lists the labels whose values are written on the line. */
@@ -92,9 +92,9 @@ export function LineTrend({
             </rect>
             {mark.includes(p.label) && (
               <>
-                <circle cx={x(p.i)} cy={y(p.value)} r={4} fill={color} stroke={C.paper} strokeWidth={2} />
+                <circle cx={x(p.i)} cy={y(p.value)} r={4} fill={color} stroke={C.limestone} strokeWidth={2} />
                 <text className="serif" x={x(p.i)} y={y(p.value) - 10} fontSize={15} fontWeight={500} fill={C.ink}>{fmt(p.value)}</text>
-                <text x={x(p.i)} y={height - 6} fontSize={11} fill={C.muted}>{p.label}</text>
+                <text x={x(p.i)} y={height - 6} fontSize={13} fill={C.muted}>{p.label}</text>
               </>
             )}
           </g>
@@ -107,28 +107,50 @@ export function LineTrend({
 
 /**
  * Columns with the value above each one. A null value leaves a labelled gap.
- * When columns are too narrow for every value, only the first, last, highest
- * and lowest are written and the table of numbers is offered instead.
+ * When columns are too narrow for every value, only the last, first, highest
+ * and lowest are written, where they fit, and the table of numbers is offered
+ * instead. When they are too narrow for every year, some years are left out,
+ * counting back from the last. `unfinished` says where the records stop in a year
+ * they don't cover, such as { 2026: 'to Dec 8' }: that column is paler, and labelled.
  */
 export function Columns({
-  title, rows, unit, color = C.river, height = 170, fmt = format, max, showNumbers = false, shortLabels = false,
-}: ChartProps & { shortLabels?: boolean }) {
+  title, rows, unit, color = C.river, height = 170, fmt = format, max, showNumbers = false, shortLabels = false, unfinished = {},
+}: ChartProps & { shortLabels?: boolean; unfinished?: Record<string, string> }) {
   const { ref, width } = useWidth();
-  const pad = { top: 22, bottom: 22 };
+  const pad = { top: 22, bottom: rows.some(r => unfinished[r.label]) ? 38 : 22 };
   const top = max ?? Math.max(...rows.map(r => r.value ?? 0));
   const slot = width / rows.length;
+  const short = shortLabels || slot < 31;
+  const every = Math.ceil((short ? 21 : 31) / slot);
   const bar = Math.min(52, slot - 6);
   const h = (v: number) => (v / top) * (height - pad.top - pad.bottom);
   const base = height - pad.bottom;
-  const crowded = slot < 38;
-  const values = rows.flatMap(r => (r.value === null ? [] : [r.value]));
-  const key = [values[0], values[values.length - 1], Math.max(...values), Math.min(...values)];
+  const size = slot < 44 ? 13 : 15;
+  const marks = rows.flatMap((r, i) => {
+    if (r.value === null) return [];
+    const cx = i * slot + slot / 2, half = (fmt(r.value).length * size * 0.54) / 2;
+    // Over its column, but never past the edge of the chart.
+    const x = Math.min(Math.max(cx, half), width - half);
+    return [{ i, cx, half, x, tall: h(r.value) }];
+  });
+  const crowded = marks.some(m => m.half * 2 > slot - 5);
+  const written = new Set<number>();
+  if (!crowded) marks.forEach(m => written.add(m.i));
+  else {
+    const byHeight = [...marks].sort((a, b) => b.tall - a.tall);
+    for (const m of [marks[marks.length - 1], marks[0], byHeight[0], byHeight[byHeight.length - 1]]) {
+      const blocked = marks.some(o => o.i !== m.i && (
+        (o.tall > m.tall + 4 && Math.abs(o.cx - m.x) < bar / 2 + m.half)
+        || (written.has(o.i) && Math.abs(o.x - m.x) < o.half + m.half + 4 && Math.abs(o.tall - m.tall) < size)));
+      if (!blocked) written.add(m.i);
+    }
+  }
 
   return (
     <figure ref={ref}>
       <ChartTitle>{title}</ChartTitle>
       <svg viewBox={`0 0 ${width} ${height}`} className="block w-full h-auto" role="img"
-        aria-label={`${title}. ${rows.map(r => `${r.label}: ${r.value === null ? 'no figure' : fmt(r.value)}`).join('; ')}`}>
+        aria-label={`${title}. ${rows.map(r => `${r.label}${unfinished[r.label] ? ` ${unfinished[r.label]}` : ''}: ${r.value === null ? 'no figure' : fmt(r.value)}`).join('; ')}`}>
         <line x1={0} x2={width} y1={base} y2={base} stroke={C.rule} />
         {rows.map((r, i) => {
           const cx = i * slot + slot / 2;
@@ -136,24 +158,31 @@ export function Columns({
             <g key={r.label} textAnchor="middle">
               {r.value !== null && (
                 <>
-                  <path fill={color}
+                  <path fill={unfinished[r.label] ? '#9fb7b9' : color}
                     d={`M${cx - bar / 2} ${base} v${-Math.max(0, h(r.value) - 3)} q0 -3 3 -3 h${bar - 6} q3 0 3 3 v${Math.max(0, h(r.value) - 3)} Z`}>
                     <title>{`${r.label}: ${fmt(r.value)}`}</title>
                   </path>
-                  {(!crowded || key.includes(r.value)) && (
-                    <text className="serif tnum" x={cx} y={base - h(r.value) - 6} fontSize={slot < 44 ? 12 : 15}
+                  {written.has(i) && (
+                    <text className="serif tnum" x={marks.find(m => m.i === i)!.x} y={base - h(r.value) - 6} fontSize={size}
                       fontWeight={500} fill={C.ink}>{fmt(r.value)}</text>
                   )}
                 </>
               )}
-              <text x={cx} y={height - 6} fontSize={slot < 44 ? 10 : 11} fill={C.muted}>
-                {shortLabels ? `’${r.label.slice(-2)}` : r.label}
-              </text>
+              {(rows.length - 1 - i) % every === 0 && (
+                <text x={cx} y={base + 16} fontSize={slot < 44 ? 12 : 13} fill={C.muted}>
+                  {short ? `’${r.label.slice(-2)}` : r.label}
+                </text>
+              )}
+              {unfinished[r.label] && (
+                <text x={Math.min(cx, width - unfinished[r.label].length * 3.3)} y={base + 32} fontSize={12} fill={C.muted}>{unfinished[r.label]}</text>
+              )}
             </g>
           );
         })}
       </svg>
-      {(showNumbers || crowded) && <Numbers rows={rows} unit={unit} fmt={fmt} />}
+      {(showNumbers || crowded) && (
+        <Numbers rows={rows.map(r => (unfinished[r.label] ? { ...r, label: `${r.label}, ${unfinished[r.label]}` } : r))} unit={unit} fmt={fmt} />
+      )}
     </figure>
   );
 }
@@ -185,7 +214,7 @@ export function Bars({ title, rows, max, line }: {
           ))}
         </div>
       </div>
-      {line && <p className="text-xs mt-3" style={{ color: C.muted }}>Black line: {line.label}</p>}
+      {line && <p className="fine mt-3">Black line: {line.label}</p>}
     </figure>
   );
 }

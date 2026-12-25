@@ -8,6 +8,20 @@
 
 ## Session Log
 
+### Session 38 — Site 2.0 (December 2026)
+
+**Context:** after launch, a review of how the site presents what it knows. Every visitor landed on Avondale's profile, a page 18 screens long, and a phone showed two and a half of the nine tabs.
+
+**What changed:** every page was rebuilt around questions. There is a front door with one search box and a drawn map, a short page for each neighborhood, seven questions about an address, 21 about the whole city, a story, a comparison of all 50 neighborhoods, and a one-page sheet to bring to a meeting. Every number now says where it comes from, how sure it is and who decides. Rechecking each page's numbers also turned up about a dozen errors on the live site.
+
+**Where the detail is:** `docs/REDESIGN_2.0.md` (why it is the way it is, and what wasn't tested), `CHANGELOG.md` → "25 December 2026" (failures, data lessons and decisions), `DESIGN_SYSTEM.md` (the parts).
+
+**Where it stands:** merged into `main` on 25 December 2026. The last version before it is `8d97d61`.
+
+**Still open:** the five-person test in `docs/REDESIGN_2.0.md`; a screen reader check; whether to remove the unused Spanish files; the 2 January refresh.
+
+---
+
 ### Session 37 — Go-live audit (December 2026)
 
 **Context:** "Pencils down" review before a public launch: data currency, calculation correctness, removal of unbuilt features, an ethics and bias review of sensitive visualizations, security and privacy, and documentation.

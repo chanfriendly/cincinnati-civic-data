@@ -6,11 +6,136 @@
 
 ## Current Status
 
-**Phase:** Go-live (pencils-down audit, December 2026)
-**Last updated:** 2026-12-23
-**Active focus:** Public launch. The audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
+**Phase:** Live. The 2.0 redesign was merged on 25 December 2026
+**Last updated:** 2026-12-25
+**Active focus:** Site 2.0 (`docs/REDESIGN_2.0.md`). The launch audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 25 December 2026 — Site 2.0: what rebuilding every page turned up
+
+Every page was redesigned, and merged into `main` the same day. The last version before it is `8d97d61`. The design and its
+reasons are in `docs/REDESIGN_2.0.md`. Each page's numbers were recalculated from their source as the page was rewritten, and that is where most of this list comes from.
+
+### Wrong before, fixed in 2.0
+
+- **Missing code enforcement cases.** The City spells out "West" or "East" on some streets and abbreviates it on others.
+  713 addresses showed no cases when they have 3,145. `src/utils/address.ts` now matches both.
+- **Missing tax breaks.** The address page said "No current residential tax abatement" for about 2,700 addresses whose older
+  break should still be running. The City keeps two files, and "Current" in the name of `tkp7-yf64` means "since November
+  2023". The older one is `6ck4-ukva`.
+- **HUD contract end dates never appeared.** HUD writes them as `31-JUL-27`, the script couldn't read that, and it reported
+  that no contract was ending. It now fails loudly on a format it doesn't know. Contracts whose renewal is routine (Section
+  202 and 811, RAD) are left out: every one of them "ends within five years".
+- **Rows counted as events.** Lot clean-ups ran about 10% high and permits about 3% high. See "Rows are not events" below.
+- **Grocery access.** Map & Compare gave a top score to 21 neighborhoods the USDA doesn't mark. Its mark needs low income
+  *and* distance, so no mark doesn't mean a store is near. The measure is now the share of residents within half a mile of a
+  supermarket: 36% citywide.
+- **Curb ramps.** The disability page said nobody keeps a record. The county maps 32,881 of them. It also linked a blind
+  association with the same name in New York.
+- **Schools.** 23 charter schools, 3 vocational schools and 1 public school were labeled "Private".
+- **Owners.** The search said the permit applicant is often the owner, and that no list of owners exists. About two thirds
+  of recent permits name a trade contractor, and the county publishes owners every quarter.
+- **Complaint findings.** "Unfounded" and "exonerated" had definitions of our own. The page now uses the Authority's.
+- **Property tax.** The page said rates vary by school district inside the city. All but five parcels are in the Cincinnati
+  district.
+- **Smaller ones.** CDC's support question counts people who "sometimes, rarely or never" get it, not "rarely or never".
+  Several groups' descriptions couldn't be found on the groups' own pages. The talking-book link landed on a home page.
+
+### Rows are not events
+
+| File | A row is | Count |
+|---|---|---|
+| Lot clean-ups `pk9w-99n6` | one visit; a case can have several | `distinct sr_number_key` |
+| Reported crime `t9kw-3jfx` | one kind of offense in a report, or one person killed | `distinct reportnumber` |
+| Building permits `uhjb-xac9` | a permit can repeat | `distinct permitnum` |
+| Contact cards `unm9-wj3w` | one person, often repeated | stops, once per race (see `stops.ts`) |
+| Closed complaints `ii65-eyg6` | one allegation against one officer | `unique_case_number` |
+
+Fire calls, 311 requests, housing units and the newer tax break file had no repeats when checked.
+
+### Unfinished years
+
+Go by the last date in the file, not by the calendar. The rebuilt stops page had lost the fix of 22 December (below) and
+would have shown 2026 as a full year from January 1. The complaints page would have said "2017 to 2027". Now
+`yearWords()` and `unfinishedIn()` in `PoliceAccountability/shared.tsx` write the date itself, "2026, up to Dec 8", which is
+right before and after New Year's. **To test a page that works with years, set the browser's clock to January.**
+
+### City and county files
+
+- **Tax breaks.** The older file's longitude is text (`longitude::number`), a term of 0 or blank means it was never granted,
+  and its only dates are when people applied. Neither file has an end date. The one sure sign a break is still running is an
+  "Abated Value" on the Auditor's page, so the page tells people to look there.
+- **Complaints.** Dates are midnight UTC. Read them as written: converting them to local time moves every one back a day. The
+  file has only what the Authority investigated itself, 95 of the 252 complaints it received in 2024. Link to its list of
+  reports, never to the 2024 report, which prints the names of people who complained.
+- **Stops.** One two-step `$query` replaced several requests and cut the wait from 9 seconds to 2. The City's own notes say
+  race isn't in this file. It is, for now. If they "fix" that, the page loses its main figure.
+- **Lead.** 79 records say "Complete" but still list the owner's side as lead. The page shows both facts.
+- **City spending.** `qmwc-pyt8` is only payments to vendors. `55e3-bbia` has every dollar, payroll included, so it replaced
+  it. Live totals took up to 18 seconds, so `build_city_money.py` saves the finished years. Lines are sorted by the City's
+  code numbers: sorting by the words in their names left 27% as "Other", and codes leave 7%. Funds that departments pay into
+  for insurance and fuel are left out, or that money counts twice.
+- **Police spending** includes off-duty work that customers pay back ($13.7 million in fiscal 2026).
+- **Permits** carry the applicant's name, usually a contractor. Descriptions that name a person are left out.
+- **Owners (CAGIS `Parcel_Polygons`).** Rows with no tax district are blank leftovers. A property drawn in pieces has several
+  rows: count `AUDPTYID`. Numbered streets are spelled out, names are cut or run together, and one company can be spelled two
+  ways. Sorting by street with centroids is slow. A long list can take 30 seconds.
+- **Which names are companies.** The rule is in `src/data/companyWords.json`, read by both the site and
+  `build_house_owners.py`. So is the rule for a mailing address, but that one is written twice: `mailOf()` in `county.ts` and
+  `place()` in the script. Change both. A shared mailing address isn't proof of one owner.
+- **Never ask the owner layer** for `HMSD_FLAG`, `DELQ_TAXES` or `FORECL_FLAG`.
+- **Rental registrations.** The county publishes a list of about 29,000. Not used: it holds people's names and needs care.
+- **Zoning.** The county's map adds endings to a zone: `-MH`, `-B` and `-T` mark the 2024 reform's areas.
+- **Address finder.** The county runs a free one with no key (`CAGIS_Address_Locator_Service`). Its first answer took 14
+  seconds, so we stayed with Mapbox. It is the fallback if the Mapbox key ever lapses.
+- **Metro** marks only 56 of 2,303 city stops as usable in a wheelchair. Its file doesn't say whether the rest were checked,
+  so the page says we don't know and points to Metro's board.
+- **OpenStreetMap clinics** are left off the neighborhood record: too many gaps for a list that looks complete.
+
+### Decisions
+
+- **One set of facts.** Every neighborhood figure comes from `src/facts/`. Pages never format a number or write a caveat of
+  their own, so a wrong sentence is wrong in one place.
+- **Compare replaced Map & Compare.** Gaps smaller than a measure's `minGap` count as no difference, so 98% near a bus isn't
+  beaten by 100%. Left out: who lives somewhere (income, race, age), lot clean-ups, air toxics, building permits and schools.
+- **Census counts for who lives here.** Age, race and renters use the 2020 census by block. The survey is kept for income,
+  rent and poverty, with its 90% range.
+- **Rising costs is not a forecast.** The page says where pressure is now. It no longer says where people will be displaced.
+- **Eviction records stay public.** The court clerk took cases more than three years old off the website in 2022, the judges
+  ordered them put back, and the Ohio Supreme Court agreed in June 2025. The page says so, because a dismissed case still
+  follows a tenant.
+- **What people typed stays private.** Back restores the last address from memory only. It is never in a link.
+- **An address is picked for you only when it is plainly the one meant.** "3400 Reading Rd" is in Cincinnati and in Reading, so
+  the page asks. Only Hamilton County addresses are offered.
+- **HUD contracts drop off the page on their end date**, so a sentence can't go stale between refreshes.
+
+### Traps in the code
+
+- **A bare `#id` link changes the page.** The hash is the address. Scroll with a button instead.
+- **React runs effects twice in development.** The address handed from the front door was lost on the second run.
+- **Scrolling tables need `position: relative`**, or labels meant only for screen readers widen the whole page.
+- **Test at 320 px**, also after a lookup. It is the width of a laptop zoomed to 400%.
+- **Phone styles are `@media screen`.** Paper is narrow too, and used to get the phone's folded tables.
+- **A download's address is kept for a minute.** Safari fails if it is released at once.
+- **Links.** Some ohio.gov pages answer scripts with 404 but open in a browser. `check_links.py` lists sites that refuse
+  scripts: open those yourself.
+
+### New checks
+
+- `npm run check` runs the type check, the sentence check and the data checks together.
+- `scripts/check_facts.mjs` recalculates the numbers behind the sentences people typed, and reads every sentence about all 50
+  neighborhoods for broken ones, and for a caveat that says the same thing twice. With `--live` it reads the City's figures
+  too. The monthly refresh runs it and holds the update if a sentence would become false. **When you type a figure into a
+  page, add it there.**
+- `scripts/check_links.py` opens every outside link.
+
+### Removed
+
+Recharts, the old Map & Compare, the profile page, `useSODA`, `DataCard`, `DataAttribution`, the colored number chips, and the
+revenue and vendor payment code in `api.ts`. All of it is in git at `8d97d61`. Spanish is still in the code but no page uses it.
 
 ---
 
@@ -23,7 +148,7 @@ Each figure below was rebuilt with separate code, from the original source where
 - **Eviction rates mixed two weightings.** Filings were split by population and renters by housing units. Both now use housing units. East Westwood 15.0 → 17.2, North Avondale 9.0 → 12.1, Evanston 9.2 → 7.8. The city (9.1 → 9.2) and the highest neighborhood (Mt. Airy) hardly moved.
 - **Income by race for very small groups.** Camp Washington showed a Black median income of $102,000 from 138 households, plus or minus 126. `build_acs.py` now also withholds a race figure when the standard error of its base is above 30%. That removes 4 of 40 Black medians, 4 of 47 white, and most Hispanic and Asian ones.
 - **Police rates used a summed population.** They now use the Census Bureau's own city figures. The 2025 use-of-force gap goes from 7.4 to 7.3 times.
-- **Building permits with several rows counted more than once** (about 3%) in the Displacement Index and Map & Compare. Each number now counts once. Zoning Reform Tracker still counts rows: repeats are spread evenly over its three years.
+- **Building permits with several rows counted more than once** (about 3%) in the Displacement Index and Map & Compare. Each number now counts once. Zoning Reform Tracker still counts rows: repeats are spread evenly over its three years. *(Site 2.0 counts permits there too.)*
 
 **Right:** Displacement Index scores matched the live page for all 43 neighborhoods before the permit fix, and the spot-checked ones after it. County mortgage approval by race matched the federal tool exactly. Neighborhood poverty, homeownership and population by race matched. Crime, fire/EMS and code enforcement files do not have the repeat problem.
 
@@ -82,7 +207,7 @@ Everything updated by hand is now in one list, `YEARLY_UPDATES.md`.
 ## 22 December 2026 — A stuck City file would have made 2026 look complete
 
 **Problem (caught before it showed):** The Police tab opens on last year, and only the current calendar year was labelled "so far". The City's contact card file (`unm9-wj3w`) has had no stops after 8 December 2026, so from 1 January the tab would have shown 2026 as a full year.
-**Fix:** `isPartialYear()` in `PoliceAccountability/shared.tsx` compares the year with the file's last record, not only with today's date. A past year that the file stops partway through is labelled "through Dec 8, 2026" and its bar is faded. Stops and use of force both use it.
+**Fix:** `isPartialYear()` (now `isPartial()`) in `PoliceAccountability/shared.tsx` compares the year with the file's last record, not only with today's date. A past year that the file stops partway through is labelled "through Dec 8, 2026" and its bar is faded. Stops and use of force both use it.
 **Limit:** It only sees where the file ends. If the City resumes with January records and never fills in December, 2026 will read as complete.
 
 ---
@@ -275,7 +400,7 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 | Apr 2026 | Park Access and Flood Risk scores use pre-computed static files, not live CAGIS | 52 async CAGIS/FEMA queries took 30–60s on map load; replaced with `cagis_neighborhood_parks.json` (parks) and centroid-based FEMA lookup. **Superseded Dec 2026:** one center point can't describe a neighborhood's flood or park exposure; both now come from where residents live (`neighborhood_proximity.json`) |
 | Apr 2026 | "Measured vs Modeled" badge convention | Introduced on the Tax & Revenue tab to separate primary-source facts (rate history, ACS income percentiles, city revenue ledgers) from modeled estimates (ITEP Ohio incidence applied to Cincinnati percentiles). Any future tab presenting modeled or imputed data should reuse the same badge + disclosure pattern so "this is a measurement" vs "this is a model" is load-bearing in the UI, not buried in footnotes |
 | Apr 2026 | ITEP Who Pays? sourced statewide, disclosed as Ohio-wide proxy | ITEP does not publish a Cincinnati-specific incidence model. Using Ohio statewide incidence is the best available public source. The tab and the Limitations page both disclose that Cincinnati's tax mix (flat 1.8% municipal income tax) differs from the Ohio average — the model is a reasonable *pattern*, not a household measurement |
-| Apr 2026 | New dedicated "Limitations & Methodology" tab rather than per-tab disclosures | Boundary ambiguity (SNA vs Community Council), nearest-centroid mapping, AI-generated-content disclosures, data vintages, and Legistar blockage each recur across many tabs. Consolidating them in one public page lets advocates and journalists cite one URL instead of digging through per-feature tooltips. Per-tab tooltips remain where they aid immediate interpretation; the Limitations tab is the authoritative long-form record |
+| Apr 2026 | New dedicated "Limitations & Methodology" tab rather than per-tab disclosures. **Superseded in Site 2.0:** every number now has its own "Where this comes from", and the page is "How this site works" | Boundary ambiguity (SNA vs Community Council), nearest-centroid mapping, AI-generated-content disclosures, data vintages, and Legistar blockage each recur across many tabs. Consolidating them in one public page lets advocates and journalists cite one URL instead of digging through per-feature tooltips. Per-tab tooltips remain where they aid immediate interpretation; the Limitations tab is the authoritative long-form record |
 
 ---
 
@@ -286,11 +411,13 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 | Dataset | UID | Gotcha |
 |---------|-----|--------|
 | Crime STARS, Crime PDI, Traffic Stops (and all other pre-June-2026 CPD datasets) | `7aqy-xrv9`, `k59e-2pvf`, `ktgf-4sjh`, … | **Retired June 2026** ("authentication required"). Use `t9kw-3jfx`, `unm9-wj3w`, `7mnm-yh6m`, `ii65-eyg6` |
-| Building Permits | `uhjb-xac9` | Use THIS, not `tsjj-dcaf`. Neighborhood is assigned months late |
+| Building Permits | `uhjb-xac9` | Use THIS, not `tsjj-dcaf`. Neighborhood is assigned months late. Count `distinct permitnum` |
 | Food Safety | `rg6p-b3h3` | Per-violation rows; read statuses carefully ("Not In Compliance" is a violation) |
-| Private Lot Abatement Program | `pk9w-99n6` | Lot clean-ups, **not** "problem landlords". Date field `sr_recd_date`; no generic `date` |
+| Private Lot Abatement Program | `pk9w-99n6` | Lot clean-ups, **not** "problem landlords". Date field `sr_recd_date`; no generic `date`. One row per visit: count `distinct sr_number_key` |
 | Fire & EMS | `vnsz-a3wp` | Dispatch codes need grouping into plain call types |
-| Tax Abatements | `tkp7-yf64` | Its own spellings ("Mount Adams", "OTR"); starts late 2023 |
+| Tax Abatements | `tkp7-yf64`, `6ck4-ukva` | Two files: since November 2023, and before. Their own spellings ("Mount Adams", "OTR"). The older one's longitude is text, and it has only application dates |
+| City spending | `55e3-bbia` | Every dollar, payroll included. Not `qmwc-pyt8`, which is vendor payments only |
+| Reported crime | `t9kw-3jfx` | One row per kind of offense: count `distinct reportnumber` |
 | Code Enforcement | `cncm-znd6` | Repeats some cases word for word: de-duplicate |
 | Commercial Economic Incentives | `m76i-p5p9` | Repeats an incentive's full value on every parcel: count each incentive once |
 | Community Perceptions | `gdf4-fqik` | No neighborhood field: city-wide only |

@@ -1,230 +1,191 @@
 /**
- * ComplaintsSection — complaints about police officers that the Citizen
- * Complaint Authority (CCA) investigated and closed, and what CCA found.
+ * "What happens when someone complains about an officer?" (#police/complaints).
  *
- * Source: CCA Closed Complaints (Cincinnati Open Data ii65-eyg6). One row is
- * one allegation against one officer from one complainant, so a single case
- * can have many rows; cases are distinct unique_case_number values. Only
- * closed cases are published, so recent years are incomplete until open
- * investigations close. Dates are fixed timestamps, so years are taken after
- * converting to local time (to_floating_timestamp).
- *
- * CCA labels the same kind of allegation in several ways ("EXCESSIVE FORCE",
- * "USE OF FORCE (TASER)", "EXCESSIVE FORCE (PHYSICAL)"); allegationGroup()
- * folds the 100-odd labels into the groups residents would recognise.
+ * The steps come from the Citizen Complaint Authority's own pages and its 2023
+ * annual report (read December 2026); how many it keeps, from its 2024 patterns
+ * report (data/complaintIntake.ts); the rest is counted from its file of closed
+ * complaints (complaints.ts). A finding is about one allegation, not about an
+ * officer. Never show officers here, not even by number.
  */
 
-import { useMemo, useState } from 'react';
-import { useSODA } from '../../hooks/useSODA';
-import { DataCard, DataAttribution } from '../../components/ui';
-import { C } from '../../components/ui/DesignAtoms';
-import { num } from '../../utils/soql';
-import {
-  CURRENT_YEAR, yearsSince, pct, fmtPct, fmtTimestamp,
-  YearSelect, Tile, YearColumns, Notes,
-} from './shared';
+import { useState } from 'react';
+import ErrorState from '../../components/ui/ErrorState';
+import { Out } from '../../components/v2/Evidence';
+import TallyBars from '../../components/v2/TallyBars';
+import { CCA_ANNUAL_URL, CCA_REPORTS_URL, INTAKE } from '../../data/complaintIntake';
+import { count, pct } from '../../facts/words';
+import { fmtDay } from '../../utils/soql';
+import { useLoad } from '../../utils/useLoad';
+import { Columns } from '../Citywide/charts';
+import { COMPLAINT_FORM, COMPLAINT_PHONE } from './ComplainHere';
+import { CURRENT_YEAR, Gap, TODAY, YearPicker, share, unfinishedIn, yearsSince } from './shared';
+import { FINDINGS, FIRST_YEAR, GOAL_DAYS, KIND_MORE, SERIOUS, casesIn, loadComplaints, paceOf, type Allegation } from './complaints';
 
-const UID = 'ii65-eyg6';
-const FIRST_YEAR = 2017;
-const RECEIVED = "to_floating_timestamp(cca_recieved_date, 'America/New_York')";
+/** Fewer allegations than this, and the share upheld says little. */
+const MIN_ALLEGATIONS = 10;
+/** Years recent enough to matter, and old enough that nearly all their cases are closed. */
+const PACE_YEARS: [number, number] = [CURRENT_YEAR - 4, CURRENT_YEAR - 2];
 
-const FINDINGS = [
-  { key: 'SUSTAINED', label: 'Sustained', color: C.brick, def: 'the evidence showed the officer broke policy' },
-  { key: 'NOT SUSTAINED', label: 'Not sustained', color: C.ochre, def: 'not enough evidence to prove or disprove it' },
-  { key: 'EXONERATED', label: 'Exonerated', color: C.river, def: 'it happened, but was lawful and within policy' },
-  { key: 'UNFOUNDED', label: 'Unfounded', color: '#9fb7b9', def: 'the evidence showed it did not happen' },
-  { key: 'NONE', label: 'No finding', color: C.rule, def: 'blank or marked "not applicable" in the data' },
-] as const;
-type FindingKey = typeof FINDINGS[number]['key'];
+const upheld = (r: Allegation) => r.finding === 'SUSTAINED';
 
-function findingKey(f: string | undefined): FindingKey {
-  const k = (f ?? '').toUpperCase();
-  return (FINDINGS.find((x) => x.key === k)?.key ?? 'NONE') as FindingKey;
+function Steps({ rows }: { rows: Allegation[] }) {
+  const pace = paceOf(rows.filter((r) => Number(r.got.slice(0, 4)) >= PACE_YEARS[0] && Number(r.got.slice(0, 4)) <= PACE_YEARS[1]));
+  const decided = rows.filter((r) => upheld(r) && r.manager);
+  const agreed = decided.filter((r) => r.manager === 'AGREE').length;
+  return (
+    <ol className="steps">
+      <li>
+        <h3>You file it</h3>
+        <p>With the Authority or with the police: by phone, online, by mail or in person.</p>
+      </li>
+      <li>
+        <h3>The Authority decides who looks into it</h3>
+        <p>
+          It keeps the most serious ones, such as shootings, force, searches, stops and discrimination. In {INTAKE.year} it
+          kept {INTAKE.kept} of the {INTAKE.received} it received. Another {INTAKE.sentToPolice} went to the police department, which
+          handles things like rudeness and lack of service.
+        </p>
+      </li>
+      <li>
+        <h3>An investigator gathers the evidence</h3>
+        <p>
+          The goal is {GOAL_DAYS} days.
+          {pace && ` For complaints made from ${PACE_YEARS[0]} to ${PACE_YEARS[1]} and since closed, half took longer than ${Math.round(pace.medianDays / 30.4)} months, and ${pct(pace.onTime)} met the goal.`}
+        </p>
+      </li>
+      <li>
+        <h3>The Authority’s board votes on the findings</h3>
+        <p>In public, usually on the first Monday of the month at 5:00 PM in the Council chambers at City Hall.</p>
+      </li>
+      <li>
+        <h3>The City Manager has the last word</h3>
+        <p>
+          There’s no appeal.{decided.length > 0 && ` The file shows the Manager’s decision on ${count(decided.length)} upheld allegations. The Manager agreed with ${count(agreed)} of them (${pct(share(agreed, decided.length))}).`}
+          {' '}An upheld allegation isn’t a record of discipline.
+        </p>
+      </li>
+    </ol>
+  );
 }
 
-/** One of a dozen plain groups for CCA's allegation labels. Order matters. */
-function allegationGroup(desc: string | undefined): string {
-  const d = (desc ?? '').toUpperCase();
-  if (/^(IMP(ROPER)? )?PROC|PROCEDU/.test(d)) return 'Procedure (incl. body cameras, contact cards)';
-  if (/DEATH IN CUSTODY/.test(d)) return 'Death in custody';
-  if (/FORCE|FIREARM|DISCHARGE|CANINE BITE/.test(d)) return 'Use of force (incl. pointing or firing a gun)';
-  if (/SEARCH|ENTRY|FRISK/.test(d)) return 'Search or entry';
-  if (/STOP|SEIZURE|DETENTION|ARREST/.test(d)) return 'Stop, detention or arrest';
-  if (/DISCOURTESY|VERBAL/.test(d)) return 'Discourtesy';
-  if (/DISCRIMINATION/.test(d)) return 'Discrimination';
-  if (/HARASSMENT/.test(d)) return 'Harassment';
-  if (/LACK OF SERVICE/.test(d)) return 'Lack of service';
-  return 'Other misconduct';
+/** `year` is 0 for every year up to `lastYear`. */
+function Findings({ rows, year, lastYear }: { rows: Allegation[]; year: number; lastYear: number }) {
+  const cases = casesIn(rows), winning = casesIn(rows.filter(upheld));
+  const kinds = [...new Set(rows.map((r) => r.kind))].map((kind) => {
+    const of = rows.filter((r) => r.kind === kind);
+    return { kind, all: of.length, share: share(of.filter(upheld).length, of.length) };
+  });
+  const shown = kinds.filter((k) => k.all >= MIN_ALLEGATIONS).sort((a, b) => b.share - a.share || b.all - a.all);
+  const few = kinds.length - shown.length;
+  const force = shown.find((k) => k.kind === 'Use of force');
+  const when = year ? String(year) : `${FIRST_YEAR} to ${lastYear}`;
+  const serious = Object.entries(SERIOUS).map(([key, label]) => ({ label, value: casesIn(rows.filter((r) => r.serious === key)) }))
+    .filter((s) => s.value > 0).sort((a, b) => b.value - a.value);
+  return (
+    <>
+      <div className="topic-split">
+        <div className="topic-words">
+          <p>
+            The Authority has closed {count(cases)} {cases === 1 ? 'case' : 'cases'} from complaints
+            made {year ? `in ${year}` : `since ${FIRST_YEAR}`}. In {count(winning)} of them
+            ({pct(share(winning, cases))}), it upheld at least one allegation.
+          </p>
+          <p>
+            One case can hold many allegations against several officers. Counted one by one, it
+            upheld {pct(share(rows.filter(upheld).length, rows.length))} of {count(rows.length)}.
+          </p>
+          {year >= CURRENT_YEAR - 1 && <p className="fine">Many complaints from {year} are still open, so these figures will change.</p>}
+        </div>
+        <TallyBars titled caption={`What it found on each allegation, ${when}`}
+          rows={FINDINGS.map((f) => {
+            const n = rows.filter((r) => r.finding === f.key).length;
+            return { label: f.label, more: f.more, value: n, display: pct(share(n, rows.length)) };
+          })} />
+      </div>
+      <div className="topic-split" style={{ marginTop: 44 }}>
+        <div className="topic-words">
+          <h3 className="topic-sub">What it upholds most often</h3>
+          <p>
+            {shown[0] && `${shown[0].kind === 'Procedure' ? 'Allegations about procedure' : `“${shown[0].kind}”`}: ${pct(shown[0].share)} were upheld.`}
+            {force && shown[0] !== force && ` For use of force it was ${pct(force.share)}.`}
+          </p>
+          <p className="fine">
+            We put the Authority’s own labels, about a hundred of them, into these groups.
+            {few > 0 && ` Groups with fewer than ${MIN_ALLEGATIONS} allegations are left out.`}
+          </p>
+          {serious.length > 0 && (
+            <>
+              <h3 className="topic-sub" style={{ marginTop: 12 }}>The gravest cases</h3>
+              <p>It investigates every time an officer fires a gun, and every death in custody.</p>
+              <TallyBars titled caption={`Cases it has closed, ${when}`} rows={serious} />
+            </>
+          )}
+        </div>
+        <TallyBars titled caption={`Share of each kind that it upheld, ${when}`} max={100}
+          rows={shown.map((k) => ({ label: k.kind, more: KIND_MORE[k.kind], value: k.share, display: pct(k.share), note: `of ${count(k.all)}` }))} />
+      </div>
+    </>
+  );
 }
-
-/** Plain labels for CCA's case severity categories. */
-const SERIOUS: Record<string, string> = {
-  'SHOTS FIRED': 'officer fired shots',
-  'SHOTS FIRED - DEATH': 'officer fired shots and a person died',
-  'DEATH IN CUSTODY': 'death in custody',
-  'SHOTS FIRED - DOG': 'officer fired at a dog',
-  'K9 - BITE': 'police dog bite',
-};
-
-interface YearRow { y?: string; cases?: string; allegations?: string; sus?: string }
-interface DetailRow { a?: string; f?: string; n?: string }
-interface SevRow { c?: string; n?: string }
 
 export default function ComplaintsSection() {
-  const [year, setYear] = useState(0); // 0 = all years
-  const periodWhere = year
-    ? `cca_recieved_date >= '${year}-01-01T00:00:00' AND cca_recieved_date < '${year + 1}-01-01T00:00:00'`
-    : undefined;
-
-  const trend = useSODA<YearRow>(UID, {
-    $select: `date_extract_y(${RECEIVED}) as y, count(distinct unique_case_number) as cases, count(*) as allegations, sum(case(allegation_finding='SUSTAINED',1,true,0)) as sus`,
-    $group: 'y',
-    $order: 'y',
-    $limit: 50,
-  });
-  const latest = useSODA<{ mx?: string }>(UID, { $select: 'max(cca_recieved_date) as mx' });
-  const detail = useSODA<DetailRow>(UID, {
-    $select: 'allegation_description as a, allegation_finding as f, count(*) as n',
-    ...(periodWhere ? { $where: periodWhere } : {}),
-    $group: 'a, f',
-    $limit: 5000,
-  });
-  const serious = useSODA<SevRow>(UID, {
-    $select: 'case_severity_category as c, count(distinct unique_case_number) as n',
-    $where: `case_severity_category != 'REGULAR'${periodWhere ? ` AND ${periodWhere}` : ''}`,
-    $group: 'c',
-    $order: 'n DESC',
-    $limit: 20,
-  });
-
-  const years = useMemo(
-    () => trend.data.map((r) => ({ year: num(r.y), value: num(r.cases) })).filter((r) => r.year >= FIRST_YEAR),
-    [trend.data],
-  );
-  const cases = year
-    ? num(trend.data.find((r) => num(r.y) === year)?.cases)
-    : trend.data.reduce((s, r) => s + num(r.cases), 0);
-
-  const { findings, groups, allegations } = useMemo(() => {
-    const f = new Map<FindingKey, number>();
-    const g = new Map<string, { n: number; sus: number }>();
-    let total = 0;
-    for (const r of detail.data) {
-      const n = num(r.n);
-      total += n;
-      const k = findingKey(r.f);
-      f.set(k, (f.get(k) ?? 0) + n);
-      const name = allegationGroup(r.a);
-      const cur = g.get(name) ?? { n: 0, sus: 0 };
-      cur.n += n;
-      if (k === 'SUSTAINED') cur.sus += n;
-      g.set(name, cur);
-    }
-    return {
-      allegations: total,
-      findings: FINDINGS.map((x) => ({ ...x, n: f.get(x.key) ?? 0 })),
-      groups: [...g.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.n - a.n),
-    };
-  }, [detail.data]);
-
-  const sustained = findings.find((x) => x.key === 'SUSTAINED')?.n ?? 0;
-  const seriousItems = serious.data.filter((r) => r.c && num(r.n) > 0);
-  const latestDay = fmtTimestamp(latest.data[0]?.mx);
-  const period = year ? `received in ${year}` : `received ${FIRST_YEAR}–${CURRENT_YEAR}`;
-
+  const [year, setYear] = useState(0);
+  const { data, error, retry } = useLoad('complaints', loadComplaints);
+  const rows = data?.filter((r) => !year || Number(r.got.slice(0, 4)) === year) ?? [];
+  const latest = data?.reduce((m, r) => (r.got > m && r.got <= TODAY ? r.got : m), '') || null;
+  // Stop where the file does. A year it hasn't reached isn't a year without complaints.
+  const lastYear = latest ? Number(latest.slice(0, 4)) : CURRENT_YEAR;
+  const years = yearsSince(FIRST_YEAR).filter((y) => y <= lastYear);
   return (
-    <div className="space-y-5">
-      <YearSelect id="cca-year" label="Complaints received" years={yearsSince(FIRST_YEAR)} value={year}
-        onChange={setYear} allLabel={`All years (${FIRST_YEAR}–${CURRENT_YEAR})`} />
+    <>
+      <p className="topic-urgent">
+        <strong>Want to make a complaint?</strong> Call <a className="link whitespace-nowrap" href={`tel:+1${COMPLAINT_PHONE.replace(/-/g, '')}`}>{COMPLAINT_PHONE}</a> or
+        fill in <Out href={COMPLAINT_FORM}>the Authority’s form</Out> within a year of what happened. You don’t have to give your name, and
+        you can do it for someone else.
+      </p>
 
-      <DataCard title="Complaints investigated by the Citizen Complaint Authority"
-        loading={detail.loading || trend.loading} error={detail.error || trend.error}>
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Tile label="Closed cases" value={cases.toLocaleString()} note={period} />
-            <Tile label="Allegations" value={allegations.toLocaleString()} note="against individual officers" />
-            <Tile label="Sustained" value={fmtPct(pct(sustained, allegations))}
-              note={`${sustained.toLocaleString()} allegations`} />
-          </div>
+      {error ? <div style={{ marginTop: 28 }}><ErrorState message={error} onRetry={retry} /></div>
+        : !data ? <p className="fact-asking topic-wait">Reading the Authority’s closed cases…</p>
+        : data.length === 0 ? (
+          <Gap title="The Authority’s file is empty right now">
+            <p>That’s a gap in what the City publishes. It doesn’t mean there were no complaints.</p>
+          </Gap>
+        ) : (
+          <>
+            <section className="topic-part">
+              <h2 className="heading">What happens, step by step</h2>
+              <Steps rows={data} />
+              <p className="fine" style={{ marginTop: 14 }}>
+                From the Authority’s own pages, its <Out href={CCA_ANNUAL_URL}>2023 annual report</Out> and
+                its <Out href={CCA_REPORTS_URL}>{INTAKE.year} patterns report</Out>, the latest we could find. We counted the times and the City
+                Manager’s decisions from its file of closed complaints.
+              </p>
+            </section>
 
-          <div>
-            <div className="smallcaps mb-2" style={{ color: C.muted }}>What CCA found</div>
-            <div className="flex h-3 rounded-sm overflow-hidden" role="img"
-              aria-label={findings.map((x) => `${x.label} ${fmtPct(pct(x.n, allegations))}`).join(', ')}>
-              {findings.map((x) => (
-                <div key={x.key} style={{ width: `${pct(x.n, allegations)}%`, background: x.color }} />
-              ))}
-            </div>
-            <ul className="mt-3 space-y-1 text-[12px]">
-              {findings.map((x) => (
-                <li key={x.key} className="flex items-baseline gap-2">
-                  <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: x.color }} />
-                  <span style={{ color: C.ink }}>
-                    <strong>{x.label}</strong> {fmtPct(pct(x.n, allegations))}
-                    <span style={{ color: C.muted }}> · {x.def}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <section className="topic-part">
+              <h2 className="heading">What does it find?</h2>
+              <YearPicker id="complaints-year" label="Show complaints received in" years={years} value={year} onChange={setYear} all={`Every year since ${FIRST_YEAR}`} />
+              {rows.length > 0 ? <Findings rows={rows} year={year} lastYear={lastYear} />
+                : <Gap title={`No closed cases from ${year} yet`}><p>Complaints made in {year} may still be under investigation.</p></Gap>}
+            </section>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-[12px]">
-              <caption className="sr-only">Allegations by type and share sustained, {period}</caption>
-              <thead>
-                <tr style={{ borderBottom: `2px solid ${C.rule}` }}>
-                  <th scope="col" className="text-left py-2 pr-3 font-semibold" style={{ color: C.ink }}>Allegation</th>
-                  <th scope="col" className="text-right py-2 px-2 font-semibold" style={{ color: C.ink }}>Allegations</th>
-                  <th scope="col" className="text-right py-2 pl-2 font-semibold" style={{ color: C.ink }}>Sustained</th>
-                </tr>
-              </thead>
-              <tbody>
-                {groups.map((g) => (
-                  <tr key={g.name} style={{ borderBottom: `1px solid ${C.rule}` }}>
-                    <th scope="row" className="text-left py-2 pr-3 font-medium" style={{ color: C.ink }}>{g.name}</th>
-                    <td className="text-right py-2 px-2 tnum" style={{ color: C.ink }}>{g.n.toLocaleString()}</td>
-                    <td className="text-right py-2 pl-2 tnum" style={{ color: C.ink }}>
-                      {g.n >= 10 ? fmtPct(pct(g.sus, g.n)) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {seriousItems.length > 0 && (
-            <p className="text-[12px] leading-relaxed" style={{ color: C.ink }}>
-              CCA also investigates every police shooting and death in custody. Closed cases {period}:{' '}
-              {seriousItems.map((r) => `${SERIOUS[r.c!] ?? r.c!.toLowerCase()}, ${num(r.n)}`).join('; ')}.
-            </p>
-          )}
-
-          <Notes>
-            <li>
-              Only complaints CCA investigated and closed are published. Cases still under investigation are
-              not included, so the most recent years will rise as cases close.
-            </li>
-            <li>
-              One case can name several officers and several allegations; findings are counted per
-              allegation. "Sustained" percentages are not shown for groups with fewer than 10 allegations.
-            </li>
-            <li>
-              CCA's findings go to its board and then to the City Manager, who decides whether to accept
-              them. A sustained finding is not itself a record of discipline.
-            </li>
-          </Notes>
-        </div>
-      </DataCard>
-
-      <DataCard title="Closed cases by year received" loading={trend.loading} error={trend.error}>
-        <div className="space-y-4">
-          <YearColumns rows={years} color={C.river} selected={year || undefined} unit="closed cases" />
-          <Notes>
-            <li>Recent years are incomplete until open cases close.{latestDay && ` Latest complaint received in the data: ${latestDay}.`}</li>
-          </Notes>
-          <DataAttribution source="Citizen Complaint Authority Closed Complaints" uid={UID} />
-        </div>
-      </DataCard>
-    </div>
+            <section className="topic-part">
+              <h2 className="heading">How many cases does it close?</h2>
+              <div className="topic-split">
+                <div className="topic-words">
+                  <p>These are the cases it investigated itself and has closed, by the year each complaint came in. Recent years will rise as open cases close.</p>
+                  <p className="fine">
+                    A rise can mean more people complaining, or an Authority able to take more on.
+                    {latest && ` The latest complaint in the file came in on ${fmtDay(latest)}.`}
+                  </p>
+                </div>
+                <Columns title="Closed cases, by the year the complaint was made" unit="Closed cases"
+                  rows={[...years].reverse().map((y) => ({ label: String(y), value: casesIn(data.filter((r) => r.got.startsWith(String(y)))) }))}
+                  unfinished={unfinishedIn(years, latest)} />
+              </div>
+            </section>
+          </>
+        )}
+    </>
   );
 }

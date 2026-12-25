@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """
-build_food_access.py — Share of each neighborhood's residents who live in a
-census tract USDA classifies as low income and low access to a supermarket.
+build_food_access.py — Share of each neighborhood's residents who live near a
+supermarket, and who live in a census tract USDA classifies as low income and
+low access to one.
 
 Output: public/data/neighborhood_food_access.json
   {
     "meta": {...},
     "neighborhoods": {
-      "<key>": { "name", "pctLowAccess", "pctLowAccessHalfMile",
-                 "pctLowVehicleAccess", "coverage", "tracts" }
+      "<key>": { "name", "pctNearSupermarket", "pctLowAccess",
+                 "pctLowAccessHalfMile", "pctLowVehicleAccess", "coverage",
+                 "tracts" }
     }
   }
 
 Source: USDA Economic Research Service, Food Access Research Atlas 2019
   https://gisportal.ers.usda.gov/server/rest/services/FARA/FARA_2019/MapServer/1
-  One row per 2010 census tract. The flags used here:
+  One row per 2010 census tract. The fields used here:
+    lapophalfshare        percent of residents who live more than ½ mile, in a
+                        straight line, from a supermarket, supercenter or large
+                        grocery store. Blank where nobody does (the tract is
+                        still classed: LATracts_half is 0)
     LILATracts_1And10   low-income tract where at least 500 people or a third
                         of residents live more than 1 mile (urban) or 10 miles
                         (rural) from a supermarket, supercenter or large
@@ -28,6 +34,11 @@ Source: USDA Economic Research Service, Food Access Research Atlas 2019
 
 Method
 ------
+pctNearSupermarket is 100 minus lapophalfshare, averaged over the
+neighborhood's residents. Use it for "is there a store nearby": the flags
+can't say, because they only ever mark low-income tracts. In California or
+Riverside nobody lives near a supermarket and nothing is flagged.
+
 Each tract flag is 1 or 0 for the whole tract. A neighborhood's figure is the
 share of its residents who live in flagged tracts, using the 2010
 census-block crosswalk (scripts/build_crosswalk.py): a tract that is half in
@@ -61,7 +72,7 @@ FLAGS = {
 def fetch_tracts() -> dict[str, dict]:
     data = http_get_json(FARA_URL, {
         'where': f"GEOID10 LIKE '{STATE_FIPS}{COUNTY_FIPS}%'",
-        'outFields': 'GEOID10,' + ','.join(FLAGS.values()),
+        'outFields': 'GEOID10,lapophalfshare,LATracts_half,' + ','.join(FLAGS.values()),
         'returnGeometry': 'false',
         'resultRecordCount': 2000,
         'f': 'json',
@@ -73,6 +84,14 @@ def fetch_tracts() -> dict[str, dict]:
         a = f['attributes']
         rows[str(a['GEOID10'])] = a
     return rows
+
+
+def near_share(tract: dict) -> float | None:
+    """Percent of a tract's residents within half a mile of a supermarket."""
+    far = tract.get('lapophalfshare')
+    if far is None and tract.get('LATracts_half') == 0:
+        far = 0
+    return None if far is None else 100.0 - float(far)
 
 
 def main() -> None:
@@ -88,6 +107,9 @@ def main() -> None:
         log(f'  WARNING: {len(missing)} city tracts missing from the atlas: {missing[:5]}')
 
     results: dict[str, dict] = {}
+    near = {geoid: near_share(a) for geoid, a in tracts.items()}
+    for key, r in xw.population_weighted_mean(near).items():
+        results[key] = {'pctNearSupermarket': round_or_none(r['value'], 1)}
     for field, flag in FLAGS.items():
         values = {}
         for geoid, a in tracts.items():
@@ -106,8 +128,9 @@ def main() -> None:
             'source': 'USDA Economic Research Service, Food Access Research Atlas 2019',
             'sourceUrl': 'https://www.ers.usda.gov/data-products/food-access-research-atlas/',
             'dataYear': '2019',
-            'method': ('Share of residents living in tracts flagged low income and low '
-                       'access, apportioned with 2010 census-block population weights.'),
+            'method': ('Share of residents within half a mile of a supermarket, and share '
+                       'living in tracts flagged low income and low access, apportioned '
+                       'with 2010 census-block population weights.'),
             'asOf': stamp,
         },
         'neighborhoods': {},

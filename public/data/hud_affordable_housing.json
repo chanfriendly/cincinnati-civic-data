@@ -11,8 +11,23 @@
       "PRAC/811": 5,
       "RAD Mod Rehab Conv": 149
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "HADDON HALL",
+        "address": "3418 Reading Road",
+        "units": 113,
+        "program": "PD/8 SR",
+        "contractEnd": "2029-06-30"
+      },
+      {
+        "name": "EDISON APARTMENTS",
+        "address": "3616-24 Washington Avenue",
+        "units": 25,
+        "program": "LMSA",
+        "contractEnd": "2029-10-31"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "walnuthills": {
     "name": "Walnut Hills",
@@ -28,8 +43,23 @@
       "PRAC/202": 52,
       "811 PRA DEMO": 6
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "FULTON CHATEAU",
+        "address": "2212-18 Fulton Ave.",
+        "units": 26,
+        "program": "Sec 8 SR",
+        "contractEnd": "2028-02-29"
+      },
+      {
+        "name": "NAVARRE GARRONE",
+        "address": "2657 Gilbert AVE",
+        "units": 62,
+        "program": "PD/8 Existing",
+        "contractEnd": "2029-06-30"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "mtauburn": {
     "name": "Mt. Auburn",
@@ -40,8 +70,16 @@
       "PD/8 Existing": 23,
       "Sec 8 NC": 69
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "MALVERN PLACE",
+        "address": "100 Malvern PL",
+        "units": 45,
+        "program": "LMSA",
+        "contractEnd": "2027-07-31"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "cuf": {
     "name": "CUF",
@@ -51,8 +89,16 @@
       "PD/8 Existing": 18,
       "202/8 NC": 24
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "HOLLISTER HOUSE",
+        "address": "21 W McMillan St",
+        "units": 24,
+        "program": "202/8 NC",
+        "contractEnd": "2029-11-30"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "collegehill": {
     "name": "College Hill",
@@ -63,8 +109,16 @@
       "LMSA": 157,
       "811 PRA DEMO": 6
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "HICKORY WOODS",
+        "address": "4921-4931 Hamilton Ave",
+        "units": 46,
+        "program": "Sec 8 NC",
+        "contractEnd": "2027-01-31"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "overtherhine": {
     "name": "Over-the-Rhine",
@@ -78,8 +132,23 @@
       "Sec 8 NC": 35,
       "811 PRA DEMO": 5
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "OTR REVITALIZATION",
+        "address": "43 Mulberry St",
+        "units": 94,
+        "program": "PD/8 Existing",
+        "contractEnd": "2027-08-31"
+      },
+      {
+        "name": "WESLEY ESTATES",
+        "address": "1705 Lang ST",
+        "units": 29,
+        "program": "LMSA",
+        "contractEnd": "2031-07-24"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "rollhill": {
     "name": "Roll Hill",
@@ -89,7 +158,7 @@
       "PD/8 Existing": 703
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "madisonville": {
     "name": "Madisonville",
@@ -99,8 +168,16 @@
       "LMSA": 222,
       "202/8 NC": 65
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "ST PAUL VILLAGE I",
+        "address": "5515 Madison RD",
+        "units": 71,
+        "program": "LMSA",
+        "contractEnd": "2030-09-30"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "westwood": {
     "name": "Westwood",
@@ -113,7 +190,7 @@
       "PRAC/811": 8
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "roselawn": {
     "name": "Roselawn",
@@ -123,8 +200,16 @@
       "Sec 8 NC": 464,
       "202/8 NC": 7
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "HILLCREST ELDERLY",
+        "address": "1829 Losantiville Ave",
+        "units": 200,
+        "program": "Sec 8 NC",
+        "contractEnd": "2027-03-12"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "oakley": {
     "name": "Oakley",
@@ -136,7 +221,7 @@
       "PRAC/202": 42
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "kennedyheights": {
     "name": "Kennedy Heights",
@@ -145,8 +230,16 @@
     "byProgram": {
       "202/8 NC": 39
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "FIND-A-WAY II",
+        "address": "6621 Montgomery RD",
+        "units": 39,
+        "program": "202/8 NC",
+        "contractEnd": "2030-10-23"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "eastpricehill": {
     "name": "East Price Hill",
@@ -159,7 +252,7 @@
       "RAD PH Conv": 32
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "riversidesedamsville": {
     "name": "Sedamsville",
@@ -169,8 +262,16 @@
       "LMSA": 68,
       "PD/8 Existing": 5
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "WES DEL APARTMENTS",
+        "address": "625 Delhi AVE",
+        "units": 5,
+        "program": "PD/8 Existing",
+        "contractEnd": "2028-11-30"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "clifton": {
     "name": "Clifton",
@@ -180,7 +281,7 @@
       "Sec 8 NC": 182
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtwashington": {
     "name": "Mt. Washington",
@@ -190,8 +291,16 @@
       "Sec 8 NC": 48,
       "PRAC/202": 44
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "WOODWINDS APARTMENTS",
+        "address": "2238 Salvador Street",
+        "units": 48,
+        "program": "Sec 8 NC",
+        "contractEnd": "2026-12-31"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "downtown": {
     "name": "Downtown",
@@ -201,7 +310,7 @@
       "HFDA/8 SR": 104
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "wintonhills": {
     "name": "Winton Hills",
@@ -212,7 +321,7 @@
       "PRAC/202": 95
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "evanston": {
     "name": "Evanston",
@@ -224,7 +333,7 @@
       "Sec 8 SR": 18
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "englishwoodsnorthfairmount": {
     "name": "English Woods",
@@ -235,7 +344,7 @@
       "RAD PH Conv": 140
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westend": {
     "name": "West End",
@@ -246,8 +355,16 @@
       "PD/8 Existing": 69,
       "811 PRA DEMO": 7
     },
-    "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "expiringProperties": [
+      {
+        "name": "UNION BAPTIST",
+        "address": "619 Central Avenue",
+        "units": 169,
+        "program": "LMSA",
+        "contractEnd": "2028-04-30"
+      }
+    ],
+    "asOf": "2026-12-24"
   },
   "riverside": {
     "name": "Riverside",
@@ -257,7 +374,7 @@
       "Sec 8 NC": 44
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "millvale": {
     "name": "Millvale",
@@ -267,7 +384,7 @@
       "LMSA": 137
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "pendleton": {
     "name": "Pendleton",
@@ -279,7 +396,7 @@
       "811 PRA DEMO": 6
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "southfairmount": {
     "name": "South Fairmount",
@@ -289,7 +406,7 @@
       "HFDA/8 SR": 160
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "mtairy": {
     "name": "Mt. Airy",
@@ -299,7 +416,7 @@
       "PRAC/202": 64
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastwestwood": {
     "name": "East Westwood",
@@ -309,7 +426,7 @@
       "PRAC/202": 43
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "southcumminsville": {
     "name": "South Cumminsville",
@@ -319,7 +436,7 @@
       "PRAC/202": 18
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "lowerpricehillqueensgate": {
     "name": "Lower Price Hill & Queensgate",
@@ -330,7 +447,7 @@
       "RAD PH Conv": 86
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northfairmount": {
     "name": "North Fairmount",
@@ -340,7 +457,7 @@
       "PD/8 Existing": 28
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "northside": {
     "name": "Northside",
@@ -350,7 +467,7 @@
       "811 PRA DEMO": 12
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "westpricehill": {
     "name": "West Price Hill",
@@ -360,7 +477,7 @@
       "RAD PH Conv": 190
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   },
   "eastwalnuthills": {
     "name": "East Walnut Hills",
@@ -370,6 +487,6 @@
       "RAD PH Conv": 131
     },
     "expiringProperties": [],
-    "asOf": "2026-12-03"
+    "asOf": "2026-12-24"
   }
 }

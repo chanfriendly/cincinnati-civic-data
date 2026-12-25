@@ -1,6 +1,6 @@
 /** Metro bus service and PFAS in drinking water. */
 
-import { C, Chip, Span } from '../../components/ui/DesignAtoms';
+import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink } from './Topic';
@@ -17,8 +17,7 @@ export function Buses() {
   const mark = [String(first.year), '2019', String(latest.year)];
   return (
     <Topic
-      id="buses" name="Metro buses" area="Metro bus system"
-      headline={<>Metro runs more bus service than in {first.year}, for <Span color={C.brick}>half as many trips</Span>.</>}
+      id="buses"
       chart={
         <div className="space-y-6">
           <LineTrend title="Bus trips a year" unit="Trips" color={C.brick} height={150} mark={mark} fmt={millions}
@@ -30,13 +29,7 @@ export function Buses() {
       action={
         <>
           Metro&rsquo;s board holds <ExtLink href="https://www.go-metro.com/about/sorta-board/meetings/">public meetings</ExtLink>.
-          Each neighborhood&rsquo;s access to stops is on the Neighborhoods tab.
-        </>
-      }
-      limits={
-        <>
-          Why riders have not come back, or how many people ride. Each boarding counts as one trip, so a ride with a
-          transfer counts twice.
+          To see which stops people in one neighborhood can walk to, open <a className="link" href="#neighborhoods/any/reach">its page</a>.
         </>
       }
       source={
@@ -47,8 +40,8 @@ export function Buses() {
       }
     >
       <p>
-        People took <Chip>{millions(first.trips).replace('M', ' million')} bus trips in {first.year}</Chip> and{' '}
-        <Chip tone="warn">{millions(latest.trips).replace('M', ' million')} in {latest.year}</Chip>. Most of that drop came
+        People took <b>{millions(first.trips).replace('M', ' million')} bus trips in {first.year}</b> and{' '}
+        <b>{millions(latest.trips).replace('M', ' million')} in {latest.year}</b>. Most of that drop came
         before the pandemic. Ridership is now back to about its 2019 level.
       </p>
       <p>
@@ -67,13 +60,7 @@ export function Water() {
   const show = (tests: number[]) => (average(tests) === 0 ? 'none found' : average(tests).toFixed(1));
   return (
     <Topic
-      id="water" name="Drinking water" area="Greater Cincinnati Water Works customers"
-      headline={
-        <>
-          One of our two water plants removes &ldquo;forever chemicals.&rdquo;{' '}
-          <Span color={C.brick}>The other does not yet.</Span>
-        </>
-      }
+      id="water"
       chart={
         <Bars title="PFOA, parts per trillion, average of 12 monthly tests" max={8} line={{ value: limit, label: `the federal limit, ${limit}` }}
           rows={[
@@ -90,12 +77,6 @@ export function Water() {
           Council also approved bill discounts for seniors, disabled veterans and lower-income customers.
         </>
       }
-      limits={
-        <>
-          What is in the water at your tap, or any one person&rsquo;s health risk. Water Works does not list
-          which neighborhoods get Bolton water.
-        </>
-      }
       source={
         <>
           Greater Cincinnati Water Works, <ExtLink href="https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/">PFAS test results</ExtLink>{' '}
@@ -109,13 +90,13 @@ export function Water() {
     >
       <p>
         The Miller plant cleans Ohio River water with carbon filters. It supplies {miller.shareOfWaterPct}% of the
-        system&rsquo;s water, including most of the city, and its treated water had <Chip tone="good">no PFOA or PFOS</Chip>{' '}
+        system&rsquo;s water, including most of the city, and its treated water had <b>no PFOA or PFOS</b>{' '}
         in 12 monthly tests.
       </p>
       <p>
         The Bolton plant supplies the other {bolton.shareOfWaterPct}%, mainly to northwestern Hamilton County and parts of
-        Butler and Warren counties. Its treated water averaged <Chip tone="warn">{show(bolton.pfoa.after)} for PFOA</Chip>{' '}
-        and <Chip tone="warn">{show(bolton.pfos.after)} for PFOS</Chip>. The federal limit for each is {limit}.
+        Butler and Warren counties. Its treated water averaged <b>{show(bolton.pfoa.after)} for PFOA</b>{' '}
+        and <b>{show(bolton.pfos.after)} for PFOS</b>. The federal limit for each is {limit}.
       </p>
       <p>
         That is not a violation today: utilities have until 2029 to meet the limit, and EPA has proposed allowing until

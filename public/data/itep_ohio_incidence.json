@@ -4,7 +4,7 @@
     "url": "https://itep.org/ohio-who-pays-7th-edition/",
     "edition": "7th (2024)",
     "data_year_note": "Reflects 2024 tax law in Ohio, presented at 2023 income levels.",
-    "fetched_at": "2026-04-17"
+    "fetched_at": "2026-12-24"
   },
   "scope": "Effective Ohio STATE and LOCAL taxes as a share of family income. Includes state income tax, state and local sales taxes, and property taxes (direct and passed-through to renters). Does NOT include federal taxes.",
   "modeling_note": "A statewide model. Cincinnati's mix of taxes differs from the Ohio average (its local income tax is higher than in many Ohio cities), so treat this as the general pattern, not a measurement for any household.",
@@ -16,7 +16,11 @@
       "income_low": 0,
       "income_high": 22500,
       "avg_income": 12500,
-      "effective_tax_rate_pct": 12.7
+      "effective_tax_rate_pct": 12.7,
+      "sales_pct": 7.2,
+      "property_pct": 3.8,
+      "income_pct": 1.5,
+      "other_pct": 0.2
     },
     {
       "id": "second_20",
@@ -25,7 +29,11 @@
       "income_low": 22500,
       "income_high": 43600,
       "avg_income": 32300,
-      "effective_tax_rate_pct": 10.5
+      "effective_tax_rate_pct": 10.5,
+      "sales_pct": 5.6,
+      "property_pct": 2.6,
+      "income_pct": 2.2,
+      "other_pct": 0.2
     },
     {
       "id": "middle_20",
@@ -34,7 +42,11 @@
       "income_low": 43600,
       "income_high": 76200,
       "avg_income": 59200,
-      "effective_tax_rate_pct": 10.4
+      "effective_tax_rate_pct": 10.4,
+      "sales_pct": 4.5,
+      "property_pct": 2.6,
+      "income_pct": 3.1,
+      "other_pct": 0.1
     },
     {
       "id": "fourth_20",
@@ -43,7 +55,11 @@
       "income_low": 76200,
       "income_high": 130800,
       "avg_income": 100800,
-      "effective_tax_rate_pct": 10.0
+      "effective_tax_rate_pct": 10.0,
+      "sales_pct": 3.7,
+      "property_pct": 2.7,
+      "income_pct": 3.4,
+      "other_pct": 0.1
     },
     {
       "id": "next_15",
@@ -52,7 +68,11 @@
       "income_low": 130800,
       "income_high": 235800,
       "avg_income": 163400,
-      "effective_tax_rate_pct": 9.3
+      "effective_tax_rate_pct": 9.3,
+      "sales_pct": 2.9,
+      "property_pct": 2.6,
+      "income_pct": 3.7,
+      "other_pct": 0.1
     },
     {
       "id": "next_4",
@@ -61,7 +81,11 @@
       "income_low": 235800,
       "income_high": 622800,
       "avg_income": 341400,
-      "effective_tax_rate_pct": 8.0
+      "effective_tax_rate_pct": 8.0,
+      "sales_pct": 1.9,
+      "property_pct": 2.4,
+      "income_pct": 3.6,
+      "other_pct": 0.1
     },
     {
       "id": "top_1",
@@ -70,7 +94,11 @@
       "income_low": 622800,
       "income_high": null,
       "avg_income": 1051300,
-      "effective_tax_rate_pct": 6.3
+      "effective_tax_rate_pct": 6.3,
+      "sales_pct": 1.1,
+      "property_pct": 1.4,
+      "income_pct": 3.7,
+      "other_pct": 0.1
     }
   ],
   "key_finding": "The lowest-income 20% of households pay 12.7% of their income; the top 1% pay 6.3%.",

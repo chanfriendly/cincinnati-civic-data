@@ -3,7 +3,7 @@
 > **Audience:** the next maintainer — UC College of Nursing staff, a student developer, or any
 > steward taking over from the original author. This is the *operational* companion to the
 > developer docs. Read `README.md` for setup, `Claude.md` for architecture, and the live
-> **Methodology & Limits** tab for data caveats.
+> **About** page for data caveats.
 >
 > **Last updated:** December 2026
 
@@ -41,7 +41,7 @@ keeping the copyright notice and crediting the text. The data belongs to its pub
 source's terms apply.
 
 **The author is looking for someone to take the project over.** The site says so on the
-Methodology & Limits page; offers arrive as GitHub issues.
+About page; offers arrive as GitHub issues.
 
 ---
 
@@ -54,18 +54,18 @@ Every external dependency, who holds it today, and what happens if it lapses:
 | GitHub repo `chanfriendly/cincinnati-civic-data` | Christian Glass (personal) | Free | Transfer to an org account for institutional continuity |
 | Vercel project (hosting + `*.vercel.app` domain + env vars) | Personal Vercel account | Free tier | Site goes down. Transfer the project or redeploy from repo (15 min) — or migrate to the institution's preferred host (§1) |
 | Domain `cincycivicdata.org` (registered through Vercel, DNS run by Vercel; the bare domain redirects to `www`) | Personal Vercel account | About $11 a year, auto-renew on; first renewal December 2027 | The address stops working and could be bought by someone else; the site still answers at cincinnati-civic-data.vercel.app. Transfer it with the Vercel project, or move it to another registrar |
-| `VITE_GEOCODING_API_KEY` (Mapbox) | Personal Mapbox account | Free tier (generous) | Address Lookup and Owner Search stop working |
+| `VITE_GEOCODING_API_KEY` (Mapbox) | Personal Mapbox account | Free tier (generous) | Looking up an address stops working, here and in the owner search |
 | `VITE_CARTO_BASEMAPS_KEY` (CARTO) | Free CARTO basemaps key | Free | Maps fall back to OpenStreetMap's busier standard tiles |
 | `VITE_OHGO_API_KEY` (Ohio ODOT, optional) | Personal registration | Free | The traffic card is hidden |
 | `CENSUS_API_KEY` (GitHub Actions secret only; the website doesn't use it) | Personal registration | Free | Monthly Census rebuilds fail (the site keeps serving the last-built files) |
 | GitHub setting "Allow GitHub Actions to create and approve pull requests" | Repository settings | — | The monthly refresh builds data but can't open its pull request (`MAINTENANCE.md` §0) |
-| Google Form `forms.gle/sMHyvc4Hu8FMwARE8` + response Sheet | Personal Google account | Free | Community corrections stop arriving. Re-create the form and update `GOOGLE_FORM_URL` in `src/tabs/Limitations/index.tsx` |
+| Google Form `forms.gle/sMHyvc4Hu8FMwARE8` + response Sheet | Personal Google account | Free | Community corrections stop arriving. Re-create the form, then update `CORRECTION_FORM` and the entry numbers in `src/config/correction.ts`: "Tell us if we're wrong" fills in the form's first page |
 
 **Transfer checklist:** move the repo to an org → connect Vercel to the new repo location and
 re-enter the `VITE_` variables (and `VITE_SITE_URL` if the address changes) → re-register the
 free keys (Mapbox, CARTO, OHGO, Census) under an institutional email and restrict the Mapbox token to
-the site's domain → re-create the Google Form under an institutional account and update the
-one constant → add `CENSUS_API_KEY` as an Actions secret in the new repo and turn on the
+the site's domain → re-create the Google Form under an institutional account and update
+`src/config/correction.ts` → add `CENSUS_API_KEY` as an Actions secret in the new repo and turn on the
 pull-request setting above.
 
 ---
@@ -84,7 +84,7 @@ pull-request setting above.
   Details: `MAINTENANCE.md` §1.
 
 ### Quarterly (~30 minutes)
-- Click through each tab on the live site with the browser console open. The realistic
+- Click through each page on the live site with the browser console open, and run `npm run check`. The realistic
   failures are silent upstream changes — see §5.
 - Check that the City-data charts (crime, permits, police, revenue) show recent dates. The
   use-of-force section shows only yearly totals, copied by hand from the City's dashboard,
@@ -100,7 +100,7 @@ pull-request setting above.
 ## 5. What breaks first (fragility ranking)
 
 1. **CAGIS/ArcGIS layer removals** — has already happened once (parks layer 34 silently
-   deleted, HTTP 400s in production). Symptom: a card in Address Lookup errors. Fix: find
+   deleted, HTTP 400s in production). Symptom: a question on the address page can't load. Fix: find
    the replacement layer on CAGIS Open Data, update the layer index and field names in
    `src/utils/api.ts`. See CHANGELOG for the worked example.
 2. **City dataset changes** — the City renames fields and retires datasets. In June 2026 it
@@ -116,12 +116,12 @@ pull-request setting above.
 ## 6. Files that only a human can update
 
 The full list, with sources and timing, is in **`YEARLY_UPDATES.md`**. Two code files also need a
-person:
+person when something changes:
 
 | File | What it is | Update trigger |
 |------|-----------|----------------|
-| `src/tabs/Limitations/index.tsx` → `VINTAGE_ROWS` | Public data-vintages table | When data vintages roll |
-| `src/tabs/Roadmap/index.tsx` → `SECTIONS` | Public "Future Work" ideas (only unbuilt ideas appear) | Remove an idea once it is built or dropped |
+| `src/tabs/Limitations/sourceList.ts` → `SOURCE_ROWS` | The public list of every source and its years | When a data year changes |
+| `src/tabs/Roadmap/index.tsx` → `GROUPS` | Public "Ideas for later" (only unbuilt ideas appear) | Remove an idea once it is built or dropped |
 
 ---
 
@@ -130,13 +130,12 @@ person:
 - There is **no formal partnership** — faculty confirmed they will use the tool as-is.
 - Student-facing guidance (what the site can and can't do for a community health
   assessment, model-based-estimate caveats, and how to cite) lives on the live site:
-  **Methodology & Limits → "For students & researchers."** Point students there first.
+  **About → "For students and researchers."** Point students there first.
 - The assessment dimensions the platform deliberately does *not* cover — neighborhood
   history, values and beliefs, resident perceptions — require student fieldwork. The
-  Community & Civic section of each Neighborhood Profile lists community council contacts
-  as fieldwork entry points.
-- Composite scores (Map & Compare, the Displacement Index) are percentile ranks among
-  Cincinnati's 50 neighborhoods; in Map & Compare the user chooses the measures and weights.
+  "Who to talk to" section of each neighborhood's page lists its community council,
+  as a way into fieldwork.
+- The order on Compare and the two rising-costs scores rank neighborhoods against each other.
   They are transparent and reproducible, but **not validated instruments**. Students should
   cite the underlying measures, not the ranks.
 - The community-corrections Google Form currently routes to the original author's Google
@@ -149,13 +148,14 @@ person:
 | Item | Status |
 |------|--------|
 | LICENSE | MIT (code) and CC BY 4.0 (text), see §2 |
-| Spanish translations | Machine-generated and incomplete; the language switch is hidden until a native speaker reviews it |
-| Mobile QA | Phone layouts fixed and checked in December 2026; recheck after major changes |
-| AI features | **Removed Jul 2026** (no funding/maintainer). Code + prompts preserved in git history (CHANGELOG Session 36). Restore only with: sustained API funding, a named output-quality reviewer, and visible AI-generated disclosures — see the public Roadmap entry |
+| Spanish | The 2.0 pages are in English only. A partial, machine-made translation of the earlier site is still in `src/i18n/`, unused |
+| Site 2.0 | Merged 25 December 2026 (`docs/REDESIGN_2.0.md`). Not yet tested with residents or with a screen reader |
+| Mobile QA | Every page checked on a phone and at 320 px in December 2026; recheck after major changes |
+| AI features | **Removed Jul 2026** (no funding/maintainer). Code + prompts preserved in git history (CHANGELOG Session 36). Restore only with: sustained API funding, a named output-quality reviewer, and visible AI-generated disclosures — see the entry on the public "Ideas for later" page |
 | Hosting | Vercel is interim (§1) — long-term home is the adopting institution's decision |
-| Eviction data | Filings by neighborhood are on Housing Justice; updated by hand (`YEARLY_UPDATES.md`). By building or landlord still needs a partner |
+| Eviction data | Filings by neighborhood are on the evictions page; updated by hand (`YEARLY_UPDATES.md`). By building or landlord still needs a partner |
 | Air toxics | Site uses EPA AirToxScreen 2019; EPA has published 2020 at census-block level. Switching is a method change (`scripts/build_ejscreen.py`) |
-| Refresh workflow setting | Must be turned on once (`MAINTENANCE.md` §0) |
+| Refresh workflow setting | On, checked 25 December 2026. A new repository owner must turn it on again (`MAINTENANCE.md` §0) |
 
 ---
 
@@ -167,6 +167,7 @@ person:
 | `MAINTENANCE.md` | **Actually doing the maintenance** — refresh PR review, per-dataset rebuild commands and cadences, troubleshooting |
 | `Claude.md` | Instructions for AI coding sessions: architecture, dataset IDs, critical patterns |
 | `CHANGELOG.md` | Before touching anything — failures, dead ends, design decisions |
+| `docs/REDESIGN_2.0.md` | Before changing how a page works: who the site is for, and why each page is the way it is |
 | `PROGRESS.md` | Narrative history of every work session, ending with the pencils-down note |
 | `BRAND_BIBLE.md` / `DESIGN_SYSTEM.md` | Before adding or restyling any visualization |
 | `HANDOFF.md` (this file) | Operating, maintaining, or transferring the platform |

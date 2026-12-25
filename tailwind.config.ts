@@ -5,18 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Legacy civic palette (kept for components not yet migrated)
-        civic: {
-          blue: '#1A4A6B',
-          'blue-dark': '#123550',
-          'blue-light': '#2C6A9A',
-          amber: '#C8861A',
-          'amber-light': '#F0A830',
-          gray: '#F4F6F8',
-          'gray-mid': '#9CA5B0',
-          'gray-dark': '#4A5568',
-        },
-        // Editorial palette — Cincinnati-rooted
+        // The same colors are in src/v2.css and src/components/ui/DesignAtoms.tsx: change all three.
         ink: '#1a1410',
         limestone: '#f6f1ea',
         paper: '#fbf8f3',
@@ -34,11 +23,6 @@ export default {
       fontFamily: {
         sans: ['"Public Sans"', 'system-ui', 'sans-serif'],
         serif: ['Newsreader', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-        display: ['"Public Sans"', 'system-ui', 'sans-serif'],
-      },
-      maxWidth: {
-        editorial: '1400px',
       },
     },
   },

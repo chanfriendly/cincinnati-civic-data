@@ -1,0 +1,387 @@
+/**
+ * What stands behind each topic's answer: the one thing to know first, how
+ * sure we are, where it comes from, how it was worked out, what it can't tell
+ * you and who decides. Shown at the top of every topic page and in its
+ * "Where this comes from" panel (components/v2/TopicOpening.tsx).
+ *
+ * One entry per topic in topics.ts. `know` is always visible, so it is the
+ * caveat someone would be wrong without, in a sentence or two. Everything
+ * here is written by hand: re-read it with the topic's answer each January
+ * (YEARLY_UPDATES.md).
+ */
+
+import { CCA_ANNUAL_URL, CCA_REPORTS_URL, INTAKE } from './complaintIntake';
+import evictions from '../../public/data/neighborhood_evictions.json';
+import trends from '../../public/data/citywide_trends.json';
+import acs from '../../public/data/neighborhood_acs.json';
+import stroke from '../../public/data/regional_young_stroke.json';
+import type { DeciderId } from '../facts/deciders';
+import type { Certainty } from '../facts/types';
+import { fmtDay } from '../utils/soql';
+import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from './forceDashboard';
+
+export interface TopicNotes {
+  know: string;
+  /** Left out for pages that search or rank instead of answering. */
+  certainty?: Certainty;
+  /** In place of "Counted" or "Estimated", where neither word is quite right. */
+  label?: string;
+  sure?: string;
+  years: string;
+  sources: Array<{ name: string; url: string }>;
+  how: string;
+  limits: string[];
+  deciders: DeciderId[];
+}
+
+const city = (uid: string) => `https://data.cincinnati-oh.gov/d/${uid}`;
+const ACS = 'https://www.census.gov/programs-surveys/acs';
+const acsYears = `${acs.meta.year - 4} to ${acs.meta.year}`;
+const first = <T>(list: T[]) => list[0];
+const last = <T>(list: T[]) => list[list.length - 1];
+const filingYears = evictions.meta.rateYears;
+
+export const TOPIC_NOTES: Record<string, TopicNotes> = {
+  // ── Health ──
+  overdoses: {
+    know: 'These numbers can’t say what caused the drop.',
+    certainty: 'counted',
+    sure: 'From death certificates, gathered by the CDC. Recent figures can still change a little.',
+    years: `${first(trends.overdose.years).year} to ${last(trends.overdose.years).year}, with the county’s own figures for 2026`,
+    sources: [
+      { name: 'CDC, county injury and overdose deaths', url: 'https://data.cdc.gov/d/psx4-wq38' },
+      { name: 'County figures reported by WVXU, March 2026', url: 'https://www.wvxu.org/health/2026-03-25/overdose-deaths-hamilton-county-lowest-point-over-decade' },
+      { name: 'County figures reported by Fox19, December 2026', url: 'https://www.fox19.com/2026/12/03/hamilton-county-overdose-deaths-jump-4-after-years-decline/' },
+    ],
+    how: 'Deaths of people who lived in Hamilton County, by year. The county’s own counts differ a little, partly because the two agencies count by different rules.',
+    limits: [
+      'What caused the drop, or why it stopped.',
+      'What is happening in one neighborhood. The CDC publishes estimates for small areas, but most of them cross neighborhood or city lines.',
+    ],
+    deciders: ['county', 'health'],
+  },
+  stroke: {
+    know: `The study could not find a cause, and its figures stop at ${stroke.latestYear}.`,
+    certainty: 'estimated',
+    sure: 'Researchers found the strokes in hospital records across five counties, in six separate years. Each rate has a margin of error.',
+    years: `${stroke.firstYear} to ${stroke.latestYear}`,
+    sources: [
+      { name: '“Stroke in the Young,” Fisher and colleagues, Neurology, 2026', url: stroke.source.url },
+      { name: 'Results by race, Madsen and colleagues, Neurology, 2024', url: 'https://doi.org/10.1212/WNL.0000000000208077' },
+      { name: 'CDC survey of Ohio adults on blood pressure', url: stroke.ohioHighBloodPressure.url },
+    ],
+    how: 'First strokes treated in a hospital, divided by the number of residents that age.',
+    limits: [
+      'Why it is happening.',
+      'What is happening in Cincinnati alone, or in any neighborhood. No public source counts strokes by age there.',
+      'Whether it holds for Hispanic, Asian or American Indian residents. The study says its results don’t represent them.',
+    ],
+    deciders: ['health'],
+  },
+  infants: {
+    know: 'The 2025 figures are provisional, and a single year swings more than a five-year average.',
+    certainty: 'counted',
+    sure: 'Every birth and every infant death in the county is recorded. The 2025 count isn’t final.',
+    years: '2010 to 2025',
+    sources: [
+      { name: 'Cradle Cincinnati, 2025 annual report', url: 'https://static1.squarespace.com/static/6478c6aa3baafb3fbda9cc9c/t/69fcf6877a9703390a356aae/1778185863210/2025-Cradle-Cincinnati-Annual-Report_Spreads.pdf' },
+      { name: 'Cradle Cincinnati, 2025 year in review', url: 'https://www.cradlecincinnati.org/blog/2025-year-in-review-hamilton-county-maternal-amp-infant-health-outcomes' },
+      { name: 'Hamilton County’s infant death dashboard', url: 'https://hamiltoncountyhealth.org/hamilton-county-ohio-infant-mortality-infant-death-dashboard/' },
+    ],
+    how: 'Deaths before a first birthday for every 1,000 babies born.',
+    limits: [
+      'Why the rate rose.',
+      'What is happening in one neighborhood. The county’s dashboard has a neighborhood view, but hides any count below 10.',
+    ],
+    deciders: ['health', 'county'],
+  },
+  disability: {
+    know: 'These are survey estimates, and they swing more in small neighborhoods.',
+    certainty: 'estimated',
+    sure: 'The Census Bureau asks a sample of households, not everyone, so every figure has a margin of error.',
+    years: acsYears,
+    sources: [{ name: 'U.S. Census Bureau, American Community Survey, tables B18101 to B18107, C18108 and C18130', url: ACS }],
+    how: 'The survey asks about six kinds of difficulty: hearing, seeing, thinking, walking, self-care and living on your own. A person can have more than one.',
+    limits: [
+      'Whether streets and buildings can be used. Curb ramps are on a map, but nobody has recorded their condition. We found no list of accessible parking, or of crossings that make a sound.',
+      'Anything about people who live in nursing homes and other institutions. These tables leave them out.',
+    ],
+    deciders: ['councilHealth', 'metro'],
+  },
+
+  // ── Housing and money ──
+  evictions: {
+    know: 'A filing starts a court case. It does not always end with someone losing their home.',
+    certainty: 'counted',
+    sure: 'The city total counts every case filed. Neighborhood figures are estimates, because cases are reported by census tract and some tracts cross neighborhood lines.',
+    years: `Average of ${first(filingYears)} to ${last(filingYears)}`,
+    sources: [
+      { name: 'Eviction Lab, Princeton University, Eviction Tracking System', url: 'https://evictionlab.org/eviction-tracking/' },
+      { name: 'U.S. Census Bureau, American Community Survey (renter households)', url: ACS },
+    ],
+    how: 'Cases filed in a year, divided by the number of renter households.',
+    limits: [
+      'What share of renters were taken to court. One household can face more than one case in a year.',
+      'Why a case was filed, or who filed it. A few large apartment complexes can raise a whole neighborhood’s rate.',
+      'What happened in 2020. About 40% of that year’s cases had no usable address, so we leave it out.',
+    ],
+    deciders: ['court', 'councilHealth'],
+  },
+  displacement: {
+    know: 'This compares neighborhoods. It does not count people moving out, which no public record in Cincinnati shows.',
+    certainty: 'estimated',
+    sure: 'It combines Census survey estimates with counts of permits and tax breaks. We rebuilt the scores three other reasonable ways, and each one moved 3 to 8 of the 43 scored neighborhoods into a different group.',
+    years: `Census figures for ${acsYears}. Permits and tax breaks for the last three years`,
+    sources: [
+      { name: 'U.S. Census Bureau, American Community Survey', url: ACS },
+      { name: 'City of Cincinnati, building permits', url: city('uhjb-xac9') },
+      { name: 'City of Cincinnati, residential tax abatements', url: city('tkp7-yf64') },
+    ],
+    how: 'One score ranks neighborhoods by rent burden and income. The other ranks them by growth in building permits and by new tax abatements. A score of 50 is the middle neighborhood.',
+    limits: [
+      'Who has already been pushed out. The Census describes the people who live there now, so a place that has changed can look less exposed.',
+      'Whether investment is good or bad for the people there. It can do both.',
+    ],
+    deciders: ['councilHousing', 'councilBudget'],
+  },
+  zoning: {
+    know: 'These counts show what was filed before and after the reform. They can’t show what the reform caused.',
+    certainty: 'counted',
+    sure: 'Every building permit in the City’s records, counted once.',
+    years: 'July 2023 to June 2026',
+    sources: [
+      { name: 'City of Cincinnati, building permits', url: city('uhjb-xac9') },
+      { name: 'WVXU on the reform, June 2024', url: 'https://www.wvxu.org/politics/2024-06-04/city-council-approves-sweeping-zoning-reform' },
+    ],
+    how: 'Permits by the date people applied, in the year before the reform and the two years after it. The number of homes is as entered on each permit.',
+    limits: [
+      'What the reform caused. Interest rates, building costs and other City programs changed over the same years.',
+      'How many homes were finished. A permit is an application, and some projects are never built.',
+    ],
+    deciders: ['councilHousing'],
+  },
+  incentives: {
+    know: 'These are deals for larger projects. Tax breaks on houses are in a different file.',
+    certainty: 'counted',
+    sure: 'Every deal in the City’s file, counted once. The dollar amounts are what the City expected when it approved each one, not what was paid.',
+    years: 'Deals approved from 2012 to 2023',
+    sources: [{ name: 'City of Cincinnati, commercial economic incentives', url: city('m76i-p5p9') }],
+    how: 'The City’s file repeats a deal on every parcel it covers. We count each one once, by project number, and add up what each organization got.',
+    limits: [
+      'What the City got in return, such as jobs or homes with lower rents.',
+      'Who is behind a company. Names are as the City wrote them.',
+      'Deals approved after 2023. The file doesn’t have them yet.',
+    ],
+    deciders: ['councilHousing', 'councilBudget'],
+  },
+  homelessness: {
+    know: 'People staying with friends or relatives are mostly left out of the one-night count.',
+    certainty: 'counted',
+    sure: 'It counts the people who were found, in shelters and outside. Some people are always missed.',
+    years: '2015 to 2025',
+    sources: [
+      { name: 'HUD, one-night count for 2025', url: 'https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_OH-500-2025_OH_2025.pdf' },
+      { name: 'Strategies to End Homelessness (whole year)', url: 'https://strategiestoendhomelessness.org/central-access-point-cap-helpline/' },
+    ],
+    how: 'One figure counts people without a home on a single night in January. The other counts everyone who was homeless at any point in the year.',
+    limits: [
+      'Whether family homelessness is rising. A program that looks for families outside began in 2024, so more are now being found.',
+      'How many people are staying on someone’s couch.',
+    ],
+    deciders: ['councilHealth', 'county'],
+  },
+  tax: {
+    know: 'The shares of income come from a statewide model, not from anyone’s tax return. Other parts of this page are counted, and each one says which it is.',
+    certainty: 'estimated',
+    label: 'Modeled for all of Ohio',
+    sure: 'The Institute on Taxation and Economic Policy works out what households at each income level pay. It is a careful estimate, not a count.',
+    years: 'Ohio’s 2024 tax law, at 2023 income levels',
+    sources: [
+      { name: 'Institute on Taxation and Economic Policy, Who Pays?, 7th edition', url: 'https://itep.org/ohio-who-pays-7th-edition/' },
+      { name: 'City of Cincinnati, revenue', url: city('a9hy-bv25') },
+      { name: 'City of Cincinnati, expenses by object code', url: city('55e3-bbia') },
+      { name: 'U.S. Census Bureau, American Community Survey (incomes)', url: ACS },
+    ],
+    how: 'State and local income, sales and property taxes, added up as a share of income. Part of property tax is assumed to be passed on to renters. Economists disagree on how much.',
+    limits: [
+      'What any one household in Cincinnati pays. The city’s local income tax is higher than in many Ohio cities.',
+      'The effect of federal taxes, which take a larger share from high earners, or of benefits such as SNAP.',
+      'The effect of Ohio’s flat income tax, which began in 2026. These figures are from before it.',
+    ],
+    deciders: ['councilBudget', 'stateTax'],
+  },
+
+  // ── Police and justice ──
+  stops: {
+    know: 'Residents are an imperfect yardstick, because many people stopped don’t live in Cincinnati. The gap is a reason to look closer. On its own it neither proves nor rules out bias.',
+    certainty: 'counted',
+    sure: 'Every stop that has a contact card in the City’s file. Officers fill in the cards, so they show what was written down, not everything that happened.',
+    years: '2009 to the latest record. The page reads the City’s file as you look',
+    sources: [
+      { name: 'City of Cincinnati, police contact cards', url: city('unm9-wj3w') },
+      { name: 'U.S. Census Bureau, American Community Survey, table B03002 (population by race)', url: ACS },
+    ],
+    how: 'We count stops, not records. A stop with a Black driver and a white passenger counts once for each group. The City’s file repeats many people: in 2025, about 1 in 5 stops listed the driver twice. Each group’s stops are divided by the number of residents in that group.',
+    limits: [
+      'Why the gap exists. Stops happen most where officers are assigned, which follows calls for service and reported crime.',
+      'Whether a stop was justified. A warning, citation or arrest is the officer’s decision at the scene, not a conviction.',
+      'How people would describe themselves. Race is what the officer wrote on the card.',
+      'How much of the drop since 2009 is real. The records changed in 2020, and many older ones are incomplete.',
+    ],
+    deciders: ['councilSafety', 'cca'],
+  },
+  force: {
+    know: 'The City’s records don’t say whether the force was within policy.',
+    certainty: 'counted',
+    sure: 'Every use-of-force report on the City’s dashboard. Police write the reports.',
+    years: `${first(FORCE_DASHBOARD).year} to ${fmtDay(FORCE_DASHBOARD_COPIED)}`,
+    sources: [
+      { name: 'City of Cincinnati, use-of-force dashboard', url: FORCE_DASHBOARD_URL },
+      { name: 'U.S. Census Bureau, American Community Survey, table B03002 (population by race)', url: ACS },
+    ],
+    how: 'We copied the yearly totals by hand from the City’s dashboard, because the City’s downloadable file lost almost all its records in December 2026. An incident is one police report, and can involve more than one person.',
+    limits: [
+      'Whether force was justified, or what led to it.',
+      'Where it happened. That part of the City’s file is missing for now. The dashboard has its own map.',
+      'How many of these were police shootings. The City no longer publishes that file.',
+    ],
+    deciders: ['councilSafety', 'cca'],
+  },
+  complaints: {
+    know: `These are only the complaints it investigated itself and has closed. In ${INTAKE.year} it kept ${INTAKE.kept} of the ${INTAKE.received} it received.`,
+    certainty: 'counted',
+    sure: 'Every closed case in the Citizen Complaint Authority’s public file.',
+    years: 'Complaints received from 2017 on. The page reads the City’s file as you look',
+    sources: [
+      { name: 'Citizen Complaint Authority, closed complaints', url: city('ii65-eyg6') },
+      { name: 'Citizen Complaint Authority, 2023 annual report: how complaints are handled, and what each finding means', url: CCA_ANNUAL_URL },
+      { name: `Citizen Complaint Authority, ${INTAKE.year} patterns report: how many complaints it received and kept`, url: CCA_REPORTS_URL },
+    ],
+    how: 'One case can name several officers and several allegations. We count a case as upheld if the Authority sustained at least one allegation in it. “Sustained” means it found enough evidence that something happened and that the officer’s actions were improper.',
+    limits: [
+      'What became of the complaints it sent to the police department. They aren’t in this file.',
+      'Whether an officer was disciplined. Findings go to the Authority’s board and then to the City Manager, who decides whether to accept them.',
+      'How many people had a complaint and never made one.',
+      'What was found every time. About one allegation in five has no finding recorded.',
+    ],
+    deciders: ['cca', 'councilSafety'],
+  },
+  jail: {
+    know: 'The figures don’t say how many people were waiting for trial and how many were serving a sentence.',
+    certainty: 'estimated',
+    sure: 'The Vera Institute gathers jail counts from several public sources. Some years are its own estimates.',
+    years: `${first(trends.jail.years).year} to ${last(trends.jail.years).year}`,
+    sources: [
+      { name: 'Vera Institute of Justice, Incarceration Trends', url: 'https://github.com/vera-institute/incarceration-trends' },
+      { name: 'WCPO on the Queensgate jail', url: 'https://www.wcpo.com/news/local-news/hamilton-county/cincinnati/advocacy-groups-reopening-queensgate-is-not-the-solution-to-overcrowding-at-hamilton-co-jail' },
+    ],
+    how: 'The average number of people held on any one day. Rates by race are for every 100,000 residents ages 15 to 64.',
+    limits: [
+      'What people were charged with, or how long they stayed.',
+      'How the racial gap has changed since 2023, the last year with figures by race.',
+    ],
+    deciders: ['county'],
+  },
+  murders: {
+    know: 'A closed case usually means an arrest. It doesn’t mean anyone was convicted.',
+    certainty: 'counted',
+    sure: 'Cincinnati police report each murder, and each case they close, to the FBI.',
+    years: `${first(trends.murders.years).year} to ${last(trends.murders.years).year}`,
+    sources: [{ name: 'FBI, Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' }],
+    how: 'Cases closed for every 100 murders, over several years together, because one year’s figure moves a lot. The percentages are our own.',
+    limits: [
+      'Which murders were solved. A case closed this year can be from an earlier one.',
+      'Whether anyone was convicted. Cases also close when, for example, the suspect has died.',
+    ],
+    deciders: ['councilSafety'],
+  },
+
+  // ── Water and buses ──
+  lead: {
+    know: 'The count adds lines known to be lead to lines nobody has checked, so not all of them are lead.',
+    certainty: 'counted',
+    sure: 'The Water Works’ own count, as of June 3, 2026.',
+    years: 'June 2026. Program records are copied each month',
+    sources: [
+      { name: 'Cincinnati Health Department, 2025 Lead Annual Report', url: 'https://www.cincinnati-oh.gov/sites/health/assets/2025-LEAD-ANNUAL-REPORT-.pdf' },
+      { name: 'Greater Cincinnati Water Works, August 26, 2026', url: 'https://www.cincinnati-oh.gov/water/news/gcww-marks-major-milestones-in-lead-replacement/' },
+      { name: 'City of Cincinnati, lead line replacement program', url: city('b4xq-u3su') },
+    ],
+    how: 'The Water Works counts the pipe that runs from the street into each building. The neighborhood figures on this page count something else: homes its replacement program has handled.',
+    limits: [
+      'Whether your home has a lead line. The Water Works’ map shows what it knows about each address.',
+      'Whether there is lead inside a building. Old pipes, solder and faucets can add it too.',
+      'How many children are affected. Only about a third of children under six are tested in a year.',
+    ],
+    deciders: ['water', 'health', 'councilBudget'],
+  },
+  water: {
+    know: 'These tests are of water leaving the plants. They can’t tell you what comes out of your tap.',
+    certainty: 'counted',
+    label: 'Measured in a lab',
+    sure: 'The Water Works tests the water at both plants every month. The average of 12 tests evens out a high or low month.',
+    years: 'December 2025 to November 2026',
+    sources: [
+      { name: 'Greater Cincinnati Water Works, PFAS test results', url: 'https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/' },
+      { name: 'Greater Cincinnati Water Works, water sources', url: 'https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-sources-resource-protection/' },
+      { name: 'EPA, limits on PFAS', url: 'https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas' },
+    ],
+    how: 'The average of 12 monthly tests. “None found” means below what the lab can detect.',
+    limits: [
+      'Which plant your water comes from. The Water Works doesn’t list it by neighborhood.',
+      'What it means for any one person’s health.',
+    ],
+    deciders: ['councilBudget'],
+  },
+  buses: {
+    know: 'A trip is one boarding, so a ride with a transfer counts twice.',
+    certainty: 'counted',
+    sure: 'Metro reports its trips and hours of service to the federal government every year.',
+    years: `${first(trends.bus.years).year} to ${last(trends.bus.years).year}`,
+    sources: [
+      { name: 'Federal Transit Administration, National Transit Database', url: 'https://data.transportation.gov/d/8bui-9xvu' },
+      { name: 'Metro on Issue 7', url: 'https://www.go-metro.com/reinventing-metro' },
+    ],
+    how: 'Every Metro bus route, including the ones that leave the city.',
+    limits: ['Why riders have not come back.', 'How many different people ride.'],
+    deciders: ['metro'],
+  },
+
+  // ── Look it up yourself ──
+  owners: {
+    certainty: 'counted',
+    know: 'We show the names of companies and organizations, never of people.',
+    sure: 'It’s a count of every house on the county’s list, not a sample. We tell companies from people by the words in their names. When we aren’t sure we count a person, so the true share is probably a little higher.',
+    years: 'The county updates its list every quarter. We count the houses again every month',
+    sources: [
+      { name: 'Hamilton County parcels, from the Auditor’s records', url: 'https://www.arcgis.com/home/item.html?id=b9c115e7b74a44fd95b951905101cdb2' },
+      { name: 'Building permits', url: city('uhjb-xac9') },
+      { name: 'Code enforcement cases', url: city('cncm-znd6') },
+      { name: 'Economic incentives', url: city('m76i-p5p9') },
+      { name: 'Homes added and removed', url: city('xedz-tk7q') },
+    ],
+    how: 'The page finds the address on a map, then asks the county’s list which property is there. A house is a building with one, two or three homes. It counts as a company’s when the owner’s name has a word such as LLC, Inc., Church or Authority.',
+    limits: [
+      'Who is behind a company, or how many companies one owner has. A shared mailing address is only a clue.',
+      'Who manages a building, or whether an owner is a good landlord.',
+      'The newest sales. They can take a few months to show.',
+    ],
+    deciders: ['councilHousing'],
+  },
+  compare: {
+    know: 'The order only covers what you choose. It can’t say what a place is like to live in.',
+    years: 'Different for each figure. The page lists them all',
+    sources: [
+      { name: 'U.S. Census Bureau, American Community Survey', url: ACS },
+      { name: 'City of Cincinnati open data', url: 'https://data.cincinnati-oh.gov' },
+      { name: 'Hamilton County’s map service', url: 'https://cagis.hamilton-co.org' },
+    ],
+    how: 'For each thing you choose, we count how many of the other neighborhoods one does as well as, or better than. The order goes by the average. Small gaps count as no difference, and something that counts twice goes into the average twice.',
+    limits: [
+      'How big a difference is. Two neighborhoods can be far apart in the order and close in the figures themselves. The table shows the figures.',
+      'Where a few places fall on rent and supermarkets. Their census areas mostly hold people who live somewhere else.',
+      'Anything about schools, noise or how a block feels. We have no figures on those.',
+    ],
+    deciders: [],
+  },
+};

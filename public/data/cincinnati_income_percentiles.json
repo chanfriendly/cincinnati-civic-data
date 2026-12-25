@@ -11,7 +11,23 @@
     "p40": "40th percentile (upper limit of second quintile)",
     "p60": "60th percentile (upper limit of third / middle quintile)",
     "p80": "80th percentile (upper limit of fourth quintile)",
-    "p95": "95th percentile (lower limit of top 5%)"
+    "p95": "95th percentile (lower limit of top 5%)",
+    "prices": "Average Consumer Price Index of that year, all items, U.S. city average (BLS series CUUR0000SA0)"
+  },
+  "prices": {
+    "2012": 229.594,
+    "2013": 232.957,
+    "2014": 236.736,
+    "2015": 237.017,
+    "2016": 240.007,
+    "2017": 245.12,
+    "2018": 251.107,
+    "2019": 255.657,
+    "2020": 258.811,
+    "2021": 270.97,
+    "2022": 292.655,
+    "2023": 304.702,
+    "2024": 313.689
   },
   "years": [
     {

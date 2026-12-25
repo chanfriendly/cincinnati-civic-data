@@ -1,505 +1,230 @@
 # Cincinnati Civic Data — Design System
 
-> The authoritative reference for visual design decisions.
-> Generated May 2026. Inspired by https://github.com/google-labs-code/design.md.
-> **Update this file when you change any token, component, or pattern.**
+> How the pages are built: color, type, layout, shared parts, charts, maps, phones and paper.
+> Rewritten in December 2026 for Site 2.0. **Update this file when you change a color, a shared part or a pattern.**
 >
-> For editorial voice, visualization philosophy, and the "why" behind these decisions, read `BRAND_BIBLE.md` first.
+> Read `BRAND_BIBLE.md` first for the voice and the reasons. `docs/REDESIGN_2.0.md` says why each page is the way it is.
 
 ---
 
-## Philosophy
+## Three rules
 
-Three rules govern every design decision:
-
-1. **Distill, don't display** — every visual element should answer "what does this mean?" not just "here is data."
-2. **Editorial, not dashboard** — typography and hierarchy come before color and decoration. A reader should understand the story before noticing the chart.
-3. **Warm, civic, trustworthy** — the palette comes from Cincinnati's physical landscape (the Ohio River, limestone geology, brick architecture, wooded hills). It reads as authoritative without being governmental or cold.
+1. **The answer comes first.** A heading asks a question, and the next line answers it. A chart backs the answer up.
+2. **A publication, not a dashboard.** Findings are sentences with the number inside them. No grids of number tiles.
+3. **One bold thing.** The drawn map of the city is the memorable part. Everything around it stays quiet.
 
 ---
 
-## Color Tokens
+## Where styles live
 
-All colors are defined in two places that must stay in sync:
-- `src/components/ui/DesignAtoms.tsx` — the `C` object (TypeScript, used for inline styles)
-- `tailwind.config.ts` — Tailwind utility classes (used sparingly for layout)
+| File | Holds |
+|---|---|
+| `src/v2.css` | Every page's styles, in sections named by comment. Colors are CSS variables at the top. Print rules are at the end |
+| `src/index.css` | Base type, and a few small classes: `.serif`, `.sans`, `.tnum`, `.label`, `.no-print`, `.print-only` |
+| `src/components/ui/DesignAtoms.tsx` | `C`, the same colors for charts and maps that set them inline |
+| `tailwind.config.ts` | The same colors for Tailwind, which is used only for small spacing |
 
-**Always prefer `C.*` inline styles over Tailwind color utilities** inside tab components. This gives predictable rendering across Tailwind's JIT boundary and makes diffs readable.
+**Changing a color means changing it in three places:** `v2.css`, `C` and `tailwind.config.ts`.
 
-### Semantic Palette
-
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `C.ink` | `#1a1410` | Primary text, headings, labels |
-| `C.muted` | `#6b5f55` | Secondary text, captions, axis labels, eyebrows |
-| `C.rule` | `#e4ddd2` | Dividers, card borders, grid lines in charts |
-| `C.paper` | `#fbf8f3` | Card surface (`page-paper` class) |
-| `C.limestone` | `#f6f1ea` | Page background, inset surfaces, loading skeletons |
-
-### Accent Palette
-
-| Token | Hex | Tailwind class | Usage |
-|-------|-----|----------------|-------|
-| `C.river` | `#2f5d62` | `text-river` | Primary accent, links, positive data |
-| `C.riverDeep` | `#1f3f43` | `text-river-deep` | Dark teal for high-contrast text on light teal |
-| `C.riverLight` | `#e6efef` | `bg-river-light` | River-tinted inset backgrounds |
-| `C.brick` | `#b34728` | `text-brick` | Warning, alerts, negative trends, police accountability |
-| `C.brickLight` | `#f5e8e1` | `bg-brick-light` | Brick-tinted inset backgrounds |
-| `C.hill` | `#5a7a3e` | `text-hill` | Positive trends, "good" indicators |
-| `C.hillLight` | `#ecefdf` | `bg-hill-light` | Hill-tinted inset backgrounds |
-| `C.ochre` | `#c8861a` | `text-ochre` | Section numbers, editorial accents, caution |
-
-### Legacy Palette (do not use in new components)
-
-The `civic.*` Tailwind classes (`civic-blue`, `civic-amber`, etc.) remain in `tailwind.config.ts` for backwards compatibility with components not yet migrated. **Do not use in new code.** Replace with C tokens on contact.
+Add a class to `v2.css`, in the section for that page, rather than styling inline. Check first whether a shared class already
+does it.
 
 ---
 
-## Typography
+## Color
 
-### Fonts
+| Token | Hex | Use |
+|---|---|---|
+| `ink` | `#1a1410` | Text, buttons, map outlines, the city's mark on bars |
+| `muted` | `#6b5f55` | Secondary text, and the city's flag on the line of fifty |
+| `limestone` | `#f6f1ea` | The page |
+| `paper` | `#fbf8f3` | Header, panels, the land on the map |
+| `rule` | `#e4ddd2` | Hairlines |
+| `river` | `#2f5d62` | **All data.** Also the river itself |
+| `river-deep` | `#1f3f43` | Links |
+| `river-light` | `#e6efef` | The row that is yours in a table |
+| `brick` | `#b34728` | The one claim on a page that hurts, and messages when something is wrong |
+| `hill`, `ochre` | `#5a7a3e`, `#c8861a` | Not used for data. The logo's hills are `hill` |
 
-| Role | Font | CSS class | Use for |
-|------|------|-----------|---------|
-| UI / body | Public Sans | (default) | Labels, body text, buttons, captions |
-| Editorial / data | Newsreader | `.serif` | Big numbers, section headlines, lede paragraphs |
-| Monospace | JetBrains Mono | (manual) | Code snippets only |
+- **Nothing is colored good or bad.** No red and green on crime, disability, income or anything else about people.
+- **Brick is rare.** If two things on a page are brick, one of them shouldn't be.
+- **A year the records don't finish** is drawn in pale river, `#9fb7b9`, and labeled with the last date they reach: "to Dec 8".
+  Take that date from the data, not the calendar (`unfinished` in `Columns`).
+- **Color is never the only signal.** There is always a word, a position or a line as well.
 
-### Type Scale (practical)
+---
 
-| Use | Size | Weight | Class/Style |
-|-----|------|--------|-------------|
-| Section eyebrow | 10–11px | 700 | `smallcaps` CSS class |
-| Body caption | 11–12px | 400 | `style={{ color: C.muted, fontSize: 11 }}` |
-| Body text | 13px | 400 | `text-[13px]` + `style={{ color: C.ink }}` |
-| Card label | 13px | 600 | `text-[13px] font-semibold` |
-| Sub-heading | 15–17px | 500 (serif) | `className="serif"` + fontSize inline |
-| Section heading | 22–28px | 500 (serif) | `className="serif"` + fontSize inline |
-| Hero stat | 40–64px | 500 (serif) | `className="serif tnum font-medium"` |
+## Type
 
-### Typography Rules
+Two families, loaded by a `<link>` in `index.html`. No third.
 
-- **Numbers in context**: use `className="serif tnum"` for any metric displayed at large size.
-- **Section labels**: always use the `smallcaps` CSS class — never `uppercase tracking-wider` on a standard font weight.
-- **No `font-bold` on serif**. Newsreader is set at `font-medium` (500). Bold serif reads as brochure, not editorial.
-- **Lede paragraphs**: use the `Lede` component from DesignAtoms for the opening sentence of a section.
+- **Newsreader** (serif, medium weight): questions, findings and running text. Never bold.
+- **Public Sans**: menus, buttons, labels, charts and notes.
+
+| Class | Size | Use |
+|---|---|---|
+| `.title` | 38–64px serif | The page's question. One per page |
+| `.heading` | 26–36px serif | A section's question |
+| `.topic-answer` | 21–26px serif | The answer under a topic's question |
+| `.fact-claim`, `.fact-say` | 23–27px, 18–20px serif | A finding, then its sentence |
+| `.lead` | 18–21px serif | An opening paragraph |
+| `.topic-words p` | 18–20px serif | Running text on a topic page |
+| (body) | 15–16px sans | Notes, lists, tables |
+| `.label` | 14px sans, semibold | A small heading or a chart's caption |
+| `.fine` | 14px sans, muted | Small print |
+| `.sources` | 14px serif italic, muted | The sources line at the end of a page or a list |
+
+- **Sentence case everywhere.** No all caps, no small label above a heading, no section numbers. Number a list only when the
+  order matters (`.steps`).
+- **A number inside a sentence is `<b>`.** Not colored, not in a box. Give it a unit or a noun.
+- **Nothing under 13px.**
+- Use `.tnum` where digits line up in columns.
 
 ---
 
 ## Layout
 
-### Max width
-
-`max-w-editorial` = 1400px. Applied to all main content containers.
-
-### Tab content root
-
-Every tab's root `<div>` should be:
-```tsx
-<div className="px-8 py-2 space-y-0">
-  {/* sections */}
-</div>
-```
-Do not nest inside `max-w-7xl mx-auto` — the editorial max-width is applied by the shell.
-
-### Spacing rhythm
-
-- Between major sections: `space-y-5` or `mb-5`
-- Inside a card: `p-5` (default) or `p-6` (wide editorial cards)
-- Between chart and attribution: `mt-3`
-
-### Two-column layout (detail panels)
-
-```tsx
-<div className="flex flex-col lg:flex-row gap-5">
-  <div className="lg:w-2/5 flex-shrink-0"> {/* list / filter panel */} </div>
-  <div className="lg:w-3/5"> {/* detail panel */} </div>
-</div>
-```
+- `.wrap` gives every section the same margin (`--edge`). Past 1,440px the page stops growing and sits in the middle.
+- `.read` and `.topic-words` keep lines under about 80 characters.
+- `.topic-split` puts words on the left and a chart on the right, and stacks them on a phone.
+- Sections are separated by a hairline and space, not by boxes. `.card` is for a list or form that needs an edge, not for text.
+- The header sticks. On a phone the name and search scroll away and the four links stay. Use `var(--stuck)` for anything that
+  sticks below it.
 
 ---
 
-## Components
+## Shared parts
 
-### Card surface — `page-paper`
+All in `src/components/v2/` unless the path says otherwise.
 
-The fundamental container. CSS class defined in `src/index.css`:
-```css
-.page-paper {
-  background: #fbf8f3;
-  border: 1px solid #e4ddd2;
-}
-```
+| Part | Use it for |
+|---|---|
+| `TopicPage` | Every topic page. It draws the question, answer, first caveat, certainty, "Where this comes from", links to sister pages, and more questions at the end |
+| `FactBlock` | One finding about one neighborhood: sentence, picture, first caveat, and what you can do with it |
+| `Evidence` (`useEvidence()`) | "Where this comes from": how sure, source, method, limits, who decides, all 50 |
+| `CertaintyLabel` | Counted, estimated or rough, with the same mark the charts use |
+| `Kind` (`src/tabs/TaxRevenue/`) | "Measured" or "Modeled", on a page that mixes the two |
+| `Point` | A sentence you can open for the rest of it. Prints open |
+| `Panel` | A dialog. It is the browser's own, so Escape and focus work |
+| `SearchBox` | The one search: neighborhoods, topics and addresses |
+| `CityMap` | The drawn map |
+| `Out` (in `Evidence.tsx`) | Every link to another site |
+| `CivicOrgsPanel`, `CouncilPanel`, `CivicCalendar` (`src/components/ui/`) | Groups that can help, who represents you, when they meet |
+| `ErrorState`, `LoadingSkeleton` (`src/components/ui/`) | Something didn't load; something is on its way |
 
-Usage:
-```tsx
-<div className="page-paper rounded-md p-5">
-  {/* content */}
-</div>
-```
+**Buttons:** `.btn` is outlined. `.btn-main` is filled, at most one per view. `.link` looks like a link and is used for small
+actions. Say what happens: "Print this page", not "Submit". No arrows after the words.
 
-Never use `bg-white shadow` or `bg-gray-50` in new components. `page-paper` is the canonical card surface.
+**Waiting and trouble.** Load with `useLoad()`. Show `LoadingSkeleton` while waiting and `ErrorState` with a "Try again" button
+if it fails. The bars don't pulse, because most answers arrive in under a second.
 
-### Sub-navigation (tab within a tab)
-
-```tsx
-<div className="page-paper rounded-md mb-5" style={{ borderBottom: `1px solid ${C.rule}` }}>
-  <div className="flex flex-wrap">
-    {tabs.map((tab) => (
-      <button
-        key={tab.id}
-        onClick={() => setActive(tab.id)}
-        className="px-5 py-3 text-[13px] font-medium transition-colors"
-        style={{
-          borderBottom: active === tab.id ? `2px solid ${C.brick}` : '2px solid transparent',
-          color: active === tab.id ? C.ink : C.muted,
-          background: 'transparent',
-          fontFamily: '"Public Sans", sans-serif',
-          marginBottom: -1,
-        }}
-      >
-        {tab.label}
-      </button>
-    ))}
-  </div>
-</div>
-```
-
-### Section header pattern
-
-```tsx
-{/* Eyebrow */}
-<div className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: C.muted }}>
-  01 · Section Label
-</div>
-{/* Serif headline */}
-<div className="serif mb-3" style={{ fontSize: 26, fontWeight: 500, color: C.ink, lineHeight: 1.2 }}>
-  The story sentence goes here.
-</div>
-```
-
-Or use the `Eyebrow` + `PaintHeadline` components from DesignAtoms for a numbered version.
-
-### Hero stat
-
-```tsx
-<div className="page-paper rounded-md p-5" style={{ borderLeft: `3px solid ${C.brick}` }}>
-  <div className="serif font-medium leading-none" style={{ fontSize: 48, color: C.brick }}>
-    {value.toLocaleString()}
-  </div>
-  <div className="text-[13px] mt-2" style={{ color: C.muted }}>
-    Label text here
-  </div>
-</div>
-```
-
-### Callout / contextual note
-
-```tsx
-{/* River-tinted: context, history, background information */}
-<div className="rounded-md p-4" style={{ background: C.limestone, borderLeft: `3px solid ${C.river}` }}>
-  <p className="text-[12px] font-semibold mb-1" style={{ color: C.riverDeep }}>Title</p>
-  <p className="text-[12px] leading-relaxed" style={{ color: C.ink }}>Body text.</p>
-</div>
-
-{/* Ochre-tinted: caution, context with temporal nuance */}
-<div className="rounded-md p-4" style={{ background: C.limestone, borderLeft: `3px solid ${C.ochre}` }}>
-  <p className="text-[12px] font-semibold mb-1" style={{ color: C.ochre }}>Title</p>
-  <p className="text-[12px] leading-relaxed" style={{ color: C.ink }}>Body text.</p>
-</div>
-
-{/* Brick-tinted: disclaimer, warning, accountability context */}
-<div className="rounded-md p-4 mb-5" style={{ background: C.brickLight, borderLeft: `3px solid ${C.brick}` }}>
-  <p className="text-[13px] font-semibold mb-1" style={{ color: C.brick }}>Label</p>
-  <p className="text-[13px] leading-relaxed" style={{ color: C.ink }}>Body text.</p>
-</div>
-```
-
-### Digit display (small counts where bar charts would mislead)
-
-Used when N < ~20 and a bar chart would overstate precision (e.g., OIS incident counts):
-
-```tsx
-<div className="flex flex-wrap gap-3">
-  {items.map((d) => (
-    <div
-      key={d.year}
-      className="text-center rounded-md"
-      style={{ background: C.limestone, minWidth: 80, padding: '14px 18px' }}
-    >
-      <div className="serif font-medium leading-none" style={{ fontSize: 40, color: C.river }}>
-        {d.count}
-      </div>
-      <div className="text-[10px] mt-1.5 uppercase tracking-widest" style={{ color: C.muted }}>
-        {d.year}
-      </div>
-    </div>
-  ))}
-</div>
-```
-
-### Labeled row list (small-count breakdown by category)
-
-```tsx
-<div className="divide-y" style={{ borderTop: `1px solid ${C.rule}` }}>
-  {items.map((entry) => (
-    <div key={entry.label} className="flex items-center justify-between py-2.5">
-      <span className="text-[13px]" style={{ color: C.ink }}>{entry.label}</span>
-      <span className="serif font-medium tnum" style={{ fontSize: 28, color: C.river }}>
-        {entry.count}
-      </span>
-    </div>
-  ))}
-</div>
-```
-
-### Loading state
-
-```tsx
-{isLoading && (
-  <div className="space-y-3">
-    {[...Array(4)].map((_, i) => (
-      <div key={i} className="h-8 rounded animate-pulse" style={{ background: C.limestone }} />
-    ))}
-  </div>
-)}
-```
-
-### Select / filter control
-
-```tsx
-const selectStyle: React.CSSProperties = {
-  background: C.paper,
-  color: C.ink,
-  border: `1px solid ${C.rule}`,
-  fontFamily: '"Public Sans", sans-serif',
-  fontSize: 14,
-  padding: '6px 12px',
-  borderRadius: 6,
-  appearance: 'none',
-  cursor: 'pointer',
-}
-```
+**Missing data.** Never show 0 for something we don't know. Say what is missing and why, in `.fact-missing`.
 
 ---
 
-## Charts (Recharts)
+## Charts
 
-### Shared props
+There is no chart library. Charts are HTML and SVG, about 100 lines each.
 
-```tsx
-const axisProps = { stroke: C.muted, fontSize: 11 }
-const gridProps = { strokeDasharray: '3 3' as const, stroke: C.rule }
-const tooltipStyle = { fontSize: 12, borderColor: C.rule, borderRadius: 6 }
-```
+| Chart | Part | Shows |
+|---|---|---|
+| **Line of fifty** | `Strip` | One neighborhood among all 50: a tick each, yours is the dot, the city is the flag |
+| Makeup | `PartBars` | Shares of a whole, with a line for the city on each bar |
+| Short list | `TallyBars` | Counts or rates for a few groups |
+| Ranked list | `RankBars` | Neighborhoods in order. Each name is a link |
+| Years | `Columns`, `LineTrend` (`src/tabs/Citywide/charts.tsx`) | One figure over time |
+| Few bars | `Bars` (same file) | A handful of values, with a line to compare against |
+| Two scores | `ScoreChart` (`src/tabs/Displacement/`) | Rising costs only |
 
-### Bar chart — vertical (standard)
+Use the line of fifty for any neighborhood-against-city comparison, so people only have to learn it once. A band around the dot
+is the range the true figure likely falls in. A hollow dot is a rough figure.
 
-```tsx
-<ResponsiveContainer width="100%" height={280}>
-  <BarChart data={data} margin={{ bottom: 60, left: 10 }}>
-    <CartesianGrid {...gridProps} vertical={false} />
-    <XAxis dataKey="label" {...axisProps} angle={-35} textAnchor="end" interval={0}
-      tick={{ fontSize: 11, fill: C.muted }} />
-    <YAxis {...axisProps} tickFormatter={(v) => v.toLocaleString()} />
-    <Tooltip contentStyle={tooltipStyle} />
-    <Bar dataKey="count" fill={C.river} radius={[3, 3, 0, 0]} />
-  </BarChart>
-</ResponsiveContainer>
-```
+- **Bars start at zero.** One scale per chart.
+- **Write the numbers on the marks.** No gridlines, no legend box, no title inside the drawing. Draw an axis only when a chart
+  can't be read without one.
+- **Give every chart a text version:** an `aria-label`, or a real table. `Columns` and `LineTrend` offer their numbers as a
+  table to everyone.
+- **Pointing at a chart may add detail, never the explanation.** Nobody can point on a phone.
+- **Under about 20 records, don't draw a chart.** Say the number.
+- **Sort by size,** not by the alphabet.
 
-### Bar chart — horizontal (use when labels are long or > 6 categories)
-
-```tsx
-<ResponsiveContainer width="100%" height={data.length * 36 + 20}>
-  <BarChart data={data} layout="vertical" margin={{ left: 8, right: 20, top: 4, bottom: 4 }}>
-    <CartesianGrid {...gridProps} horizontal={false} />
-    <XAxis type="number" {...axisProps} tickFormatter={(v) => v.toLocaleString()} />
-    <YAxis type="category" dataKey="label" width={175} tick={{ fontSize: 11, fill: C.muted }} />
-    <Tooltip formatter={(v: number) => v.toLocaleString()} contentStyle={tooltipStyle} />
-    <Bar dataKey="count" radius={[0, 3, 3, 0]} fill={C.river} />
-  </BarChart>
-</ResponsiveContainer>
-```
-
-### Race/category color assignment
-
-```ts
-const RACE_COLORS: Record<string, string> = {
-  'BLACK':                                      C.river,
-  'WHITE':                                      C.hill,
-  'HISPANIC':                                   C.ochre,
-  'ASIAN/PACIFIC ISLANDER':                     '#9c6b98',
-  'AMERICAN INDIAN/ALASKAN NATIVE':             '#8a6e3e',
-  'NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER':  C.riverDeep,
-  'UNKNOWN':                                    C.muted,
-}
-```
-
-### Reference / timeline chart with colored context bands
-
-When a bar chart has editorial annotations (e.g., "2001 Collaborative Agreement", "2014–2016 spike"), use `Cell` fill to color the relevant bars to match the annotation's callout border color:
-
-```tsx
-<Bar dataKey="count" radius={[3, 3, 0, 0]}>
-  {data.map((entry, i) => {
-    const yr = parseInt(entry.year)
-    const fill =
-      yr === 2001 ? C.river    // matches the river-bordered callout
-      : yr >= 2014 && yr <= 2016 ? C.ochre  // matches the ochre-bordered callout
-      : C.muted
-    return <Cell key={i} fill={fill} />
-  })}
-</Bar>
-```
+**Measured and modeled.** When a page mixes real records with a model from somewhere else, put `Kind` under each heading, and
+put the model's limits next to its chart. The tax page is the example.
 
 ---
 
-## Leaflet Maps
+## Maps
 
-Leaflet has strict requirements around container initialization timing. The canonical pattern:
+**The drawn map** (`CityMap`) comes from the City's boundaries, saved in `src/data/cityMap.json`. It is a picture to point at.
+Nothing may be reachable only through it: every page that uses it also has a plain list of links.
 
-```tsx
-useEffect(() => {
-  if (activeSection !== 'target-section') return
+**Street maps** use Leaflet, in two places: `StreetMap` (one address) and `ForceMap` (use of force). For a new one:
 
-  const controller = new AbortController()
-  let outerRaf = 0, innerRaf = 0
-
-  const initMap = async () => {
-    // 1. Fetch data directly — do NOT rely on useSODA hook state propagating before this effect
-    let coords: any[] = []
-    try {
-      const url = `https://data.cincinnati-oh.gov/resource/DATASET-UID.json?$select=latitude_x,longitude_x&$where=${encodeURIComponent(whereClause)}&$limit=2000`
-      const res = await fetch(url, { signal: controller.signal })
-      if (res.ok) coords = await res.json()
-    } catch { /* AbortError on cleanup is expected */ }
-
-    if (controller.signal.aborted || !containerRef.current) return
-
-    // 2. Tear down existing instance
-    if (mapRef.current) { mapRef.current.remove(); mapRef.current = null }
-
-    // 3. Create map (no tiles yet)
-    const map = L.map(containerRef.current, { zoomControl: true, scrollWheelZoom: false })
-    mapRef.current = map
-
-    // 4. Two rAFs to ensure browser has committed layout before tile requests fire
-    outerRaf = requestAnimationFrame(() => {
-      innerRaf = requestAnimationFrame(() => {
-        if (controller.signal.aborted || !mapRef.current) return
-        map.invalidateSize({ animate: false })
-        map.setView([39.1031, -84.512], 12, { animate: false })
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '© OpenStreetMap contributors',
-        }).addTo(map)
-        // add markers...
-      })
-    })
-  }
-
-  initMap()
-
-  return () => {
-    controller.abort()
-    cancelAnimationFrame(outerRaf)
-    cancelAnimationFrame(innerRaf)
-    if (mapRef.current) { mapRef.current.remove(); mapRef.current = null }
-  }
-}, [activeSection, dependencyThatChangesData])
-```
-
-**Container requirements:**
-```tsx
-<div className="page-paper rounded-md p-5" style={{ overflow: 'hidden' }}>
-  {/* position:relative is required — Leaflet uses absolute-positioned panes */}
-  <div ref={containerRef} style={{ height: 420, width: '100%', position: 'relative' }} />
-</div>
-```
-
-**Critical:** `overflow: hidden` on the outer wrapper clips Leaflet tile CSS transforms that would otherwise escape the card boundary. `position: relative` on the map div is required for Leaflet's internal pane positioning.
+- Add tiles with `addBasemap()` in `src/config/basemap.ts`, so every map looks the same and none needs its own key.
+- Put it in a box with a set height and `isolation: isolate`, as `.street-map` does. Without that, Leaflet's layers cover the
+  header and open menus.
+- Remove the map when its component goes away. React runs effects twice in development, and a second map in the same box throws.
+- Turn off zooming with the scroll wheel, and dragging with one finger on a phone, or the page gets stuck on it.
 
 ---
 
-## Design Patterns by Use Case
+## Phones
 
-### "Small counts — skip the chart"
-
-If a dataset has fewer than ~20 total records across all categories, a bar chart overstates precision. Use digit display chips instead (see component above). Establish N in editorial prose: "5 subjects total across the dataset — a bar chart would overstate precision."
-
-### "Measured vs Modeled" disclosure
-
-When a visualization combines primary-source data with a model applied from outside the local geography:
-- Tag each data series with a visible `Tag` component (`tone="info"` for measured, `tone="warn"` for modeled)
-- Add a callout box directly adjacent to the chart, not in a footnote
-- The Tax & Revenue tab is the canonical implementation of this pattern
-
-### Data gap / no-data honesty
-
-Never show 0 when the data is missing. Use a callout:
-```tsx
-<div className="rounded px-3 py-2" style={{ background: C.limestone, border: `1px solid ${C.rule}` }}>
-  <p className="text-[12px]" style={{ color: C.muted }}>
-    <strong style={{ color: C.ink }}>No [year] data is published.</strong>{' '}
-    This appears to reflect a recording gap, not zero incidents.
-  </p>
-</div>
-```
-
-### Phase / status color mapping
-
-When coding neighborhoods or items by status, use this canonical mapping:
-
-| Phase | Background | Border / accent | Text |
-|-------|-----------|-----------------|------|
-| Active / urgent | `C.brickLight` | `C.brick` | `C.brick` |
-| Caution / watch | `rgba(200,134,26,0.12)` | `C.ochre` | `C.ochre` |
-| Positive / good | `C.hillLight` | `C.hill` | `C.hill` |
-| Stable / neutral | `C.riverLight` | `C.river` | `C.river` |
-| Insufficient data | `C.limestone` | `C.rule` | `C.muted` |
+- Check **390px** and **320px**, also after a lookup or with a menu open. 320px is also a laptop zoomed to 400%.
+- Nothing may scroll sideways except a table inside `.table-scroll`. That box must stay `position: relative`, or labels meant for
+  screen readers widen the page.
+- Things people press are at least 44px tall, or 32px for small links in a row.
+- Text in an input is at least 16px. iPhones zoom the page otherwise.
 
 ---
 
-## Tab Migration Checklist
+## Paper
 
-When migrating an existing tab to the design system, work through this list:
+Every page prints. The rules are at the end of `v2.css`.
 
-- [ ] `import { C } from '../../components/ui/DesignAtoms'`
-- [ ] Replace all `bg-white` with `page-paper` class or `style={{ background: C.paper }}`
-- [ ] Replace all `bg-gray-50` / `bg-gray-100` with `style={{ background: C.limestone }}`
-- [ ] Replace all `text-gray-900` / `text-gray-800` / `text-gray-700` with `style={{ color: C.ink }}`
-- [ ] Replace all `text-gray-500` / `text-gray-400` / `text-gray-600` with `style={{ color: C.muted }}`
-- [ ] Replace all `border-gray-200` with `style={{ border: '1px solid ' + C.rule }}`
-- [ ] Replace old `[#1A4A6B]` civic blue with `C.river`
-- [ ] Replace old `[#C8861A]` civic amber with `C.ochre`
-- [ ] Replace section title `text-2xl font-bold` with eyebrow + serif heading
-- [ ] Replace `rounded-lg` card containers with `page-paper rounded-md`
-- [ ] Replace `shadow-sm` with `page-paper` border (no shadows)
-- [ ] Update sub-nav active state to `C.brick` underline, `C.ink` text
-- [ ] Update all bar chart fills to use C tokens
-- [ ] Run `npx tsc --noEmit` — must be zero errors
-- [ ] Run `npm run build` — must succeed
+- Give buttons, searches and menus `no-print`. Most already disappear.
+- Give a part that waits for a choice `picks-one`. It is left out if nobody chose.
+- Phone rules that fold a table are `@media screen and (max-width: …)`. Paper is narrow too, and should get the wide layout.
+- Notes print open. Tables of nine or more rows print only if the reader opened them.
+- The last line of every page is its address and the date.
+- The meeting sheet has its own sizes and must fit one page with four findings.
 
 ---
 
-## File Locations
+## Accessibility
 
-| File | Purpose |
-|------|---------|
-| `src/components/ui/DesignAtoms.tsx` | All reusable design components + C color object |
-| `src/index.css` | CSS class definitions: `page-paper`, `serif`, `smallcaps`, `tnum`, `fade-up`, `topo-bg` |
-| `tailwind.config.ts` | Tailwind theme extension — color tokens as utility classes |
-| `src/tabs/PoliceAccountability/index.tsx` | **Reference tab** — fully migrated, canonical patterns |
-| `src/tabs/TaxRevenue/index.tsx` | **Reference tab** — canonical "Measured vs Modeled" disclosure |
-| `src/tabs/LeadSafety/index.tsx` | **Reference tab** — newest full migration (Session 36); canonical `riskStyle()`/`materialRisk()` CSS-object pattern, `UrgencyBanner` editorial card |
+- Every page works by keyboard, with a visible outline on what is selected.
+- When the page changes, focus moves to it. A link to another part of the same page scrolls with a button: a bare `#id` link
+  changes the page, because the hash is the address.
+- Motion happens only in the story, and stops for anyone who asks their device for less of it.
+- Text on every background meets WCAG AA. Check again if you add a tint.
+- Not yet tested with a screen reader.
 
 ---
 
-## What the Design Is Not
+## Adding a topic page
 
-- Not a government website blue-and-gray palette
-- Not a SaaS dashboard with colored cards for every metric
-- Not a newspaper with long-form prose only — data visualizations earn their place
-- Not a mobile-first design — primary use case is desktop/tablet; mobile is a constraint, not the target
+1. Write the question and the one-sentence answer in `src/data/topics.ts`. If there is no answer, don't build the page yet.
+2. Write what stands behind it in `src/data/topicNotes.ts`: the first caveat, how sure, sources, method, limits, who decides.
+3. Build the page inside `<TopicPage topic={…}>`. Two or three sections, not seven.
+4. Add its link to `src/utils/route.ts`, if it isn't under an existing page.
+5. Add every figure you typed to `scripts/check_facts.mjs`, and every source to `src/tabs/Limitations/sourceList.ts`.
+6. Run `npm run check`. Look at it on a computer, on a phone, at 320px and on paper.
 
-The visual register is: **a well-designed annual report from a civic organization that takes its data seriously.**
+The same question and answer then show up on the Topics page, in search and in the page's title.
+
+## Adding a figure about a neighborhood
+
+Add one entry to `src/facts/measures.ts`, for a saved file, or to `src/facts/live.ts`, for a City dataset. The entry holds the
+source, method, limits, who decides, how to write the number, and whether it can stand out or be compared. Every page picks it up
+from there. Pages never format a number or write a caveat of their own.
+
+---
+
+## What the design is not
+
+- Not a blue and gray government website
+- Not a dashboard with a colored card for every number
+- Not decorated: no gradients, shadows, blur, emoji or stock pictures
+
+It should read like **a well-made report from a neighbor who checked the records.**

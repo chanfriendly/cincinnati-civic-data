@@ -46,6 +46,8 @@ PIPELINE = [
     ('build_transit', 'Metro (SORTA) GTFS'),
     ('build_healthcare_facilities', 'HRSA health center sites + OpenStreetMap'),
     ('build_recreation_centers', 'Cincinnati Recreation Commission website + City permit locations'),
+    ('build_house_owners', 'Hamilton County Auditor property records (CAGIS)'),
+    ('build_city_money', 'City of Cincinnati expenses and revenue (finished fiscal years)'),
     ('build_citywide', 'Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders)'),
 ]
 TIMEOUT_SECONDS = 20 * 60

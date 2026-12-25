@@ -1,85 +1,81 @@
-import React from 'react'
-import { SPANISH_ENABLED, useLanguage } from '../../context/LanguageContext'
+/** The bar at the top of every page: four places to go, search, and your meeting sheet. */
 
-interface HeaderProps {}
+import { useEffect, useRef, useState } from 'react';
+import { SPANISH_ENABLED, useLanguage } from '../../context/LanguageContext';
+import { useSheet } from '../../sheet/store';
+import type { PageId } from '../../utils/route';
+import SearchBox from '../v2/SearchBox';
 
-const CivicSeal: React.FC = () => (
-  <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
+const Seal = () => (
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
     <circle cx="17" cy="17" r="16" fill="none" stroke="#1a1410" strokeWidth="1" />
-    {/* Ohio River — two flowing curves */}
+    {/* Ohio River: two flowing curves */}
     <path d="M 4 22 Q 9 14, 14 18 T 22 16 T 30 20" fill="none" stroke="#2f5d62" strokeWidth="1.4" />
     <path d="M 4 25 Q 12 22, 17 24 T 30 23" fill="none" stroke="#2f5d62" strokeWidth="1.4" opacity="0.55" />
-    {/* Cincinnati hills silhouette */}
+    {/* Cincinnati's hills */}
     <path d="M 7 22 L 11 15 L 14 19 L 18 12 L 22 17 L 26 13 L 28 18" fill="none" stroke="#5a7a3e" strokeWidth="1.2" />
   </svg>
-)
+);
 
-const Header: React.FC<HeaderProps> = () => {
-  const { language, setLanguage } = useLanguage()
+const PLACES: Array<{ to: string; label: string; pages: PageId[] }> = [
+  { to: '#address', label: 'Address', pages: ['address'] },
+  { to: '#neighborhoods', label: 'Neighborhoods', pages: ['neighborhoods'] },
+  { to: '#topics', label: 'Topics', pages: ['topics', 'story', 'displacement', 'lead', 'police', 'accessibility', 'tax', 'citywide'] },
+  { to: '#about', label: 'About', pages: ['about'] },
+];
 
+function SearchDialog({ onClose }: { onClose: () => void }) {
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => { box.current?.showModal(); }, []);
   return (
-    <header
-      style={{ background: '#fbf8f3', borderBottom: '1px solid #e4ddd2' }}
+    <dialog
+      ref={box} className="search-dialog" aria-label="Search" onClose={onClose}
+      // One press of Escape closes it. Left alone, the first would hide the results and the second clear the box.
+      onKeyDownCapture={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); box.current?.close(); } }}
+      onClick={(e) => { if (e.target === box.current) box.current?.close(); }}
     >
-      <div className="max-w-editorial mx-auto px-8 py-5 flex items-center justify-between">
-
-        {/* Wordmark — civic seal + serif italic masthead */}
-        <div className="flex items-center gap-3">
-          <CivicSeal />
-          <div>
-            <div
-              className="serif leading-none font-medium"
-              style={{ fontSize: 22, letterSpacing: '-0.01em', color: '#1a1410' }}
-            >
-              Cincinnati{' '}
-              <span className="serif italic font-normal" style={{ color: '#6b5f55' }}>
-                Civic Data
-              </span>
-            </div>
-            <div className="text-[11px] mt-0.5 hidden sm:block" style={{ color: '#6b5f55' }}>
-              Public records on Cincinnati's 50 neighborhoods
-            </div>
-          </div>
-        </div>
-
-        {/* Language toggle: hidden until the Spanish translation covers the site (see SPANISH_ENABLED) */}
-        {SPANISH_ENABLED && (
-        <nav className="flex items-center gap-5 text-[13px]" aria-label="Language">
-          {/* Language toggle */}
-          <div
-            className="flex border rounded-sm overflow-hidden ml-2"
-            style={{ borderColor: '#e4ddd2' }}
-          >
-            <button
-              onClick={() => setLanguage('en')}
-              className="px-2.5 py-1 text-[12px] font-medium transition-colors"
-              style={
-                language === 'en'
-                  ? { background: '#1a1410', color: '#fbf8f3' }
-                  : { color: '#6b5f55' }
-              }
-              aria-label="Switch to English"
-            >
-              EN
-            </button>
-            <button
-              onClick={() => setLanguage('es')}
-              className="px-2.5 py-1 text-[12px] font-medium transition-colors"
-              style={
-                language === 'es'
-                  ? { background: '#1a1410', color: '#fbf8f3' }
-                  : { color: '#6b5f55' }
-              }
-              aria-label="Switch to Spanish"
-            >
-              ES
-            </button>
-          </div>
-        </nav>
-        )}
-      </div>
-    </header>
-  )
+      <SearchBox autoFocus onDone={() => box.current?.close()} />
+      <button type="button" className="link search-dialog-close" onClick={() => box.current?.close()}>Close search</button>
+    </dialog>
+  );
 }
 
-export default Header
+export default function Header({ page }: { page: PageId }) {
+  const { language, setLanguage } = useLanguage();
+  const [searching, setSearching] = useState(false);
+  const picked = useSheet().items.length;
+  const sheet = picked > 0 && page !== 'sheet';
+  const search = page !== 'home'; // the front page has its own box
+
+  return (
+    <header className={`site-header no-print${sheet ? ' has-sheet' : ''}`}>
+      <div className="site-bar">
+        <a href="#home" className="wordmark" aria-label="Cincinnati Civic Data, front page">
+          <Seal />
+          <span>Cincinnati <i>Civic Data</i></span>
+        </a>
+
+        <nav className="site-nav" aria-label="Main">
+          {PLACES.map((p) => (
+            <a key={p.to} href={p.to} aria-current={p.pages.includes(page) ? 'page' : undefined}>{p.label}</a>
+          ))}
+        </nav>
+
+        {(SPANISH_ENABLED || sheet || search) && <div className="site-tools">
+          {SPANISH_ENABLED && (
+            <button type="button" className="btn" lang={language === 'en' ? 'es' : 'en'} onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}>
+              {language === 'en' ? 'Español' : 'English'}
+            </button>
+          )}
+          {sheet && (
+            <a className="btn" href="#sheet">Meeting sheet<span className="tool-count tnum">{picked}</span></a>
+          )}
+          {search && (
+            <button type="button" className="btn" onClick={() => setSearching(true)}>Search</button>
+          )}
+        </div>}
+      </div>
+      {searching && <SearchDialog onClose={() => setSearching(false)} />}
+    </header>
+  );
+}

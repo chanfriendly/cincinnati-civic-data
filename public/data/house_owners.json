@@ -1,0 +1,885 @@
+{
+  "meta": {
+    "asOf": "2026-12-23",
+    "generatedAt": "2026-12-24",
+    "source": "Hamilton County Auditor, published by CAGIS as “Hamilton County Parcels - Open Data”",
+    "url": "https://data-cagisportal.opendata.arcgis.com/",
+    "note": "Buildings with one, two or three homes. No person’s name is in this file."
+  },
+  "city": {
+    "houses": 66553,
+    "company": 11225,
+    "byKind": {
+      "one": {
+        "houses": 57109,
+        "company": 7776
+      },
+      "two": {
+        "houses": 7962,
+        "company": 2700
+      },
+      "three": {
+        "houses": 1482,
+        "company": 749
+      }
+    }
+  },
+  "neighborhoods": {
+    "avondale": {
+      "name": "Avondale",
+      "houses": 1786,
+      "company": 534
+    },
+    "bondhill": {
+      "name": "Bond Hill",
+      "houses": 2321,
+      "company": 372
+    },
+    "california": {
+      "name": "California",
+      "houses": 191,
+      "company": 18
+    },
+    "campwashington": {
+      "name": "Camp Washington",
+      "houses": 206,
+      "company": 53
+    },
+    "carthage": {
+      "name": "Carthage",
+      "houses": 841,
+      "company": 159
+    },
+    "clifton": {
+      "name": "Clifton",
+      "houses": 1610,
+      "company": 156
+    },
+    "collegehill": {
+      "name": "College Hill",
+      "houses": 4212,
+      "company": 460
+    },
+    "columbiatusculum": {
+      "name": "Columbia-Tusculum",
+      "houses": 603,
+      "company": 45
+    },
+    "corryville": {
+      "name": "Corryville",
+      "houses": 383,
+      "company": 246
+    },
+    "cuf": {
+      "name": "CUF",
+      "houses": 2292,
+      "company": 1132
+    },
+    "downtown": {
+      "name": "Downtown",
+      "houses": 21,
+      "company": 3
+    },
+    "eastend": {
+      "name": "East End",
+      "houses": 467,
+      "company": 77
+    },
+    "eastpricehill": {
+      "name": "East Price Hill",
+      "houses": 3462,
+      "company": 1090
+    },
+    "eastwalnuthills": {
+      "name": "East Walnut Hills",
+      "houses": 647,
+      "company": 99
+    },
+    "eastwestwood": {
+      "name": "East Westwood",
+      "houses": 475,
+      "company": 122
+    },
+    "englishwoodsnorthfairmount": {
+      "name": "English Woods",
+      "houses": 8,
+      "company": 0
+    },
+    "evanston": {
+      "name": "Evanston",
+      "houses": 2175,
+      "company": 485
+    },
+    "hartwell": {
+      "name": "Hartwell",
+      "houses": 779,
+      "company": 114
+    },
+    "hydepark": {
+      "name": "Hyde Park",
+      "houses": 3884,
+      "company": 325
+    },
+    "kennedyheights": {
+      "name": "Kennedy Heights",
+      "houses": 1442,
+      "company": 142
+    },
+    "linwood": {
+      "name": "Linwood",
+      "houses": 259,
+      "company": 65
+    },
+    "lowerpricehillqueensgate": {
+      "name": "Lower Price Hill & Queensgate",
+      "houses": 116,
+      "company": 37
+    },
+    "madisonville": {
+      "name": "Madisonville",
+      "houses": 3170,
+      "company": 534
+    },
+    "millvale": {
+      "name": "Millvale",
+      "houses": 173,
+      "company": 39
+    },
+    "mtadams": {
+      "name": "Mt. Adams",
+      "houses": 413,
+      "company": 105
+    },
+    "mtairy": {
+      "name": "Mt. Airy",
+      "houses": 1467,
+      "company": 143
+    },
+    "mtauburn": {
+      "name": "Mt. Auburn",
+      "houses": 1124,
+      "company": 234
+    },
+    "mtlookout": {
+      "name": "Mt. Lookout",
+      "houses": 1712,
+      "company": 97
+    },
+    "mtwashington": {
+      "name": "Mt. Washington",
+      "houses": 3263,
+      "company": 143
+    },
+    "northavondale": {
+      "name": "North Avondale",
+      "houses": 887,
+      "company": 64
+    },
+    "northfairmount": {
+      "name": "North Fairmount",
+      "houses": 574,
+      "company": 161
+    },
+    "northside": {
+      "name": "Northside",
+      "houses": 2625,
+      "company": 303
+    },
+    "oakley": {
+      "name": "Oakley",
+      "houses": 3042,
+      "company": 382
+    },
+    "overtherhine": {
+      "name": "Over-the-Rhine",
+      "houses": 365,
+      "company": 133
+    },
+    "paddockhills": {
+      "name": "Paddock Hills",
+      "houses": 215,
+      "company": 9
+    },
+    "pendleton": {
+      "name": "Pendleton",
+      "houses": 93,
+      "company": 25
+    },
+    "pleasantridge": {
+      "name": "Pleasant Ridge",
+      "houses": 2410,
+      "company": 187
+    },
+    "riverside": {
+      "name": "Riverside",
+      "houses": 250,
+      "company": 27
+    },
+    "rollhill": {
+      "name": "Roll Hill",
+      "houses": 44,
+      "company": 5
+    },
+    "roselawn": {
+      "name": "Roselawn",
+      "houses": 1177,
+      "company": 127
+    },
+    "saylerpark": {
+      "name": "Sayler Park",
+      "houses": 969,
+      "company": 67
+    },
+    "riversidesedamsville": {
+      "name": "Sedamsville",
+      "houses": 395,
+      "company": 94
+    },
+    "southcumminsville": {
+      "name": "South Cumminsville",
+      "houses": 291,
+      "company": 76
+    },
+    "southfairmount": {
+      "name": "South Fairmount",
+      "houses": 542,
+      "company": 181
+    },
+    "springgrovevillage": {
+      "name": "Spring Grove Village",
+      "houses": 633,
+      "company": 85
+    },
+    "walnuthills": {
+      "name": "Walnut Hills",
+      "houses": 786,
+      "company": 202
+    },
+    "westend": {
+      "name": "West End",
+      "houses": 594,
+      "company": 144
+    },
+    "westpricehill": {
+      "name": "West Price Hill",
+      "houses": 4914,
+      "company": 1063
+    },
+    "westwood": {
+      "name": "Westwood",
+      "houses": 5998,
+      "company": 831
+    },
+    "wintonhills": {
+      "name": "Winton Hills",
+      "houses": 88,
+      "company": 13
+    }
+  },
+  "largest": [
+    {
+      "id": "1",
+      "street": "3500 PARK CENTER DR, STE 100",
+      "town": "DAYTON, OH",
+      "houses": 460,
+      "names": [
+        {
+          "name": "VB ONE LLC",
+          "houses": 111
+        },
+        {
+          "name": "NREA VB IV LLC",
+          "houses": 81
+        },
+        {
+          "name": "NREA VB III LLC",
+          "houses": 72
+        },
+        {
+          "name": "NREA VB VI LLC",
+          "houses": 48
+        },
+        {
+          "name": "NREA VB I LLC",
+          "houses": 23
+        },
+        {
+          "name": "VB TWO LLC",
+          "houses": 22
+        },
+        {
+          "name": "NREA VB II LLC",
+          "houses": 20
+        },
+        {
+          "name": "TI KC BRAVO LLC",
+          "houses": 17
+        },
+        {
+          "name": "TRUE FM2017-1 LLC",
+          "houses": 17
+        },
+        {
+          "name": "NREA VB VII LLC",
+          "houses": 16
+        },
+        {
+          "name": "REX RESIDENTIAL PROPERTY OWNER A LLC",
+          "houses": 12
+        },
+        {
+          "name": "VB SIX LLC",
+          "houses": 10
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2013-12",
+          "houses": 1
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2013-5 OPERATING",
+          "houses": 1
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2013-6 OPERATING",
+          "houses": 1
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2013-8 OPERATING",
+          "houses": 1
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2013-9",
+          "houses": 1
+        },
+        {
+          "name": "REX RESIDENTIAL PROPERTY OWNER IV LLC",
+          "houses": 1
+        },
+        {
+          "name": "REX RESIDENTIAL PROPERTY OWNER VI LLC",
+          "houses": 1
+        },
+        {
+          "name": "TRUE FM2017 1 LLC",
+          "houses": 1
+        },
+        {
+          "name": "VB ELEVEN LLC",
+          "houses": 1
+        },
+        {
+          "name": "VB NINE LLC",
+          "houses": 1
+        },
+        {
+          "name": "VINEBROOK HOMES BORROWER 1 LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "street": "119 W CENTRAL PKWY, STE 201",
+      "town": "CINCINNATI, OH",
+      "houses": 110,
+      "names": [
+        {
+          "name": "LA VENTURA LLC",
+          "houses": 25
+        },
+        {
+          "name": "TOWER LEASING LLC",
+          "houses": 10
+        },
+        {
+          "name": "VANTAGE CAPITAL LLC",
+          "houses": 7
+        },
+        {
+          "name": "CELESTIAL CAPITAL LLC",
+          "houses": 6
+        },
+        {
+          "name": "HR HOLDINGS I LLC",
+          "houses": 5
+        },
+        {
+          "name": "HR HOLDINGS II LLC",
+          "houses": 5
+        },
+        {
+          "name": "ORI ASSOCIATES LLC",
+          "houses": 5
+        },
+        {
+          "name": "SAR HOLDINGS II LLC",
+          "houses": 5
+        },
+        {
+          "name": "SAR HOLDINGS III LLC",
+          "houses": 5
+        },
+        {
+          "name": "SAR HOLDINGS LLC",
+          "houses": 5
+        },
+        {
+          "name": "UCXU CLARION LLC",
+          "houses": 5
+        },
+        {
+          "name": "BR HOLDINGS II LLC",
+          "houses": 4
+        },
+        {
+          "name": "UCXU RENTALS LLC",
+          "houses": 4
+        },
+        {
+          "name": "VR HOLDINGS I LLC",
+          "houses": 4
+        },
+        {
+          "name": "ORI ASSOCIATES VI LLC",
+          "houses": 3
+        },
+        {
+          "name": "AMBASSADOR CAPITAL LLC",
+          "houses": 2
+        },
+        {
+          "name": "12 HAMPTON LANE LLC",
+          "houses": 1
+        },
+        {
+          "name": "2818 STRATFORD LIMITED AVENUE LLC",
+          "houses": 1
+        },
+        {
+          "name": "3228 BISHOP STREET LLC",
+          "houses": 1
+        },
+        {
+          "name": "374 TERRACE AVENUE LLC",
+          "houses": 1
+        },
+        {
+          "name": "BR HOLDINGS I LLC",
+          "houses": 1
+        },
+        {
+          "name": "EPIC CAPITAL LLC",
+          "houses": 1
+        },
+        {
+          "name": "HR HOLDINGS III LLC",
+          "houses": 1
+        },
+        {
+          "name": "ORI ASSOC LLC",
+          "houses": 1
+        },
+        {
+          "name": "ORI ASSOCIATES",
+          "houses": 1
+        },
+        {
+          "name": "ORI ASSOCIATES V LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "street": "PO BOX 12788",
+      "town": "COLUMBUS, OH",
+      "houses": 103,
+      "names": [
+        {
+          "name": "CLIFTON OWNER II LLC",
+          "houses": 18
+        },
+        {
+          "name": "CLIFTON OWNER I LLC",
+          "houses": 7
+        },
+        {
+          "name": "STRATFORD INVESTMENTS I LLC",
+          "houses": 5
+        },
+        {
+          "name": "STRATFORD INVESTMENTS II LLC",
+          "houses": 5
+        },
+        {
+          "name": "UC PETE DOG LLC",
+          "houses": 5
+        },
+        {
+          "name": "BOSLEY STREET PPG LLC",
+          "houses": 4
+        },
+        {
+          "name": "CLIFTON AVE PPG LLC",
+          "houses": 4
+        },
+        {
+          "name": "CLIFTON UC INVESTMENTS I LLC",
+          "houses": 4
+        },
+        {
+          "name": "CLIFTON UC INVESTMENTS II LLC",
+          "houses": 4
+        },
+        {
+          "name": "CLIFTON UC INVESTMENTS III LLC",
+          "houses": 4
+        },
+        {
+          "name": "ROHS CLEMMER LLC",
+          "houses": 4
+        },
+        {
+          "name": "ROHS INVESTMENT I LLC",
+          "houses": 3
+        },
+        {
+          "name": "ROHS INVESTMENT II LLC",
+          "houses": 3
+        },
+        {
+          "name": "STRATFORD INVESTMENTS III LLC",
+          "houses": 3
+        },
+        {
+          "name": "UC EMMA LLC",
+          "houses": 3
+        },
+        {
+          "name": "WARNER STREET PPG LLC",
+          "houses": 3
+        },
+        {
+          "name": "2220 OHIO AVE LLC",
+          "houses": 2
+        },
+        {
+          "name": "BELLEVUE AVE PPG LLC",
+          "houses": 2
+        },
+        {
+          "name": "CLIFTON UC INVESTMENTS IV LLC",
+          "houses": 2
+        },
+        {
+          "name": "OHIO AVE PPG LLC",
+          "houses": 2
+        },
+        {
+          "name": "ROHS INVESTMENT III LLC",
+          "houses": 2
+        },
+        {
+          "name": "ROHS INVESTMENT IV LLC",
+          "houses": 2
+        },
+        {
+          "name": "SLANKERVILLE PROPERTIES 15XX WH TAFT LLC",
+          "houses": 2
+        },
+        {
+          "name": "VINE HOLLISTER LLC",
+          "houses": 2
+        },
+        {
+          "name": "2332 ROHS LLC",
+          "houses": 1
+        },
+        {
+          "name": "2366 FLORA LLC",
+          "houses": 1
+        },
+        {
+          "name": "BROADWAY SQUARE III LLC",
+          "houses": 1
+        },
+        {
+          "name": "CLIFTON OWNER III LLC",
+          "houses": 1
+        },
+        {
+          "name": "ROHS INVESMENT III LLC",
+          "houses": 1
+        },
+        {
+          "name": "ROHS INVESTMENTS V LLC",
+          "houses": 1
+        },
+        {
+          "name": "UC ELLIE LLC",
+          "houses": 1
+        },
+        {
+          "name": "UC OZ LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "street": "8595 BEECHMONT AVE, STE 103",
+      "town": "CINCINNATI, OH",
+      "houses": 90,
+      "names": [
+        {
+          "name": "1562 RUTH AVE LLC",
+          "houses": 51
+        },
+        {
+          "name": "MAQ INVESTMENTS LLC",
+          "houses": 21
+        },
+        {
+          "name": "NF CINCY PROPERTIES LLC",
+          "houses": 5
+        },
+        {
+          "name": "WAYNE STREET LLC",
+          "houses": 4
+        },
+        {
+          "name": "ATSON LANE LLC",
+          "houses": 3
+        },
+        {
+          "name": "1451 SUTTON AVE LLC",
+          "houses": 2
+        },
+        {
+          "name": "3544 WILSON LLC",
+          "houses": 1
+        },
+        {
+          "name": "M A Q INVESTMENTS LLC",
+          "houses": 1
+        },
+        {
+          "name": "NF CINCY PROPERTIES LLC8595",
+          "houses": 1
+        },
+        {
+          "name": "NF CINCY RENTALS LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "street": "1530 E WILLIAMS FIELD RD, STE 201",
+      "town": "GILBERT, AZ",
+      "houses": 88,
+      "names": [
+        {
+          "name": "ALIGN PROPCO 2601 LLC",
+          "houses": 88
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "street": "221 E FOURTH ST, STE 200",
+      "town": "CINCINNATI, OH",
+      "houses": 87,
+      "names": [
+        {
+          "name": "PORT OF GREATER CINCINNATI DEVELOPMENT AUTHORITY",
+          "houses": 85
+        },
+        {
+          "name": "HAMILTON COUNTY LAND REUTILIZATION CORPORATION",
+          "houses": 2
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "street": "PO BOX 4900",
+      "town": "SCOTTSDALE, AZ",
+      "houses": 86,
+      "names": [
+        {
+          "name": "SFR WORKFORCE OWNER 2 LLC",
+          "houses": 27
+        },
+        {
+          "name": "CONREX ML PORTFOLIO 2019 01 OPERATING COMPANY LLC",
+          "houses": 9
+        },
+        {
+          "name": "CONREX ML SMA 2019-01 OPERATING COMPANY LLC",
+          "houses": 7
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2016-03",
+          "houses": 7
+        },
+        {
+          "name": "BSFR II OWNER I LLC",
+          "houses": 6
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2016-01",
+          "houses": 4
+        },
+        {
+          "name": "SFR WORKFORCE OWNER LLC",
+          "houses": 4
+        },
+        {
+          "name": "BNTR SFR OWNER LLC",
+          "houses": 3
+        },
+        {
+          "name": "LARKIN STREET HOMES LLC",
+          "houses": 3
+        },
+        {
+          "name": "MONTGOMERY STREET HOMES II LLC",
+          "houses": 3
+        },
+        {
+          "name": "HPA III ACQUISITIONS 1 LLC",
+          "houses": 2
+        },
+        {
+          "name": "MONTGOMERY STREET HOMES LLC",
+          "houses": 2
+        },
+        {
+          "name": "SFR WORKFORCE I LLC",
+          "houses": 2
+        },
+        {
+          "name": "BAKER STREER HOMES LLC",
+          "houses": 1
+        },
+        {
+          "name": "BAKER STREET HOMES LLC",
+          "houses": 1
+        },
+        {
+          "name": "CONREX ML SMA 2019 01 OPERATING COMPANY LLC",
+          "houses": 1
+        },
+        {
+          "name": "CONREX RESIDENTIAL PROPERTY GROUP 2016-02",
+          "houses": 1
+        },
+        {
+          "name": "HPA III ACQUISITIONS I LLC",
+          "houses": 1
+        },
+        {
+          "name": "JKV WORKFORCE OWNER LLC",
+          "houses": 1
+        },
+        {
+          "name": "SFR WORKFORCE 2 LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "street": "PO BOX 14148",
+      "town": "CINCINNATI, OH",
+      "houses": 82,
+      "names": [
+        {
+          "name": "CINCY HOUSE LLC",
+          "houses": 81
+        },
+        {
+          "name": "OL INVESTMENTS LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "street": "228 PARK AVE S, STE 73833",
+      "town": "NEW YORK, NY",
+      "houses": 71,
+      "names": [
+        {
+          "name": "SFR3 010 LLC",
+          "houses": 13
+        },
+        {
+          "name": "SFR3-020 LLC",
+          "houses": 9
+        },
+        {
+          "name": "SFR3-010 LLC",
+          "houses": 8
+        },
+        {
+          "name": "SFR3-080 LLC",
+          "houses": 8
+        },
+        {
+          "name": "SFR3 020 LLC",
+          "houses": 5
+        },
+        {
+          "name": "SFR3-040 LLC",
+          "houses": 5
+        },
+        {
+          "name": "SFR3 040 LLC",
+          "houses": 4
+        },
+        {
+          "name": "SFR3 080 LLC",
+          "houses": 4
+        },
+        {
+          "name": "SFR3-030 LLC",
+          "houses": 4
+        },
+        {
+          "name": "SFR3 030 LLC",
+          "houses": 3
+        },
+        {
+          "name": "SFR3 070 LLC",
+          "houses": 3
+        },
+        {
+          "name": "SFR3 050 LLC",
+          "houses": 2
+        },
+        {
+          "name": "SFR3-050 LLC",
+          "houses": 2
+        },
+        {
+          "name": "SFR3 060 LLC",
+          "houses": 1
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "street": "1201 DOVE ST, STE 100",
+      "town": "NEWPORT BEACH, CA",
+      "houses": 67,
+      "names": [
+        {
+          "name": "SFR WORKFORCE OWNER 2 LLC",
+          "houses": 67
+        }
+      ]
+    }
+  ]
+}

@@ -45,11 +45,14 @@ export function addressKey(street: string | undefined): AddressKey | null {
   return { num: m[1], dir, word, label: [m[1], dir, title(word)].filter(Boolean).join(' ') };
 }
 
-/** SoQL condition: `field` holds this house number and street word. */
+/**
+ * SoQL condition: `field` holds this house number and street word. The
+ * direction can be spelled out ("4548 NORTH EDGEWOOD AV"), so only its first
+ * letter is asked for here; matchesAddress() checks the rest.
+ */
 export function soqlAddress(field: string, key: AddressKey): string {
   const word = key.word.replace(/'/g, "''");
-  const start = key.dir ? `${key.num} ${key.dir} ` : `${key.num} `;
-  return `upper(${field}) LIKE '${start}%${word}%'`;
+  return `upper(${field}) LIKE '${key.num} ${key.dir ?? ''}%${word}%'`;
 }
 
 /**
@@ -69,6 +72,17 @@ export function matchesAddress(text: string | undefined, key: AddressKey): boole
   return rest.includes(key.word);
 }
 
+/**
+ * A street's name alone, run together: "Oak Park Pl" is OAKPARK. `whole` keeps
+ * a direction in front, which can be part of the name: "North Bend Rd".
+ */
+export function streetName(street: string): { dir: string | null; name: string; whole: string } {
+  const words = street.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  const run = (w: string[]) => (w.some((x) => !SKIP.has(x)) ? w.filter((x) => !SKIP.has(x)) : w).join('');
+  const dir = words.length > 1 ? DIRECTION[words[0]] ?? null : null;
+  return { dir, name: run(dir ? words.slice(1) : words), whole: run(words) };
+}
+
 /** SoQL condition: a numeric lat/lon pair inside a square of half-width `radiusM` metres. */
 export function soqlBox(latCol: string, lonCol: string, lat: number, lng: number, radiusM: number): string {
   const dLat = radiusM / 111320;
@@ -77,6 +91,40 @@ export function soqlBox(latCol: string, lonCol: string, lat: number, lng: number
     `${latCol} >= ${(lat - dLat).toFixed(6)} AND ${latCol} <= ${(lat + dLat).toFixed(6)} AND ` +
     `${lonCol} >= ${(lng - dLon).toFixed(6)} AND ${lonCol} <= ${(lng + dLon).toFixed(6)}`
   );
+}
+
+const SMALL = new Set(['of', 'the', 'and', 'on', 'at', 'in', 'for', 'near', 'past', 'to']);
+const INITIALS = new Set(['UC', 'MLK', 'HS', 'VA', 'US', 'SR', 'YMCA', 'VFW', 'II', 'III', 'EOL', 'RTC', 'CTC', 'CBT', 'SBH', 'SBHC']);
+
+/** A name written in capitals, in ordinary letters: "MCMICKEN AVE & 9TH ST" is "McMicken Ave and 9th St". */
+export function plainCase(name: string): string {
+  return name.trim().split(/\s+/).map((word, i) => {
+    if (word === '&') return 'and';
+    if (word !== word.toUpperCase() || INITIALS.has(word.replace(/[^A-Z]/g, ''))) return word;
+    const w = word.toLowerCase();
+    if (i > 0 && SMALL.has(w)) return w;
+    return w.replace(/(^|[.\-/(])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase())
+      .replace(/^Mc([a-z])(?=[a-z]{2})/, (_, letter: string) => `Mc${letter.toUpperCase()}`);
+  }).join(' ');
+}
+
+/** How the county and the City shorten street words, in the usual short forms. */
+const STREET_WORDS: Record<string, string> = {
+  AV: 'Ave', BV: 'Blvd', CR: 'Cir', EXWY: 'Expy', HW: 'Hwy', PK: 'Pike', PLZ: 'Plaza', PW: 'Pkwy', TE: 'Ter', TL: 'Trl', WY: 'Way',
+};
+
+/** A street address in ordinary letters: "2546 TALBOTT AV" is "2546 Talbott Ave". */
+export function plainStreet(street: string): string {
+  const words = plainCase(street).split(' ');
+  return words.map((w, i) => ((i >= 2 || (i === 1 && words.length === 2)) && STREET_WORDS[w.toUpperCase()]) || w).join(' ');
+}
+
+/** The police hide the end of an address: "8XX POPLAR ST" is somewhere from 800 to 899 Poplar St. */
+export function maskedAddress(text: string | undefined): string | null {
+  const m = (text ?? '').match(/^(\d*)(X+)\s+(.+)$/i);
+  if (!m) return null;
+  const from = Number(m[1] + m[2].replace(/x/gi, '0')) || 1;
+  return `${from} to ${Number(m[1] + m[2].replace(/x/gi, '9'))} ${plainStreet(m[3])}`;
 }
 
 /** Escape text for use inside Leaflet popup HTML. */

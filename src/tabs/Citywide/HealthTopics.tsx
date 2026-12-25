@@ -1,6 +1,6 @@
 /** Infant deaths and overdose deaths, Hamilton County. Stroke is in StrokeTopic.tsx. */
 
-import { C, Chip, Span } from '../../components/ui/DesignAtoms';
+import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink, Phone } from './Topic';
@@ -17,8 +17,7 @@ export function InfantDeaths() {
   const plot = 106;
   return (
     <Topic
-      id="infants" name="Infant deaths" area="Hamilton County"
-      headline={<>The death rate for Black babies <Span color={C.brick}>more than doubled in two years</Span>.</>}
+      id="infants"
       chart={
         <div className="space-y-6">
           <Columns title="Black babies, deaths per 1,000 births" unit="Deaths per 1,000 births" color={C.brick} height={plot + 44}
@@ -35,13 +34,6 @@ export function InfantDeaths() {
           <Phone number="513-564-2229" />, option 2.
         </>
       }
-      limits={
-        <>
-          Why the rate rose. The 2025 figures are also provisional and may change. The county&rsquo;s{' '}
-          <ExtLink href="https://hamiltoncountyhealth.org/hamilton-county-ohio-infant-mortality-infant-death-dashboard/">dashboard</ExtLink>{' '}
-          has a neighborhood view, but hides any count below 10.
-        </>
-      }
       source={
         <>
           Cradle Cincinnati,{' '}
@@ -51,8 +43,8 @@ export function InfantDeaths() {
       }
     >
       <p>
-        In 2023 the county recorded its lowest rate for Black babies: <Chip>{rate(rate2023.black)} deaths</Chip> before
-        a first birthday for every 1,000 births. In 2025 it was <Chip tone="warn">{rate(latest.black)} deaths</Chip>, the
+        In 2023 the county recorded its lowest rate for Black babies: <b>{rate(rate2023.black)} deaths</b> before
+        a first birthday for every 1,000 births. In 2025 it was <b>{rate(latest.black)} deaths</b>, the
         highest since at least 2011. The rate for all babies went from {rate(rate2023.all)} to {rate(latest.all)}.
       </p>
       <p>
@@ -70,8 +62,7 @@ export function Overdoses() {
   const county = manual.overdoseCounty;
   return (
     <Topic
-      id="overdoses" name="Overdose deaths" area="Hamilton County"
-      headline={<>Overdose deaths <Span color={C.hill}>fell by half</Span> in three years. In 2026 they stopped falling.</>}
+      id="overdoses"
       chart={
         <Columns title="Overdose deaths of county residents" unit="Deaths"
           rows={years.map(y => ({ label: String(y.year), value: y.deaths }))} />
@@ -85,12 +76,6 @@ export function Overdoses() {
           <a href="tel:988" className="underline underline-offset-2">988</a>.
         </>
       }
-      limits={
-        <>
-          What caused the drop. CDC also publishes estimates for small areas, but most of them cross neighborhood or
-          city lines, so they are not shown here.
-        </>
-      }
       source={
         <>
           CDC, <ExtLink href="https://data.cdc.gov/d/psx4-wq38">county injury and overdose deaths</ExtLink>. County
@@ -100,8 +85,8 @@ export function Overdoses() {
       }
     >
       <p>
-        CDC counted <Chip>{peak.deaths} deaths in {peak.year}</Chip> and{' '}
-        <Chip tone="good">{latest.deaths} in {latest.year}</Chip>. The county&rsquo;s own records go back further: a peak
+        CDC counted <b>{peak.deaths} deaths in {peak.year}</b> and{' '}
+        <b>{latest.deaths} in {latest.year}</b>. The county&rsquo;s own records go back further: a peak
         of {county.deaths2017} in 2017 and {county.deaths2025} in 2025, the fewest since 2012.
       </p>
       <p>

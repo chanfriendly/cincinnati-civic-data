@@ -1,6 +1,6 @@
 /** The county jail, murder cases closed by police, and homelessness. */
 
-import { C, Chip, Span } from '../../components/ui/DesignAtoms';
+import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink, Phone } from './Topic';
@@ -15,8 +15,7 @@ export function Jail() {
   const gap = (y: { blackRate: number | null; whiteRate: number | null }) => ((y.blackRate ?? 0) / (y.whiteRate ?? 1)).toFixed(1);
   return (
     <Topic
-      id="jail" name="The jail" area="Hamilton County"
-      headline={<>The jail holds half as many people as in {peak.year}. <Span color={C.brick}>The racial gap has not closed.</Span></>}
+      id="jail"
       chart={
         <LineTrend title="People held in the county jail" unit="People held"
           mark={['2000', String(peak.year), '2019', String(latest.year)]}
@@ -29,12 +28,6 @@ export function Jail() {
           are open to the public.
         </>
       }
-      limits={
-        <>
-          How many people were waiting for trial and how many were serving a sentence, or what they were charged with.
-          Some years are Vera&rsquo;s estimates, and figures by race stop at {race.year}.
-        </>
-      }
       source={
         <>
           Vera Institute of Justice, <ExtLink href="https://github.com/vera-institute/incarceration-trends">Incarceration Trends</ExtLink>.
@@ -43,12 +36,12 @@ export function Jail() {
       }
     >
       <p>
-        The county held <Chip>{peak.people.toLocaleString()} people in {peak.year}</Chip> and{' '}
-        <Chip>{latest.people.toLocaleString()} in {latest.year}</Chip>. The count fell after the Queensgate jail, which held
+        The county held <b>{peak.people.toLocaleString()} people in {peak.year}</b> and{' '}
+        <b>{latest.people.toLocaleString()} in {latest.year}</b>. The count fell after the Queensgate jail, which held
         more than 800 people, closed in 2008. It fell again in 2020, the first year of the pandemic, and has stayed low.
       </p>
       <p>
-        In {race.year}, Black residents were jailed at <Chip tone="warn">{gap(race)} times</Chip> the rate of white
+        In {race.year}, Black residents were jailed at <b>{gap(race)} times</b> the rate of white
         residents. In {peak.year} it was {gap(peak)} times.
       </p>
     </Topic>
@@ -64,8 +57,7 @@ export function MurdersClosed() {
   const latest = years[years.length - 1];
   return (
     <Topic
-      id="murders" name="Murder cases closed" area="City of Cincinnati"
-      headline={<>Police now close <Span color={C.river}>about six in ten murder cases</Span>, up from five in ten in the 2010s.</>}
+      id="murders"
       chart={
         <Bars title="Cases closed for every 100 murders" max={100} rows={[
           { label: `Cincinnati, ${recent.label}`, value: recent.city, display: String(recent.city) },
@@ -80,12 +72,6 @@ export function MurdersClosed() {
           If you know something about an open case, Crime Stoppers takes anonymous tips: <Phone number="513-352-3040" />.
         </>
       }
-      limits={
-        <>
-          Whether anyone was convicted. A case is usually closed by an arrest, but also when, for example, the suspect
-          has died. Cases closed in one year can be from an earlier year.
-        </>
-      }
       source={
         <>
           FBI, <ExtLink href="https://cde.ucr.cjis.gov/">Crime Data Explorer</ExtLink>, reported by the Cincinnati Police
@@ -94,8 +80,8 @@ export function MurdersClosed() {
       }
     >
       <p>
-        From {recentYears[0].year} to {latest.year}, Cincinnati police reported <Chip>{sum('murders')} murders</Chip> and
-        closed <Chip>{sum('cleared')} cases</Chip>. In the 2010s the city closed a smaller share than the country as a
+        From {recentYears[0].year} to {latest.year}, Cincinnati police reported <b>{sum('murders')} murders</b> and
+        closed <b>{sum('cleared')} cases</b>. In the 2010s the city closed a smaller share than the country as a
         whole. It now closes a larger one.
       </p>
       <p>
@@ -111,8 +97,7 @@ export function Homelessness() {
   const latest = oneNight[oneNight.length - 1];
   return (
     <Topic
-      id="homelessness" name="Homelessness" area="Hamilton County"
-      headline={<>About 1,000 people on one winter night. <Span color={C.brick}>Nearly 7,000 over a year.</Span></>}
+      id="homelessness"
       chart={
         <Columns title="People counted on one night in January" unit="People" shortLabels
           rows={oneNight.map(y => ({ label: String(y.year), value: y.people }))} />
@@ -124,12 +109,6 @@ export function Homelessness() {
           <Phone number="513-381-7233" />.
         </>
       }
-      limits={
-        <>
-          Whether family homelessness is rising. A program that looks for families outside began in 2024, so more are now
-          being found. People staying with friends or relatives are generally not in the one-night count.
-        </>
-      }
       source={
         <>
           HUD, <ExtLink href="https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_OH-500-2025_OH_2025.pdf">one-night counts</ExtLink>;{' '}
@@ -139,8 +118,8 @@ export function Homelessness() {
       }
     >
       <p>
-        The one-night count has barely moved in ten years: <Chip>{latest.people?.toLocaleString()} people in {latest.year}</Chip>.
-        But across all of 2025, <Chip tone="warn">{year.people.toLocaleString()} people</Chip> were homeless at some point,
+        The one-night count has barely moved in ten years: <b>{latest.people?.toLocaleString()} people in {latest.year}</b>.
+        But across all of 2025, <b>{year.people.toLocaleString()} people</b> were homeless at some point,
         and {year.pctChildren}% of them were children.
       </p>
       <p>

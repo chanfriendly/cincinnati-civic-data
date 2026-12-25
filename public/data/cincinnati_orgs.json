@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Curated directory of Cincinnati civic organizations, surfaced contextually alongside relevant data. Maintained by hand — no API will replace local knowledge of who works on what in this city.",
-    "last_updated": "2026-12-22",
+    "last_updated": "2026-12-25",
     "categories": {
       "housing-eviction": "Housing & Eviction",
       "environmental-health": "Environmental Health",
@@ -16,6 +16,7 @@
       "organizing": "Organizing & Advocacy — builds community power for systemic change",
       "both": "Direct Service + Organizing"
     },
+    "neighborhoods": "Optional: the neighborhood keys an organization serves, when it works in one part of the city only. Left out, it is shown everywhere.",
     "note": "Verified December 2026, except where phone is null. Some contact details may change — always confirm on the org's website before referring residents."
   },
   "organizations": [
@@ -26,7 +27,7 @@
       "phone": "513-241-9400",
       "phone_alt": "1-800-582-2682",
       "email": "info@lascinti.org",
-      "mission": "If you've received an eviction notice or are in a landlord dispute, call them first. They provide free legal representation to low-income residents and can appear in court with you.",
+      "mission": "If you’ve received an eviction notice or are in a landlord dispute, call them first. They provide free legal representation to low-income residents and can appear in court with you.",
       "categories": ["housing-eviction", "civic-engagement"],
       "service_type": "direct_service"
     },
@@ -36,7 +37,7 @@
       "website": "https://www.homecincy.org/",
       "phone": "513-721-4663",
       "email": null,
-      "mission": "If a landlord denied you housing, raised your rent suddenly, or treated you differently because of your race, family status, or disability — HOME can file a fair housing complaint on your behalf, for free.",
+      "mission": "If a landlord denied you housing, raised your rent suddenly, or treated you differently because of your race, family status, or disability, HOME can file a fair housing complaint on your behalf, for free.",
       "categories": ["housing-eviction", "economic-development"],
       "service_type": "both"
     },
@@ -48,6 +49,7 @@
       "email": null,
       "mission": "If you want to stay in OTR or nearby neighborhoods as rents rise, OTRCH maintains permanently affordable rental units. Contact them about availability or to get on a waiting list.",
       "categories": ["housing-eviction", "economic-development"],
+      "neighborhoods": ["overtherhine", "westend", "cuf", "mtauburn", "downtown", "pendleton"],
       "service_type": "both"
     },
     {
@@ -56,8 +58,9 @@
       "website": "https://pricehillwill.org/",
       "phone": "513-251-3800",
       "email": null,
-      "mission": "If you live in Price Hill and need housing rehab help, local resource connections, or want to get involved in shaping your neighborhood — Price Hill Will runs community programs and organizing.",
+      "mission": "If you want to own a home in Price Hill and can’t get a regular mortgage, their Homesteading program repairs vacant houses and sells them to families, with payments based on income. They also run arts and neighborhood programs.",
       "categories": ["housing-eviction", "economic-development", "civic-engagement"],
+      "neighborhoods": ["eastpricehill", "westpricehill", "lowerpricehillqueensgate"],
       "service_type": "both",
       "neighborhoods": ["eastpricehill", "westpricehill", "lowerpricehillqueensgate"]
     },
@@ -67,7 +70,7 @@
       "website": "https://www.cincy-caa.org",
       "phone": "513-569-1840",
       "email": null,
-      "mission": "If you can't pay rent or utilities this month, call the CAA for emergency assistance. They serve households in crisis and can sometimes help prevent eviction.",
+      "mission": "If you can’t pay your gas or electric bill, ask about HEAP, PIPP and help in the winter. They also run a mobile food pantry, Head Start and job training.",
       "categories": ["housing-eviction"],
       "service_type": "direct_service"
     },
@@ -97,7 +100,7 @@
       "website": "https://www.groundworkorv.org/",
       "phone": "513-301-0310",
       "email": "info@groundworkorv.org",
-      "mission": "If you're concerned about air quality or environmental conditions in your neighborhood, Groundwork monitors local air and runs community programs. Contact them to get involved or report a concern.",
+      "mission": "If you’re concerned about air quality or environmental conditions in your neighborhood, Groundwork monitors local air and runs community programs. Contact them to get involved or report a concern.",
       "categories": ["environmental-health", "economic-development"],
       "service_type": "both"
     },
@@ -107,7 +110,7 @@
       "website": "https://greenumbrella.org",
       "phone": "513-541-1538",
       "email": "info@greenumbrella.org",
-      "mission": "If you want to connect with environmental advocacy efforts across the region, Green Umbrella convenes the Cincinnati-area sustainability network and can connect you with groups working on your specific concern.",
+      "mission": "If you want to work on climate or the environment, Green Umbrella links more than 200 organizations across the region and can point you to one that shares your concern.",
       "categories": ["environmental-health"],
       "service_type": "organizing"
     },
@@ -117,7 +120,7 @@
       "website": "https://cincinnatinaacp.com/",
       "phone": "513-281-1900",
       "email": "info@cincinnatinaacp.com",
-      "mission": "If you've experienced police misconduct or a civil rights violation, the NAACP can support documentation, legal referrals, and public advocacy. They also run voter registration and community rights education.",
+      "mission": "If you’ve experienced police misconduct or a civil rights violation, the NAACP can support documentation, legal referrals, and public advocacy. They also run voter registration and community rights education.",
       "categories": ["police-accountability", "civic-engagement", "environmental-health"],
       "service_type": "both"
     },
@@ -127,7 +130,7 @@
       "website": "https://freestorefoodbank.org/",
       "phone": "513-241-1064",
       "email": "info@freestorefoodbank.org",
-      "mission": "If you need food, use their website to find the nearest pantry or mobile market — they serve 110,000+ people annually across the region with no income verification required at most locations.",
+      "mission": "If you need food, their website finds the nearest pantry or mobile market. They can also help you apply for food stamps (SNAP).",
       "categories": ["food-access"],
       "service_type": "direct_service"
     },
@@ -135,19 +138,19 @@
       "id": "st-vincent-de-paul",
       "name": "Society of St. Vincent de Paul Cincinnati",
       "website": "https://www.svdpcincinnati.org/",
-      "phone": "513-562-8841",
+      "phone": "513-421-0602",
       "email": null,
-      "mission": "If you need emergency food, rent help, or utility assistance, find your nearest SVdP location — 13 parish-based sites across Cincinnati provide direct help, often same day.",
+      "mission": "If you need food, clothing, furniture, or help with rent or utilities, their website finds the church volunteers who serve your address. You can also call the Help Line.",
       "categories": ["food-access", "housing-eviction"],
       "service_type": "direct_service"
     },
     {
       "id": "sustainable-cincy",
-      "name": "Sustainable Cincy",
+      "name": "Coalition for Transit and Sustainable Development",
       "website": "https://www.sustainablecincy.org/",
       "phone": "513-951-7249",
       "email": "hello@sustainablecincy.org",
-      "mission": "If you want Cincinnati to invest in better transit, safer streets, or walkable neighborhoods, Sustainable Cincy coordinates regional advocacy campaigns. Sign up for action alerts to weigh in on key decisions.",
+      "mission": "If you want better buses, safer streets or neighborhoods you can walk in, this coalition brings residents and groups together, and can show you how to speak at a City Council committee.",
       "categories": ["transit-equity", "environmental-health"],
       "service_type": "organizing"
     },
@@ -157,17 +160,17 @@
       "website": "https://changing-gears.org/",
       "phone": "513-357-2004",
       "email": "hello@changing-gears.org",
-      "mission": "If you need a car to get to work or school but can't afford one, ChangingGears may be able to help — they assist people moving out of poverty to make vehicle ownership possible.",
+      "mission": "If you need a car to get to work or school, ChangingGears sells donated, repaired cars at a low price to people who qualify by income. They also fix cars for about half what a typical shop charges.",
       "categories": ["transit-equity", "economic-development"],
       "service_type": "direct_service"
     },
     {
       "id": "lisc-cincinnati",
       "name": "LISC Cincinnati",
-      "website": "https://www.lisc.org/greater-cincinnati/",
+      "website": "https://www.lisc.org/greater-cincinnati/what-we-do/homeownership-preservation/",
       "phone": null,
       "email": null,
-      "mission": "If your community organization needs capital or technical assistance for housing development or neighborhood projects, LISC provides lending and support to CDCs and developers in underserved Cincinnati neighborhoods.",
+      "mission": "If you own a home in the city, ask about the Revive + Thrive loans for needed repairs. LISC also lends to groups that build affordable homes.",
       "categories": ["economic-development", "housing-eviction"],
       "service_type": "both"
     },
@@ -177,7 +180,7 @@
       "website": "https://cindevfund.org",
       "phone": "513-721-7211",
       "email": "info@cindevfund.org",
-      "mission": "If you run a small business or community development organization in an underserved area and need financing, CDF provides loans that traditional banks won't make.",
+      "mission": "If you run a small business or community development organization in an underserved area and need financing, CDF provides loans that traditional banks won’t make.",
       "categories": ["economic-development"],
       "service_type": "direct_service"
     },
@@ -187,7 +190,7 @@
       "website": "https://cincyvotes.org/",
       "phone": "513-204-9743",
       "email": null,
-      "mission": "If you're not registered to vote, or want to help register others in your community, GCVC runs year-round registration drives and civic training across Cincinnati neighborhoods.",
+      "mission": "If you’re not registered to vote, or want to help register others in your community, GCVC runs year-round registration drives and civic training across Cincinnati neighborhoods.",
       "categories": ["civic-engagement"],
       "service_type": "organizing"
     },
@@ -197,7 +200,7 @@
       "website": "https://my.lwv.org/ohio/cincinnati-area",
       "phone": "513-281-8683",
       "email": "info@lwvcincinnati.org",
-      "mission": "Before an election, check LWV for nonpartisan voter guides and candidate comparisons — they host forums and publish endorsement-free information on local races and ballot issues.",
+      "mission": "Before an election, the League’s voter guide lets you compare candidates and doesn’t endorse any. They also host forums where you can meet them.",
       "categories": ["civic-engagement"],
       "service_type": "organizing"
     }

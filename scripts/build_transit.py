@@ -10,7 +10,8 @@ Outputs
       [{stop_id, stop_name, stop_lat, stop_lon, routes, weekdayTrips, wheelchair}]
   public/data/neighborhood_transit_equity.json
       [{key, name, lat, lon, population, stopCount, routeCount, weekdayTrips,
-        pctNearStop, pctNearFrequent, medianIncome}]
+        pctNearStop, pctNearFrequent, pctInAccessArea, stopsWheelchair,
+        medianIncome}]
 
 Measures
 --------
@@ -20,6 +21,12 @@ Measures
 * pctNearFrequent: share within a quarter mile of a stop with frequent service
   — at least 48 departures between 7 a.m. and 7 p.m. on a weekday, i.e. a bus
   about every 15 minutes on average.
+* pctInAccessArea: share within three quarters of a mile of a stop on a regular
+  (not express) route. Metro's Access rides for people with disabilities cover
+  that distance from every regular route. A route also passes between its
+  stops, so the true share is this or slightly higher.
+* stopsWheelchair: stops the feed marks as usable by a rider in a wheelchair
+  (GTFS wheelchair_boarding = 1; 2 means it is not, 0 means nobody has said).
 Counting residents near service is a better measure of access than counting
 stops, because stop density says little about how often a bus comes.
 
@@ -50,6 +57,7 @@ DEV_PAGE = 'https://www.go-metro.com/about-metro/developer-data/'
 FALLBACK_GTFS = 'https://www.go-metro.com/wp-content/uploads/2024/12/google_transit-1.zip'
 BLOCKS_2020 = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/2'
 WALK_MILES = 0.25
+ACCESS_MILES = 0.75
 FREQUENT_TRIPS_7_TO_19 = 48
 
 
@@ -175,7 +183,7 @@ def main() -> None:
     # ── Neighborhood access ──────────────────────────────────────────────────
     snas = load_snas()
     per = {s.key: {'stops': 0, 'routes': set(), 'trips': 0, 'pop': 0.0,
-                   'near': 0.0, 'nearFreq': 0.0} for s in snas}
+                   'near': 0.0, 'nearFreq': 0.0, 'access': 0.0, 'wheelchair': 0} for s in snas}
     for st in stops:
         sna = next((s for s in snas if s.contains(st['stop_lon'], st['stop_lat'])), None)
         if sna:
@@ -183,12 +191,26 @@ def main() -> None:
             p['stops'] += 1
             p['routes'].update(st['routes'])
             p['trips'] += st['weekdayTrips']
+            p['wheelchair'] += st['wheelchair'] == 1
 
     # Spatial hash of stops (~0.25 mi cells) for the walk-distance test
     cell = 0.004
     grid: dict[tuple[int, int], list[dict]] = defaultdict(list)
     for st in stops:
         grid[(int(st['stop_lat'] / cell), int(st['stop_lon'] / cell))].append(st)
+
+    # The same for the wider area Access covers. Metro's express routes end in X and don't count.
+    wide = 0.012
+    regular: dict[tuple[int, int], list[tuple[float, float]]] = defaultdict(list)
+    for st in stops:
+        if any(not r.endswith('X') for r in st['routes']):
+            regular[(int(st['stop_lat'] / wide), int(st['stop_lon'] / wide))].append((st['stop_lat'], st['stop_lon']))
+
+    def in_access_area(lat: float, lon: float) -> bool:
+        ci, cj = int(lat / wide), int(lon / wide)
+        return any(haversine_mi(lat, lon, a, b) <= ACCESS_MILES
+                   for di in (0, -1, 1) for dj in (0, -1, 1, -2, 2)
+                   for a, b in regular.get((ci + di, cj + dj), ()))
 
     log('→ Measuring residents within a quarter mile of service…')
     for lat, lon, pop in fetch_blocks():
@@ -214,6 +236,8 @@ def main() -> None:
             p['near'] += pop
         if near_freq:
             p['nearFreq'] += pop
+        if in_access_area(lat, lon):
+            p['access'] += pop
 
     acs_path = DATA_DIR / 'neighborhood_acs.json'
     incomes = {}
@@ -241,6 +265,8 @@ def main() -> None:
             'weekdayTrips': p['trips'],
             'pctNearStop': round(100 * p['near'] / p['pop'], 1) if p['pop'] else None,
             'pctNearFrequent': round(100 * p['nearFreq'] / p['pop'], 1) if p['pop'] else None,
+            'pctInAccessArea': round(100 * p['access'] / p['pop'], 1) if p['pop'] else None,
+            'stopsWheelchair': p['wheelchair'],
             'medianIncome': incomes.get(s.key),
             'feedPeriod': f"{feed.get('feed_start_date', '')}-{feed.get('feed_end_date', '')}",
             'asOf': today(),

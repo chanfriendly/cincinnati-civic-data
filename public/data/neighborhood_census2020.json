@@ -1,0 +1,979 @@
+{
+  "meta": {
+    "source": "U.S. Census Bureau, 2020 Census (Demographic and Housing Characteristics File)",
+    "sourceUrl": "https://www.census.gov/data/tables/2023/dec/2020-census-dhc.html",
+    "dataYear": "2020",
+    "method": "Block counts added up to the neighborhood that contains each block. Race groups are non-Hispanic residents of one race; Hispanic residents can be of any race.",
+    "asOf": "2026-12-24"
+  },
+  "city": {
+    "population": 309317,
+    "groupQuarters": 15895,
+    "under18Pct": 20.8,
+    "age18to24Pct": 14.4,
+    "over65Pct": 13.0,
+    "race": {
+      "black": 40.3,
+      "white": 46.9,
+      "hispanic": 5.1,
+      "asian": 2.5,
+      "twoOrMore": 4.4,
+      "other": 0.7
+    },
+    "households": 139567,
+    "renterShare": 63.3,
+    "livingAlonePct": 43.9
+  },
+  "neighborhoods": {
+    "avondale": {
+      "name": "Avondale",
+      "population": 11345,
+      "groupQuarters": 588,
+      "under18Pct": 24.8,
+      "age18to24Pct": 12.0,
+      "over65Pct": 13.0,
+      "race": {
+        "black": 80.9,
+        "white": 11.0,
+        "hispanic": 2.5,
+        "asian": 0.8,
+        "twoOrMore": 4.0,
+        "other": 1.0
+      },
+      "households": 5151,
+      "renterShare": 79.2,
+      "livingAlonePct": 49.3
+    },
+    "bondhill": {
+      "name": "Bond Hill",
+      "population": 7002,
+      "groupQuarters": 111,
+      "under18Pct": 20.2,
+      "age18to24Pct": 7.8,
+      "over65Pct": 20.2,
+      "race": {
+        "black": 86.5,
+        "white": 6.2,
+        "hispanic": 3.1,
+        "asian": 0.6,
+        "twoOrMore": 3.2,
+        "other": 0.4
+      },
+      "households": 3199,
+      "renterShare": 49.4,
+      "livingAlonePct": 40.5
+    },
+    "california": {
+      "name": "California",
+      "population": 389,
+      "groupQuarters": 0,
+      "under18Pct": 14.4,
+      "age18to24Pct": 7.7,
+      "over65Pct": 17.5,
+      "race": {
+        "black": 1.0,
+        "white": 89.5,
+        "hispanic": 1.5,
+        "asian": 0.5,
+        "twoOrMore": 7.5,
+        "other": 0.0
+      },
+      "households": 187,
+      "renterShare": 21.9,
+      "livingAlonePct": 35.8
+    },
+    "campwashington": {
+      "name": "Camp Washington",
+      "population": 1234,
+      "groupQuarters": 279,
+      "under18Pct": 13.8,
+      "age18to24Pct": 8.8,
+      "over65Pct": 8.5,
+      "race": {
+        "black": 31.4,
+        "white": 58.8,
+        "hispanic": 2.7,
+        "asian": 1.7,
+        "twoOrMore": 4.5,
+        "other": 0.9
+      },
+      "households": 488,
+      "renterShare": 75.4,
+      "livingAlonePct": 48.2
+    },
+    "carthage": {
+      "name": "Carthage",
+      "population": 2781,
+      "groupQuarters": 0,
+      "under18Pct": 28.9,
+      "age18to24Pct": 7.4,
+      "over65Pct": 12.1,
+      "race": {
+        "black": 24.6,
+        "white": 36.8,
+        "hispanic": 31.6,
+        "asian": 1.6,
+        "twoOrMore": 4.6,
+        "other": 0.9
+      },
+      "households": 1060,
+      "renterShare": 51.1,
+      "livingAlonePct": 34.4
+    },
+    "clifton": {
+      "name": "Clifton",
+      "population": 8408,
+      "groupQuarters": 131,
+      "under18Pct": 14.2,
+      "age18to24Pct": 14.4,
+      "over65Pct": 16.0,
+      "race": {
+        "black": 15.9,
+        "white": 61.7,
+        "hispanic": 4.0,
+        "asian": 12.7,
+        "twoOrMore": 4.8,
+        "other": 0.8
+      },
+      "households": 4297,
+      "renterShare": 66.4,
+      "livingAlonePct": 48.5
+    },
+    "collegehill": {
+      "name": "College Hill",
+      "population": 15005,
+      "groupQuarters": 646,
+      "under18Pct": 22.0,
+      "age18to24Pct": 7.6,
+      "over65Pct": 20.7,
+      "race": {
+        "black": 62.2,
+        "white": 30.0,
+        "hispanic": 2.8,
+        "asian": 0.7,
+        "twoOrMore": 3.7,
+        "other": 0.6
+      },
+      "households": 6531,
+      "renterShare": 48.1,
+      "livingAlonePct": 38.7
+    },
+    "columbiatusculum": {
+      "name": "Columbia-Tusculum",
+      "population": 1523,
+      "groupQuarters": 0,
+      "under18Pct": 15.5,
+      "age18to24Pct": 7.6,
+      "over65Pct": 8.0,
+      "race": {
+        "black": 2.2,
+        "white": 87.1,
+        "hispanic": 2.3,
+        "asian": 3.9,
+        "twoOrMore": 4.3,
+        "other": 0.2
+      },
+      "households": 737,
+      "renterShare": 30.3,
+      "livingAlonePct": 37.3
+    },
+    "corryville": {
+      "name": "Corryville",
+      "population": 4373,
+      "groupQuarters": 250,
+      "under18Pct": 7.5,
+      "age18to24Pct": 61.7,
+      "over65Pct": 2.4,
+      "race": {
+        "black": 14.7,
+        "white": 66.9,
+        "hispanic": 2.4,
+        "asian": 11.7,
+        "twoOrMore": 4.0,
+        "other": 0.2
+      },
+      "households": 2010,
+      "renterShare": 92.8,
+      "livingAlonePct": 46.8
+    },
+    "cuf": {
+      "name": "CUF",
+      "population": 20385,
+      "groupQuarters": 6712,
+      "under18Pct": 6.0,
+      "age18to24Pct": 65.1,
+      "over65Pct": 3.5,
+      "race": {
+        "black": 15.5,
+        "white": 67.9,
+        "hispanic": 3.6,
+        "asian": 8.6,
+        "twoOrMore": 3.9,
+        "other": 0.6
+      },
+      "households": 6382,
+      "renterShare": 88.4,
+      "livingAlonePct": 45.7
+    },
+    "downtown": {
+      "name": "Downtown",
+      "population": 5835,
+      "groupQuarters": 992,
+      "under18Pct": 3.8,
+      "age18to24Pct": 14.1,
+      "over65Pct": 8.1,
+      "race": {
+        "black": 17.7,
+        "white": 66.9,
+        "hispanic": 4.7,
+        "asian": 6.4,
+        "twoOrMore": 3.4,
+        "other": 0.8
+      },
+      "households": 3438,
+      "renterShare": 89.0,
+      "livingAlonePct": 64.5
+    },
+    "eastend": {
+      "name": "East End",
+      "population": 1476,
+      "groupQuarters": 0,
+      "under18Pct": 11.7,
+      "age18to24Pct": 6.6,
+      "over65Pct": 21.6,
+      "race": {
+        "black": 8.9,
+        "white": 84.0,
+        "hispanic": 2.2,
+        "asian": 1.3,
+        "twoOrMore": 3.5,
+        "other": 0.1
+      },
+      "households": 746,
+      "renterShare": 35.4,
+      "livingAlonePct": 39.4
+    },
+    "eastpricehill": {
+      "name": "East Price Hill",
+      "population": 15241,
+      "groupQuarters": 91,
+      "under18Pct": 30.6,
+      "age18to24Pct": 9.8,
+      "over65Pct": 9.3,
+      "race": {
+        "black": 36.0,
+        "white": 37.8,
+        "hispanic": 19.9,
+        "asian": 0.6,
+        "twoOrMore": 4.9,
+        "other": 0.8
+      },
+      "households": 5959,
+      "renterShare": 68.8,
+      "livingAlonePct": 36.9
+    },
+    "eastwalnuthills": {
+      "name": "East Walnut Hills",
+      "population": 4103,
+      "groupQuarters": 111,
+      "under18Pct": 10.4,
+      "age18to24Pct": 8.3,
+      "over65Pct": 20.6,
+      "race": {
+        "black": 17.7,
+        "white": 70.3,
+        "hispanic": 3.2,
+        "asian": 2.9,
+        "twoOrMore": 4.8,
+        "other": 1.1
+      },
+      "households": 2418,
+      "renterShare": 55.9,
+      "livingAlonePct": 53.9
+    },
+    "eastwestwood": {
+      "name": "East Westwood",
+      "population": 2458,
+      "groupQuarters": 0,
+      "under18Pct": 24.8,
+      "age18to24Pct": 7.7,
+      "over65Pct": 15.2,
+      "race": {
+        "black": 79.9,
+        "white": 11.9,
+        "hispanic": 2.5,
+        "asian": 0.3,
+        "twoOrMore": 3.8,
+        "other": 1.7
+      },
+      "households": 1219,
+      "renterShare": 80.0,
+      "livingAlonePct": 53.7
+    },
+    "englishwoodsnorthfairmount": {
+      "name": "English Woods",
+      "population": 361,
+      "groupQuarters": 0,
+      "under18Pct": 25.2,
+      "age18to24Pct": 7.8,
+      "over65Pct": 7.2,
+      "race": {
+        "black": 84.8,
+        "white": 7.8,
+        "hispanic": 3.3,
+        "asian": 0.0,
+        "twoOrMore": 1.9,
+        "other": 2.2
+      },
+      "households": 209,
+      "renterShare": 96.7,
+      "livingAlonePct": 65.6
+    },
+    "evanston": {
+      "name": "Evanston",
+      "population": 8838,
+      "groupQuarters": 2062,
+      "under18Pct": 17.9,
+      "age18to24Pct": 29.8,
+      "over65Pct": 11.8,
+      "race": {
+        "black": 53.4,
+        "white": 36.0,
+        "hispanic": 3.5,
+        "asian": 1.7,
+        "twoOrMore": 4.7,
+        "other": 0.6
+      },
+      "households": 3057,
+      "renterShare": 56.0,
+      "livingAlonePct": 43.7
+    },
+    "hartwell": {
+      "name": "Hartwell",
+      "population": 5162,
+      "groupQuarters": 475,
+      "under18Pct": 20.7,
+      "age18to24Pct": 8.5,
+      "over65Pct": 21.2,
+      "race": {
+        "black": 41.4,
+        "white": 40.9,
+        "hispanic": 10.2,
+        "asian": 2.3,
+        "twoOrMore": 4.4,
+        "other": 0.9
+      },
+      "households": 2182,
+      "renterShare": 74.3,
+      "livingAlonePct": 43.6
+    },
+    "hydepark": {
+      "name": "Hyde Park",
+      "population": 14193,
+      "groupQuarters": 86,
+      "under18Pct": 18.4,
+      "age18to24Pct": 9.4,
+      "over65Pct": 15.5,
+      "race": {
+        "black": 3.8,
+        "white": 85.2,
+        "hispanic": 3.6,
+        "asian": 3.3,
+        "twoOrMore": 3.5,
+        "other": 0.7
+      },
+      "households": 6917,
+      "renterShare": 44.9,
+      "livingAlonePct": 41.8
+    },
+    "kennedyheights": {
+      "name": "Kennedy Heights",
+      "population": 4855,
+      "groupQuarters": 18,
+      "under18Pct": 18.9,
+      "age18to24Pct": 6.9,
+      "over65Pct": 20.5,
+      "race": {
+        "black": 56.9,
+        "white": 32.3,
+        "hispanic": 4.4,
+        "asian": 0.9,
+        "twoOrMore": 4.5,
+        "other": 1.0
+      },
+      "households": 2360,
+      "renterShare": 46.6,
+      "livingAlonePct": 42.7
+    },
+    "linwood": {
+      "name": "Linwood",
+      "population": 705,
+      "groupQuarters": 0,
+      "under18Pct": 23.3,
+      "age18to24Pct": 7.5,
+      "over65Pct": 10.6,
+      "race": {
+        "black": 7.8,
+        "white": 82.0,
+        "hispanic": 3.0,
+        "asian": 0.3,
+        "twoOrMore": 6.5,
+        "other": 0.4
+      },
+      "households": 309,
+      "renterShare": 53.1,
+      "livingAlonePct": 44.3
+    },
+    "lowerpricehillqueensgate": {
+      "name": "Lower Price Hill & Queensgate",
+      "population": 1070,
+      "groupQuarters": 158,
+      "under18Pct": 33.6,
+      "age18to24Pct": 7.2,
+      "over65Pct": 7.2,
+      "race": {
+        "black": 47.8,
+        "white": 40.1,
+        "hispanic": 6.1,
+        "asian": 0.0,
+        "twoOrMore": 4.8,
+        "other": 1.3
+      },
+      "households": 327,
+      "renterShare": 84.4,
+      "livingAlonePct": 28.7
+    },
+    "madisonville": {
+      "name": "Madisonville",
+      "population": 9941,
+      "groupQuarters": 610,
+      "under18Pct": 17.3,
+      "age18to24Pct": 8.2,
+      "over65Pct": 19.8,
+      "race": {
+        "black": 40.8,
+        "white": 48.5,
+        "hispanic": 3.2,
+        "asian": 2.3,
+        "twoOrMore": 4.5,
+        "other": 0.8
+      },
+      "households": 4717,
+      "renterShare": 55.6,
+      "livingAlonePct": 45.8
+    },
+    "millvale": {
+      "name": "Millvale",
+      "population": 1965,
+      "groupQuarters": 18,
+      "under18Pct": 42.5,
+      "age18to24Pct": 10.9,
+      "over65Pct": 5.4,
+      "race": {
+        "black": 86.2,
+        "white": 5.8,
+        "hispanic": 1.7,
+        "asian": 0.1,
+        "twoOrMore": 5.1,
+        "other": 1.1
+      },
+      "households": 722,
+      "renterShare": 88.4,
+      "livingAlonePct": 23.4
+    },
+    "mtadams": {
+      "name": "Mt. Adams",
+      "population": 1578,
+      "groupQuarters": 17,
+      "under18Pct": 6.1,
+      "age18to24Pct": 11.2,
+      "over65Pct": 17.8,
+      "race": {
+        "black": 3.1,
+        "white": 86.2,
+        "hispanic": 4.0,
+        "asian": 2.3,
+        "twoOrMore": 3.9,
+        "other": 0.5
+      },
+      "households": 953,
+      "renterShare": 61.8,
+      "livingAlonePct": 48.6
+    },
+    "mtairy": {
+      "name": "Mt. Airy",
+      "population": 8666,
+      "groupQuarters": 16,
+      "under18Pct": 29.6,
+      "age18to24Pct": 9.8,
+      "over65Pct": 11.3,
+      "race": {
+        "black": 62.8,
+        "white": 24.3,
+        "hispanic": 5.0,
+        "asian": 3.1,
+        "twoOrMore": 4.2,
+        "other": 0.6
+      },
+      "households": 3692,
+      "renterShare": 65.9,
+      "livingAlonePct": 37.3
+    },
+    "mtauburn": {
+      "name": "Mt. Auburn",
+      "population": 5070,
+      "groupQuarters": 280,
+      "under18Pct": 17.6,
+      "age18to24Pct": 17.5,
+      "over65Pct": 8.6,
+      "race": {
+        "black": 42.7,
+        "white": 43.2,
+        "hispanic": 4.6,
+        "asian": 3.7,
+        "twoOrMore": 4.7,
+        "other": 1.1
+      },
+      "households": 2409,
+      "renterShare": 69.1,
+      "livingAlonePct": 47.8
+    },
+    "mtlookout": {
+      "name": "Mt. Lookout",
+      "population": 5173,
+      "groupQuarters": 4,
+      "under18Pct": 24.3,
+      "age18to24Pct": 7.2,
+      "over65Pct": 13.3,
+      "race": {
+        "black": 1.5,
+        "white": 90.3,
+        "hispanic": 3.1,
+        "asian": 1.7,
+        "twoOrMore": 3.0,
+        "other": 0.4
+      },
+      "households": 2154,
+      "renterShare": 25.1,
+      "livingAlonePct": 28.8
+    },
+    "mtwashington": {
+      "name": "Mt. Washington",
+      "population": 12026,
+      "groupQuarters": 25,
+      "under18Pct": 19.2,
+      "age18to24Pct": 7.9,
+      "over65Pct": 17.4,
+      "race": {
+        "black": 10.5,
+        "white": 79.0,
+        "hispanic": 3.1,
+        "asian": 1.8,
+        "twoOrMore": 5.0,
+        "other": 0.6
+      },
+      "households": 5964,
+      "renterShare": 45.8,
+      "livingAlonePct": 43.0
+    },
+    "northavondale": {
+      "name": "North Avondale",
+      "population": 3405,
+      "groupQuarters": 14,
+      "under18Pct": 20.9,
+      "age18to24Pct": 7.4,
+      "over65Pct": 19.0,
+      "race": {
+        "black": 50.2,
+        "white": 38.3,
+        "hispanic": 3.7,
+        "asian": 1.4,
+        "twoOrMore": 5.4,
+        "other": 1.1
+      },
+      "households": 1534,
+      "renterShare": 44.5,
+      "livingAlonePct": 40.7
+    },
+    "northfairmount": {
+      "name": "North Fairmount",
+      "population": 1590,
+      "groupQuarters": 41,
+      "under18Pct": 32.7,
+      "age18to24Pct": 8.7,
+      "over65Pct": 9.4,
+      "race": {
+        "black": 73.7,
+        "white": 16.9,
+        "hispanic": 4.2,
+        "asian": 0.3,
+        "twoOrMore": 3.9,
+        "other": 1.1
+      },
+      "households": 597,
+      "renterShare": 57.1,
+      "livingAlonePct": 30.0
+    },
+    "northside": {
+      "name": "Northside",
+      "population": 8096,
+      "groupQuarters": 21,
+      "under18Pct": 16.1,
+      "age18to24Pct": 6.7,
+      "over65Pct": 13.0,
+      "race": {
+        "black": 23.6,
+        "white": 64.7,
+        "hispanic": 3.2,
+        "asian": 1.7,
+        "twoOrMore": 5.8,
+        "other": 1.0
+      },
+      "households": 4176,
+      "renterShare": 49.4,
+      "livingAlonePct": 44.4
+    },
+    "oakley": {
+      "name": "Oakley",
+      "population": 11761,
+      "groupQuarters": 149,
+      "under18Pct": 11.2,
+      "age18to24Pct": 11.0,
+      "over65Pct": 15.0,
+      "race": {
+        "black": 7.3,
+        "white": 81.0,
+        "hispanic": 3.6,
+        "asian": 3.7,
+        "twoOrMore": 3.8,
+        "other": 0.6
+      },
+      "households": 6893,
+      "renterShare": 61.1,
+      "livingAlonePct": 53.7
+    },
+    "overtherhine": {
+      "name": "Over-the-Rhine",
+      "population": 5622,
+      "groupQuarters": 433,
+      "under18Pct": 17.4,
+      "age18to24Pct": 10.3,
+      "over65Pct": 6.2,
+      "race": {
+        "black": 43.0,
+        "white": 46.5,
+        "hispanic": 3.5,
+        "asian": 1.9,
+        "twoOrMore": 4.6,
+        "other": 0.5
+      },
+      "households": 3002,
+      "renterShare": 79.0,
+      "livingAlonePct": 56.5
+    },
+    "paddockhills": {
+      "name": "Paddock Hills",
+      "population": 1038,
+      "groupQuarters": 0,
+      "under18Pct": 19.8,
+      "age18to24Pct": 11.2,
+      "over65Pct": 17.2,
+      "race": {
+        "black": 56.1,
+        "white": 33.9,
+        "hispanic": 1.1,
+        "asian": 2.3,
+        "twoOrMore": 5.5,
+        "other": 1.2
+      },
+      "households": 500,
+      "renterShare": 61.2,
+      "livingAlonePct": 39.4
+    },
+    "pendleton": {
+      "name": "Pendleton",
+      "population": 1088,
+      "groupQuarters": 0,
+      "under18Pct": 21.2,
+      "age18to24Pct": 10.9,
+      "over65Pct": 3.4,
+      "race": {
+        "black": 39.1,
+        "white": 53.9,
+        "hispanic": 1.8,
+        "asian": 1.4,
+        "twoOrMore": 3.6,
+        "other": 0.3
+      },
+      "households": 565,
+      "renterShare": 81.2,
+      "livingAlonePct": 42.1
+    },
+    "pleasantridge": {
+      "name": "Pleasant Ridge",
+      "population": 8472,
+      "groupQuarters": 83,
+      "under18Pct": 19.8,
+      "age18to24Pct": 6.7,
+      "over65Pct": 13.5,
+      "race": {
+        "black": 27.8,
+        "white": 60.2,
+        "hispanic": 5.0,
+        "asian": 1.8,
+        "twoOrMore": 4.5,
+        "other": 0.7
+      },
+      "households": 4112,
+      "renterShare": 49.8,
+      "livingAlonePct": 41.6
+    },
+    "riverside": {
+      "name": "Riverside",
+      "population": 1257,
+      "groupQuarters": 0,
+      "under18Pct": 18.9,
+      "age18to24Pct": 12.4,
+      "over65Pct": 17.1,
+      "race": {
+        "black": 14.2,
+        "white": 73.3,
+        "hispanic": 3.6,
+        "asian": 1.7,
+        "twoOrMore": 6.9,
+        "other": 0.3
+      },
+      "households": 596,
+      "renterShare": 60.4,
+      "livingAlonePct": 43.0
+    },
+    "riversidesedamsville": {
+      "name": "Sedamsville",
+      "population": 1256,
+      "groupQuarters": 0,
+      "under18Pct": 26.3,
+      "age18to24Pct": 10.0,
+      "over65Pct": 10.9,
+      "race": {
+        "black": 20.2,
+        "white": 69.2,
+        "hispanic": 2.5,
+        "asian": 0.5,
+        "twoOrMore": 6.6,
+        "other": 1.0
+      },
+      "households": 478,
+      "renterShare": 57.1,
+      "livingAlonePct": 30.1
+    },
+    "rollhill": {
+      "name": "Roll Hill",
+      "population": 1918,
+      "groupQuarters": 0,
+      "under18Pct": 51.9,
+      "age18to24Pct": 14.9,
+      "over65Pct": 2.7,
+      "race": {
+        "black": 82.6,
+        "white": 4.3,
+        "hispanic": 6.4,
+        "asian": 0.2,
+        "twoOrMore": 5.9,
+        "other": 0.5
+      },
+      "households": 708,
+      "renterShare": 94.9,
+      "livingAlonePct": 12.6
+    },
+    "roselawn": {
+      "name": "Roselawn",
+      "population": 6638,
+      "groupQuarters": 416,
+      "under18Pct": 22.1,
+      "age18to24Pct": 7.1,
+      "over65Pct": 20.0,
+      "race": {
+        "black": 83.7,
+        "white": 10.0,
+        "hispanic": 1.6,
+        "asian": 0.6,
+        "twoOrMore": 3.4,
+        "other": 0.7
+      },
+      "households": 3166,
+      "renterShare": 71.0,
+      "livingAlonePct": 52.5
+    },
+    "saylerpark": {
+      "name": "Sayler Park",
+      "population": 2825,
+      "groupQuarters": 0,
+      "under18Pct": 20.9,
+      "age18to24Pct": 7.2,
+      "over65Pct": 19.1,
+      "race": {
+        "black": 5.4,
+        "white": 86.0,
+        "hispanic": 2.1,
+        "asian": 0.3,
+        "twoOrMore": 5.5,
+        "other": 0.7
+      },
+      "households": 1227,
+      "renterShare": 34.3,
+      "livingAlonePct": 31.1
+    },
+    "southcumminsville": {
+      "name": "South Cumminsville",
+      "population": 702,
+      "groupQuarters": 0,
+      "under18Pct": 26.4,
+      "age18to24Pct": 7.3,
+      "over65Pct": 16.7,
+      "race": {
+        "black": 83.0,
+        "white": 6.6,
+        "hispanic": 3.4,
+        "asian": 0.1,
+        "twoOrMore": 5.8,
+        "other": 1.0
+      },
+      "households": 292,
+      "renterShare": 49.3,
+      "livingAlonePct": 44.2
+    },
+    "southfairmount": {
+      "name": "South Fairmount",
+      "population": 2181,
+      "groupQuarters": 118,
+      "under18Pct": 26.6,
+      "age18to24Pct": 9.8,
+      "over65Pct": 11.4,
+      "race": {
+        "black": 58.4,
+        "white": 32.3,
+        "hispanic": 4.9,
+        "asian": 0.2,
+        "twoOrMore": 3.6,
+        "other": 0.6
+      },
+      "households": 889,
+      "renterShare": 72.9,
+      "livingAlonePct": 45.3
+    },
+    "springgrovevillage": {
+      "name": "Spring Grove Village",
+      "population": 1916,
+      "groupQuarters": 6,
+      "under18Pct": 22.2,
+      "age18to24Pct": 8.7,
+      "over65Pct": 12.9,
+      "race": {
+        "black": 50.0,
+        "white": 36.5,
+        "hispanic": 5.8,
+        "asian": 1.1,
+        "twoOrMore": 5.6,
+        "other": 1.0
+      },
+      "households": 875,
+      "renterShare": 51.1,
+      "livingAlonePct": 43.0
+    },
+    "walnuthills": {
+      "name": "Walnut Hills",
+      "population": 6344,
+      "groupQuarters": 227,
+      "under18Pct": 16.5,
+      "age18to24Pct": 10.9,
+      "over65Pct": 13.8,
+      "race": {
+        "black": 59.7,
+        "white": 32.0,
+        "hispanic": 2.4,
+        "asian": 1.3,
+        "twoOrMore": 4.0,
+        "other": 0.5
+      },
+      "households": 3471,
+      "renterShare": 79.4,
+      "livingAlonePct": 56.6
+    },
+    "westend": {
+      "name": "West End",
+      "population": 6824,
+      "groupQuarters": 88,
+      "under18Pct": 27.1,
+      "age18to24Pct": 9.6,
+      "over65Pct": 11.6,
+      "race": {
+        "black": 77.8,
+        "white": 14.2,
+        "hispanic": 2.2,
+        "asian": 0.5,
+        "twoOrMore": 4.7,
+        "other": 0.5
+      },
+      "households": 3342,
+      "renterShare": 86.5,
+      "livingAlonePct": 50.1
+    },
+    "westpricehill": {
+      "name": "West Price Hill",
+      "population": 17385,
+      "groupQuarters": 99,
+      "under18Pct": 28.4,
+      "age18to24Pct": 9.2,
+      "over65Pct": 10.2,
+      "race": {
+        "black": 32.2,
+        "white": 51.6,
+        "hispanic": 9.1,
+        "asian": 0.6,
+        "twoOrMore": 5.7,
+        "other": 0.9
+      },
+      "households": 6898,
+      "renterShare": 54.8,
+      "livingAlonePct": 34.2
+    },
+    "westwood": {
+      "name": "Westwood",
+      "population": 32080,
+      "groupQuarters": 520,
+      "under18Pct": 25.4,
+      "age18to24Pct": 9.5,
+      "over65Pct": 11.5,
+      "race": {
+        "black": 54.9,
+        "white": 33.5,
+        "hispanic": 5.3,
+        "asian": 1.2,
+        "twoOrMore": 4.2,
+        "other": 0.9
+      },
+      "households": 14168,
+      "renterShare": 67.2,
+      "livingAlonePct": 41.2
+    },
+    "wintonhills": {
+      "name": "Winton Hills",
+      "population": 5684,
+      "groupQuarters": 0,
+      "under18Pct": 42.6,
+      "age18to24Pct": 8.5,
+      "over65Pct": 9.2,
+      "race": {
+        "black": 79.0,
+        "white": 8.0,
+        "hispanic": 5.0,
+        "asian": 0.7,
+        "twoOrMore": 6.2,
+        "other": 1.0
+      },
+      "households": 2266,
+      "renterShare": 96.7,
+      "livingAlonePct": 39.4
+    }
+  }
+}

@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { C, Chip, CompareBar, Span } from '../../components/ui/DesignAtoms';
+import { C, CompareBar } from '../../components/ui/DesignAtoms';
 import Topic, { ExtLink } from './Topic';
 import strokeData from '../../../public/data/regional_young_stroke.json';
 
@@ -41,7 +41,7 @@ function Heading({ children }: { children: React.ReactNode }) {
 function Block({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mt-7 pt-6" style={{ borderTop: `1px solid ${C.rule}` }}>
-      <p className="smallcaps" style={{ color: C.muted }}>{label}</p>
+      <p className="label" style={{ color: C.muted }}>{label}</p>
       {children}
     </div>
   );
@@ -124,7 +124,7 @@ export default function StrokeTopic() {
           strokes showed no clear trend.
         </p>
         <TrendLine />
-        <p className="text-xs mt-2" style={{ color: C.muted }}>
+        <p className="fine mt-2">
           The study counted strokes in six separate years. Shading shows the 95% confidence range.
         </p>
       </Block>
@@ -134,9 +134,9 @@ export default function StrokeTopic() {
         <div className="text-sm leading-relaxed space-y-2.5" style={body}>
           <p>
             Among patients ages 20 to 54 in {latestYear},{' '}
-            <Chip>{whole(patients20to54.hypertension.latest)}% had high blood pressure</Chip>,{' '}
-            <Chip>{whole(patients20to54.tobacco.latest)}% used tobacco</Chip> and{' '}
-            <Chip>{whole(patients20to54.diabetes.latest)}% had diabetes</Chip>. High blood pressure and diabetes became
+            <b>{whole(patients20to54.hypertension.latest)}% had high blood pressure</b>,{' '}
+            <b>{whole(patients20to54.tobacco.latest)}% used tobacco</b> and{' '}
+            <b>{whole(patients20to54.diabetes.latest)}% had diabetes</b>. High blood pressure and diabetes became
             more common among patients over time. Tobacco use did not change significantly.
           </p>
           <p>
@@ -146,15 +146,15 @@ export default function StrokeTopic() {
           </p>
           <p>
             More patients are surviving. Among those ages 20 to 39, deaths within 30 days fell from{' '}
-            <Chip>{caseFatality30DayAges20to39.first}% in {firstYear}</Chip> to{' '}
-            <Chip tone="good">{caseFatality30DayAges20to39.latest}% in {latestYear}</Chip>.
+            <b>{caseFatality30DayAges20to39.first}% in {firstYear}</b> to{' '}
+            <b>{caseFatality30DayAges20to39.latest}% in {latestYear}</b>.
           </p>
         </div>
       </Block>
 
       <div className="mt-7">
         <div className="rounded-md p-5 text-[13px] leading-relaxed" style={{ background: C.riverLight, color: C.riverDeep }}>
-          <p className="smallcaps">Check your blood pressure</p>
+          <p className="label">Check your blood pressure</p>
           <h4 className="serif font-medium mt-1.5 mb-2" style={{ fontSize: 19, lineHeight: 1.3 }}>
             High blood pressure is not only a condition of older age.
           </h4>
@@ -175,17 +175,10 @@ export default function StrokeTopic() {
 
   return (
     <Topic
-      id="stroke" name="Stroke in younger adults" area="Five counties around Cincinnati"
-      headline={
-        <>
-          In {latestYear}, adults in their 20s and 30s had strokes about{' '}
-          <Span color={C.brick}>{pctChange(ages20to39.first, ages20to39.latest)}% more often</Span>{' '}
-          than in the early 1990s.
-        </>
-      }
+      id="stroke"
       chart={
         <>
-          <p className="smallcaps" style={{ color: C.muted }}>First strokes per 100,000 residents a year</p>
+          <p className="label" style={{ color: C.muted }}>First strokes per 100,000 residents a year</p>
           <CompareBar
             label="Ages 20–39" value={ages20to39.latest} cityValue={ages20to39.first}
             max={SHARED_BAR_MAX} format={whole} tone="negative" baselineLabel="was"
@@ -205,12 +198,6 @@ export default function StrokeTopic() {
           <ExtLink href={STROKE_SIGNS_URL}>all the signs</ExtLink>.
         </>
       }
-      limits={
-        <>
-          Why it is happening: the study could not identify a cause. It also stops at {latestYear}, and its results do not
-          represent Hispanic, Asian or American Indian residents.
-        </>
-      }
       source={
         <>
           Fisher et al., <ExtLink href={strokeData.source.url}>&ldquo;Stroke in the Young,&rdquo;</ExtLink> Neurology, 2026
@@ -222,13 +209,13 @@ export default function StrokeTopic() {
       }
     >
       <p>
-        Hospitals recorded <Chip tone="warn">{whole(ages20to39.latest)} first strokes</Chip> for every 100,000 residents
-        ages 20 to 39 that year, up from <Chip>{whole(ages20to39.first)} in {firstYear}</Chip>. Stroke at this age is still
+        Hospitals recorded <b>{whole(ages20to39.latest)} first strokes</b> for every 100,000 residents
+        ages 20 to 39 that year, up from <b>{whole(ages20to39.first)} in {firstYear}</b>. Stroke at this age is still
         uncommon, about 1 person in {oneIn(ages20to39.latest)} each year.
       </p>
       <p>
         Over the same years the rate for people 55 and older{' '}
-        <Chip tone="good">fell by {Math.abs(pctChange(ages55plus.first, ages55plus.latest))}%</Chip>.
+        <b>fell by {Math.abs(pctChange(ages55plus.first, ages55plus.latest))}%</b>.
       </p>
     </Topic>
   );

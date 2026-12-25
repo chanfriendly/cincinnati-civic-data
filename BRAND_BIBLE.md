@@ -8,17 +8,15 @@ belong to the same publication.
 If you only read one section, read **§3 The Visualization Through-Line**.
 Everything else exists to support it.
 
-> **Note on code references.** Throughout this document, atoms are
-> referenced by their JSX file paths (`atoms.jsx`, `data.jsx`,
-> `pages/*.jsx`). Those refer to the **static HTML design prototype**
-> that lives in *this* project — a Babel-in-the-browser sandbox we use
-> to iterate on visual decisions without a build step.
+> **Updated December 2026 for Site 2.0.** The voice, the palette and the
+> posture are unchanged. What did change, such as chips, section numerals,
+> small caps and paired bars, is marked where it comes up. The reasons are in
+> `docs/REDESIGN_2.0.md`.
 >
-> The **production codebase** carries the same atoms as TypeScript
-> components in `src/components/ui/DesignAtoms.tsx` (with data in the
-> equivalent typed module). Names, props, and semantic rules match
-> 1:1 — when this Bible says `<CompareBar>`, the production import is
-> the typed one. See §9 for the full mapping.
+> This was first written for a static design prototype (`atoms.jsx`,
+> `data.jsx`). The site itself is now the reference: shared parts are in
+> `src/components/v2/`, styles in `src/v2.css`, and `DESIGN_SYSTEM.md` lists
+> both.
 
 ---
 
@@ -30,17 +28,17 @@ review — a printed publication that happens to be on the web. Numbers
 appear inside sentences, not inside cards. Charts illustrate a claim,
 not the other way around.
 
-Live tabs (as of May 2026):
+The site (as of December 2026):
 
-1. **Address Lookup** — single-address lookup (zoning, inspections, voting precinct, transit, schools, AI summary).
-2. **Neighborhoods** — two sub-views: Profiles (per-neighborhood deep-dive) and Map & Compare (choropleth + scoring across all 52 neighborhoods).
-3. **Housing Justice** — citywide displacement pressure scatter chart + zoning reform tracker (Connected Communities).
-4. **Lead Safety** — service-line inventory by neighborhood, risk ratings, address lookup.
-5. **Police** — traffic stops, use of force, OIS, with sub-tabs and AI Q&A.
-6. **Explorer** — disability prevalence and paratransit coverage by neighborhood.
-7. **Tax & Revenue** — income tax rate history, household income percentiles, modeled tax burden, city revenue/spend.
-8. **Citywide** — eight topics that exist only for the whole city, county or region. To add one, take one out.
-9. **Methodology & Limits** — two sub-views: Limitations (methodology, disclosures, contribution form) and Roadmap.
+1. **Front door** — one question, "What do you want to know about Cincinnati?", one search box and the drawn map.
+2. **Address** — seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote.
+3. **Neighborhoods** — what stands out in each of the 50, then five questions with their answers showing. Behind that, every number we have. **Compare** puts all 50 in order by what you care about.
+4. **Topics** — 21 questions about the whole city, each with its answer in a line. Eight of them exist only for the city, county or region. To add one of those, take one out.
+5. **The story** — how long people live, told as you scroll.
+6. **Meeting sheet** — up to four findings on one page to print.
+7. **About** — how the site works, every source, and ideas nobody has built.
+
+The menu has four items: Address, Neighborhoods, Topics, About.
 
 Keep the count to roughly this. We want **fewer, deeper** screens, not
 a navigation tree.
@@ -54,19 +52,19 @@ system) but adapted to civic data:
 
 - **Lead with the "so what."** What does this number mean for someone
   visiting this block today? State that before describing the method.
-- **Numbers go inside sentences.** Don't say "Median income: $22,500."
-  Say "The typical Avondale household earns about $22,500 — roughly
-  half the city's median."
-- **Honest about limits.** Every page ends with a sources/limitations
-  line in serif italic. Patterns in the public record describe city
+- **Numbers go inside sentences.** Don't say "Rent burden: 60%."
+  Say "About 6 in 10 renters here pay 30% or more of their income in
+  rent. In the city it is 50%."
+- **Honest about limits.** Every number says where it comes from and what
+  it can't tell you. Patterns in the public record describe city
   operations; they do not establish intent or cause.
 - **No corporate filler.** Christian's CLAUDE.md banned phrases like
   "passionate professional" and "results-driven." Same rule here. No
   "leverage," no "empower," no "stakeholder."
 - **No emoji. No exclamation marks.** Tone is measured.
-- **Bilingual is real.** EN/ES toggle in the header is a placeholder
-  today but the intent is real — when you write copy, keep it
-  translatable (avoid idioms when there's a plain alternative).
+- **Write so it can be translated.** The 2.0 pages are in English only,
+  but the intent to offer Spanish is real. Avoid idioms when there's a
+  plain alternative.
 
 Three voices to copy from when stuck:
 
@@ -80,15 +78,14 @@ Three voices to copy from when stuck:
 
 ### Casing
 
-- Page titles: **Sentence case in Newsreader serif.** Often a full
-  sentence with a period: "Avondale." "Black drivers are stopped at 4×
-  the rate of white drivers."
-- Eyebrows: **SMALLCAPS** (`.smallcaps` class — 11px Public Sans,
-  uppercase, 0.12em tracking). Used for section dividers and labels.
-- Buttons / links: **Sentence case action verbs.** "Print brief,"
-  "Download data," "View calendar."
-- No ALL CAPS for body, no Title Case for section labels (that's
-  reserved for the SMALLCAPS treatment).
+- Page titles: **Sentence case in Newsreader serif.** Usually the question
+  the page answers: "Who do police stop?" "Are there still lead pipes in the ground?"
+  A place page is just the place: "Avondale."
+- **No small label above a heading,** and no small caps. The question is
+  the heading. *(Changed in 2.0: eyebrows used to sit above every section.)*
+- Buttons / links: **Sentence case action verbs.** "Print this page,"
+  "Try again," "Tell us if we're wrong." No arrow after the words.
+- No ALL CAPS and no Title Case, anywhere.
 
 ---
 
@@ -96,10 +93,10 @@ Three voices to copy from when stuck:
 
 ### 2.1 Color tokens (canonical hex values)
 
-All colors are also available as Tailwind utilities (`bg-river`,
-`text-brick`, etc.) via the config block in `index.html`, and as CSS
-variables (`--river`, `--brick`, etc.) on `:root`. Always reach for one
-of these; never introduce a new hex.
+The colors in use are CSS variables (`--river`, `--brick`, etc.) at the top
+of `src/v2.css`. All of them are in `tailwind.config.ts` and in `C`
+(`src/components/ui/DesignAtoms.tsx`). Always reach for one of these;
+never introduce a new hex.
 
 | Token            | Hex       | Role                                              |
 |------------------|-----------|---------------------------------------------------|
@@ -115,7 +112,7 @@ of these; never introduce a new hex.
 | `brick-light`    | `#f5e8e1` | Warning callout background.                       |
 | `hill`           | `#5a7a3e` | **Positive / supply-side.** Less common.          |
 | `hill-light`     | `#ecefdf` | Good-news callout background.                     |
-| `ochre`          | `#c8861a` | Editorial accent — section numerals, "unknown".   |
+| `ochre`          | `#c8861a` | Editorial accent. Unused since section numerals went. |
 
 #### Color semantics — the rule we hold to
 
@@ -125,17 +122,17 @@ The palette has **a meaning grammar**, not just a list of colors:
   we're showing you" without judgment. Use it for unmarked series, for
   positive-or-neutral framings, and as the default chart fill.
 - **`brick`** is reserved for the **claim that hurts** on the page —
-  the disparity, the gap, the failure. Avondale's life expectancy is
-  brick. The 4× traffic-stop disparity is brick. **Do not** use brick
-  for decoration. If everything on the page is brick, nothing is.
-- **`hill`** is for the constructive counterweight — supply of
-  hospitals, affordable units built, replaced pipes. Use it sparingly.
-- **`ochre`** is the page's editorial voice in color form. It's how we
-  number sections (`01`, `02`, `03` in serif), and how we mark
-  "unknown" categories in stacked bars. It is never used for data
-  values — only for editorial chrome.
-- **`muted`** is the *city baseline* in comparisons. When we draw "this
-  neighborhood vs. citywide," the city bar is `muted` at 50% opacity.
+  the disparity, the gap, the failure. The shrinking number of bus trips is
+  brick. The neighborhoods where costs press hardest are brick. **Do not**
+  use brick for decoration. If everything on the page is brick, nothing is.
+- **`hill`** is for the constructive counterweight. The 2.0 pages don't
+  use it for data: green beside brick reads as good and bad, and most of
+  what we show about people is neither.
+- **`ochre`** was the page's editorial voice in color form: it numbered the
+  sections. The numerals are gone, so nothing uses it now. If it comes
+  back, it is still never a data color.
+- **`muted`** is the *city baseline* on the line of fifty. On bars, the
+  city is a thin `ink` line across each one.
 
 Rule of thumb when you reach for a color:
 > Ask, "Is this number the claim, the baseline, or the counterweight?"
@@ -143,46 +140,41 @@ Rule of thumb when you reach for a color:
 
 ### 2.2 Type system
 
-Three families. No fourth.
+Two families. No third.
 
-- **Newsreader** (variable serif, opsz 6–72) — display, headlines,
-  pull quotes, big numbers in Stat blocks, source notes (in italic).
-  This is the publication's voice. Reach for it whenever the type is
-  doing editorial work.
-- **Public Sans** — UI and body. Tabs, buttons, labels, captions,
-  small comparative numbers, chips. Use `tnum` (tabular-nums) for any
-  digits that need to align in columns.
-- **JetBrains Mono** — loaded but used only for parcel IDs, file
-  hashes, and similar machine-strings. Don't use it for vibes.
+- **Newsreader** (variable serif, opsz 6–72) — questions, findings, running
+  text, source notes (in italic). This is the publication's voice. Reach
+  for it whenever the type is doing editorial work. Medium weight, never
+  bold.
+- **Public Sans** — menus, buttons, labels, captions, charts. Use `tnum`
+  (tabular-nums) for any digits that need to align in columns.
 
 Sizes we've standardized:
 
-| Use                            | Size / family                       |
-|--------------------------------|-------------------------------------|
-| Hero page title                | 64–96px Newsreader medium, −0.025em |
-| `PaintHeadline` (section)      | 38px Newsreader medium, −0.015em    |
-| `Lede` paragraph               | 17–18px Newsreader, line-height 1.6 |
-| Stat number (big)              | 42–64px Newsreader medium           |
-| Body                           | 13–14px Public Sans                 |
-| Eyebrow numeral                | 34px Newsreader light, ochre        |
-| `.smallcaps` eyebrow text      | 11px Public Sans 600, 0.12em        |
-| Source / italic footnote       | 12px Newsreader italic, muted       |
+| Use                             | Size / family                      |
+|---------------------------------|------------------------------------|
+| Page title (`.title`)           | 38–64px Newsreader medium          |
+| Section question (`.heading`)   | 26–36px Newsreader medium          |
+| The answer (`.topic-answer`)    | 21–26px Newsreader medium          |
+| A finding (`.fact-claim`)       | 23–27px Newsreader medium          |
+| Running text                    | 18–20px Newsreader                 |
+| Notes, lists, tables            | 14–16px Public Sans                |
+| Source / italic footnote        | 14px Newsreader italic, muted      |
+
+Nothing is smaller than 13px. Many readers are on a phone, and some don't
+see well.
 
 ### 2.3 Spacing, radii, shadows
 
-- **Container**: `max-w-[1400px]` centered, `px-8` gutters.
-- **Section rhythm**: `space-y-16` between sections inside an article.
-- **Card padding**: 20–24px (use `p-5` for small cards, `p-6` for
-  panels, `p-10` for hero blocks).
-- **Radii**: `rounded-sm` (2px) for chips, `rounded-md` (6px) for cards
-  and buttons, `rounded-full` only for paratransit-style pill chips.
-  No big organic radii here — this is editorial, not playful.
-- **Shadows**: practically none. We rely on hairlines (`1px solid
-  var(--rule)`) and the `.page-paper` class (paper background + rule
-  border). If a card needs to "lift," it's a wrong card.
-- **Dot grid** (`.topo-bg`): 14px radial dot grid in river at 10%
-  opacity over limestone. Use behind map-like sections; never under
-  body copy.
+- **Container**: `.wrap` sets one margin for every page. Past 1,440px the
+  page stops growing and sits in the middle.
+- **Section rhythm**: a hairline and generous space. Sections are not boxes.
+- **Radii**: 3–6px on buttons, inputs and panels. No big organic radii here —
+  this is editorial, not playful.
+- **Shadows**: none. We rely on hairlines (`1px solid var(--rule)`). If a
+  card needs to "lift," it's a wrong card.
+- **The drawn map** is the one bold thing on the site. Keep everything
+  around it quiet.
 
 ---
 
@@ -195,195 +187,146 @@ on this site obeys the following:
 
 ### 3.1 Charts illustrate sentences
 
-Each section opens with a **`PaintHeadline`** — a real sentence that
-states the finding, with one or two words colored to signal the
-emotion of the claim:
+Each section opens with a question, and the next line answers it in a real
+sentence. The chart is the evidence:
 
-```jsx
-<PaintHeadline>
-  Residents here live <Span color={C.brick}>nine years less</Span>
-  than the average Cincinnatian.
-</PaintHeadline>
-```
+> **Who do police stop?**
+> Measured against their share of residents, Black people were stopped 2.9
+> times as often as white people in 2025.
 
-The chart below proves the headline. If the chart's data doesn't
-support a one-sentence claim, **the chart shouldn't be on the page**.
+If the chart's data doesn't support a one-sentence claim, **the chart
+shouldn't be on the page**.
+
+*(Changed in 2.0: headlines used to color a word or two in brick or hill. The
+sentence carries the emotion on its own.)*
 
 ### 3.2 Charts are under-decorated on purpose
 
-Looking at any of our atoms (`Sparkline`, `BarChart`, `CompareBar`,
-`StackedBar`) you'll notice what's missing:
+Looking at any of our charts you'll notice what's missing:
 
-- No axes, no gridlines.
-- No tooltips on hover (yet).
-- No chart titles inside the SVG — the title is the `smallcaps`
-  eyebrow above the chart.
+- No gridlines, and no axis where the numbers can be written on the marks.
+- Nothing hidden behind a hover. Pointing can add detail, never the
+  explanation.
+- No chart titles inside the drawing — the heading above says what it is.
 - No legends as colored squares — when needed, the legend is **inline
-  in the prose** ("thick bar Avondale; thin grey city").
+  in the prose**.
 - No animation on data entry.
 
 The reason: framed widgets read like a dashboard. Bare marks read
 like an illustration in the paragraph.
 
-### 3.3 Numbers live inside prose via `<Chip>`
+### 3.3 Numbers live inside prose, in bold
 
-The single most distinctive UI choice on this site is the inline
-**chip** — a number with a soft tinted background, baseline-aligned
-with the surrounding sentence:
+A number worth noticing is **bold, inside its sentence**. Not colored, not in
+a box:
 
-```jsx
-<Chip>{fmt(N.population)} residents</Chip>
-<Chip tone="warn">{N.health.leadPipes}% lead</Chip>
-<Chip tone="good">{N.housing.affordableUnits} units</Chip>
-```
-
-Three tones: neutral (river), `warn` (brick), `good` (hill). Use chips
-**inside paragraphs**, not in tables or labels. The point is to let
-the eye land on numbers while still reading the sentence.
+> By December 19 landlords had already filed **7,507 cases** in 2026, more
+> than in all of 2025.
 
 Rules:
 
-- Always pair a chip with a unit or noun (`12% lead`, not just `12%`).
-- Don't chain more than 4 chips in one sentence — at that point you
+- Always pair a number with a unit or noun (`12% of pipes`, not just `12%`).
+- Don't bold more than one or two in a paragraph. If there are four, you
   should be looking at a chart or a list.
-- Don't use chips inside Stat blocks — the Stat is already a number.
 
-### 3.4 Comparisons are paired bars, never grouped bars
+*(Changed in 2.0: these were tinted chips. A page with ten chips had ten
+things shouting.)*
 
-When you compare "this neighborhood vs. citywide," use
-**`<CompareBar>`**:
+### 3.4 Comparisons go on the line of fifty
 
-- **Thick bar** for the local value, in the semantic color (`brick`
-  for negative-tone, `hill` for positive, `river` default).
-- **Thin bar** below it for the city baseline, in `muted` at 50%
-  opacity.
-- Value typeset to the right in Newsreader medium tnum.
-- "city {value}" caption underneath in muted, smaller.
+When you compare "this neighborhood vs. citywide," use **`<Strip>`**: every
+neighborhood is a tick on a line, yours is the dot, and the city is a flag.
 
-We do not use grouped bar charts. The visual stack of *thick-on-thin*
-is the comparison vocabulary of this site. Use it everywhere a
-"vs. city" comparison appears.
+It shows what a pair of bars can't: whether a neighborhood is a little
+different or nearly alone. It works the same way for rent, buses and life
+expectancy, so people only learn it once. A band around the dot is how sure
+we are. A hollow dot means rough.
 
-### 3.5 Stacked bars carry an editorial palette
+We do not use grouped bar charts.
 
-For categorical breakdowns (race composition, service-line types,
-revenue sources) we use `<StackedBar>`. Two rules:
+*(Changed in 2.0: this was a thick bar over a thin one. The stroke page still
+uses it, for then against now.)*
 
-- The semantic palette is always: **river → brick → hill → ochre**
-  (and then `muted` and the soft tints for spillover). Don't pick
-  rainbow.
-- For service-line / lead composition, the order is **locked**:
-  Lead (brick) → Unknown (ochre) → Copper (hill) → Replaced (river).
-  This sequence reads as "danger → uncertainty → safe → good news"
-  and is repeated across the Lead page and Avondale brief. Don't
-  reorder it.
+### 3.5 Shares are rows of bars
 
-### 3.6 Sparklines are typographic, not visual
+For makeup (race, age, what people call about) use one bar per group, all in
+`river`, with a thin line where the city is. Don't stack them and don't pick
+rainbow: a reader can compare lengths, not slices.
 
-Sparklines (`<Sparkline values=...>`) are always:
+### 3.6 Trends are small
 
-- 28–30px tall, no axes, no labels inside the SVG.
-- Same width as the column they sit in.
-- Stroke 1.5, with a single dot on the most recent value (`showDots`).
-- Color = the semantic color of the metric being trended (`brick` for
-  Avondale life expectancy, `river` for income).
+A trend is a short line or a row of columns, with only the years that matter
+written on it. Columns start at zero. A year the records don't finish is drawn
+paler and labeled with the last date they reach, such as "to Dec 8."
 
-Think of them as setting type — they appear under a number to give it
-a trajectory, not as a standalone chart.
+### 3.7 Findings are typeset in Newsreader
 
-### 3.7 Numerals are typeset in Newsreader
+A finding and its number are set together in **Newsreader medium with tight
+letter-spacing**. That serif sentence is the *signature texture* of the site.
+If you find yourself setting a big number alone in Public Sans, stop.
 
-Every prominent number on the site (Stat blocks, hero ranks, big
-percentages) is in **Newsreader medium with tabular-nums and tight
-letter-spacing**. The combo of serif + tnum + slight optical-size shift
-is the *signature texture* of the site. If you find yourself typing
-big numbers in Public Sans, stop.
+### 3.8 Every chart belongs to a question
 
-### 3.8 Every chart belongs to a section
-
-Sections are wrapped in `<Section num={N} eyebrow="…">`. That gives
-you the ochre serif numeral, the smallcaps label, and the hairline
-divider. Use this for every block on every page. It's the editorial
-spine.
+A chart sits under a heading that asks something, beside or below the
+sentence that answers it. Never number the sections (`01`, `02`): they are
+questions, not steps. Number a list only when the order is the point.
 
 ### 3.9 The "two charts that rhyme" device
 
-When two related metrics drive the same conclusion (Avondale's
-pre-1950 housing share + its lead-pipe share, for example), put them
-in **one panel** with the eyebrow `Two charts that rhyme`. The shared
-y-context is the point — don't separate them into two cards.
+When two related metrics drive the same conclusion, put them side by side
+under one heading. The shared context is the point — don't separate them.
 
-### 3.10 Sources & limits sit at the bottom in italic serif
+### 3.10 Sources & limits sit beside the number, and at the bottom in italic serif
 
-Every page ends with:
+Every number has "Where this comes from" beside it: the source, the dates, how
+sure we are, what it can't tell you and who decides. The one caveat someone
+would be wrong without is always visible, never folded away.
 
-```jsx
-<p className="serif italic text-[12px] pt-6"
-   style={{ color: C.muted, borderTop: `1px solid ${C.rule}` }}>
-  Sources: …
-</p>
-```
+Pages with their own sources end with a line in serif italic (`.sources`),
+with a hairline above it.
 
 This is non-negotiable. It's the publication's posture.
 
 ---
 
-## 4. Reusable atoms (the kit)
+## 4. The kit
 
-These live in `atoms.jsx` and `data.jsx` and are attached to `window`.
-**Always use them.** If you find yourself building a new one, add it
-here and document it.
+Shared parts live in `src/components/v2/`. `DESIGN_SYSTEM.md` lists them all.
+**Always use them.** If you find yourself building a new one, document it
+there.
 
-| Atom               | When to use                                                          |
-|--------------------|----------------------------------------------------------------------|
-| `<Chip>`           | A number quoted in a sentence. Tones: default, `warn`, `good`.       |
-| `<Tag>`            | A categorical label (FQHC, Approved, Hospital). Stronger than chip.  |
-| `<Eyebrow num=…>`  | The section divider — ochre numeral + smallcaps + hairline.          |
-| `<Stat>`           | A big number with caption + comparison sub-line. `sm/md/lg`, tones.  |
-| `<CompareBar>`     | Local vs. city paired-bar comparison.                                |
-| `<StackedBar>`     | Categorical share breakdown.                                         |
-| `<Sparkline>`      | Trend under a Stat. Typographic, not visual.                         |
-| `<BarChart>`       | Small monthly / time-bucketed counts. Last bar at 0.55 opacity.      |
-| `<ConnectorNote>`  | A dashed-curve aside linking two charts.                             |
-| `<Icon name=…>`    | Line glyphs, stroke 1.5, currentColor. 25 names available.           |
-| `<ControlStrip>`   | Neighborhood selector / date / print / download header row.          |
-| `fmt(n, opts)`     | All number formatting. `kind: 'usd' | 'usd1k' | 'usdM' | 'pct'`.     |
+| Part                      | When to use                                                   |
+|---------------------------|---------------------------------------------------------------|
+| `<TopicPage>`             | Any page that answers a question about the whole city.        |
+| `<FactBlock>`             | One finding about one neighborhood.                           |
+| `<Strip>`                 | The line of fifty: one neighborhood among all of them.        |
+| `<PartBars>`, `<TallyBars>`, `<RankBars>` | Makeup; a short list; neighborhoods in order. |
+| `<Columns>`, `<LineTrend>` | One figure over years.                                       |
+| `<CertaintyLabel>`        | Counted, estimated or rough.                                  |
+| `<Point>`                 | A sentence that opens for the rest of it.                     |
+| `<CityMap>`               | The drawn map.                                                |
 
-### Page-local atoms (only inside their page file)
-
-Each page can define small helpers (`<PaintHeadline>`, `<Lede>`,
-`<Span color>`, `<BriefItem>`) but they should be **stylistic shorthand
-only** — no business logic. If two pages need the same atom, promote it
-into `atoms.jsx`.
+**Words and numbers have one home too.** Every figure about a neighborhood
+comes from `src/facts/`, and every citywide answer from `src/data/topics.ts`.
+A page never formats a number or writes a caveat of its own.
 
 ---
 
 ## 5. Page architecture pattern
 
-Every direction page follows roughly the same skeleton:
+Every page follows roughly the same skeleton:
 
 ```
-[ Top control strip ]      neighborhood selector + date + print/download
-[ Page hero          ]      eyebrow + serif page title + lede sentence
-[ Section 01..N      ]      <Eyebrow num=I/> + PaintHeadline + Lede + chart panels
-[ Sources footnote   ]      serif italic, hairline above
+[ Question           ]      the page title
+[ Answer             ]      one sentence, with its number
+[ What to know first ]      the caveat someone would be wrong without
+[ Sections           ]      a question, its answer, a chart. Two or three, not seven
+[ What you can do    ]      who decides, when they meet, which groups help
+[ More questions     ]      so no page is a dead end
 ```
 
-The Neighborhoods page adds a **sticky left "brief" rail** for the
-six-item TL;DR. Reuse this when a page is long enough to need a
-contents/summary rail. Otherwise, one column with generous section
-spacing.
-
-### Card patterns
-
-- **`.page-paper` card** — paper bg, 1px rule border, rounded-md. The
-  default container. Use for any chart panel or content block.
-- **Tinted callout card** — `brick-light` / `river-light` / `hill-light`
-  background, no border. For "what families should do," "what
-  landlords should do," etc. Always paired with a smallcaps audience
-  label.
-- **Hero block** — `.page-paper` at `p-10` with a 64–96px serif title
-  and one lede paragraph. One per page.
+A neighborhood's page opens with what stands out there, then five questions.
+Each one shows its answer before you open it.
 
 ---
 
@@ -391,56 +334,52 @@ spacing.
 
 Lessons from building this so far. Don't undo them:
 
-1. **No gradients.** The page is solid limestone end to end. The
-   closest thing is a 50%-opacity muted bar.
+1. **No gradients.** The page is solid limestone end to end.
 2. **No glassmorphism, no backdrop-blur.** Civic data doesn't blur.
 3. **No skeuomorphic chart frames.** No grid backgrounds inside SVG,
    no axis ticks, no boxed legends.
-4. **No raw emoji.** Use the `<Icon>` set. If you need a new glyph, add
-   it to the Icon library with the same stroke conventions.
+4. **No emoji, and no icons standing in for words.** Say it.
 5. **No dashboards.** No 12-tile "KPI grid." If you find yourself
    making one, you're missing the headline.
 6. **No alphabetical or "balanced" charts.** Sort by magnitude or by
-   the editorial story. Bar charts in `data.jsx` are pre-sorted; keep
-   it that way.
+   the editorial story.
 7. **No tooltips as the explanation.** If a number needs explaining,
-   write the explanation in the lede. Hover states are for keyboard +
-   precision, not for hiding meaning.
-8. **No "Loading…" placeholders that flash.** The data is static.
-   Treat it as a publication, not a feed.
+   write the explanation on the page. Nobody can hover on a phone.
+8. **No "Loading…" placeholders that flash.** City files take a moment.
+   Hold the space with quiet bars, and say so plainly if a file fails.
 9. **No invented colors.** If your section "needs purple," the section
    is wrong, not the palette.
-10. **No anonymous charts.** Every chart has an eyebrow label, every
-    page has sources at the bottom. No exceptions.
+10. **No anonymous charts.** Every chart has a heading, and every number
+    says where it came from. No exceptions.
+11. **No template chrome.** No small label over a heading, no 01 / 02 / 03,
+    no arrow after a link, nothing that fades in as you scroll.
+12. **No names.** People's names in public records are never printed.
+    Companies' and organizations' names are.
 
 ---
 
 ## 7. Future-screen guidance
 
-When adding a new direction (e.g. *Eviction filings*, *Air quality*,
-*Public-school outcomes*), do this in order:
+When adding a new page (e.g. *Air quality*, *Public-school outcomes*), do
+this in order:
 
-1. **Write the headline first.** What is the one sentence this page
-   exists to argue? If you can't write it, don't build the page yet.
+1. **Write the question and its answer first.** What is the one sentence
+   this page exists to say? If you can't write it, don't build the page yet.
 2. **Pick the comparison.** Almost every page on this site frames a
    neighborhood (or a population) against the citywide baseline. Make
    sure that comparison exists in the data.
-3. **Reuse the atoms.** PaintHeadline + Lede + Section + CompareBar +
-   Stat covers ~80% of what you'll need.
+3. **Reuse the kit.** `TopicPage`, `Strip` and the bars cover ~80% of
+   what you'll need. `DESIGN_SYSTEM.md` has the steps.
 4. **Plan two or three sections, not seven.** Density per section is
    good; section count is bad.
-5. **Color budget per page**: river everywhere, brick for *the* claim,
-   hill for the counterweight, ochre for chrome only. If you used four
-   colors as data colors, you used one too many.
+5. **Color budget per page**: river everywhere, brick for *the* claim. If
+   you used a third data color, you used one too many.
 6. **End with a sources footnote.** Always.
 
 ### Specific upcoming candidates to keep in mind
 
-- **Eviction filings** — would pair naturally with the Displacement
-  page's landlord table. Use `brick` for filings, `river` for
-  judgments, `hill` for dismissed.
-- **Air quality** — sparklines along a year, paired with a CompareBar
-  vs. EPA threshold. Probably one of the more sparkline-heavy pages.
+- **Air quality** — a year of readings against the EPA's threshold. Say
+  first which neighborhoods the monitors can and can't speak for.
 - **Permitting / construction** — careful: this risks becoming a
   dashboard. Frame it as "what is being built and who lives next to
   it," not as a permit tracker.
@@ -449,82 +388,32 @@ When adding a new direction (e.g. *Eviction filings*, *Air quality*,
 
 ## 8. Accessibility & print
 
-- **Color is never the only signal.** CompareBar pairs thick + thin
-  position. StackedBar has labels under it. The brick "alarm" is also
-  the *headline* — color is reinforcing meaning that text already
-  carries.
-- **Contrast**: ink on limestone, river on paper, brick on
-  brick-light, hill on hill-light have all been spot-checked at WCAG
-  AA. If you tint a new card, verify the text on it.
-- **Print brief** is a real action. When you add a page, give it a
-  print-friendly layout via a CSS print rule (or, longer-term, a
-  generated PDF). The Newsreader + Public Sans pair was chosen partly
-  for legibility at 11pt on paper.
-- **Bilingual**: copy strings should be extractable. Long-term we'll
-  pull them into a `strings.{en,es}.js`. For now, write text in a way
-  that survives translation (avoid figures of speech where a plain
-  phrase exists).
+- **Color is never the only signal.** There is always a word, a position or
+  a line as well. The brick "alarm" is also the *headline* — color is
+  reinforcing meaning that text already carries.
+- **Contrast**: ink on limestone, river on paper and brick on limestone
+  have been checked at WCAG AA. If you add a tint, verify the text on it.
+- **Print** is a real action. Every page prints, with its address and date
+  on the last line. The Newsreader + Public Sans pair was chosen partly for
+  legibility at 11pt on paper. The meeting sheet is made for paper.
+- **Phones first.** Assume a phone, and a link someone sent. Check every
+  page at 390px and 320px.
+- **Translation**: write text in a way that survives it (avoid figures of
+  speech where a plain phrase exists).
 
 ---
 
 ## 9. Repo conventions (so the next agent doesn't break things)
 
-### 9.1 Two codebases, one design system
-
-This project ships in two places. Keep them in sync **conceptually**;
-don't try to share files between them.
-
-| Surface              | Lives in                                         | Purpose                                                    |
-|----------------------|--------------------------------------------------|------------------------------------------------------------|
-| **Design prototype** | This project (`index.html`, `atoms.jsx`, etc.)   | Fast visual iteration. Babel-in-browser. No build step.    |
-| **Production app**   | The main repo (`src/components/ui/DesignAtoms.tsx`) | Typed, bundled, shipped to users.                          |
-
-When the Bible references `atoms.jsx`, the production equivalent is
-**`src/components/ui/DesignAtoms.tsx`**. The atom names, props, and
-semantic rules in §3 and §4 apply to **both**.
-
-Prototype → Production file mapping:
-
-| Prototype path                | Production path                                  |
-|-------------------------------|--------------------------------------------------|
-| `atoms.jsx`                   | `src/components/ui/DesignAtoms.tsx`              |
-| `data.jsx`                    | Typed data modules (per the production repo)     |
-| `pages/<name>.jsx`            | `src/pages/<Name>.tsx` (or equivalent route file)|
-| `shell.jsx`                   | App shell / router in the production repo        |
-
-**Workflow rule**: design changes start in the prototype (so we can
-see them without rebuilding), then port to the TypeScript components
-once approved. Don't add a new atom to the production codebase without
-first sketching it here — the prototype is where the visual language
-gets argued out.
-
-### 9.2 Prototype conventions
-
-- One file per page in `pages/`, each defines a single React component
-  attached to `window` (e.g. `window.NeighborhoodsPage`).
-- All shared atoms in `atoms.jsx`, all mock data in `data.jsx`,
-  attached to `window` at the bottom of the file.
-- Routing is a `useState('neighborhoods')` in `shell.jsx`. Don't add
-  a router library here; routing belongs in the production app.
-- Tailwind via the CDN config block in `index.html`. CSS variables
-  mirror Tailwind colors so plain CSS works too.
-- React 18.3.1 + Babel standalone, pinned with integrity hashes.
-  Don't bump these casually.
-
-### 9.3 Cross-surface etiquette
-
-- If you change a token (color, font size, spacing constant), update
-  it in **both** the prototype's Tailwind config + CSS variables and
-  the production theme file. The system only works because it's
-  consistent.
-- If you add an atom to the prototype, port it to
-  `src/components/ui/DesignAtoms.tsx` with proper TypeScript types
-  before the next page in production lands. Don't let the surfaces
-  drift.
-- If you find a divergence (atom exists in one place but not the
-  other, or the semantic rules differ), flag it — the prototype is
-  the source of truth for visual decisions, the production code is
-  the source of truth for behavior.
+- **The site is the reference.** The design prototype this book was written
+  for isn't part of this repository, and Site 2.0 went past it. Argue out
+  visual changes on a branch, in the real pages.
+- **If you change a color, change it in three places:** `src/v2.css`,
+  `tailwind.config.ts` and `C` in `src/components/ui/DesignAtoms.tsx`.
+- **If you add or change a shared part, update `DESIGN_SYSTEM.md`.**
+- **If this book and the site disagree, say so.** Then fix whichever is
+  wrong. This book decides the voice and the posture. The site decides what
+  a part is called and how it behaves.
 
 ---
 
