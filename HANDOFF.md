@@ -149,7 +149,7 @@ person when something changes:
 |------|--------|
 | LICENSE | MIT (code) and CC BY 4.0 (text), see §2 |
 | Spanish | The 2.0 pages are in English only. A partial, machine-made translation of the earlier site is still in `src/i18n/`, unused |
-| Site 2.0 | Built on branch `site-2.0` (`docs/REDESIGN_2.0.md`). Not tested with residents or with a screen reader |
+| Site 2.0 | Merged 25 December 2026 (`docs/REDESIGN_2.0.md`). Not yet tested with residents or with a screen reader |
 | Mobile QA | Every page checked on a phone and at 320 px in December 2026; recheck after major changes |
 | AI features | **Removed Jul 2026** (no funding/maintainer). Code + prompts preserved in git history (CHANGELOG Session 36). Restore only with: sustained API funding, a named output-quality reviewer, and visible AI-generated disclosures — see the entry on the public "Ideas for later" page |
 | Hosting | Vercel is interim (§1) — long-term home is the adopting institution's decision |

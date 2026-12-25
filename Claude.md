@@ -233,7 +233,7 @@ The detailed history of completed work is in `CHANGELOG.md` and the git history.
 
 - **License** — MIT for code (`LICENSE`), CC BY 4.0 for the site's text (`LICENSE-CONTENT.md`), chosen by the author in December 2026. Data stays under each source's terms.
 - **Air toxics** — EPA has published AirToxScreen 2020 (block level); the site still uses 2019. A method change, not a URL change (`scripts/build_ejscreen.py`).
-- **Site 2.0** — built on branch `site-2.0`, not merged. See `docs/REDESIGN_2.0.md`, "Where this stands".
+- **Site 2.0** — merged 25 December 2026. Not yet tested with residents or with a screen reader. See `docs/REDESIGN_2.0.md`, "Where this stands".
 - **Spanish** — the 2.0 pages are in English only. The old partial, machine-made translation is still in `src/i18n/`, but no page uses it. Remove it, or start again from the new pages with a native speaker.
 - **Eviction data** — filings by neighborhood come from the Eviction Lab's tract file (`scripts/build_evictions.py`, run by hand; the site blocks automated downloads). Published at the owner's decision (December 2026); no reuse terms were found, so keep the full credit line. By building or landlord still needs a partner.
 - **Account transfer** — per `HANDOFF.md` §3, pending an adoption decision.

@@ -16,9 +16,9 @@
 
 **Where the detail is:** `docs/REDESIGN_2.0.md` (why it is the way it is, and what wasn't tested), `CHANGELOG.md` → "25 December 2026" (failures, data lessons and decisions), `DESIGN_SYSTEM.md` (the parts).
 
-**Where it stands:** on branch `site-2.0`, not merged. The live site is unchanged.
+**Where it stands:** merged into `main` on 25 December 2026. The last version before it is `8d97d61`.
 
-**Still open:** a decision to publish; the five-person test in `docs/REDESIGN_2.0.md`; a screen reader check; whether to remove the unused Spanish files; the 2 January refresh.
+**Still open:** the five-person test in `docs/REDESIGN_2.0.md`; a screen reader check; whether to remove the unused Spanish files; the 2 January refresh.
 
 ---
 

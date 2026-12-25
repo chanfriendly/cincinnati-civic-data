@@ -1,6 +1,6 @@
 # The 2.0 redesign: plan and reasons
 
-Branch `site-2.0`, December 2026. Nothing here is live until it is merged to `main`.
+Built on branch `site-2.0` and merged on 25 December 2026. The last version before it is `8d97d61`.
 
 Related documents: `CHANGELOG.md` (25 December 2026) has what we learned about the data. `DESIGN_SYSTEM.md` has the
 styles and components.
@@ -123,7 +123,7 @@ If two of the five get stuck in the same place, fix that before anything else.
 
 ## Where this stands (December 25, 2026)
 
-Every page is rebuilt. It is not merged, so the live site is unchanged.
+Every page is rebuilt and merged.
 
 **Checked:** every page on a computer, on a phone and at 320 px; every link; every sentence about all 50 neighborhoods; the
 19 typed findings against the data; use by keyboard alone; printing; the spreadsheet; shared links.
@@ -139,6 +139,6 @@ Every page is rebuilt. It is not merged, so the live site is unchanged.
 - **Rental registrations.** The county publishes a list of registered rentals. It could show which rentals aren't
   registered, but it holds people's names, so it needs care. See `#about/future`.
 
-**Wrong on the live site, right on this branch.** `CHANGELOG.md` has the full list. The ones that could mislead someone
-today: 713 addresses show no code enforcement cases when they have some; about 2,700 addresses say "no tax abatement" when an
-older one should still be running; the blind association link goes to a New York group.
+**Wrong on the old site, fixed in this one.** `CHANGELOG.md` has the full list. The ones most likely to have misled someone:
+713 addresses showed no code enforcement cases when they had some; about 2,700 addresses said "no tax abatement" when an
+older one should still be running; the blind association link went to a New York group.

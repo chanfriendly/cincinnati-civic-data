@@ -6,7 +6,7 @@
 
 ## Current Status
 
-**Phase:** Live, with a redesign (2.0) finished on branch `site-2.0` and waiting to be merged
+**Phase:** Live. The 2.0 redesign was merged on 25 December 2026
 **Last updated:** 2026-12-25
 **Active focus:** Site 2.0 (`docs/REDESIGN_2.0.md`). The launch audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
@@ -16,8 +16,8 @@
 
 ## 25 December 2026 — Site 2.0: what rebuilding every page turned up
 
-Every page was redesigned on branch `site-2.0`. The design and its reasons are in `docs/REDESIGN_2.0.md`. Each page's numbers
-were recalculated from their source as the page was rewritten, and that is where most of this list comes from.
+Every page was redesigned, and merged into `main` the same day. The last version before it is `8d97d61`. The design and its
+reasons are in `docs/REDESIGN_2.0.md`. Each page's numbers were recalculated from their source as the page was rewritten, and that is where most of this list comes from.
 
 ### Wrong before, fixed in 2.0
 
