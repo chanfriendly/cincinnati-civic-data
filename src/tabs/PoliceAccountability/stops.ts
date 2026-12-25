@@ -65,7 +65,16 @@ export interface Group {
   outcomes: Record<(typeof OUTCOMES)[number]['key'], number>;
 }
 
-export interface YearOfStops { year: number; /** Every stop, whatever was recorded. */ stops: number; /** Stops of anyone on foot. */ onFoot: number; groups: Group[] }
+export interface YearOfStops {
+  year: number;
+  /** Every stop, whatever was recorded. */
+  stops: number;
+  /** Stops of anyone on foot. */
+  onFoot: number;
+  /** Day of the year's last record, YYYY-MM-DD: the file sometimes stops before the year does. */
+  latest: string | null;
+  groups: Group[];
+}
 
 const GROUPS: Array<{ id: Group['id']; value: string; label: string }> = [
   { id: 'black', value: 'Black', label: 'Black' },
@@ -116,8 +125,9 @@ export async function loadYear(year: number): Promise<YearOfStops> {
   const where = yearWhere('eventdate', year);
   const [byRace, all] = await Promise.all([
     fetchSODA<Record<string, string>>(UID, { $query: raceQuery(where) }),
-    fetchSODA<{ n?: string; foot?: string }>(UID, {
-      $query: `select reportnumber, ${any("subjectrole like '%Pedestrian%'", 'p')} where ${where} group by reportnumber |> select count(*) as n, sum(p) as foot`,
+    fetchSODA<{ n?: string; foot?: string; last?: string }>(UID, {
+      $query: `select reportnumber, ${any("subjectrole like '%Pedestrian%'", 'p')}, max(eventdate) as day where ${where} group by reportnumber`
+        + ' |> select count(*) as n, sum(p) as foot, max(day) as last',
     }),
   ]);
   const rows = new Map(byRace.data.map((r) => [r.race, r]));
@@ -135,7 +145,8 @@ export async function loadYear(year: number): Promise<YearOfStops> {
       outcomes: { none, warning, citation, arrest, unrecorded: Math.max(0, stops - none - warning - citation - arrest) },
     }];
   });
-  return { year, groups, stops: num(all.data[0]?.n), onFoot: num(all.data[0]?.foot) };
+  const [every] = all.data;
+  return { year, groups, stops: num(every?.n), onFoot: num(every?.foot), latest: every?.last?.slice(0, 10) ?? null };
 }
 
 export interface StopsByYear { years: Array<{ year: number; stops: number }>; /** Day of the last record, YYYY-MM-DD. */ latest: string | null }

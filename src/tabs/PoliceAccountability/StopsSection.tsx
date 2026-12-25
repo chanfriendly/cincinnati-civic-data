@@ -12,11 +12,11 @@ import ErrorState from '../../components/ui/ErrorState';
 import Point from '../../components/v2/Point';
 import TallyBars from '../../components/v2/TallyBars';
 import { count, list, pct, rate } from '../../facts/words';
-import { fmtDay } from '../../utils/soql';
+import { dayOf, fmtDay } from '../../utils/soql';
 import { useLoad } from '../../utils/useLoad';
 import { Columns } from '../Citywide/charts';
 import { ComplainHere } from './ComplainHere';
-import { CURRENT_YEAR, Gap, RESIDENTS, YearPicker, dayOf, isPartial, share, useLast, yearsSince } from './shared';
+import { CURRENT_YEAR, Gap, RESIDENTS, YearPicker, isPartial, share, unfinishedIn, useLast, yearWords, yearsSince } from './shared';
 import { FIRST_DETAIL_YEAR, OUTCOMES, REASONS, loadYear, loadYears, timesAsOften, type Group, type StopsByYear, type YearOfStops } from './stops';
 
 /** Fewest stops for a group to have its own column under reasons and outcomes. */
@@ -25,10 +25,10 @@ const MIN_STOPS = 200;
 const MIN_ON_FOOT = 100;
 
 const of = (groups: Group[], id: Group['id']) => groups.find((g) => g.id === id);
-const inYear = (year: number) => (year === CURRENT_YEAR ? `${year} so far` : String(year));
 
 function HowOften({ data }: { data: YearOfStops }) {
   const { year, stops, groups } = data;
+  const when = yearWords(year, data.latest);
   const black = of(groups, 'black'), white = of(groups, 'white'), other = of(groups, 'other');
   const gap = timesAsOften(black, white, (g) => g.stops);
   const records = timesAsOften(black, white, (g) => g.records);
@@ -48,7 +48,7 @@ function HowOften({ data }: { data: YearOfStops }) {
       <div className="topic-split">
         <div className="topic-words">
           <p>
-            Police recorded {count(stops)} stops in {inYear(year)}. Black people are {pct(share(black.residents, RESIDENTS.total))} of the
+            Police recorded {count(stops)} stops in {when}. Black people are {pct(share(black.residents, RESIDENTS.total))} of the
             city’s residents, and {pct(share(black.stops, stops))} of stops included someone recorded as Black. White people
             are {pct(share(white.residents, RESIDENTS.total))} of residents and {pct(share(white.stops, stops))} of stops.
           </p>
@@ -66,14 +66,14 @@ function HowOften({ data }: { data: YearOfStops }) {
             {!of(groups, 'hispanic') && ` The ${year} records don’t list Hispanic or Latino as its own group, so Hispanic people are counted under another race.`}
           </p>
         </div>
-        <TallyBars titled caption={`Stops for every 1,000 residents of each group, ${inYear(year)}`}
+        <TallyBars titled caption={`Stops for every 1,000 residents of each group, ${when}`}
           rows={rated.map((g) => ({ label: g.label, value: g.rate, display: rate(g.rate), note: `${count(g.stops)} stops` }))} />
       </div>
       <div style={{ marginTop: 26 }}>
         <Point title="The numbers behind these bars">
           <div className="table-scroll">
             <table className="source-table record-plain count-table">
-              <caption className="sr-only">Stops by race of the people stopped, {inYear(year)}, next to the city’s residents</caption>
+              <caption className="sr-only">Stops by race of the people stopped, {when}, next to the city’s residents</caption>
               <thead><tr><th scope="col">Recorded as</th><th scope="col" className="num">Stops</th><th scope="col" className="num">Share of stops</th><th scope="col" className="num">Share of residents</th></tr></thead>
               <tbody>
                 {groups.map((g) => (
@@ -128,7 +128,8 @@ function ByGroup<K extends string>({ caption, head, rows, groups, value }: {
 }
 
 function WhyAndThen({ data }: { data: YearOfStops }) {
-  const { year, groups } = data;
+  const { groups } = data;
+  const when = yearWords(data.year, data.latest);
   const shown = groups.filter((g) => g.stops >= MIN_STOPS);
   const left = groups.filter((g) => g.stops < MIN_STOPS).map((g) => g.label);
   const black = of(shown, 'black'), white = of(shown, 'white');
@@ -156,7 +157,7 @@ function WhyAndThen({ data }: { data: YearOfStops }) {
               Maynard-Moody and Donald Haider-Markel, <cite>Pulled Over</cite>, 2014.
             </p>
           </div>
-          <ByGroup caption={`Reasons for stops by race, ${inYear(year)}`} head="Reason" rows={REASONS} groups={shown} value={(g, k) => g.reasons[k]} />
+          <ByGroup caption={`Reasons for stops by race, ${when}`} head="Reason" rows={REASONS} groups={shown} value={(g, k) => g.reasons[k]} />
         </div>
       </section>
 
@@ -174,7 +175,7 @@ function WhyAndThen({ data }: { data: YearOfStops }) {
               why people were stopped, and that differs between groups.
             </p>
           </div>
-          <ByGroup caption={`What happened in stops by race, ${inYear(year)}`} head="Outcome" rows={OUTCOMES} groups={shown} value={(g, k) => g.outcomes[k]} />
+          <ByGroup caption={`What happened in stops by race, ${when}`} head="Outcome" rows={OUTCOMES} groups={shown} value={(g, k) => g.outcomes[k]} />
         </div>
       </section>
     </>
@@ -204,7 +205,7 @@ function OverTime({ data }: { data: StopsByYear }) {
           {latest && <p className="fine">The latest stop in the City’s file is from {fmtDay(latest)}.</p>}
         </div>
         <Columns title="Stops recorded each year" unit="Stops" rows={years.map((y) => ({ label: String(y.year), value: y.stops }))}
-          soFar={years.filter((y) => isPartial(y.year, latest)).map((y) => String(y.year))} />
+          unfinished={unfinishedIn(years.map((y) => y.year), latest)} />
       </div>
     </section>
   );

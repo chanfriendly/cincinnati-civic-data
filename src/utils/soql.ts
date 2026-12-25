@@ -56,3 +56,6 @@ export function fmtDay(day: string): string {
     ? day
     : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+/** "Mar 4", for a sentence that already names the year. */
+export const dayOf = (day: string) => fmtDay(day).replace(/, \d{4}$/, '');

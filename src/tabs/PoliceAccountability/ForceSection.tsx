@@ -17,11 +17,11 @@ import Point from '../../components/v2/Point';
 import TallyBars from '../../components/v2/TallyBars';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from '../../data/forceDashboard';
 import { count, exactRate, pct } from '../../facts/words';
-import { fmtDay } from '../../utils/soql';
+import { dayOf, fmtDay } from '../../utils/soql';
 import { Columns } from '../Citywide/charts';
 import { ComplainHere } from './ComplainHere';
 import ForceDetail from './ForceDetail';
-import { RESIDENTS, YearPicker, dayOf, isPartial, share } from './shared';
+import { RESIDENTS, YearPicker, isPartial, share, unfinishedIn, yearWords } from './shared';
 
 const YEARS = [...FORCE_DASHBOARD].reverse().map((r) => r.year);
 const partial = (year: number) => isPartial(year, FORCE_DASHBOARD_COPIED);
@@ -32,11 +32,11 @@ const passed = !!unfinished && unfinished.incidents > full[full.length - 1].inci
 const last = passed ? unfinished : full[full.length - 1];
 const before = passed ? full[full.length - 1] : full[full.length - 2];
 const isMost = FORCE_DASHBOARD.every((y) => y === last || y.incidents < last.incidents);
-const inYear = (year: number) => (partial(year) ? `${year}, up to ${dayOf(FORCE_DASHBOARD_COPIED)}` : String(year));
 
 function WhoItIsUsedOn() {
   const [year, setYear] = useState(YEARS.find((y) => !partial(y)) ?? YEARS[0]);
   const row = FORCE_DASHBOARD.find((r) => r.year === year)!;
+  const when = yearWords(year, FORCE_DASHBOARD_COPIED);
   const groups = [
     { label: 'Black', people: row.black, residents: RESIDENTS.black },
     { label: 'White', people: row.white, residents: RESIDENTS.white },
@@ -50,7 +50,7 @@ function WhoItIsUsedOn() {
       <div className="topic-split">
         <div className="topic-words">
           <p>
-            Police recorded using force on {count(row.people)} people in {inYear(year)}. They recorded {count(row.black)} of them as Black
+            Police recorded using force on {count(row.people)} people in {when}. They recorded {count(row.black)} of them as Black
             and {count(row.white)} as white.
           </p>
           <p>
@@ -63,14 +63,14 @@ function WhoItIsUsedOn() {
             sent. The gap is a reason to look closer. On its own it neither proves nor rules out bias.
           </p>
         </div>
-        <TallyBars titled caption={`People police used force on, for every 1,000 residents of each group, ${inYear(year)}`}
+        <TallyBars titled caption={`People police used force on, for every 1,000 residents of each group, ${when}`}
           rows={groups.map((g) => ({ label: g.label, value: g.rate, display: exactRate(g.rate), note: `${count(g.people)} people` }))} />
       </div>
       <div style={{ marginTop: 26 }}>
         <Point title="The numbers behind these bars">
           <div className="table-scroll">
             <table className="source-table record-plain count-table">
-              <caption className="sr-only">People police used force on by race, {inYear(year)}, next to the city’s residents</caption>
+              <caption className="sr-only">People police used force on by race, {when}, next to the city’s residents</caption>
               <thead><tr><th scope="col">Recorded as</th><th scope="col" className="num">People</th><th scope="col" className="num">Share of people</th><th scope="col" className="num">Share of residents</th></tr></thead>
               <tbody>
                 {[...groups, { label: 'Other, unknown or not listed', people: row.other, residents: null }].map((g) => (
@@ -116,7 +116,7 @@ export default function ForceSection() {
             </p>
           </div>
           <Columns title="Use-of-force incidents each year" unit="Incidents" rows={FORCE_DASHBOARD.map((y) => ({ label: String(y.year), value: y.incidents }))}
-            soFar={FORCE_DASHBOARD.filter((y) => partial(y.year)).map((y) => String(y.year))} />
+            unfinished={unfinishedIn(YEARS, FORCE_DASHBOARD_COPIED)} />
         </div>
       </section>
       <WhoItIsUsedOn />

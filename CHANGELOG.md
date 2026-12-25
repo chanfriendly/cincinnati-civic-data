@@ -56,6 +56,13 @@ were recalculated from their source as the page was rewritten, and that is where
 
 Fire calls, 311 requests, housing units and the newer tax break file had no repeats when checked.
 
+### Unfinished years
+
+Go by the last date in the file, not by the calendar. The rebuilt stops page had lost the fix of 22 December (below) and
+would have shown 2026 as a full year from January 1. The complaints page would have said "2017 to 2027". Now
+`yearWords()` and `unfinishedIn()` in `PoliceAccountability/shared.tsx` write the date itself, "2026, up to Dec 8", which is
+right before and after New Year's. **To test a page that works with years, set the browser's clock to January.**
+
 ### City and county files
 
 - **Tax breaks.** The older file's longitude is text (`longitude::number`), a term of 0 or blank means it was never granted,
@@ -200,7 +207,7 @@ Everything updated by hand is now in one list, `YEARLY_UPDATES.md`.
 ## 22 December 2026 — A stuck City file would have made 2026 look complete
 
 **Problem (caught before it showed):** The Police tab opens on last year, and only the current calendar year was labelled "so far". The City's contact card file (`unm9-wj3w`) has had no stops after 8 December 2026, so from 1 January the tab would have shown 2026 as a full year.
-**Fix:** `isPartialYear()` in `PoliceAccountability/shared.tsx` compares the year with the file's last record, not only with today's date. A past year that the file stops partway through is labelled "through Dec 8, 2026" and its bar is faded. Stops and use of force both use it.
+**Fix:** `isPartialYear()` (now `isPartial()`) in `PoliceAccountability/shared.tsx` compares the year with the file's last record, not only with today's date. A past year that the file stops partway through is labelled "through Dec 8, 2026" and its bar is faded. Stops and use of force both use it.
 **Limit:** It only sees where the file ends. If the City resumes with January records and never fills in December, 2026 will read as complete.
 
 ---

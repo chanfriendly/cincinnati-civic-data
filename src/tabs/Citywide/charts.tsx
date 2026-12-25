@@ -110,13 +110,14 @@ export function LineTrend({
  * When columns are too narrow for every value, only the last, first, highest
  * and lowest are written, where they fit, and the table of numbers is offered
  * instead. When they are too narrow for every year, some years are left out,
- * counting back from the last. `soFar` names years that aren't over: paler, and labelled.
+ * counting back from the last. `unfinished` says where the records stop in a year
+ * they don't cover, such as { 2026: 'to Dec 8' }: that column is paler, and labelled.
  */
 export function Columns({
-  title, rows, unit, color = C.river, height = 170, fmt = format, max, showNumbers = false, shortLabels = false, soFar = [],
-}: ChartProps & { shortLabels?: boolean; soFar?: string[] }) {
+  title, rows, unit, color = C.river, height = 170, fmt = format, max, showNumbers = false, shortLabels = false, unfinished = {},
+}: ChartProps & { shortLabels?: boolean; unfinished?: Record<string, string> }) {
   const { ref, width } = useWidth();
-  const pad = { top: 22, bottom: soFar.length ? 38 : 22 };
+  const pad = { top: 22, bottom: rows.some(r => unfinished[r.label]) ? 38 : 22 };
   const top = max ?? Math.max(...rows.map(r => r.value ?? 0));
   const slot = width / rows.length;
   const short = shortLabels || slot < 31;
@@ -149,7 +150,7 @@ export function Columns({
     <figure ref={ref}>
       <ChartTitle>{title}</ChartTitle>
       <svg viewBox={`0 0 ${width} ${height}`} className="block w-full h-auto" role="img"
-        aria-label={`${title}. ${rows.map(r => `${r.label}${soFar.includes(r.label) ? ' so far' : ''}: ${r.value === null ? 'no figure' : fmt(r.value)}`).join('; ')}`}>
+        aria-label={`${title}. ${rows.map(r => `${r.label}${unfinished[r.label] ? ` ${unfinished[r.label]}` : ''}: ${r.value === null ? 'no figure' : fmt(r.value)}`).join('; ')}`}>
         <line x1={0} x2={width} y1={base} y2={base} stroke={C.rule} />
         {rows.map((r, i) => {
           const cx = i * slot + slot / 2;
@@ -157,7 +158,7 @@ export function Columns({
             <g key={r.label} textAnchor="middle">
               {r.value !== null && (
                 <>
-                  <path fill={soFar.includes(r.label) ? '#9fb7b9' : color}
+                  <path fill={unfinished[r.label] ? '#9fb7b9' : color}
                     d={`M${cx - bar / 2} ${base} v${-Math.max(0, h(r.value) - 3)} q0 -3 3 -3 h${bar - 6} q3 0 3 3 v${Math.max(0, h(r.value) - 3)} Z`}>
                     <title>{`${r.label}: ${fmt(r.value)}`}</title>
                   </path>
@@ -172,14 +173,16 @@ export function Columns({
                   {short ? `’${r.label.slice(-2)}` : r.label}
                 </text>
               )}
-              {soFar.includes(r.label) && (
-                <text x={Math.min(cx, width - 20)} y={base + 32} fontSize={12} fill={C.muted}>so far</text>
+              {unfinished[r.label] && (
+                <text x={Math.min(cx, width - unfinished[r.label].length * 3.3)} y={base + 32} fontSize={12} fill={C.muted}>{unfinished[r.label]}</text>
               )}
             </g>
           );
         })}
       </svg>
-      {(showNumbers || crowded) && <Numbers rows={rows} unit={unit} fmt={fmt} />}
+      {(showNumbers || crowded) && (
+        <Numbers rows={rows.map(r => (unfinished[r.label] ? { ...r, label: `${r.label}, ${unfinished[r.label]}` } : r))} unit={unit} fmt={fmt} />
+      )}
     </figure>
   );
 }

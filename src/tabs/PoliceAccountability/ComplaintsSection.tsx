@@ -18,7 +18,7 @@ import { fmtDay } from '../../utils/soql';
 import { useLoad } from '../../utils/useLoad';
 import { Columns } from '../Citywide/charts';
 import { COMPLAINT_FORM, COMPLAINT_PHONE } from './ComplainHere';
-import { CURRENT_YEAR, Gap, YearPicker, share, yearsSince } from './shared';
+import { CURRENT_YEAR, Gap, TODAY, YearPicker, share, unfinishedIn, yearsSince } from './shared';
 import { FINDINGS, FIRST_YEAR, GOAL_DAYS, KIND_MORE, SERIOUS, casesIn, loadComplaints, paceOf, type Allegation } from './complaints';
 
 /** Fewer allegations than this, and the share upheld says little. */
@@ -68,7 +68,8 @@ function Steps({ rows }: { rows: Allegation[] }) {
   );
 }
 
-function Findings({ rows, year }: { rows: Allegation[]; year: number }) {
+/** `year` is 0 for every year up to `lastYear`. */
+function Findings({ rows, year, lastYear }: { rows: Allegation[]; year: number; lastYear: number }) {
   const cases = casesIn(rows), winning = casesIn(rows.filter(upheld));
   const kinds = [...new Set(rows.map((r) => r.kind))].map((kind) => {
     const of = rows.filter((r) => r.kind === kind);
@@ -77,7 +78,7 @@ function Findings({ rows, year }: { rows: Allegation[]; year: number }) {
   const shown = kinds.filter((k) => k.all >= MIN_ALLEGATIONS).sort((a, b) => b.share - a.share || b.all - a.all);
   const few = kinds.length - shown.length;
   const force = shown.find((k) => k.kind === 'Use of force');
-  const when = year ? String(year) : `${FIRST_YEAR} to ${CURRENT_YEAR}`;
+  const when = year ? String(year) : `${FIRST_YEAR} to ${lastYear}`;
   const serious = Object.entries(SERIOUS).map(([key, label]) => ({ label, value: casesIn(rows.filter((r) => r.serious === key)) }))
     .filter((s) => s.value > 0).sort((a, b) => b.value - a.value);
   return (
@@ -131,8 +132,10 @@ export default function ComplaintsSection() {
   const [year, setYear] = useState(0);
   const { data, error, retry } = useLoad('complaints', loadComplaints);
   const rows = data?.filter((r) => !year || Number(r.got.slice(0, 4)) === year) ?? [];
-  const latest = data?.reduce((m, r) => (r.got > m ? r.got : m), '');
-  const years = yearsSince(FIRST_YEAR);
+  const latest = data?.reduce((m, r) => (r.got > m && r.got <= TODAY ? r.got : m), '') || null;
+  // Stop where the file does. A year it hasn't reached isn't a year without complaints.
+  const lastYear = latest ? Number(latest.slice(0, 4)) : CURRENT_YEAR;
+  const years = yearsSince(FIRST_YEAR).filter((y) => y <= lastYear);
   return (
     <>
       <p className="topic-urgent">
@@ -162,7 +165,7 @@ export default function ComplaintsSection() {
             <section className="topic-part">
               <h2 className="heading">What does it find?</h2>
               <YearPicker id="complaints-year" label="Show complaints received in" years={years} value={year} onChange={setYear} all={`Every year since ${FIRST_YEAR}`} />
-              {rows.length > 0 ? <Findings rows={rows} year={year} />
+              {rows.length > 0 ? <Findings rows={rows} year={year} lastYear={lastYear} />
                 : <Gap title={`No closed cases from ${year} yet`}><p>Complaints made in {year} may still be under investigation.</p></Gap>}
             </section>
 
@@ -178,7 +181,7 @@ export default function ComplaintsSection() {
                 </div>
                 <Columns title="Closed cases, by the year the complaint was made" unit="Closed cases"
                   rows={[...years].reverse().map((y) => ({ label: String(y), value: casesIn(data.filter((r) => r.got.startsWith(String(y)))) }))}
-                  soFar={[String(CURRENT_YEAR)]} />
+                  unfinished={unfinishedIn(years, latest)} />
               </div>
             </section>
           </>

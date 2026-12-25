@@ -48,7 +48,8 @@ does it.
 
 - **Nothing is colored good or bad.** No red and green on crime, disability, income or anything else about people.
 - **Brick is rare.** If two things on a page are brick, one of them shouldn't be.
-- **A year that isn't over** is drawn in pale river, `#9fb7b9`, and labeled "so far".
+- **A year the records don't finish** is drawn in pale river, `#9fb7b9`, and labeled with the last date they reach: "to Dec 8".
+  Take that date from the data, not the calendar (`unfinished` in `Columns`).
 - **Color is never the only signal.** There is always a word, a position or a line as well.
 
 ---

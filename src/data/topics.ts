@@ -14,6 +14,7 @@ import evictions from '../../public/data/neighborhood_evictions.json';
 import itep from '../../public/data/itep_ohio_incidence.json';
 import trends from '../../public/data/citywide_trends.json';
 import stroke from '../../public/data/regional_young_stroke.json';
+import { dayOf } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED } from './forceDashboard';
 
 export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Water and buses' | 'Look it up yourself';
@@ -36,12 +37,12 @@ export interface Topic {
 const thisYear = FORCE_DASHBOARD[FORCE_DASHBOARD.length - 1];
 const lastYear = FORCE_DASHBOARD[FORCE_DASHBOARD.length - 2];
 
-/** Says "so far" until the year is over, and compares only once that is fair. */
+/** Names the day the count stops if the year wasn't over, and compares only once that is fair. */
 function forceAnswer(): string {
-  const soFar = FORCE_DASHBOARD_COPIED < `${thisYear.year}-12-31`;
-  const now = `${thisYear.incidents} times in ${thisYear.year}${soFar ? ' so far' : ''}`;
+  const partial = FORCE_DASHBOARD_COPIED < `${thisYear.year}-12-31`;
+  const now = `${thisYear.incidents} times in ${thisYear.year}${partial ? ` by ${dayOf(FORCE_DASHBOARD_COPIED)}` : ''}`;
   if (thisYear.incidents > lastYear.incidents) return `${now}, up from ${lastYear.incidents} in ${lastYear.year}.`;
-  return soFar ? `${now}. In ${lastYear.year} it was ${lastYear.incidents}.` : `${now}, down from ${lastYear.incidents} in ${lastYear.year}.`;
+  return partial ? `${now}. In ${lastYear.year} it was ${lastYear.incidents}.` : `${now}, down from ${lastYear.incidents} in ${lastYear.year}.`;
 }
 const jailPeak = trends.jail.years.reduce((a, b) => (b.people > a.people ? b : a));
 const firstBusYear = trends.bus.years[0].year;

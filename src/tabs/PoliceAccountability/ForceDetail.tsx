@@ -25,7 +25,7 @@ import { count, pct } from '../../facts/words';
 import { fetchSODA } from '../../utils/api';
 import { fmtDay, num } from '../../utils/soql';
 import { useLoad } from '../../utils/useLoad';
-import { CURRENT_YEAR, Gap, YearPicker, share, throughToday, useLast, yearWhere, yearsSince } from './shared';
+import { CURRENT_YEAR, Gap, YearPicker, share, throughToday, useLast, yearWhere, yearWords, yearsSince } from './shared';
 
 const ForceMap = lazy(() => import('./ForceMap'));
 
@@ -95,7 +95,7 @@ function Detail({ file }: { file: File }) {
   }) ?? [];
   const unplaced = total - places.reduce((s, p) => s + p.value, 0);
   const late = file.latest ? Math.floor((Date.now() - Date.parse(file.latest)) / 86_400_000) : 0;
-  const when = year === CURRENT_YEAR ? `${year} so far` : String(shown?.year ?? year);
+  const when = yearWords(shown?.year ?? year, file.latest);
 
   return (
     <>

@@ -256,8 +256,8 @@ rainbow: a reader can compare lengths, not slices.
 ### 3.6 Trends are small
 
 A trend is a short line or a row of columns, with only the years that matter
-written on it. Columns start at zero. A year that isn't over is drawn paler
-and labeled "so far."
+written on it. Columns start at zero. A year the records don't finish is drawn
+paler and labeled with the last date they reach, such as "to Dec 8."
 
 ### 3.7 Findings are typeset in Newsreader
 

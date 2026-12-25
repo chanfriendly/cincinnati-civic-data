@@ -34,6 +34,7 @@ import type { NeighborhoodLeadStats } from '../../types';
 import { fetchNeighborhoodLeadStats, formatDate, searchLeadByAddress, type LeadReplacementRecord } from '../../utils/api';
 import { GCWW_CONTACT_URL, GCWW_MAP_URL, LEAD_PHONE, LEAD_PHONE_WORDS, inWords } from '../../utils/lead';
 import type { Route } from '../../utils/route';
+import { dayOf } from '../../utils/soql';
 import { useLoad } from '../../utils/useLoad';
 import { Columns } from '../Citywide/charts';
 
@@ -88,7 +89,6 @@ function Program({ stats, nb }: { stats: NeighborhoodLeadStats | null; nb: Neigh
       </p>
     );
   }
-  const thisYear = String(new Date().getFullYear());
   const years = Object.entries(stats.replacedByYear ?? {}).map(([label, value]) => ({ label, value }));
   const undated = stats.replacedUndated;
   return (
@@ -112,7 +112,8 @@ function Program({ stats, nb }: { stats: NeighborhoodLeadStats | null; nb: Neigh
       </div>
       <div>
         {years.length > 0
-          ? <Columns title="Lead lines replaced each year" unit="Lines replaced" rows={years} soFar={[thisYear]} />
+          ? <Columns title="Lead lines replaced each year" unit="Lines replaced" rows={years}
+              unfinished={{ [stats.asOf.slice(0, 4)]: `to ${dayOf(stats.asOf)}` }} />
           : <p className="fine">No finished replacements are recorded in {nb.name}.</p>}
         {years.length > 0 && (
           <p className="fine">

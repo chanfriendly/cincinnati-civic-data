@@ -5,7 +5,7 @@
 
 import { useRef } from 'react';
 import acs from '../../../public/data/neighborhood_acs.json';
-import { fmtDay, localDay, soqlDateRange } from '../../utils/soql';
+import { dayOf, localDay, soqlDateRange } from '../../utils/soql';
 
 /** Today, YYYY-MM-DD, in the visitor's time zone. */
 export const TODAY = localDay(new Date());
@@ -25,9 +25,6 @@ export const yearWhere = (field: string, year: number) =>
 /** SoQL condition for `field` from `firstDay` through today. */
 export const throughToday = (field: string, firstDay: string) => soqlDateRange(field, firstDay, TODAY);
 
-/** "Dec 8", for a sentence that already names the year. */
-export const dayOf = (day: string) => fmtDay(day).replace(/, \d{4}$/, '');
-
 /** `n` as a share of `d`, in percent. */
 export const share = (n: number, d: number) => (d > 0 ? (n / d) * 100 : 0);
 
@@ -40,6 +37,14 @@ export function isPartial(year: number, latest?: string | null): boolean {
   if (year >= CURRENT_YEAR) return true;
   return !!latest && latest >= `${year}-01-01` && latest < `${year}-12-31`;
 }
+
+/** "2026, up to Dec 8" when the records stop before the year does, otherwise "2026". */
+export const yearWords = (year: number, latest: string | null) =>
+  latest?.startsWith(String(year)) && isPartial(year, latest) ? `${year}, up to ${dayOf(latest)}` : String(year);
+
+/** For a chart with a column for each year: "to Dec 8" under the one the records don't finish. */
+export const unfinishedIn = (years: number[], latest: string | null): Record<string, string> =>
+  Object.fromEntries(years.flatMap((y) => (latest?.startsWith(String(y)) && isPartial(y, latest) ? [[y, `to ${dayOf(latest)}`]] : [])));
 
 /**
  * Residents by race and ethnicity, as the Census Bureau publishes them for
