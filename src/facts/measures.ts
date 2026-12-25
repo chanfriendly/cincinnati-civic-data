@@ -3,8 +3,8 @@
  * in public/data. (Figures read live from the City are in live.ts.)
  *
  * To add a measure: write it here, give it a source (sources.ts), a method,
- * limits and deciders, and run scripts/check_facts.mjs, which prints every
- * sentence for all 50 neighborhoods and recalculates the numbers.
+ * limits and deciders. Then read what it says about all 50 neighborhoods:
+ * node scripts/check_facts.mjs --print
  *
  * Wording rules, from CLAUDE.md and BRAND_BIBLE.md: compare with the city, say
  * what is uncertain next to the number, claim no causes the data can't show,
@@ -27,8 +27,9 @@ import transitFile from '../../public/data/neighborhood_transit_equity.json';
 import { NEIGHBORHOODS, type Neighborhood } from '../data/neighborhoods';
 import type { NeighborhoodHUDStats } from '../types';
 import { distanceMiles } from '../utils/api';
+import { localDay } from '../utils/soql';
 import type { Compare, Measure, Part, Range, Tally } from './types';
-import { againstCity, count, exactRate, incomeMoney, list, pct, rentMoney, roughly, shareOf, whole } from './words';
+import { againstCity, count, exactRate, incomeMoney, list, pct, pctFirst, rentMoney, roughly, shareOf, whole } from './words';
 
 /** What a measure needs to put one neighborhood's figure into words. */
 export interface Saying {
@@ -78,7 +79,7 @@ const evictions = evictionFile.neighborhoods as unknown as ByKey<Eviction>;
 const hud = hudFile as unknown as ByKey<NeighborhoodHUDStats>;
 const people = census.neighborhoods as unknown as Record<string, CensusRow>;
 const nearby = proximityFile.neighborhoods as ByKey<{ pctNearPark: number; parkAcresNearby: number; pctInFloodplain: number; residentsInFloodplain: number }>;
-const food = foodFile.neighborhoods as ByKey<{ pctLowVehicleAccess: number | null }>;
+const food = foodFile.neighborhoods as ByKey<{ pctNearSupermarket: number | null; pctLowVehicleAccess: number | null }>;
 const transit: ByKey<(typeof transitFile)[number]> = Object.fromEntries(transitFile.map((t) => [t.key, t]));
 
 const KEYS = NEIGHBORHOODS.map((n) => n.key);
@@ -108,7 +109,7 @@ const studentCaveat = (key: string) =>
     : null;
 
 const SMALL_NUMBERS = 'In a small neighborhood, a few households can move this figure a lot.';
-const SURVEY_LIMIT = 'It is a survey, not a count. The range shows how far off it could be.';
+const SURVEY_LIMIT = 'It is a survey, not a count, so the true figure is likely somewhere in a range around it.';
 
 // ── Who lives here? ──────────────────────────────────────────────────────────
 
@@ -389,7 +390,8 @@ const cityHud =
 
 /** Contracts that end within five years, where the owner could leave the program. */
 function endingSoon(key: string): string | null {
-  const ending = hud[key]?.expiringProperties ?? [];
+  const today = localDay(new Date());
+  const ending = (hud[key]?.expiringProperties ?? []).filter((p) => p.contractEnd >= today);
   if (!ending.length) return null;
   const homes = count(ending.reduce((s, p) => s + p.units, 0));
   const last = new Date(`${ending[ending.length - 1].contractEnd}T12:00:00`);
@@ -480,7 +482,7 @@ const home: StaticMeasure[] = [
             sentence: `HUD helps pay the rent at ${count(homes)} homes here, in ${count(n)} ${n === 1 ? 'property' : 'properties'}.`,
             detail: [
               share(nb.key) <= 60
-                ? `That is about ${whole(share(nb.key))} for every 100 rented homes. In the city it is about ${whole(cityHud)}.`
+                ? `That is ${share(nb.key) < 1 ? '' : 'about '}${whole(share(nb.key))} for every 100 rented homes. In the city it is about ${whole(cityHud)}.`
                 : 'That is most of the rented homes here.',
               endingSoon(nb.key),
             ].filter(Boolean).join(' '),
@@ -511,7 +513,7 @@ const home: StaticMeasure[] = [
 
 const busValues = table((k) => transit[k]?.pctNearFrequent);
 const parkValues = table((k) => nearby[k]?.parkAcresNearby);
-const foodValues = table((k) => food[k]?.pctLowVehicleAccess);
+const foodValues = table((k) => food[k]?.pctNearSupermarket);
 const cityBus = residentsAverage(busValues);
 const cityPark = residentsAverage(parkValues);
 const cityFood = residentsAverage(foodValues);
@@ -540,7 +542,7 @@ const reach: StaticMeasure[] = [
       const subject = v === 0 ? 'Nobody here lives' : shareOf(v, 'people here', 'lives', 'live');
       return {
         sentence: `${subject} within a five-minute walk of a frequent bus. ${againstCity(compare, pct(cityBus))}`,
-        detail: any - v >= 5 ? `${pct(any)} live that close to a bus stop of any kind.` : null,
+        detail: any - v >= 5 ? `${pctFirst(any)} live that close to a bus stop of any kind.` : null,
         caveat: '“Frequent” means about every 15 minutes on weekdays, counting every route at the stop.',
       };
     },
@@ -560,35 +562,33 @@ const reach: StaticMeasure[] = [
       const near = nearby[nb.key]!.pctNearPark;
       return {
         sentence: `The average resident has ${count(v)} acres of public park within half a mile. ${againstCity(compare, count(cityPark))}`,
-        detail: near >= 99.5 ? 'Everyone here lives that close to a park of some size.' : `${pct(near)} of residents live that close to any park.`,
+        detail: near >= 99.5 ? 'Everyone here lives that close to a park of some size.' : `${pctFirst(near)} of residents live that close to any park.`,
       };
     },
   },
   {
-    id: 'groceries', question: 'reach', label: 'People living where groceries are hard to reach', source: 'food', kind: 'estimated', tracts: '2010',
+    id: 'groceries', question: 'reach', label: 'People near a supermarket', source: 'food', kind: 'estimated', tracts: '2010',
     values: foodValues, city: cityFood,
-    format: (v) => `${pct(v)} of residents`, short: pct, better: 'lower', minGap: 25, canStandOut: true, listed: true,
-    method: 'The USDA marks a census tract when incomes are low and at least 100 homes have no car and no supermarket within half a mile. We work out what share of the neighborhood’s residents live in a marked tract.',
+    // Never a headline: the list of stores is from 2019.
+    format: (v) => `${pct(v)} of residents`, short: pct, better: 'higher', minGap: 12, canStandOut: false, listed: true,
+    method: 'The USDA maps every supermarket, supercenter and large grocery store, and estimates how many people in each census tract live more than half a mile away, in a straight line. We turn that around, and average it over the neighborhood’s residents.',
     limits: [
       'It is from 2019, the newest edition. Stores have opened and closed since.',
-      'A tract is marked or it isn’t, so the figure jumps between 0% and 100%. It doesn’t mean every home there is far from food.',
       'Small groceries, corner stores and farmers markets don’t count as supermarkets.',
+      'It goes by where people lived in 2010, and a straight line is shorter than the walk.',
     ],
     deciders: ['councilHousing'],
-    // Not marked doesn't mean well served, so only the "harder" side may stand out.
-    claims: { higher: 'Groceries are harder to reach without a car.', lower: '' },
-    say: ({ v, compare, here }) =>
-      v < 1
-        ? {
-            sentence: `The USDA doesn’t mark any area ${here} as hard to buy groceries in without a car.`,
-            detail: 'It only marks areas with low incomes and at least 100 homes that have no car and no supermarket within half a mile. A small or better-off area can be left out even when no store is close.',
-            caveat: 'From 2019, the USDA’s newest list. Stores have opened and closed since.',
-          }
-        : {
-            sentence: `${v >= 99.5 ? `Everyone ${here} lives` : shareOf(v, `people ${here}`, 'lives', 'live')} in an area the USDA marks as hard to buy groceries in without a car. ${againstCity(compare, pct(cityFood))}`,
-            detail: 'That means low incomes, and at least 100 homes with no car and no supermarket within half a mile.',
-            caveat: 'From 2019, the USDA’s newest list. Stores have opened and closed since.',
-          },
+    claims: { higher: '', lower: '' },
+    say: ({ nb, v, compare, here }) => {
+      const marked = food[nb.key]!.pctLowVehicleAccess ?? 0;
+      return {
+        sentence: `${v < 0.5 ? `Almost nobody ${here} lives` : shareOf(v, `people ${here}`, 'lives', 'live')} within half a mile of a supermarket. ${againstCity(compare, pct(cityFood))}`,
+        detail: marked >= 1
+          ? `${marked >= 99.5 ? 'Everyone lives' : `${pct(marked)} live`} in an area the USDA marks as hard to buy groceries in without a car: incomes are low, and at least 100 homes have no car and no supermarket that close.`
+          : null,
+        caveat: 'From 2019, the USDA’s newest list. Stores have opened and closed since.',
+      };
+    },
   },
   {
     id: 'rec', question: 'reach', label: 'City recreation centers', source: 'recreation', kind: 'counted',

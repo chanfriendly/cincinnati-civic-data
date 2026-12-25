@@ -109,7 +109,7 @@ function Crime({ nb, dates }: PartProps) {
           return (
             <table className="source-table record-table record-plain">
               <thead>
-                <tr><th scope="col">What was reported</th><th scope="col">Reports here</th><th scope="col">Per 1,000 residents here</th><th scope="col">Per 1,000 in the city</th></tr>
+                <tr><th scope="col">What was reported</th><th scope="col">Offenses here</th><th scope="col">Per 1,000 residents here</th><th scope="col">Per 1,000 in the city</th></tr>
               </thead>
               {CRIME_KINDS.map((k) => (
                 <tbody key={k.type}>
@@ -334,7 +334,7 @@ function TaxBreaks({ nb, dates }: PartProps) {
           const mine = file.data!.map((r) => ({ r, places: neighborhoodsForJointLabel(r.ccd_neigh) })).filter((x) => x.places.some((p) => p.key === nb.key));
           const add = (f: (x: (typeof mine)[number]) => number) => mine.reduce((s, x) => s + f(x), 0);
           const n = add((x) => num(x.r.n)), fresh = add((x) => num(x.r.fresh)), joint = add((x) => (x.places.length > 1 ? num(x.r.n) : 0));
-          if (n === 0) return <p className="record-say">None approved for these dates.</p>;
+          if (n === 0) return <p className="record-say">{dates.end < '2023-11-01' ? 'The City’s file can’t say. It starts in November 2023.' : 'None approved for these dates.'}</p>;
           return (
             <p className="record-say">
               {count(n)} approved: {list([
@@ -353,7 +353,7 @@ function TaxBreaks({ nb, dates }: PartProps) {
 
 function LotCleanUps({ nb, dates }: PartProps) {
   const file = useCityFile<{ sr_sub_type?: string; n?: string }>(LOTS, {
-    $select: 'sr_sub_type, count(*) as n', $where: `${soqlIn('neighborhood', nb)} AND ${soqlDateRange('sr_recd_date', dates.start, dates.end)}`,
+    $select: 'sr_sub_type, count(distinct sr_number_key) as n', $where: `${soqlIn('neighborhood', nb)} AND ${soqlDateRange('sr_recd_date', dates.start, dates.end)}`,
     $group: 'sr_sub_type', $limit: 50,
   });
   return (
@@ -404,7 +404,7 @@ export default function CityRecords({ nb }: { nb: Neighborhood }) {
           <input id="record-to" type="date" value={typed.end} min={typed.start || undefined} onChange={(e) => setTyped({ ...typed, end: e.target.value })} />
         </p>
         <p className="record-showing" role="status">
-          {!ok && 'The first date has to come before the second. '}Showing {fmtDay(dates.start)} to {fmtDay(dates.end)}.
+          {!ok && (start && end ? 'The first date has to come before the second. ' : 'Pick a date in both boxes. ')}Showing {fmtDay(dates.start)} to {fmtDay(dates.end)}.
         </p>
       </div>
       <Crime {...parts} />

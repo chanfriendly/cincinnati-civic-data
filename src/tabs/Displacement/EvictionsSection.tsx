@@ -51,6 +51,13 @@ const toDate = city.yearToDate;
 /** The last four full years, for "has stayed between". */
 const recent = city.years.slice(-4);
 const hundred = (n: number) => count(Math.round(n / 100) * 100);
+/** "mid-December 2026", from the day the source last updated its file. */
+const soFar = (() => {
+  const [year, month, day] = meta.sourceUpdated.split('-').map(Number);
+  const part = day <= 10 ? 'early' : day <= 20 ? 'mid' : 'late';
+  const name = new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'long' });
+  return `${part === 'mid' ? 'mid-' : `${part} `}${name} ${year}`;
+})();
 
 export default function EvictionsSection() {
   const [all, setAll] = useState(false);
@@ -70,8 +77,8 @@ export default function EvictionsSection() {
               Since {recent[0].year}, landlords have filed between {hundred(Math.min(...recent.map((y) => y.filings)))} and{' '}
               {hundred(Math.max(...recent.map((y) => y.filings)))} cases a year in the city.
               {toDate.filings > latest.filings
-                ? ` By mid-December ${toDate.year} there were already about ${count(toDate.filings)}, more than in all of ${latest.year}.`
-                : ` By mid-December ${toDate.year} there were about ${count(toDate.filings)}.`}
+                ? ` By ${soFar} there were already ${count(toDate.filings)}, more than in all of ${latest.year}.`
+                : ` By ${soFar} there were ${count(toDate.filings)}.`}
             </p>
             <p>
               Every case stays on the county court’s website, even one that was dismissed, where the next landlord can

@@ -30,6 +30,8 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={box} className="search-dialog" aria-label="Search" onClose={onClose}
+      // One press of Escape closes it. Left alone, the first would hide the results and the second clear the box.
+      onKeyDownCapture={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); box.current?.close(); } }}
       onClick={(e) => { if (e.target === box.current) box.current?.close(); }}
     >
       <SearchBox autoFocus onDone={() => box.current?.close()} />
@@ -46,7 +48,7 @@ export default function Header({ page }: { page: PageId }) {
   const search = page !== 'home'; // the front page has its own box
 
   return (
-    <header className="site-header no-print">
+    <header className={`site-header no-print${sheet ? ' has-sheet' : ''}`}>
       <div className="site-bar">
         <a href="#home" className="wordmark" aria-label="Cincinnati Civic Data, front page">
           <Seal />

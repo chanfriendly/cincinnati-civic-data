@@ -1,6 +1,6 @@
 /** The county jail, murder cases closed by police, and homelessness. */
 
-import { C, Chip } from '../../components/ui/DesignAtoms';
+import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink, Phone } from './Topic';
@@ -36,12 +36,12 @@ export function Jail() {
       }
     >
       <p>
-        The county held <Chip>{peak.people.toLocaleString()} people in {peak.year}</Chip> and{' '}
-        <Chip>{latest.people.toLocaleString()} in {latest.year}</Chip>. The count fell after the Queensgate jail, which held
+        The county held <b>{peak.people.toLocaleString()} people in {peak.year}</b> and{' '}
+        <b>{latest.people.toLocaleString()} in {latest.year}</b>. The count fell after the Queensgate jail, which held
         more than 800 people, closed in 2008. It fell again in 2020, the first year of the pandemic, and has stayed low.
       </p>
       <p>
-        In {race.year}, Black residents were jailed at <Chip tone="warn">{gap(race)} times</Chip> the rate of white
+        In {race.year}, Black residents were jailed at <b>{gap(race)} times</b> the rate of white
         residents. In {peak.year} it was {gap(peak)} times.
       </p>
     </Topic>
@@ -80,8 +80,8 @@ export function MurdersClosed() {
       }
     >
       <p>
-        From {recentYears[0].year} to {latest.year}, Cincinnati police reported <Chip>{sum('murders')} murders</Chip> and
-        closed <Chip>{sum('cleared')} cases</Chip>. In the 2010s the city closed a smaller share than the country as a
+        From {recentYears[0].year} to {latest.year}, Cincinnati police reported <b>{sum('murders')} murders</b> and
+        closed <b>{sum('cleared')} cases</b>. In the 2010s the city closed a smaller share than the country as a
         whole. It now closes a larger one.
       </p>
       <p>
@@ -118,8 +118,8 @@ export function Homelessness() {
       }
     >
       <p>
-        The one-night count has barely moved in ten years: <Chip>{latest.people?.toLocaleString()} people in {latest.year}</Chip>.
-        But across all of 2025, <Chip tone="warn">{year.people.toLocaleString()} people</Chip> were homeless at some point,
+        The one-night count has barely moved in ten years: <b>{latest.people?.toLocaleString()} people in {latest.year}</b>.
+        But across all of 2025, <b>{year.people.toLocaleString()} people</b> were homeless at some point,
         and {year.pctChildren}% of them were children.
       </p>
       <p>

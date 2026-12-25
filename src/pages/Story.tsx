@@ -165,7 +165,7 @@ export default function Story({ route }: { route?: Route }) {
               {s.says}
             </section>
           ))}
-          <section className="story-step" ref={(el) => { refs.current[last] = el; }}>
+          <section className="story-step picks-one" ref={(el) => { refs.current[last] = el; }}>
             <h2 className="story-heading">Where is your neighborhood?</h2>
             <Yours nb={nb} onChange={setNb} />
           </section>

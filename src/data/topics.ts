@@ -14,7 +14,7 @@ import evictions from '../../public/data/neighborhood_evictions.json';
 import itep from '../../public/data/itep_ohio_incidence.json';
 import trends from '../../public/data/citywide_trends.json';
 import stroke from '../../public/data/regional_young_stroke.json';
-import { FORCE_DASHBOARD } from './forceDashboard';
+import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED } from './forceDashboard';
 
 export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Water and buses' | 'Look it up yourself';
 
@@ -35,6 +35,14 @@ export interface Topic {
 
 const thisYear = FORCE_DASHBOARD[FORCE_DASHBOARD.length - 1];
 const lastYear = FORCE_DASHBOARD[FORCE_DASHBOARD.length - 2];
+
+/** Says "so far" until the year is over, and compares only once that is fair. */
+function forceAnswer(): string {
+  const soFar = FORCE_DASHBOARD_COPIED < `${thisYear.year}-12-31`;
+  const now = `${thisYear.incidents} times in ${thisYear.year}${soFar ? ' so far' : ''}`;
+  if (thisYear.incidents > lastYear.incidents) return `${now}, up from ${lastYear.incidents} in ${lastYear.year}.`;
+  return soFar ? `${now}. In ${lastYear.year} it was ${lastYear.incidents}.` : `${now}, down from ${lastYear.incidents} in ${lastYear.year}.`;
+}
 const jailPeak = trends.jail.years.reduce((a, b) => (b.people > a.people ? b : a));
 const firstBusYear = trends.bus.years[0].year;
 const { first, latest } = stroke.incidence.ages20to39;
@@ -94,7 +102,7 @@ export const TOPICS: Topic[] = [
     id: 'tax', to: 'tax', short: 'Taxes', group: 'Housing and money', area: 'City and state',
     question: 'Who feels local taxes most?',
     answer: `People who earn the least. Ohio’s lowest earners pay about ${Math.round(taxShare('lowest_20'))}% of their income in state and local taxes. The top 1% pay about ${Math.round(taxShare('top_1'))}%.`,
-    words: ['tax', 'taxes', 'income tax', 'revenue', 'budget', 'spending', 'money', 'vendors'],
+    words: ['tax', 'taxes', 'income tax', 'revenue', 'budget', 'spending', 'money', 'general fund', 'police budget', 'inflation'],
   },
   {
     // From the page: Zoning Reform Tracker, permits by date applied, read 2026-12-24.
@@ -121,14 +129,14 @@ export const TOPICS: Topic[] = [
   {
     id: 'force', to: 'police/force', short: 'Use of force', group: 'Police and justice', area: 'City',
     question: 'How often do police use force?',
-    answer: `${thisYear.incidents} times in ${thisYear.year} so far, up from ${lastYear.incidents} in ${lastYear.year}.`,
+    answer: forceAnswer(),
     words: ['police', 'force', 'use of force', 'shooting', 'taser', 'violence'],
   },
   {
-    // From the page: Police, closed complaints received 2017–2026.
+    // From the page: Police, closed complaints received 2017–2026 (348 of 878 cases), read 2026-12-24.
     id: 'complaints', to: 'police/complaints', short: 'Complaints', group: 'Police and justice', area: 'City',
     question: 'What happens when someone complains about an officer?',
-    answer: 'The Citizen Complaint Authority has upheld 14% of the allegations in cases it closed.',
+    answer: 'The City’s Citizen Complaint Authority investigates the most serious ones. In 4 of 10 cases it closed, it upheld at least one allegation.',
     words: ['police', 'complaint', 'cca', 'citizen complaint authority', 'misconduct', 'officer'],
   },
   {
@@ -164,10 +172,10 @@ export const TOPICS: Topic[] = [
   },
   // ── Look it up yourself ──
   {
-    id: 'owners', to: 'displacement/owners', short: 'Search a building or owner', group: 'Look it up yourself', area: 'Any address or owner',
-    question: 'What has the City cited at a building?',
-    answer: 'Search an address, an owner or a company in the City’s permits, citations and incentives.',
-    words: ['owner', 'landlord', 'llc', 'developer', 'code enforcement', 'violations', 'citations', 'property', 'permits'],
+    id: 'owners', to: 'displacement/owners', short: 'Who owns a building', group: 'Look it up yourself', area: 'Hamilton County',
+    question: 'Who owns this building?',
+    answer: 'Look up any address to see who the county lists. About one in six houses in the city is under a company or an organization.',
+    words: ['owner', 'landlord', 'llc', 'company', 'investor', 'corporate', 'developer', 'property', 'permits', 'who owns', 'auditor', 'code enforcement', 'violations'],
   },
   {
     id: 'compare', to: 'neighborhoods/compare', short: 'Compare neighborhoods', group: 'Look it up yourself', area: 'All 50 neighborhoods',

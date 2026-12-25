@@ -12,6 +12,12 @@ export const SITE_URL: string = (
 /** SITE_URL without the scheme, for running text ("example.org"). */
 export const SITE_HOST: string = SITE_URL.replace(/^https?:\/\//, '');
 
+/** The shortest way to say where a printed page came from. */
+export const SITE_SHORT: string = SITE_HOST.replace(/^www\./, '');
+
+/** Today, the way it reads on a printed page: "December 25, 2026". */
+export const today = (): string => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
 /**
  * Pre-written email asking the City to open the Legistar Web API (Council's
  * legislation and votes as a data feed). Used by CouncilPanel and CivicCalendar.

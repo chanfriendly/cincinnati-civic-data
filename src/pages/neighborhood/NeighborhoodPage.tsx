@@ -67,11 +67,11 @@ export default function NeighborhoodPage({ nb, open }: { nb: Neighborhood; open:
     <article>
       <header className="wrap nb-top">
         <div>
-          <p className="nb-back"><a className="link" href="#neighborhoods">All 50 neighborhoods</a></p>
+          <p className="nb-back no-print"><a className="link" href="#neighborhoods">All 50 neighborhoods</a></p>
           <h1 className="title nb-name">{nb.name}</h1>
           <p className="lead">{count(nb.population2020)} people at the 2020 census.</p>
           {nb.note && <p className="fine" style={{ marginTop: 8, maxWidth: '34rem' }}>{nb.note}</p>}
-          <p className="nb-next">
+          <p className="nb-next no-print">
             Next door:{' '}
             {near.map((n, i) => (
               <span key={n.key}>{i > 0 && ', '}<a className="link" href={`#neighborhoods/${n.key}`}>{n.name}</a></span>
@@ -84,7 +84,7 @@ export default function NeighborhoodPage({ nb, open }: { nb: Neighborhood; open:
       <StandOuts nb={nb} />
       <Questions nb={nb} open={open} />
 
-      <section className="band band-paper nb-check" aria-labelledby="check">
+      <section className="band band-paper nb-check no-print" aria-labelledby="check">
         <div className="wrap nb-check-row">
           <div>
             <h2 id="check" className="heading">Does this match what you see?</h2>
@@ -102,14 +102,14 @@ export default function NeighborhoodPage({ nb, open }: { nb: Neighborhood; open:
       <WhoToTalkTo nb={nb} open={open} />
 
       <section className="wrap nb-section" aria-labelledby="more">
-        <h2 id="more" className="heading">Want more?</h2>
-        <ul className="nb-more">
+        <h2 id="more" className="heading no-print">Want more?</h2>
+        <ul className="nb-more no-print">
           <li>
             <a className="link" href={`#neighborhoods/${nb.key}/all`}>Every number we have for {nb.name}</a>
             <p>Every figure in one table, City records for any dates you pick, food inspections and a spreadsheet to download.</p>
           </li>
           <li>
-            <a className="link" href="#neighborhoods/compare">All 50 neighborhoods on a map</a>
+            <a className="link" href={`#neighborhoods/compare/bus+park/${nb.key}`}>{nb.name} next to the other 49</a>
             <p>Choose what matters to you and see where {nb.name} ranks.</p>
           </li>
           <li>

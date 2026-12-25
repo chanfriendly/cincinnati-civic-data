@@ -1,6 +1,6 @@
 /** Infant deaths and overdose deaths, Hamilton County. Stroke is in StrokeTopic.tsx. */
 
-import { C, Chip } from '../../components/ui/DesignAtoms';
+import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink, Phone } from './Topic';
@@ -43,8 +43,8 @@ export function InfantDeaths() {
       }
     >
       <p>
-        In 2023 the county recorded its lowest rate for Black babies: <Chip>{rate(rate2023.black)} deaths</Chip> before
-        a first birthday for every 1,000 births. In 2025 it was <Chip tone="warn">{rate(latest.black)} deaths</Chip>, the
+        In 2023 the county recorded its lowest rate for Black babies: <b>{rate(rate2023.black)} deaths</b> before
+        a first birthday for every 1,000 births. In 2025 it was <b>{rate(latest.black)} deaths</b>, the
         highest since at least 2011. The rate for all babies went from {rate(rate2023.all)} to {rate(latest.all)}.
       </p>
       <p>
@@ -85,8 +85,8 @@ export function Overdoses() {
       }
     >
       <p>
-        CDC counted <Chip>{peak.deaths} deaths in {peak.year}</Chip> and{' '}
-        <Chip tone="good">{latest.deaths} in {latest.year}</Chip>. The county&rsquo;s own records go back further: a peak
+        CDC counted <b>{peak.deaths} deaths in {peak.year}</b> and{' '}
+        <b>{latest.deaths} in {latest.year}</b>. The county&rsquo;s own records go back further: a peak
         of {county.deaths2017} in 2017 and {county.deaths2025} in 2025, the fewest since 2012.
       </p>
       <p>

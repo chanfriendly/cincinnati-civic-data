@@ -5,10 +5,12 @@ neighborhood pages and the life expectancy story.
 
 Generates: src/data/cityMap.json
   { "viewBox": [w, h],
+    "frame": { "west", "north", "x", "y" },      to place a point: x units for each degree east of west, y for each south of north
     "neighborhoods": { key: { "d": svg path, "box": [x0, y0, x1, y1],
                               "label": {"x", "y", "lines": [...]} | null,
                               "big": the same at the larger size | null,
-                              "mid": [x, y] of its center,
+                              "mid": [x, y] of its center (outside it, for one that bends),
+                              "spot": [x, y] well inside it, where a number can go,
                               "next": [keys of the neighborhoods it borders] } },
     "river": svg path,
     "i75": svg path,                             for the story
@@ -114,6 +116,26 @@ def middle(rings: list[list[Point]]) -> list[float]:
             y += (y0 + y1) * cross
     six_areas = 6 * sum(area(r) for r in rings)
     return [round(x / six_areas, 1), round(y / six_areas, 1)]
+
+
+def roomy_spot(rings: list[list[Point]], mid: list[float]) -> list[float]:
+    """A point well inside a shape and near its middle: where to put a number."""
+    edges = [(a, b) for r in rings for a, b in zip(r, r[1:] + r[:1])]
+
+    def depth(px: float, py: float) -> float:
+        inside, nearest = False, math.inf
+        for (x0, y0), (x1, y1) in edges:
+            if (y0 > py) != (y1 > py) and px < (x1 - x0) * (py - y0) / (y1 - y0) + x0:
+                inside = not inside
+            dx, dy = x1 - x0, y1 - y0
+            t = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / ((dx * dx + dy * dy) or 1)))
+            nearest = min(nearest, math.hypot(px - x0 - t * dx, py - y0 - t * dy))
+        return nearest if inside else -nearest
+
+    xs, ys = [p[0] for r in rings for p in r], [p[1] for r in rings for p in r]
+    grid = [(x, y) for x in range(int(min(xs)), int(max(xs)) + 2) for y in range(int(min(ys)), int(max(ys)) + 2)]
+    x, y = max([tuple(mid), *grid], key=lambda p: depth(*p) - 0.2 * math.dist(p, mid))
+    return [round(x, 1), round(y, 1)]
 
 
 def simplify(pts: list[Point], tol: float) -> list[Point]:
@@ -367,6 +389,7 @@ def main() -> None:
         out[key] = {
             'd': ''.join(svg(r) for r in rings),
             'mid': middle(shapes[key]),
+            'spot': roomy_spot(shapes[key], middle(shapes[key])),
             'box': [round(min(xs), 1), round(min(ys), 1), round(max(xs), 1), round(max(ys), 1)],
             'label': place_label(SHORT_NAMES.get(key, table[key]['name']), rings, FONT),
             'big': place_label(SHORT_NAMES.get(key, table[key]['name']), rings, BIG_FONT),
@@ -405,6 +428,7 @@ def main() -> None:
     data = {
         'note': 'Drawn by scripts/build_city_map.py. A picture, not a map to measure on.',
         'viewBox': [int(WIDTH), round(HEIGHT)],
+        'frame': {'west': LON0, 'north': LAT1, 'x': round(K * SCALE, 2), 'y': round(SCALE, 2)},
         'fontSize': FONT,
         'bigFontSize': BIG_FONT,
         'neighborhoods': {k: out[k] for k in sorted(out)},

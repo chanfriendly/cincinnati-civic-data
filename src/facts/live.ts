@@ -14,8 +14,8 @@
 import {
   CITY_POPULATION_2020, DAYTIME_CENTERS, NEIGHBORHOODS, SMALL_POPULATION, neighborhoodsForLabel, soqlIn, type Neighborhood,
 } from '../data/neighborhoods';
-import { countByNeighborhood } from '../tabs/NeighborhoodExplorer/data';
 import { fetchSODA } from '../utils/api';
+import { countByNeighborhood } from '../utils/neighborhoodCounts';
 import { localDay, num, soqlDateRange } from '../utils/soql';
 import type { StaticMeasure } from './measures';
 import { againstCity, count, exactRate, list, rate, roughly } from './words';
@@ -92,10 +92,11 @@ const crowds = (nb: Neighborhood) =>
     ? 'Far more people work, study or visit here than live here, so a rate per resident runs high.' : null;
 const together = (t: Counted, nb: Neighborhood) =>
   t.shared[nb.key] ? `The City counts ${t.shared[nb.key]} together, so this covers both.` : null;
-/** Why a rate is only a hint here: too few people, or mostly somebody else's records. */
+/** Why a rate is only a hint here: too few people, or mostly somebody else's records. Shown beside `together`, so it doesn't repeat it. */
 const tooFew = (t: Counted, nb: Neighborhood) =>
   t.shared[nb.key]
-    ? nb.population2020 < t.people[nb.key] / 2 ? `${together(t, nb)} Most of those people live in the other one.` : null
+    ? nb.population2020 < t.people[nb.key] / 2
+      ? `Most of the people in this count live in ${t.shared[nb.key]!.split(' and ').find((name) => name !== nb.name)}.` : null
     : nb.population2020 < SMALL_POPULATION
       ? `Fewer than ${count(SMALL_POPULATION)} people live here, so a few records move the rate a lot.` : null;
 const notes = (...n: Array<string | null>) => n.filter(Boolean).join(' ') || null;
@@ -292,7 +293,8 @@ const newestOf = (rows: Array<{ newest?: string }>) =>
 async function loadLots(): Promise<StaticMeasure[]> {
   const { start, end } = lastYear();
   const { data } = await fetchSODA<LabelRow>('pk9w-99n6', {
-    $select: 'neighborhood, count(*) as n, max(sr_recd_date) as newest',
+    // A case has a row for every clean-up it led to, so rows are not cases.
+    $select: 'neighborhood, count(distinct sr_number_key) as n, max(sr_recd_date) as newest',
     $where: soqlDateRange('sr_recd_date', start, end), $group: 'neighborhood', $limit: 500,
   });
   return [rateMeasure({
@@ -321,32 +323,37 @@ async function loadFire(): Promise<StaticMeasure[]> {
   }, tally(data.map((r) => ({ label: r.neighborhood, n: r.n }))), periodWords(start, newestOf(data)))];
 }
 
+export const CRIME_LIMITS = [
+  'It counts reports, not crimes. Many crimes are never reported, and more police in an area can mean more reports.',
+  'It says nothing about the people who live here. Many reports involve people who don’t.',
+];
+/** The smallest gap worth remarking on, in reports per 1,000 residents. */
+export const CRIME_GAPS = { property: 5, violent: 1.5 };
+
 async function loadCrime(): Promise<StaticMeasure[]> {
   const { start, end } = lastYear();
   type Row = { snaneighborhood?: string; starscategorytype?: string; n?: string; newest?: string };
   const { data } = await fetchSODA<Row>('t9kw-3jfx', {
-    $select: 'snaneighborhood, starscategorytype, count(*) as n, max(reportdate) as newest',
+    // A report has a row for every kind of crime in it (and for every person killed), so rows are not reports.
+    $select: 'snaneighborhood, starscategorytype, count(distinct reportnumber) as n, max(reportdate) as newest',
     $where: soqlDateRange('reportdate', start, end), $group: 'snaneighborhood, starscategorytype', $limit: 1000,
   });
   const years = periodWords(start, newestOf(data));
   const of = (type: string) => tally(data.filter((r) => r.starscategorytype === type).map((r) => ({ label: r.snaneighborhood, n: r.n })));
   const shared = {
     source: 'crime' as const,
-    limits: [
-      'It counts reports, not crimes. Many crimes are never reported, and more police in an area can mean more reports.',
-      'It says nothing about the people who live here. Many reports involve people who don’t.',
-    ],
+    limits: CRIME_LIMITS,
     deciders: ['councilSafety' as const],
   };
   return [
     rateMeasure({
-      ...shared, id: 'property', label: 'Property crime reports', minGap: 5,
+      ...shared, id: 'property', label: 'Property crime reports', minGap: CRIME_GAPS.property,
       method: 'We count police reports of burglary, theft, theft from cars and stolen cars, using the Police Department’s own categories.',
       opening: (n) => `Police took ${about(n)} ${s(n, 'report', 'reports')} of property crime`,
       caveat: 'Thefts, break-ins and stolen cars that someone reported.',
     }, of('Property Crime'), years),
     rateMeasure({
-      ...shared, id: 'violent', label: 'Violent crime reports', minGap: 1.5,
+      ...shared, id: 'violent', label: 'Violent crime reports', minGap: CRIME_GAPS.violent,
       method: 'We count police reports of homicide, rape, robbery, aggravated assault and strangulation, using the Police Department’s own categories.',
       opening: (n) => `Police took ${about(n)} ${s(n, 'report', 'reports')} of violent crime`,
       caveat: 'It depends on who calls the police, and where officers are.',

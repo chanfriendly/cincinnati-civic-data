@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import orgs from '../../../public/data/cincinnati_orgs.json';
 import { CivicOrgsPanel } from '../../components/ui';
 import { NEIGHBORHOODS, tractShareNote, type Neighborhood } from '../../data/neighborhoods';
 import { LIVE_GROUPS, loadLive, type LiveGroup } from '../../facts/live';
@@ -21,6 +22,8 @@ import { saveSpreadsheet } from './spreadsheet';
 const FILE_NAME: Record<LiveGroup, string> = {
   requests: 'The City’s 311 requests', lots: 'City lot clean-ups', fire: 'Fire Department calls', crime: 'Reported crime',
 };
+
+const ORGS_CHECKED = new Date(`${orgs._meta.last_updated}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
 const PARTS = [
   { id: 'main', title: 'The main numbers', says: 'Everything on the short page and more, next to the whole city.' },
@@ -104,7 +107,7 @@ export default function RecordPage({ nb }: { nb: Neighborhood }) {
         <Places nb={nb} />
         <div className="record-groups">
           <h3 className="record-title">Groups that can help, or push for change</h3>
-          <p className="nb-intro">Most work across the whole city. We last checked these details in December 2026.</p>
+          <p className="nb-intro">Most work across the whole city. We last checked these details in {ORGS_CHECKED}.</p>
           <CivicOrgsPanel neighborhood={nb.key} />
         </div>
       </Part>

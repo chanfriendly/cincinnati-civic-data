@@ -13,6 +13,8 @@
   body {
     @apply bg-limestone text-ink antialiased;
   }
+  /* A number or phrase worth noticing in a sentence. Bold, never colored. */
+  b, strong { font-weight: 600; }
 }
 
 .serif   { font-family: 'Newsreader', Georgia, serif; }
@@ -27,12 +29,6 @@
   line-height: 1.4;
 }
 
-/* Paper card surface */
-.page-paper {
-  background: #fbf8f3;
-  border: 1px solid #e4ddd2;
-}
-
 /* ── Print ── */
 @media print {
   .no-print { display: none !important; }
@@ -43,3 +39,4 @@
 
 /* ── Leaflet map fix ── */
 .leaflet-container { font-family: inherit; }
+.quiet-tiles { filter: grayscale(1) sepia(.2) contrast(.82) brightness(1.1); }

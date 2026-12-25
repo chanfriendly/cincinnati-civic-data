@@ -12,11 +12,12 @@ import cityMap from '../../data/cityMap.json';
 import { NEIGHBORHOODS } from '../../data/neighborhoods';
 
 interface Label { x: number; y: number; lines: string[] }
-interface Shape { d: string; box: [number, number, number, number]; label: Label | null; big: Label | null; next: string[] }
+interface Shape { d: string; box: [number, number, number, number]; spot: [number, number]; label: Label | null; big: Label | null; next: string[] }
 
 const SHAPES = cityMap.neighborhoods as unknown as Record<string, Shape>;
 const PLACES = cityMap.places as Label[];
 const [WIDTH, HEIGHT] = cityMap.viewBox;
+const FRAME = cityMap.frame;
 
 /** The part of the drawing that holds the city, for places with no room for the rest of the river. */
 export const CITY_CROP: Crop = [236, 40, 592, 412];
@@ -44,6 +45,42 @@ function MapText({ at, size, className }: { at: Label; size: number; className: 
   );
 }
 
+export interface Mark { key: string; text: string }
+
+/** Numbers in small circles, nudged apart where neighborhoods are too small to hold them. */
+function Marks({ marks, r }: { marks: Mark[]; r: number }) {
+  const at = marks.map((m) => [...SHAPES[m.key].spot] as [number, number]);
+  const room = 2 * r + 1;
+  for (let pass = 0; pass < 40; pass++) {
+    for (let i = 0; i < at.length; i++) {
+      for (let j = i + 1; j < at.length; j++) {
+        const dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1];
+        const apart = Math.hypot(dx, dy) || 0.01;
+        if (apart >= room) continue;
+        const push = (room - apart) / 2 / apart;
+        at[i] = [at[i][0] - dx * push, at[i][1] - dy * push];
+        at[j] = [at[j][0] + dx * push, at[j][1] + dy * push];
+      }
+    }
+  }
+  return (
+    <g className="citymap-marks" aria-hidden="true">
+      {marks.map((m, i) => (
+        <g key={m.key}>
+          <circle cx={at[i][0]} cy={at[i][1]} r={r} />
+          <text x={at[i][0]} y={at[i][1] + r * 0.45} fontSize={r * 1.3} textAnchor="middle">{m.text}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A dot for each place, in one path so that thousands of them draw quickly. */
+function Dots({ at, r }: { at: Array<[lat: number, lng: number]>; r: number }) {
+  const d = at.map(([lat, lng]) => `M${((lng - FRAME.west) * FRAME.x).toFixed(1)} ${((FRAME.north - lat) * FRAME.y).toFixed(1)}h.01`).join('');
+  return <path d={d} className="citymap-dots" strokeWidth={2 * r} />;
+}
+
 export interface CityMapProps {
   /** What the picture shows, for people who can't see it. */
   label: string;
@@ -51,8 +88,15 @@ export interface CityMapProps {
   selected?: string | null;
   /** Pointed at right now. */
   pointed?: string | null;
-  /** A fill for each neighborhood, for the story's maps. */
+  /** A fill for each neighborhood, when the map shows a figure. The river goes quiet, so only the figure is in color. */
   fills?: Record<string, string | undefined>;
+  /** Drawn with a heavier line. */
+  outlined?: string[];
+  /** Numbers to place on neighborhoods, and the size of their circles in the drawing's units. */
+  marks?: Mark[];
+  markSize?: number;
+  /** Places to mark with a dot. Like `fills`, they turn the river quiet. */
+  dots?: Array<[lat: number, lng: number]>;
   /** Names that fit inside their neighborhoods; 'big' fits fewer, for a map drawn smaller. */
   names?: boolean | 'big';
   crop?: Crop;
@@ -62,14 +106,14 @@ export interface CityMapProps {
   style?: React.CSSProperties;
 }
 
-function CityMap({ label, selected, pointed, fills, names = false, crop, onPick, onPoint, className = '', style }: CityMapProps) {
+function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 9, dots, names = false, crop, onPick, onPoint, className = '', style }: CityMapProps) {
   const live = !!onPick || !!onPoint;
   const size = names === 'big' ? cityMap.bigFontSize : cityMap.fontSize;
   return (
     <svg
       viewBox={(crop ?? [0, 0, WIDTH, HEIGHT]).join(' ')}
       role="img" aria-label={label}
-      className={`citymap ${live ? 'citymap-live' : ''} ${className}`} style={style}
+      className={`citymap ${live ? 'citymap-live' : ''} ${fills || dots ? 'citymap-filled' : ''} ${dots ? 'citymap-dotted' : ''} ${className}`} style={style}
       onPointerLeave={onPoint ? () => onPoint(null) : undefined}
     >
       <path d={cityMap.river} className="citymap-river" />
@@ -82,11 +126,16 @@ function CityMap({ label, selected, pointed, fills, names = false, crop, onPick,
           onClick={onPick ? () => onPick(key) : undefined}
         />
       ))}
+      {/* Under the names, which have a pale edge to stay readable. */}
+      {dots && <Dots at={dots} r={dots.length > 1000 ? 1.6 : dots.length > 200 ? 2.4 : 3.4} />}
       {names && NEIGHBORHOODS.map(({ key }) => {
         const at = SHAPES[key][names === 'big' ? 'big' : 'label'];
         return at && <MapText key={key} at={at} size={size} className={`citymap-name ${key === selected || key === pointed ? 'is-on' : ''}`} />;
       })}
       {names && PLACES.map((p) => <MapText key={p.lines.join(' ')} at={p} size={size} className="citymap-elsewhere" />)}
+      {/* On top, or the neighborhoods next door would cover half of the line. */}
+      {[...new Set([...(outlined ?? []), ...(fills && pointed ? [pointed] : [])])].map((key) => <path key={key} d={SHAPES[key].d} className="citymap-outline" />)}
+      {marks && <Marks marks={marks} r={markSize} />}
     </svg>
   );
 }

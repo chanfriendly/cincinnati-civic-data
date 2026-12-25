@@ -7,9 +7,11 @@
  *   #neighborhoods/avondale         Avondale's page
  *   #neighborhoods/avondale/home    the same page with "Can people afford to stay?" open
  *   #neighborhoods/avondale/all     every number we have for Avondale
- *   #neighborhoods/compare          Map & Compare
+ *   #neighborhoods/compare          which neighborhood fits, by what you care about
+ *   #neighborhoods/compare/bus+park/avondale+cuf   the same, with two things chosen and two places shown
  *   #topics                         everything that covers the whole city
  *   #police/force                   one topic; police and housing have several each
+ *   #displacement/owners/VB%20ONE%20LLC   everything the county lists under one company's name
  *   #citywide/overdoses             a topic that exists only for the whole city or county
  *   #about/future                   ideas nobody has built yet
  *   #story                          the life expectancy story
@@ -26,6 +28,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { getNeighborhood } from '../data/neighborhoods';
 import { topicAt } from '../data/topics';
+import { companyCase, isCompany } from './companies';
 import type { TabId } from '../types';
 
 export type PageId = 'home' | 'topics' | 'story' | 'sheet' | TabId;
@@ -155,10 +158,11 @@ const SITE_NAME = 'Cincinnati Civic Data';
 
 export function pageTitle(route: Route): string {
   const place = route.neighborhood ? getNeighborhood(route.neighborhood)?.name : undefined;
-  const name = place
+  const company = route.page === 'displacement' && route.parts[0] === 'owners' && isCompany(route.parts[1]) ? companyCase(route.parts[1]) : undefined;
+  const name = company ?? (place
     ? (route.parts[1] === 'all' ? `Every number for ${place}` : place)
     : topicAt(route.page, route.parts[0])?.question
       ?? topicAt(route.page)?.question
-      ?? (route.page === 'about' && route.parts[0] === 'future' ? 'Ideas for later' : TITLES[route.page]);
+      ?? (route.page === 'about' && route.parts[0] === 'future' ? 'Ideas for later' : TITLES[route.page]));
   return name ? `${name} | ${SITE_NAME}` : SITE_NAME;
 }

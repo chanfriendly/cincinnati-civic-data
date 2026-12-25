@@ -21,72 +21,27 @@
  *     since the first replacement in February 2018.
  */
 
-import { useState, useEffect, useMemo } from 'react';
-import { fetchNeighborhoodLeadStats, searchLeadByAddress } from '../../utils/api';
-import type { LeadReplacementRecord } from '../../utils/api';
-import type { NeighborhoodLeadStats } from '../../types';
-import { DataCard } from '../../components/ui';
-import { C, Chip } from '../../components/ui/DesignAtoms';
+import { useMemo, useState } from 'react';
+import { ErrorState } from '../../components/ui';
+import { Out } from '../../components/v2/Evidence';
+import LeadRecords from '../../components/v2/LeadRecords';
+import TallyBars from '../../components/v2/TallyBars';
 import TopicPage from '../../components/v2/TopicPage';
+import { NEIGHBORHOODS, getNeighborhood, type Neighborhood } from '../../data/neighborhoods';
 import { topicAt } from '../../data/topics';
+import { count } from '../../facts/words';
+import type { NeighborhoodLeadStats } from '../../types';
+import { fetchNeighborhoodLeadStats, formatDate, searchLeadByAddress, type LeadReplacementRecord } from '../../utils/api';
+import { GCWW_CONTACT_URL, GCWW_MAP_URL, LEAD_PHONE, LEAD_PHONE_WORDS, inWords } from '../../utils/lead';
 import type { Route } from '../../utils/route';
+import { useLoad } from '../../utils/useLoad';
 import { Columns } from '../Citywide/charts';
-import { NEIGHBORHOODS, getNeighborhood } from '../../data/neighborhoods';
-import {
-  GCWW_MAP_URL, GCWW_CONTACT_URL, GCWW_PHONE, materialLabel, statusLabel, recordTone, scopeLabel,
-} from '../../utils/lead';
 
 const CHD_REPORT_URL = 'https://www.cincinnati-oh.gov/sites/health/assets/2025-LEAD-ANNUAL-REPORT-.pdf';
 const GCWW_MILESTONE_URL = 'https://www.cincinnati-oh.gov/water/news/gcww-marks-major-milestones-in-lead-replacement/';
 const DATASET_URL = 'https://data.cincinnati-oh.gov/d/b4xq-u3su';
 
-const link = { color: C.river } as const;
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function useLeadStats() {
-  const [map, setMap] = useState<Map<string, NeighborhoodLeadStats> | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    fetchNeighborhoodLeadStats()
-      .then(setMap)
-      .catch((e) => setError(String(e)));
-  }, []);
-  return { map, error, loading: map === null && error === null };
-}
-
-/** Stat row used in the program breakdown */
-function StatRow({
-  label,
-  value,
-  total,
-  barColor,
-  note,
-}: {
-  label: string;
-  value: number;
-  total: number;
-  barColor: string;
-  note?: string;
-}) {
-  const width = total ? (value / total) * 100 : 0;
-  return (
-    <div className="py-2 last:border-0" style={{ borderBottom: `1px solid ${C.rule}` }}>
-      <div className="flex justify-between items-center">
-        <div>
-          <span className="text-[15px]" style={{ color: C.ink }}>{label}</span>
-          {note && <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>{note}</p>}
-        </div>
-        <span className="text-[15px] font-semibold ml-4 shrink-0" style={{ color: C.river }}>
-          {value.toLocaleString()}
-        </span>
-      </div>
-      <div className="mt-1.5 h-1.5 rounded-full overflow-hidden" style={{ background: C.limestone }}>
-        <div className="h-full rounded-full" style={{ width: `${Math.min(width, 100)}%`, background: barColor }} />
-      </div>
-    </div>
-  );
-}
+const Call = () => <a className="link whitespace-nowrap" href={`tel:${LEAD_PHONE}`}>{LEAD_PHONE_WORDS}</a>;
 
 // ── City-wide context ─────────────────────────────────────────────────────────
 
@@ -101,14 +56,14 @@ function CityFigures() {
           about 40% of those had been replaced or found not to be lead.
         </p>
         <p>
-          The Water Works says it has replaced more than <Chip>10,000 lead lines</Chip> since its first
+          The Water Works says it has replaced more than <b>10,000 lead lines</b> since its first
           replacement in February 2018. In December 2021, City Council voted to cover the whole cost of
           replacing lead lines to homes, so owners pay nothing.
         </p>
       </div>
       <div className="topic-words">
         <p>
-          Lead harms children most. About <Chip tone="warn">220 children</Chip> a year in Cincinnati were found
+          Lead harms children most. About <b>220 children</b> a year in Cincinnati were found
           to have a raised level of lead in their blood, on average from 2015 to 2025. Only about 36% of children
           under six are tested in a year, so many cases are missed.
         </p>
@@ -121,103 +76,70 @@ function CityFigures() {
   );
 }
 
-// ── Neighborhood program card ─────────────────────────────────────────────────
+// ── One neighborhood ──────────────────────────────────────────────────────────
 
-function ProgramCard({ stats, name, note, loading, error }: {
-  stats: NeighborhoodLeadStats | null;
-  name: string;
-  note?: string;
-  loading: boolean;
-  error: string | null;
-}) {
-  return (
-    <DataCard
-      title={`Replacement program: ${name}`}
-      loading={loading}
-      error={error}
-      attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: stats?.asOf ?? null, uid: 'b4xq-u3su' }}
-    >
-      {!stats ? (
-        <p className="text-[15px]" style={{ color: C.muted }}>
-          GCWW's published program records list no properties in {name}. That does not mean the
-          neighborhood has no lead lines. Check an address on{' '}
-          <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>.
-        </p>
-      ) : (
-        <div className="space-y-2">
-          <div className="rounded-md px-3 py-2 text-[13px] mb-3" style={{ background: C.riverLight, borderLeft: `3px solid ${C.river}`, color: C.ink }}>
-            <strong>What this counts:</strong> properties GCWW's private-side replacement program has
-            handled in {name}, not every service line in the neighborhood. A low number can mean
-            few lead lines or little program activity so far.
-          </div>
-          <StatRow label="Replaced" value={stats.replaced} total={stats.total} barColor={C.hill}
-            note="Replacement finished. The record now shows the new copper pipe." />
-          <StatRow label="In progress" value={stats.inProgress} total={stats.total} barColor={C.river}
-            note="Contractor notified, owner accepted, or waiting on a quote or the owner's answer." />
-          <StatRow label="Still lead, not replaced" value={stats.leadRemaining} total={stats.total} barColor={C.brick}
-            note={'Marked "Do Not Replace" while the private side is still recorded as lead. The data does not say why.'} />
-          <StatRow label="Checked, not lead" value={stats.notLead} total={stats.total} barColor={C.muted}
-            note="Private side found to be copper or another non-lead material." />
-          {stats.unknown > 0 && (
-            <StatRow label="No status recorded" value={stats.unknown} total={stats.total} barColor={C.ochre} />
-          )}
-          <div className="pt-2 flex justify-between items-center" style={{ borderTop: `1px solid ${C.rule}` }}>
-            <span className="text-[13px]" style={{ color: C.muted }}>Program records in {name}</span>
-            <span className="text-[15px] font-semibold" style={{ color: C.river }}>{stats.total.toLocaleString()}</span>
-          </div>
-          {note && <p className="text-[13px] pt-1" style={{ color: C.muted }}>{note}</p>}
-        </div>
-      )}
-    </DataCard>
-  );
-}
-
-function ReplacementsByYearCard({ stats, name, loading }: {
-  stats: NeighborhoodLeadStats | null;
-  name: string;
-  loading: boolean;
-}) {
-  const yearData = useMemo(
-    () => Object.entries(stats?.replacedByYear ?? {}).map(([label, value]) => ({ label, value })),
-    [stats],
-  );
+/** What the program has done in one neighborhood: how its records stand, and lines replaced by year. */
+function Program({ stats, nb }: { stats: NeighborhoodLeadStats | null; nb: Neighborhood }) {
+  if (!stats) {
+    return (
+      <p className="nb-intro">
+        The program’s records list no properties in {nb.name}. That doesn’t mean it has no lead lines. The{' '}
+        <Out href={GCWW_MAP_URL}>Water Works’ map</Out> shows what is known about each address.
+      </p>
+    );
+  }
   const thisYear = String(new Date().getFullYear());
-
+  const years = Object.entries(stats.replacedByYear ?? {}).map(([label, value]) => ({ label, value }));
+  const undated = stats.replacedUndated;
   return (
-    <DataCard
-      title={`Replacements by year: ${name}`}
-      loading={loading}
-      error={null}
-      attribution={{ datasetName: 'GCWW Private-Side Lead Service Line Replacement (City open data)', lastUpdated: stats?.asOf ?? null, uid: 'b4xq-u3su' }}
-    >
-      {!stats || stats.replaced === 0 ? (
-        <p className="text-[15px]" style={{ color: C.muted }}>No completed replacements recorded for {name}.</p>
-      ) : (
-        <div className="space-y-3">
-          <p className="fact-say"><Chip>{stats.replaced.toLocaleString()}</Chip> private-side lines replaced since 2018.</p>
-          {yearData.length > 0 && <Columns title="Replaced each year" unit="Lines replaced" rows={yearData} />}
-          <p className="text-[13px]" style={{ color: C.muted }}>
-            {yearData.some((d) => d.label === thisYear) && <>{thisYear} is partial. </>}
-            {stats.replacedUndated > 0 && <>{stats.replacedUndated} completed replacement{stats.replacedUndated === 1 ? ' has' : 's have'} no usable date and {stats.replacedUndated === 1 ? 'is' : 'are'} not shown by year. </>}
-            "Private side" is the pipe from the property line to the building.
+    <div className="topic-split lead-program">
+      <div>
+        <h3 className="topic-sub">Where the program’s {count(stats.total)} records in {nb.name} stand</h3>
+        <TallyBars
+          caption={`Water Works replacement records in ${nb.name}`}
+          rows={[
+            { label: 'Replaced', value: stats.replaced },
+            { label: 'In progress', value: stats.inProgress },
+            { label: 'Still lead, marked “do not replace”', value: stats.leadRemaining },
+            { label: 'Checked, and not lead', value: stats.notLead },
+            ...(stats.unknown > 0 ? [{ label: 'No status given', value: stats.unknown }] : []),
+          ]}
+        />
+        <p className="fine">
+          These are the properties the program has handled, not every water line here. A small number can mean few lead
+          lines, or little work so far. The file doesn’t say why some are marked “do not replace”.{nb.note && ` ${nb.note}`}
+        </p>
+      </div>
+      <div>
+        {years.length > 0
+          ? <Columns title="Lead lines replaced each year" unit="Lines replaced" rows={years} soFar={[thisYear]} />
+          : <p className="fine">No finished replacements are recorded in {nb.name}.</p>}
+        {years.length > 0 && (
+          <p className="fine">
+            {undated > 0 && `${count(undated)} finished ${undated === 1 ? 'replacement has' : 'replacements have'} no usable date and ${undated === 1 ? 'isn’t' : 'aren’t'} shown. `}
+            This counts the owner’s side of the pipe, from the property line to the building.
           </p>
-        </div>
-      )}
-    </DataCard>
+        )}
+        <p className="source-line">
+          Source: <Out href={DATASET_URL}>Water Works replacement records</Out>, from the City’s open data
+          {stats.asOf && `, copied ${formatDate(stats.asOf)}`}.
+        </p>
+      </div>
+    </div>
   );
 }
 
 // ── City-wide comparison ──────────────────────────────────────────────────────
 
 /** Every neighborhood's records, folded away: the counts follow where the program has worked, not where the lead is. */
-function CityWideComparison({ map, loading, here }: { map: Map<string, NeighborhoodLeadStats> | null; loading: boolean; here: string }) {
+function CityWideComparison({ map, here }: { map: Map<string, NeighborhoodLeadStats> | null; here: string }) {
   const rows = useMemo(() => {
     if (!map) return [];
     return Array.from(map.values())
       .filter((s) => s.replaced + s.inProgress + s.leadRemaining > 0)
       .sort((a, b) => b.replaced - a.replaced);
   }, [map]);
-  if (loading || rows.length === 0) return null;
+  if (rows.length === 0) return null;
   const sum = (f: (s: NeighborhoodLeadStats) => number) => rows.reduce((n, s) => n + f(s), 0);
 
   return (
@@ -293,77 +215,25 @@ function AddressSearch() {
         <button type="submit" className="search-go" disabled={loading}>{loading ? 'Searching' : 'Search'}</button>
       </form>
 
-      {failed && (
-        <p className="text-[15px] mb-3" role="alert" style={{ color: C.brick }}>
-          The search could not reach the City's open data portal. Please try again in a moment.
-        </p>
-      )}
-
-      {searched && results !== null && (
-        results.length === 0 ? (
-          <div className="rounded-md p-4 text-[15px]" style={{ background: C.limestone, border: `1px solid ${C.rule}`, color: C.ink }}>
-            <p className="font-semibold mb-1">No program records match "{searched}"</p>
-            <p style={{ color: C.muted }}>
-              That does <strong>not</strong> mean the address is lead-free, only that the program
-              hasn't recorded work there. Check{' '}
-              <a href={GCWW_MAP_URL} target="_blank" rel="noopener noreferrer" className="underline" style={link}>GCWW's service line map</a>{' '}
-              or call GCWW at <a href={`tel:${GCWW_PHONE}`} className="underline" style={link}>{GCWW_PHONE}</a>.
-            </p>
-          </div>
+      {failed && <p className="trouble" role="alert">The City’s open data didn’t answer. Try again in a minute.</p>}
+      <div aria-live="polite">
+        {results !== null && (results.length === 0 ? (
+          <p className="lead-answer">
+            The program has no record that matches “{searched}”. That doesn’t mean the pipe isn’t lead: it means the program
+            hasn’t recorded work there. Look for it on the <Out href={GCWW_MAP_URL}>Water Works’ map</Out>, or call <Call />.
+          </p>
         ) : (
-          <div className="space-y-3" aria-live="polite">
-            <p className="text-[13px]" style={{ color: C.muted }}>
-              {results.length} record{results.length !== 1 ? 's' : ''}{results.length === 10 ? ' (first 10; add a house number to narrow)' : ''}
+          <>
+            {results.length === 1 && <p className="lead-answer">{inWords(results[0])}</p>}
+            {results.length === 10 && <p className="fine">These are the first ten. Add a house number to see fewer.</p>}
+            <LeadRecords records={results} places />
+            <p className="fine">
+              The owner’s side runs from the property line into the building, and the City’s side from the water main to the
+              property line. Both need to be free of lead.
             </p>
-            {results.map((r, i) => {
-              const tone = recordTone(r);
-              return (
-                <div key={i} className="rounded-md p-4" style={{ background: tone.bg, border: `1px solid ${C.rule}` }}>
-                  <div className="flex items-start justify-between gap-2 flex-wrap">
-                    <div>
-                      <p className="font-semibold text-[15px]" style={{ color: C.ink }}>{r.address ?? 'Address not listed'}</p>
-                      {r.adminarea && (
-                        <p className="text-[13px] mt-0.5" style={{ color: C.muted }}>
-                          {getNeighborhood(r.adminarea)?.name ?? r.adminarea}
-                        </p>
-                      )}
-                    </div>
-                    <span className="text-[13px] font-medium px-2 py-0.5 rounded" style={{ color: tone.fg, border: `1px solid ${tone.fg}` }}>
-                      {statusLabel(r)}
-                    </span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
-                    <div>
-                      <span style={{ color: C.muted }}>Private side now: </span>
-                      <span className="font-medium" style={{ color: C.ink }}>{materialLabel(r.privatematerialtype)}</span>
-                    </div>
-                    <div>
-                      <span style={{ color: C.muted }}>Public side now: </span>
-                      <span className="font-medium" style={{ color: C.ink }}>{materialLabel(r.publicmaterialtype)}</span>
-                    </div>
-                    {r.replacement && (
-                      <div>
-                        <span style={{ color: C.muted }}>Scope: </span>
-                        <span className="font-medium" style={{ color: C.ink }}>{scopeLabel(r.replacement)}</span>
-                      </div>
-                    )}
-                    {r.publicreplacedate && (
-                      <div>
-                        <span style={{ color: C.muted }}>Public side replaced: </span>
-                        <span className="font-medium" style={{ color: C.ink }}>{r.publicreplacedate.slice(0, 10)}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-            <p className="text-[13px] mt-2" style={{ color: C.muted }}>
-              “Private side” runs from the property line to the building; “public side” from the main
-              to the property line. Both need to be lead-free.
-            </p>
-          </div>
-        )
-      )}
+          </>
+        ))}
+      </div>
     </div>
   );
 }
@@ -380,7 +250,7 @@ function WhatYouCanDo() {
           <p className="labels-name">Find out what your line is made of</p>
           <p>
             The <a href={GCWW_MAP_URL} {...out}>Water Works’ map</a> shows what it knows about each address. To ask about
-            replacement, call <a href={`tel:${GCWW_PHONE}`} className="link">{GCWW_PHONE}</a>. It covers the service line only.
+            replacement, call <Call />. It covers the service line only.
             Pipes, solder and faucets inside can hold lead too, above all in homes built before 1986.
           </p>
         </li>
@@ -413,7 +283,7 @@ function WhatYouCanDo() {
 export default function LeadSafety({ route }: { route: Route }) {
   // #lead/avondale opens the page on Avondale's records.
   const [key, setKey] = useState(getNeighborhood(route.parts[0] ?? '')?.key ?? '');
-  const { map, error, loading } = useLeadStats();
+  const { data: map, error, retry } = useLoad('lead', fetchNeighborhoodLeadStats);
   const n = NEIGHBORHOODS.find((x) => x.key === key);
   const stats = (n && map?.get(n.key)) ?? null;
 
@@ -426,20 +296,16 @@ export default function LeadSafety({ route }: { route: Route }) {
         <AddressSearch />
       </section>
 
-      <section className="topic-part">
+      <section className="topic-part picks-one">
         <h2 className="heading">How far along is one neighborhood?</h2>
         <label htmlFor="lead-neighborhood" className="picker-place" style={{ marginTop: 16 }}>Neighborhood</label>
         <select id="lead-neighborhood" className="select" style={{ maxWidth: 420 }} value={key} onChange={(e) => setKey(e.target.value)}>
           <option value="">Choose one</option>
           {NEIGHBORHOODS.map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
         </select>
-        {n && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-            <ProgramCard stats={stats} name={n.name} note={n.note} loading={loading} error={error} />
-            <ReplacementsByYearCard stats={stats} name={n.name} loading={loading} />
-          </div>
-        )}
-        <CityWideComparison map={map} loading={loading} here={key} />
+        {error && <ErrorState message="The Water Works’ records didn’t load." onRetry={retry} />}
+        {n && map && <Program stats={stats} nb={n} />}
+        <CityWideComparison map={map} here={key} />
       </section>
 
       <WhatYouCanDo />

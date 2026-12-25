@@ -9,8 +9,6 @@
  * properties".
  */
 
-export const LOT_CLEANUP_PROGRAM = 'Private Lot Abatement Program';
-
 /** Request types (sr_sub_type / enf_sub_type) in plain language. */
 export const LOT_CLEANUP_LABEL: Record<string, string> = {
   'TLGR-PRV': 'Tall grass and weeds',
@@ -21,8 +19,7 @@ export const LOT_CLEANUP_LABEL: Record<string, string> = {
   'SW ENCUM': 'Sidewalk blocked',
 };
 
-/** Plain-language name for a request type code; the code itself when unknown. */
+/** Plain-language name for a request type code. A few old codes (TGGDCLLC, SCLEN1) have no public meaning. */
 export function lotCleanupLabel(code: string | null | undefined): string {
-  if (!code) return 'Lot clean-up request';
-  return LOT_CLEANUP_LABEL[code] ?? code;
+  return (code && LOT_CLEANUP_LABEL[code]) || 'Lot clean-up request';
 }

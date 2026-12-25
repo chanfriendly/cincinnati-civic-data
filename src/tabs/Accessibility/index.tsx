@@ -52,6 +52,9 @@ const cityShare = (id: Count) => (100 * total((r) => r[id])) / pop;
 const cityAny = (100 * total((r) => r.anyDisability)) / pop;
 const cityPoor = (100 * total((r) => r.disabilityPoverty)) / total((r) => r.disabilityTotal);
 
+/** The most common first, in the same order for every place. */
+const BY_SIZE = [...KINDS].sort((a, b) => cityShare(b.id) - cityShare(a.id));
+
 const cityStops = transit.reduce((n, t) => n + t.stopCount, 0);
 const cityMarked = transit.reduce((n, t) => n + t.stopsWheelchair, 0);
 const about = (n: number) => (Math.round(n / 10) * 10).toLocaleString('en-US');
@@ -67,8 +70,8 @@ function Difficulties({ nbKey }: { nbKey: string }) {
           <p>Of those residents, about {Math.round(cityPoor)}% live below the federal poverty line.</p>
         </div>
         <Bars
-          title="Residents with each kind of difficulty, whole city" max={cityShare(KINDS[0].id)}
-          rows={KINDS.map((k) => ({ label: k.label, value: cityShare(k.id), display: `${cityShare(k.id).toFixed(1)}%` }))}
+          title="Residents with each kind of difficulty, whole city" max={cityShare(BY_SIZE[0].id)}
+          rows={BY_SIZE.map((k) => ({ label: k.label, value: cityShare(k.id), display: `${cityShare(k.id).toFixed(1)}%` }))}
         />
       </div>
     );
@@ -96,7 +99,7 @@ function Difficulties({ nbKey }: { nbKey: string }) {
           </div>
         )}
       </div>
-      <PartBars name={nb.name} parts={KINDS.map((k) => ({ label: k.label, value: share(r, k.id), city: cityShare(k.id) }))} />
+      <PartBars name={nb.name} parts={BY_SIZE.map((k) => ({ label: k.label, value: share(r, k.id), city: cityShare(k.id) }))} />
     </div>
   );
 }
@@ -145,7 +148,7 @@ const HELP: Array<{ title: string; groups: Array<{ name: string; url: string; do
     title: 'Seeing',
     groups: [
       { name: 'Cincinnati Association for the Blind & Visually Impaired', url: 'https://cincyblind.org/', does: 'Vision services, job help and training. Call 513-221-8558.' },
-      { name: 'Ohio Library for the Blind and Print Disabled', url: 'https://library.ohio.gov/services-for-libraries/library-programs-development/accessible-reading/', does: 'Free talking books, braille and other formats for people who can’t read standard print.' },
+      { name: 'Ohio Library for the Blind and Print Disabled', url: 'https://cpl.org/location/ohio-library-for-the-blind-print-disabled/', does: 'Free talking books, braille and other formats for people who can’t read standard print, by mail anywhere in Ohio. Call 800-362-1262.' },
     ],
   },
   {

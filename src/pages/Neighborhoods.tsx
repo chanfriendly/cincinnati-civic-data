@@ -1,15 +1,15 @@
-/** Everything under #neighborhoods: choosing one, its page, its full record, and Map & Compare. */
+/** Everything under #neighborhoods: choosing one, its page, its full record, and comparing all 50. */
 
 import React from 'react';
 import { EvidenceProvider } from '../components/v2/Evidence';
 import { getNeighborhood } from '../data/neighborhoods';
 import { isQuestion } from '../facts/questions';
-import { go, type Route } from '../utils/route';
+import type { Route } from '../utils/route';
 import Chooser from './neighborhood/Chooser';
 import NeighborhoodPage from './neighborhood/NeighborhoodPage';
 
 const RecordPage = React.lazy(() => import('./record/RecordPage'));
-const Explorer = React.lazy(() => import('../tabs/NeighborhoodExplorer'));
+const Compare = React.lazy(() => import('./compare/Compare'));
 
 export default function Neighborhoods({ route }: { route: Route }) {
   const [first, second] = route.parts;
@@ -24,6 +24,6 @@ export default function Neighborhoods({ route }: { route: Route }) {
       </EvidenceProvider>
     );
   }
-  if (first === 'compare') return <Explorer onOpenProfile={(key) => go(`neighborhoods/${key}`)} />;
+  if (first === 'compare') return <Compare parts={route.parts.slice(1)} />;
   return <Chooser question={question} unknown={first && first !== 'any' ? first : null} />;
 }

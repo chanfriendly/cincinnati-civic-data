@@ -24,8 +24,8 @@ city resident, so neighborhood and city figures are directly comparable.
 `range90` is [low, high]: the 90% range implied by CDC's published standard
 error for each tract, combined as independent errors. It matters here. The
 lowest figure (Corryville) and the highest (Mt. Adams) each rest on one tract
-and could be off by five or six years, so the gap between them is the least
-certain comparison in the file.
+and could be off by five or six years, so the gap between them is one of the
+least certain comparisons in the file.
 
 Run:
     python3 scripts/build_life_expectancy.py

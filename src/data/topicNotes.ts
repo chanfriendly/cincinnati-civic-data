@@ -10,6 +10,7 @@
  * (YEARLY_UPDATES.md).
  */
 
+import { CCA_ANNUAL_URL, CCA_REPORTS_URL, INTAKE } from './complaintIntake';
 import evictions from '../../public/data/neighborhood_evictions.json';
 import trends from '../../public/data/citywide_trends.json';
 import acs from '../../public/data/neighborhood_acs.json';
@@ -198,7 +199,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     sources: [
       { name: 'Institute on Taxation and Economic Policy, Who Pays?, 7th edition', url: 'https://itep.org/ohio-who-pays-7th-edition/' },
       { name: 'City of Cincinnati, revenue', url: city('a9hy-bv25') },
-      { name: 'City of Cincinnati, vendor payments', url: city('qmwc-pyt8') },
+      { name: 'City of Cincinnati, expenses by object code', url: city('55e3-bbia') },
       { name: 'U.S. Census Bureau, American Community Survey (incomes)', url: ACS },
     ],
     how: 'State and local income, sales and property taxes, added up as a share of income. Part of property tax is assumed to be passed on to renters. Economists disagree on how much.',
@@ -247,13 +248,18 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['councilSafety', 'cca'],
   },
   complaints: {
-    know: 'Only complaints that were investigated and closed are published, so recent years will still rise.',
+    know: `These are only the complaints it investigated itself and has closed. In ${INTAKE.year} it kept ${INTAKE.kept} of the ${INTAKE.received} it received.`,
     certainty: 'counted',
     sure: 'Every closed case in the Citizen Complaint Authority’s public file.',
     years: 'Complaints received from 2017 on. The page reads the City’s file as you look',
-    sources: [{ name: 'Citizen Complaint Authority, closed complaints', url: city('ii65-eyg6') }],
-    how: 'One case can name several officers and several allegations. We count each allegation and what the Authority found. “Sustained” means the evidence showed the officer broke policy.',
+    sources: [
+      { name: 'Citizen Complaint Authority, closed complaints', url: city('ii65-eyg6') },
+      { name: 'Citizen Complaint Authority, 2023 annual report: how complaints are handled, and what each finding means', url: CCA_ANNUAL_URL },
+      { name: `Citizen Complaint Authority, ${INTAKE.year} patterns report: how many complaints it received and kept`, url: CCA_REPORTS_URL },
+    ],
+    how: 'One case can name several officers and several allegations. We count a case as upheld if the Authority sustained at least one allegation in it. “Sustained” means it found enough evidence that something happened and that the officer’s actions were improper.',
     limits: [
+      'What became of the complaints it sent to the police department. They aren’t in this file.',
       'Whether an officer was disciplined. Findings go to the Authority’s board and then to the City Manager, who decides whether to accept them.',
       'How many people had a complaint and never made one.',
       'What was found every time. About one allegation in five has no finding recorded.',
@@ -343,34 +349,38 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
 
   // ── Look it up yourself ──
   owners: {
-    know: 'A citation or a permit is a record about a building. It doesn’t prove that an owner did anything wrong.',
-    years: 'As far back as each City file goes. The page reads them as you look',
+    certainty: 'counted',
+    know: 'We show the names of companies and organizations, never of people.',
+    sure: 'It’s a count of every house on the county’s list, not a sample. We tell companies from people by the words in their names. When we aren’t sure we count a person, so the true share is probably a little higher.',
+    years: 'The county updates its list every quarter. We count the houses again every month',
     sources: [
-      { name: 'Code enforcement cases', url: city('cncm-znd6') },
+      { name: 'Hamilton County parcels, from the Auditor’s records', url: 'https://www.arcgis.com/home/item.html?id=b9c115e7b74a44fd95b951905101cdb2' },
       { name: 'Building permits', url: city('uhjb-xac9') },
-      { name: 'Homes added and removed', url: city('xedz-tk7q') },
+      { name: 'Code enforcement cases', url: city('cncm-znd6') },
       { name: 'Economic incentives', url: city('m76i-p5p9') },
-      { name: 'City lot clean-ups', url: city('pk9w-99n6') },
+      { name: 'Homes added and removed', url: city('xedz-tk7q') },
     ],
-    how: 'It searches the City’s public files for the address or name you type. Names are as people wrote them on City forms, so one company can appear under several spellings.',
+    how: 'The page finds the address on a map, then asks the county’s list which property is there. A house is a building with one, two or three homes. It counts as a company’s when the owner’s name has a word such as LLC, Inc., Church or Authority.',
     limits: [
-      'Who owns a building. Permits name whoever applied, which is sometimes a contractor. The Hamilton County Auditor lists owners.',
-      'Whether a building is in good shape. No record can also mean nobody has complained.',
+      'Who is behind a company, or how many companies one owner has. A shared mailing address is only a clue.',
+      'Who manages a building, or whether an owner is a good landlord.',
+      'The newest sales. They can take a few months to show.',
     ],
     deciders: ['councilHousing'],
   },
   compare: {
-    know: 'A rank only lines neighborhoods up on the measures you pick. It can’t say what a place is like to live in.',
-    years: 'Different for each measure. Each one lists its own',
+    know: 'The order only covers what you choose. It can’t say what a place is like to live in.',
+    years: 'Different for each figure. The page lists them all',
     sources: [
       { name: 'U.S. Census Bureau, American Community Survey', url: ACS },
       { name: 'City of Cincinnati open data', url: 'https://data.cincinnati-oh.gov' },
       { name: 'Hamilton County’s map service', url: 'https://cagis.hamilton-co.org' },
     ],
-    how: 'Each measure gives a neighborhood a score from 0 to 100. A score of 80 means it does as well as or better than 80% of the others. The overall score is the average of the measures you turn on, weighted by how much you say each one matters.',
+    how: 'For each thing you choose, we count how many of the other neighborhoods one does as well as, or better than. The order goes by the average. Small gaps count as no difference, and something that counts twice goes into the average twice.',
     limits: [
-      'How big a difference is. Two neighborhoods can be far apart in rank and close in the figure itself.',
-      'Anything about a few places on Census measures, where the census areas mostly hold people who live somewhere else.',
+      'How big a difference is. Two neighborhoods can be far apart in the order and close in the figures themselves. The table shows the figures.',
+      'Where a few places fall on rent and supermarkets. Their census areas mostly hold people who live somewhere else.',
+      'Anything about schools, noise or how a block feels. We have no figures on those.',
     ],
     deciders: [],
   },

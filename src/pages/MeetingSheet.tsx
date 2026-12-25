@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import Strip from '../components/v2/Strip';
 import { CertaintyMark } from '../components/v2/Certainty';
-import { SITE_HOST } from '../config/site';
+import { SITE_SHORT as SITE, today } from '../config/site';
 import councilFile from '../../public/data/cincinnati_council.json';
 import { getNeighborhood } from '../data/neighborhoods';
 import { decider, type Decider, type DeciderId } from '../facts/deciders';
@@ -28,9 +28,6 @@ import { useSheetFacts, type SheetRow } from './sheet/useSheetFacts';
 const ASK_MAX = 300;
 const DECIDERS_SHOWN = 4;
 const NUMBER = ['No', 'One', 'Two', 'Three', 'Four'];
-const SITE = SITE_HOST.replace(/^www\./, '');
-
-const today = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 const isFact = (f: Fact | null): f is Fact => !!f;
 
 /** "Estimated, likely 23% to 27%. It is not a count of diagnoses. Source: CDC PLACES. Survey answers from 2022 and 2023." */
@@ -53,7 +50,8 @@ const meetsLine = (c: CommunityCouncil) =>
   c.inactive ? 'The City lists it as inactive.'
     : c.meets ? `Meets ${c.meets}.${c.note ? ` The City’s directory adds: “${c.note}.”` : ''} Check before you go.` : null;
 
-const CLERK = `To speak at City Council, call the Clerk at ${councilFile._meta.clerk_phone}.`;
+const CLERK = 'To speak at City Council, call the Clerk at ';
+const CLERK_PHONE = councilFile._meta.clerk_phone;
 
 /** The whole sheet as plain text, for an email or a handout of your own. */
 function asText(title: string, facts: Fact[], several: boolean, ask: string, councils: CommunityCouncil[], link: string): string {
@@ -66,7 +64,7 @@ function asText(title: string, facts: Fact[], several: boolean, ask: string, cou
     '', 'Where to take this',
     ...councils.map((c) => `- ${c.name}. ${meetsLine(c) ?? ''}`.trim()),
     ...deciders.map((d) => `- ${d.name}. ${decidesLine(d)} ${d.url}`),
-    CLERK, '', `Check these figures: ${link}`,
+    `${CLERK}${CLERK_PHONE}.`, '', `Check these figures: ${link}`,
   ].join('\n');
 }
 
@@ -225,7 +223,7 @@ export default function MeetingSheet({ route }: { route: Route }) {
                 ))}
               </ul>
               <p className="paper-small">
-                {CLERK} Meeting times change, so check first: cincinnatioh.legistar.com.
+                {CLERK}<span className="whitespace-nowrap">{CLERK_PHONE}</span>. Meeting times change, so check first: cincinnatioh.legistar.com.
               </p>
             </section>
 

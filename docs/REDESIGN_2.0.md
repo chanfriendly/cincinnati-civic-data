@@ -2,6 +2,9 @@
 
 Branch `site-2.0`, December 2026. Nothing here is live until it is merged to `main`.
 
+Related documents: `CHANGELOG.md` (25 December 2026) has what we learned about the data. `DESIGN_SYSTEM.md` has the
+styles and components.
+
 ## The problem
 
 The site had the data and no front door. Every visitor landed on Avondale's profile whether or not they lived there.
@@ -20,13 +23,29 @@ speak at a meeting. Students, reporters and researchers come third: nothing they
 | Lands on Avondale | A front door that asks what you want to know: an address, a neighborhood, or the whole city |
 | Nine tabs | Four menu items (Address, Neighborhoods, Topics, About) and one search box |
 | Nine numbered sections per neighborhood | What stands out, then five questions with the answer showing on each; one opens at a time |
-| The same six facts for everyone | The three ways this neighborhood differs most from the city, good and bad |
+| The same six facts for everyone | Up to three ways this neighborhood differs most from the city, good and bad |
 | Method notes at the page foot | "Where this comes from" on every number: source, dates, how sure, what it can't tell you |
 | Numbers with no sign of how solid they are | Each one marked counted, estimated or rough, with the survey's own margin of error |
 | Correction link in the footer | "Tell us if we're wrong" beside the number, with the form already filled in |
-| Print the whole profile | A meeting sheet: pick a few facts, print one page with sources and who decides |
+| Print the whole profile | A meeting sheet: pick up to four findings, print one page with sources and who decides |
+| Map & Compare: ten sliders and a score | "Which neighborhood fits what I care about?": tick what matters, see all 50 in order and why |
+| A wall of cards for an address | Seven questions about one address, each answered in a sentence |
 
-The full profile is still there, behind "See every number we have". All old links still work.
+The full record is still there, behind "See every number we have". Old links still work.
+
+## The pages
+
+- **Front door** (no hash): the map, one search box, three doors, and findings from around the city.
+- **Address** (`#address`): City records, lead pipe, flood zone, what can be built, what's nearby, crime reports and where
+  you vote. Traffic too, when a key is set.
+- **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
+  `/all` has every number, the City's records for dates you choose, and a spreadsheet to download.
+- **Compare** (`#neighborhoods/compare`): the choices are in the link, so an answer can be shared.
+- **Topics** (`#topics`): 21 questions about the whole city, in five groups. Each topic page opens with the answer, the one
+  thing to know first, how sure we are and where it comes from.
+- **Story** (`#story`): how long people live in Avondale and in Hyde Park, told as you scroll.
+- **Meeting sheet** (`#sheet`): kept in the visitor's own browser. A shared link carries the findings, never what they wrote.
+- **About** (`#about`, `#about/future`): how the site works, every source, and ideas nobody has built.
 
 ## The look
 
@@ -51,8 +70,13 @@ the number inside them.
   sequence, so numbering them said something untrue.
 - **No page-load fade.** The only motion is the story's picture changing as you scroll. It is off for people who ask
   their device for less motion.
-- **The strip replaces paired bars** for neighborhood-against-city comparisons on the new pages. Older pages keep
-  `CompareBar`.
+- **The strip replaces paired bars** for neighborhood-against-city comparisons.
+- **Numbers in sentences are plain bold, not colored chips.** A page with ten chips had ten things shouting. Bold keeps the
+  number easy to find and leaves color for the charts.
+- **Every page prints**, not only a brief: wide layouts on paper, notes open, buttons gone, and the page's address and
+  date on the last line.
+
+`BRAND_BIBLE.md` has these changes in it now.
 
 ## Rules the new pages follow
 
@@ -62,14 +86,27 @@ the number inside them.
 4. Crime never leads. It is one answer to "What do people call the City about?", with rates and context.
 5. Neighborhoods whose census figures mostly describe other people are not ranked on them, and the page says so.
 6. Nothing typed into the search box leaves the browser until you choose to look up an address.
+7. People's names are never printed from a public record. Companies' and organizations' names are.
+
+**When a figure is "rough".** Any one of these is enough: the census areas don't fit the neighborhood, half of the 90%
+range is wider than the typical spread between neighborhoods, or the measure has a reason of its own.
+
+**Who lives here is a count, not a survey.** Age, race and renters come from the 2020 census, which was taken block by
+block, so it describes the right people even in small neighborhoods. Income, rent and poverty still need the survey.
 
 ## Judgment calls worth a second opinion
 
-- **The story does not use the 23-year gap.** That gap is Corryville (63.4) against Mt. Adams (86.7). Corryville's
-  figure covers about half its residents, and Mt. Adams' could be off by six years either way. The story uses Avondale
-  and Hyde Park, about 13 years apart, because both figures hold up.
+- **The story does not use the 23-year gap.** That gap is Corryville (63.4) against Mt. Adams (86.7). Each end rests on a
+  single census tract, and Corryville's covers only about half its residents. The story uses Avondale and Hyde Park,
+  about 13 years apart, because both figures hold up.
+- **The story names race once.** 81% of Avondale's residents are Black and 85% of Hyde Park's are white. Leaving that out
+  would hide the most obvious thing about the pair. The page doesn't say what caused the gap.
 - **Five questions, not four.** "Who lives here?" earned its own place: it is the first thing students, reporters and
   new neighbors ask, and it is not a problem to be solved.
+- **Compare leaves things out.** You can't rank neighborhoods by who lives in them (income, race, age), or by lot
+  clean-ups, air toxics, building permits or schools. The page gives a reason for each.
+- **The owner page groups companies by mailing address.** It is the best public clue to who is behind a name, and it can
+  also be an accountant's office. The page says so and never says two companies are the same.
 - **None of this has been tested with residents.** It is one designer's judgment. The test below takes an afternoon.
 
 ## Test it with five people
@@ -84,16 +121,24 @@ Hand each person a phone and the front door. Don't help. Note where they stop.
 
 If two of the five get stuck in the same place, fix that before anything else.
 
-## Where this stands (December 24, 2026)
+## Where this stands (December 25, 2026)
 
-Work stopped partway through the topic pages. Nothing is committed, pushed or live. `npm run build` passes.
+Every page is rebuilt. It is not merged, so the live site is unchanged.
 
-**Still in the old look:** the address page (its emoji, arrows and cards), Map & Compare, "Search a building or owner", "Ideas for later", and the inside of the tax page.
+**Checked:** every page on a computer, on a phone and at 320 px; every link; every sentence about all 50 neighborhoods; the
+19 typed findings against the data; use by keyboard alone; printing; the spreadsheet; shared links.
 
-**Not connected yet:** an address typed into the site search does not carry over to the address page. That page needs to call `takeAddress()` when it opens and on the `civic:address` event (`src/search/search.ts`).
+**Not checked:** a screen reader; printing in Safari or Firefox; anyone who isn't us.
 
-**Not checked since the restyle:** printing (meeting sheet, story, record page), the story at tablet size, keyboard use, the spreadsheet download, and most topic pages on a phone.
+**Open questions:**
 
-**Not written:** `scripts/check_facts.mjs` (named in `src/facts/measures.ts`), checks in `scripts/validate_data.py` for the new data files, and the updates to CHANGELOG, CLAUDE, README, BRAND_BIBLE, DESIGN_SYSTEM, MAINTENANCE and YEARLY_UPDATES.
+- **Spanish.** The 2.0 is in English only. The old translation files and the hidden switch are still in the code
+  (`src/i18n/`, `LanguageContext.tsx`). They cover pages that no longer exist, so they can be removed.
+- **More neighborhood measures.** "Houses listed under a company" is ready in `house_owners.json` and shown on one page. It
+  could join the neighborhood pages.
+- **Rental registrations.** The county publishes a list of registered rentals. It could show which rentals aren't
+  registered, but it holds people's names, so it needs care. See `#about/future`.
 
-**Correct in this file:** Corryville is not one of the two least certain life expectancy figures. Each end of the 23-year gap rests on a single census tract, and Corryville's covers only about half its residents.
+**Wrong on the live site, right on this branch.** `CHANGELOG.md` has the full list. The ones that could mislead someone
+today: 713 addresses show no code enforcement cases when they have some; about 2,700 addresses say "no tax abatement" when an
+older one should still be running; the blind association link goes to a New York group.

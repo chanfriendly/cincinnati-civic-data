@@ -1,0 +1,806 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-24",
+    "source": "City of Cincinnati open data, from the City’s accounting system",
+    "urls": {
+      "spending": "https://data.cincinnati-oh.gov/d/55e3-bbia",
+      "revenue": "https://data.cincinnati-oh.gov/d/a9hy-bv25"
+    },
+    "note": "Whole dollars, for fiscal years that are over (July 1 to June 30, named for the year they end in). Built by scripts/build_city_money.py, which says how lines are sorted and what is left out."
+  },
+  "years": [
+    {
+      "year": 2015,
+      "generalFund": {
+        "out": {
+          "police": 129542760,
+          "fire": 95821253,
+          "cityHall": 29866910,
+          "other": 26612602,
+          "parksRecreation": 24038705,
+          "publicServices": 20852565,
+          "health": 18912963,
+          "development": 7268541,
+          "callCenter": 6865284,
+          "manager": 3840233
+        },
+        "in": {
+          "incomeTax": 261847596,
+          "propertyTax": 26865824,
+          "governments": 26078330,
+          "permitsFines": 19403733,
+          "otherTaxes": 5446529,
+          "fees": 4345864,
+          "interest": 2853564,
+          "other": 1835016
+        },
+        "pay": 288245518,
+        "policeDetails": 1105804,
+        "managerGrants": 0,
+        "spent": 363621816,
+        "received": 348676456
+      },
+      "all": {
+        "out": {
+          "generalFund": 363621816,
+          "sewers": 287157100,
+          "streetsBuildings": 254823451,
+          "water": 158742095,
+          "other": 100618211,
+          "debt": 75860098,
+          "development": 56611695,
+          "health": 20743087,
+          "stormwater": 8945617
+        },
+        "in": {
+          "waterBills": 423356910,
+          "incomeTax": 354761259,
+          "governments": 158949948,
+          "fees": 61717889,
+          "propertyTax": 58398517,
+          "insteadOfPropertyTax": 33326695,
+          "other": 25454513,
+          "permitsFines": 20684398,
+          "otherTaxes": 17611463,
+          "interest": 12973436
+        },
+        "pay": 444431266,
+        "betweenDepartments": 93335258,
+        "moved": 729792891,
+        "borrowed": 75069080,
+        "sewerMisc": 4461901,
+        "spent": 1327123170,
+        "received": 1167235028
+      },
+      "incomeTax": 354761259
+    },
+    {
+      "year": 2016,
+      "generalFund": {
+        "out": {
+          "police": 132507684,
+          "fire": 99734147,
+          "other": 29978027,
+          "cityHall": 27173951,
+          "parksRecreation": 24482523,
+          "publicServices": 18626761,
+          "health": 17143905,
+          "development": 8370805,
+          "callCenter": 7951721,
+          "inspections": 7117251,
+          "manager": 3051559
+        },
+        "in": {
+          "incomeTax": 277672528,
+          "propertyTax": 27010555,
+          "governments": 23377330,
+          "permitsFines": 19995734,
+          "otherTaxes": 6603343,
+          "interest": 4918394,
+          "fees": 4395778,
+          "other": 1245134
+        },
+        "pay": 297549079,
+        "policeDetails": 1339321,
+        "managerGrants": 0,
+        "spent": 376138334,
+        "received": 365218796
+      },
+      "all": {
+        "out": {
+          "generalFund": 376138334,
+          "sewers": 284136038,
+          "streetsBuildings": 221486952,
+          "debt": 196014387,
+          "water": 158390805,
+          "other": 119043505,
+          "development": 73587460,
+          "health": 26561165,
+          "stormwater": 9839337
+        },
+        "in": {
+          "waterBills": 432113088,
+          "incomeTax": 376201490,
+          "governments": 120510470,
+          "fees": 69993476,
+          "propertyTax": 59140220,
+          "insteadOfPropertyTax": 36732045,
+          "other": 33930981,
+          "permitsFines": 21454135,
+          "otherTaxes": 19127400,
+          "interest": 15858961
+        },
+        "pay": 450245679,
+        "betweenDepartments": 98291696,
+        "moved": 352475510,
+        "borrowed": 283928135,
+        "sewerMisc": 13590909,
+        "spent": 1465197983,
+        "received": 1185062266
+      },
+      "incomeTax": 376201490
+    },
+    {
+      "year": 2017,
+      "generalFund": {
+        "out": {
+          "police": 136975954,
+          "fire": 112882577,
+          "cityHall": 29539801,
+          "parksRecreation": 25033646,
+          "other": 21919258,
+          "publicServices": 18265034,
+          "health": 16595323,
+          "callCenter": 9137293,
+          "development": 8836175,
+          "inspections": 8734062,
+          "manager": 3146405
+        },
+        "in": {
+          "incomeTax": 274312077,
+          "propertyTax": 27137392,
+          "permitsFines": 22800722,
+          "governments": 22766387,
+          "interest": 8345548,
+          "otherTaxes": 5826616,
+          "fees": 2533113,
+          "other": 2488296
+        },
+        "pay": 321552782,
+        "policeDetails": 1237616,
+        "managerGrants": 68986,
+        "spent": 391065528,
+        "received": 366210151
+      },
+      "all": {
+        "out": {
+          "generalFund": 391065527,
+          "sewers": 289020592,
+          "streetsBuildings": 214815679,
+          "water": 169303604,
+          "debt": 123799907,
+          "other": 85653846,
+          "development": 48372440,
+          "health": 28522967,
+          "stormwater": 9123733
+        },
+        "in": {
+          "waterBills": 445033716,
+          "incomeTax": 371648621,
+          "governments": 94454344,
+          "other": 68243311,
+          "fees": 62709971,
+          "propertyTax": 59201423,
+          "insteadOfPropertyTax": 38355106,
+          "permitsFines": 24200154,
+          "otherTaxes": 19159441,
+          "interest": 17803776
+        },
+        "pay": 489954086,
+        "betweenDepartments": 106834453,
+        "moved": 456330440,
+        "borrowed": 142708863,
+        "sewerMisc": 29335019,
+        "spent": 1359678295,
+        "received": 1200809863
+      },
+      "incomeTax": 371648621
+    },
+    {
+      "year": 2018,
+      "generalFund": {
+        "out": {
+          "police": 138354429,
+          "fire": 112903357,
+          "cityHall": 30632600,
+          "parksRecreation": 24368093,
+          "other": 20987869,
+          "publicServices": 17189091,
+          "health": 17174977,
+          "callCenter": 9533573,
+          "inspections": 9382747,
+          "development": 8450542,
+          "manager": 3942164
+        },
+        "in": {
+          "incomeTax": 277477475,
+          "propertyTax": 28557434,
+          "permitsFines": 23675786,
+          "governments": 22677108,
+          "otherTaxes": 5808269,
+          "interest": 3225899,
+          "other": 3067057,
+          "fees": 3004434
+        },
+        "pay": 323542004,
+        "policeDetails": 144374,
+        "managerGrants": 457771,
+        "spent": 392919442,
+        "received": 367493462
+      },
+      "all": {
+        "out": {
+          "generalFund": 392919443,
+          "sewers": 299392708,
+          "streetsBuildings": 221592498,
+          "water": 170510163,
+          "other": 92932434,
+          "debt": 79463744,
+          "development": 48251399,
+          "health": 29712967,
+          "stormwater": 14870426
+        },
+        "in": {
+          "waterBills": 473217068,
+          "incomeTax": 375937224,
+          "governments": 111820926,
+          "fees": 64852251,
+          "propertyTax": 62063272,
+          "other": 54322775,
+          "insteadOfPropertyTax": 43529970,
+          "permitsFines": 25179407,
+          "otherTaxes": 19923829,
+          "interest": 16795491
+        },
+        "pay": 508246147,
+        "betweenDepartments": 113116882,
+        "moved": 277184322,
+        "borrowed": 75027914,
+        "sewerMisc": 22338568,
+        "spent": 1349645782,
+        "received": 1247642213
+      },
+      "incomeTax": 375937224
+    },
+    {
+      "year": 2019,
+      "generalFund": {
+        "out": {
+          "police": 148174157,
+          "fire": 118830583,
+          "cityHall": 33140876,
+          "parksRecreation": 24859395,
+          "health": 16637766,
+          "publicServices": 15630700,
+          "other": 14516043,
+          "callCenter": 10365193,
+          "inspections": 10032267,
+          "development": 8114108,
+          "manager": 4022648
+        },
+        "in": {
+          "incomeTax": 288825568,
+          "permitsFines": 27206374,
+          "propertyTax": 26491213,
+          "governments": 23515483,
+          "interest": 6289394,
+          "otherTaxes": 6013648,
+          "fees": 4201989,
+          "other": 3631553
+        },
+        "pay": 339686327,
+        "policeDetails": 290155,
+        "managerGrants": 952616,
+        "spent": 404323736,
+        "received": 386175222
+      },
+      "all": {
+        "out": {
+          "generalFund": 404323737,
+          "sewers": 313375974,
+          "streetsBuildings": 220619667,
+          "water": 173448100,
+          "other": 88575018,
+          "debt": 86746428,
+          "development": 57625461,
+          "health": 32516265,
+          "stormwater": 17762585
+        },
+        "in": {
+          "waterBills": 450431315,
+          "incomeTax": 391312060,
+          "governments": 104043887,
+          "fees": 68480250,
+          "propertyTax": 60791062,
+          "other": 57909344,
+          "insteadOfPropertyTax": 50498506,
+          "permitsFines": 28837533,
+          "interest": 23978664,
+          "otherTaxes": 20730911
+        },
+        "pay": 534615398,
+        "betweenDepartments": 112530790,
+        "moved": 275198772,
+        "borrowed": 97085997,
+        "sewerMisc": 31082300,
+        "spent": 1394993235,
+        "received": 1257013532
+      },
+      "incomeTax": 391312060
+    },
+    {
+      "year": 2020,
+      "generalFund": {
+        "out": {
+          "police": 157804539,
+          "fire": 120671407,
+          "cityHall": 32671325,
+          "parksRecreation": 23507122,
+          "publicServices": 13707107,
+          "other": 13601927,
+          "callCenter": 10056352,
+          "inspections": 9867069,
+          "development": 8843487,
+          "manager": 5693989
+        },
+        "in": {
+          "incomeTax": 297701387,
+          "permitsFines": 28399713,
+          "propertyTax": 27265195,
+          "governments": 24157105,
+          "interest": 7514548,
+          "otherTaxes": 5206923,
+          "fees": 4716196,
+          "other": 2508050
+        },
+        "pay": 334087096,
+        "policeDetails": 380772,
+        "managerGrants": 755495,
+        "spent": 396424324,
+        "received": 397469117
+      },
+      "all": {
+        "out": {
+          "generalFund": 396424322,
+          "sewers": 316793980,
+          "streetsBuildings": 213042346,
+          "water": 185246684,
+          "debt": 83668797,
+          "other": 81679803,
+          "development": 60115614,
+          "health": 51003093,
+          "stormwater": 22614387
+        },
+        "in": {
+          "waterBills": 462217912,
+          "incomeTax": 403337363,
+          "governments": 142348617,
+          "propertyTax": 65507435,
+          "fees": 64451551,
+          "insteadOfPropertyTax": 57551800,
+          "other": 32060378,
+          "permitsFines": 30305443,
+          "interest": 28786406,
+          "otherTaxes": 19947274
+        },
+        "pay": 553007492,
+        "betweenDepartments": 109803890,
+        "moved": 301242820,
+        "borrowed": 136430153,
+        "sewerMisc": 4085149,
+        "spent": 1410589026,
+        "received": 1306514179
+      },
+      "incomeTax": 403337363
+    },
+    {
+      "year": 2021,
+      "generalFund": {
+        "out": {
+          "police": 160221292,
+          "fire": 123445105,
+          "cityHall": 35960736,
+          "parksRecreation": 22831724,
+          "other": 14937754,
+          "publicServices": 14661730,
+          "callCenter": 10433680,
+          "inspections": 8155061,
+          "manager": 5192903,
+          "development": 2881595
+        },
+        "in": {
+          "incomeTax": 330862953,
+          "other": 38834152,
+          "propertyTax": 28611639,
+          "governments": 26075473,
+          "permitsFines": 23544160,
+          "fees": 18349425,
+          "interest": 4612363,
+          "otherTaxes": 1816249
+        },
+        "pay": 338509510,
+        "policeDetails": 509925,
+        "managerGrants": 245160,
+        "spent": 398721580,
+        "received": 472706414
+      },
+      "all": {
+        "out": {
+          "generalFund": 398721582,
+          "sewers": 318314085,
+          "streetsBuildings": 242498021,
+          "water": 192929076,
+          "debt": 95511329,
+          "other": 92550725,
+          "development": 62594383,
+          "pandemicAid": 59547086,
+          "health": 53591758,
+          "stormwater": 21089090
+        },
+        "in": {
+          "waterBills": 464650158,
+          "incomeTax": 409399061,
+          "governments": 316611112,
+          "fees": 106182410,
+          "other": 79303803,
+          "propertyTax": 70147274,
+          "insteadOfPropertyTax": 65653165,
+          "permitsFines": 24951206,
+          "interest": 21058670,
+          "otherTaxes": 11888956
+        },
+        "pay": 604847691,
+        "betweenDepartments": 112197237,
+        "moved": 207090276,
+        "borrowed": 97477933,
+        "sewerMisc": 64528,
+        "spent": 1537347135,
+        "received": 1569845815
+      },
+      "incomeTax": 409399061
+    },
+    {
+      "year": 2022,
+      "generalFund": {
+        "out": {
+          "police": 162691118,
+          "fire": 73934599,
+          "cityHall": 40202801,
+          "parksRecreation": 24977922,
+          "other": 15721355,
+          "publicServices": 14534583,
+          "manager": 13012723,
+          "callCenter": 11433905,
+          "inspections": 9179938,
+          "development": 3865586
+        },
+        "in": {
+          "incomeTax": 340427193,
+          "permitsFines": 27885504,
+          "governments": 27389965,
+          "propertyTax": 27003116,
+          "fees": 21772706,
+          "otherTaxes": 8962674,
+          "interest": 4409211,
+          "other": 2287080
+        },
+        "pay": 295714151,
+        "policeDetails": 983192,
+        "managerGrants": 7589649,
+        "spent": 369554530,
+        "received": 460137449
+      },
+      "all": {
+        "out": {
+          "generalFund": 369554530,
+          "sewers": 318213136,
+          "water": 186592375,
+          "streetsBuildings": 153360616,
+          "pandemicAid": 112730136,
+          "debt": 88270962,
+          "development": 85852077,
+          "other": 81425541,
+          "health": 55324055,
+          "stormwater": 23584513
+        },
+        "in": {
+          "waterBills": 474890064,
+          "incomeTax": 395389496,
+          "governments": 271607663,
+          "fees": 116076190,
+          "propertyTax": 72444883,
+          "insteadOfPropertyTax": 71824373,
+          "other": 31696123,
+          "permitsFines": 29666767,
+          "otherTaxes": 15802502,
+          "interest": 14004284
+        },
+        "pay": 581740147,
+        "betweenDepartments": 111084798,
+        "moved": 244547697,
+        "borrowed": 172633556,
+        "sewerMisc": 2871438,
+        "spent": 1474907941,
+        "received": 1493402345
+      },
+      "incomeTax": 395389496
+    },
+    {
+      "year": 2023,
+      "generalFund": {
+        "out": {
+          "police": 166175529,
+          "fire": 64913356,
+          "cityHall": 43736547,
+          "parksRecreation": 26423925,
+          "other": 18481834,
+          "manager": 16580102,
+          "publicServices": 15459948,
+          "callCenter": 12432400,
+          "inspections": 9752420,
+          "development": 5157884
+        },
+        "in": {
+          "incomeTax": 348529398,
+          "permitsFines": 29213869,
+          "governments": 28885972,
+          "propertyTax": 26642976,
+          "fees": 22090508,
+          "otherTaxes": 10582452,
+          "interest": 8744616,
+          "other": 1972857
+        },
+        "pay": 298442980,
+        "policeDetails": 1431181,
+        "managerGrants": 9180030,
+        "spent": 379113945,
+        "received": 476662648
+      },
+      "all": {
+        "out": {
+          "generalFund": 379113945,
+          "sewers": 316148549,
+          "water": 199555479,
+          "streetsBuildings": 198746935,
+          "debt": 124904718,
+          "pandemicAid": 98856018,
+          "development": 97260435,
+          "other": 87164195,
+          "health": 55992198,
+          "stormwater": 26131027
+        },
+        "in": {
+          "waterBills": 501778246,
+          "incomeTax": 405678045,
+          "governments": 157090438,
+          "fees": 141859182,
+          "insteadOfPropertyTax": 79930357,
+          "propertyTax": 71782573,
+          "permitsFines": 32753516,
+          "other": 27146843,
+          "otherTaxes": 20638288,
+          "interest": 18238309
+        },
+        "pay": 614635022,
+        "betweenDepartments": 119328123,
+        "moved": 337615698,
+        "borrowed": 61100000,
+        "sewerMisc": 23204,
+        "spent": 1583873499,
+        "received": 1456895797
+      },
+      "incomeTax": 405678045
+    },
+    {
+      "year": 2024,
+      "generalFund": {
+        "out": {
+          "police": 176046929,
+          "fire": 124446102,
+          "cityHall": 46908882,
+          "parksRecreation": 28681297,
+          "manager": 22027194,
+          "other": 17576660,
+          "publicServices": 16060765,
+          "callCenter": 14258268,
+          "inspections": 10900689,
+          "development": 9791137
+        },
+        "in": {
+          "incomeTax": 362200963,
+          "propertyTax": 37042331,
+          "permitsFines": 30778299,
+          "governments": 29793148,
+          "fees": 24723773,
+          "interest": 17490929,
+          "otherTaxes": 13461743,
+          "other": 5687344
+        },
+        "pay": 376964390,
+        "policeDetails": 5897683,
+        "managerGrants": 14649659,
+        "spent": 466697923,
+        "received": 521178530
+      },
+      "all": {
+        "out": {
+          "generalFund": 466697923,
+          "sewers": 344722540,
+          "water": 227677363,
+          "streetsBuildings": 207849505,
+          "debt": 120322974,
+          "other": 94563714,
+          "development": 85391079,
+          "health": 60182938,
+          "pandemicAid": 41295503,
+          "stormwater": 26213241
+        },
+        "in": {
+          "waterBills": 515414581,
+          "incomeTax": 420620473,
+          "governments": 153926636,
+          "fees": 132993343,
+          "insteadOfPropertyTax": 108877179,
+          "propertyTax": 86959981,
+          "other": 45575115,
+          "interest": 41188085,
+          "railway": 36000000,
+          "permitsFines": 33152798,
+          "otherTaxes": 24478427
+        },
+        "pay": 649769846,
+        "betweenDepartments": 134402941,
+        "moved": 227312452,
+        "borrowed": 88113539,
+        "sewerMisc": 15208713,
+        "spent": 1674916780,
+        "received": 1599186618
+      },
+      "incomeTax": 420620473
+    },
+    {
+      "year": 2025,
+      "generalFund": {
+        "out": {
+          "police": 191863589,
+          "fire": 143619960,
+          "cityHall": 51253722,
+          "manager": 31352737,
+          "parksRecreation": 31287422,
+          "other": 20195609,
+          "publicServices": 17107504,
+          "callCenter": 16049391,
+          "development": 13150192,
+          "inspections": 12329598
+        },
+        "in": {
+          "incomeTax": 378534029,
+          "propertyTax": 45460483,
+          "governments": 38833386,
+          "permitsFines": 36639202,
+          "fees": 31600322,
+          "interest": 23588710,
+          "otherTaxes": 13814719,
+          "other": 3757775
+        },
+        "pay": 421773641,
+        "policeDetails": 8897213,
+        "managerGrants": 18308363,
+        "spent": 528209724,
+        "received": 572228626
+      },
+      "all": {
+        "out": {
+          "generalFund": 528209723,
+          "sewers": 337805285,
+          "water": 229661359,
+          "streetsBuildings": 209177737,
+          "development": 100750710,
+          "other": 94132140,
+          "health": 62759941,
+          "debt": 61627474,
+          "pandemicAid": 31319569,
+          "stormwater": 28714053
+        },
+        "in": {
+          "waterBills": 542016454,
+          "incomeTax": 439587904,
+          "governments": 223619665,
+          "fees": 127396929,
+          "insteadOfPropertyTax": 120376183,
+          "propertyTax": 101372279,
+          "interest": 59818007,
+          "other": 40619720,
+          "permitsFines": 40209334,
+          "otherTaxes": 23035199,
+          "railway": -6799000
+        },
+        "pay": 703032370,
+        "betweenDepartments": 127118406,
+        "moved": 299202470,
+        "borrowed": 70061622,
+        "sewerMisc": 8793006,
+        "spent": 1684157991,
+        "received": 1711252674
+      },
+      "incomeTax": 439587904
+    },
+    {
+      "year": 2026,
+      "generalFund": {
+        "out": {
+          "police": 215734339,
+          "fire": 174497593,
+          "cityHall": 59503204,
+          "parksRecreation": 32694224,
+          "manager": 29614195,
+          "other": 23478551,
+          "publicServices": 20340298,
+          "callCenter": 18789752,
+          "inspections": 15308748,
+          "development": 11299795
+        },
+        "in": {
+          "incomeTax": 380293224,
+          "propertyTax": 44696062,
+          "governments": 41784294,
+          "fees": 40660251,
+          "permitsFines": 37623655,
+          "interest": 30780138,
+          "otherTaxes": 15517817,
+          "other": 3959897
+        },
+        "pay": 479773414,
+        "policeDetails": 13739102,
+        "managerGrants": 17663784,
+        "spent": 601260699,
+        "received": 595315338
+      },
+      "all": {
+        "out": {
+          "generalFund": 601260699,
+          "sewers": 387624471,
+          "streetsBuildings": 302620889,
+          "water": 220731372,
+          "development": 108592142,
+          "other": 104550165,
+          "debt": 75106846,
+          "health": 64734395,
+          "stormwater": 32614565,
+          "pandemicAid": 430534
+        },
+        "in": {
+          "waterBills": 558268868,
+          "incomeTax": 441630840,
+          "governments": 160779036,
+          "fees": 133797392,
+          "other": 126593425,
+          "insteadOfPropertyTax": 114931560,
+          "propertyTax": 99649116,
+          "interest": 79376783,
+          "railway": 56000000,
+          "permitsFines": 41978518,
+          "otherTaxes": 24639419
+        },
+        "pay": 761245448,
+        "betweenDepartments": 144858963,
+        "moved": 324830073,
+        "borrowed": 124564393,
+        "sewerMisc": 79049732,
+        "spent": 1898266078,
+        "received": 1837644957
+      },
+      "incomeTax": 441630840
+    }
+  ]
+}

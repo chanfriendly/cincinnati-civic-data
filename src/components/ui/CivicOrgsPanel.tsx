@@ -62,7 +62,7 @@ const CivicOrgsPanel: React.FC<CivicOrgsPanelProps> = ({ categories, intro, neig
     <div>
       {intro && <p className="orgs-intro">{intro}</p>}
       {!categories && (
-        <div>
+        <div className="no-print">
           <label htmlFor="org-subject" className="picker-place">Show groups that work on</label>
           <select id="org-subject" className="select" style={{ maxWidth: 360 }} value={subject}
             onChange={(e) => setSubject(e.target.value as CivicOrgCategory | '')}>

@@ -19,7 +19,7 @@ export default function SearchBox({ autoFocus, placeholder, onDone }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const roomy = useWide(1250);
+  const roomy = useWide(1400);
   const results = search(text);
   const showing = open && text.trim().length > 0;
 

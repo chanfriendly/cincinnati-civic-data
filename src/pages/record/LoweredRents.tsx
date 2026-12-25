@@ -7,6 +7,7 @@ import TallyBars from '../../components/v2/TallyBars';
 import type { Neighborhood } from '../../data/neighborhoods';
 import { count } from '../../facts/words';
 import type { NeighborhoodHUDStats } from '../../types';
+import { localDay } from '../../utils/soql';
 
 const HUD = hudFile as unknown as Record<string, NeighborhoodHUDStats | undefined>;
 
@@ -34,7 +35,8 @@ export default function LoweredRents({ nb }: { nb: Neighborhood }) {
     ...KINDS.map((k) => ({ label: k.label, value: k.codes.reduce((s, c) => s + (here.byProgram[c] ?? 0), 0) })),
     { label: 'Another HUD program', value: Object.entries(here.byProgram).reduce((s, [c, n]) => s + (known.has(c) ? 0 : n), 0) },
   ].filter((r) => r.value > 0);
-  const ending = here.expiringProperties;
+  const today = localDay(new Date());
+  const ending = here.expiringProperties.filter((p) => p.contractEnd >= today);
 
   return (
     <>

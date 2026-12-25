@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 
-from sna_common import DATA_DIR, derived_table_fields, neighborhood_table
+from build_house_owners import is_company
+from sna_common import DATA_DIR, ROOT_DIR, derived_table_fields, neighborhood_table
 
 TABLE = neighborhood_table()
 KEYS = set(TABLE)
@@ -56,6 +58,15 @@ def check_range(name: str, data: dict, fields: list[str], lo: float, hi: float) 
                 continue
             if not isinstance(value, (int, float)) or not lo <= value <= hi:
                 problems.append(f'{name}: {key}.{field} = {value!r} outside [{lo}, {hi}]')
+
+
+def check_ranges(name: str, data: dict) -> None:
+    """Every figure inside its own 90% range, with the low end first."""
+    for key, rec in data.items():
+        for field, span in (rec.get('range90') or {}).items() if isinstance(rec.get('range90'), dict) else [('lifeExpectancy', rec.get('range90'))]:
+            value = rec.get(field)
+            if span and value is not None and not span[0] - 0.11 <= value <= span[1] + 0.11:
+                problems.append(f'{name}: {key}.{field} = {value} is outside its own range {span}')
 
 
 def main() -> int:
@@ -100,6 +111,10 @@ def main() -> int:
                                 'more than the total (the police rates divide by it)')
             check_range('neighborhood_acs.json (city)', {'city': city},
                         ['povertyRate', 'renterShare', 'rentBurdenRate'], 0, 100)
+            check_ranges('neighborhood_acs.json', nb)
+            by_race = city.get('byRace') or {}
+            if set(by_race) < {'Black', 'WhiteNH', 'Asian', 'Hispanic'} or not all((r or {}).get('medianHouseholdIncome') for r in by_race.values()):
+                problems.append('neighborhood_acs.json: the city’s incomes by race are missing')
 
     demo = load('neighborhood_demographics.json')
     if demo is not None:
@@ -109,6 +124,7 @@ def main() -> int:
                      'hsCompletionPct', 'bachelorsPlusPct', 'livingAlonePct',
                      'broadbandPct', 'noInternetPct'], 0, 100)
         check_range('neighborhood_demographics.json', demo, ['medianAge'], 15, 80)
+        check_ranges('neighborhood_demographics.json', demo)
 
     dis = load('neighborhood_disability.json')
     if dis is not None:
@@ -136,12 +152,49 @@ def main() -> int:
         fields = sorted({f for r in health.values() for f, v in r.items()
                          if isinstance(v, (int, float)) and f not in ('tractCount',)})
         check_range('neighborhood_health_outcomes.json', health, fields, 0, 100)
+        check_ranges('neighborhood_health_outcomes.json', health)
+
+    city_health = load('city_health_outcomes.json')
+    if city_health is not None:
+        values = city_health.get('values') or {}
+        check_range('city_health_outcomes.json', {'city': values}, sorted(values), 0, 100)
+        check_ranges('city_health_outcomes.json', {'city': {**values, 'range90': city_health.get('range90')}})
+        missing = {'diabetes', 'noHealthInsurance'} - set(values)
+        if len(values) < 20 or missing:
+            problems.append(f'city_health_outcomes.json: only {len(values)} measures (missing {sorted(missing)})')
+
+    census = load('neighborhood_census2020.json')
+    if census is not None:
+        nb = census.get('neighborhoods') or {}
+        check_keys('neighborhood_census2020.json', nb, 50)
+        for key, rec in nb.items():
+            if key in TABLE and rec.get('population') != TABLE[key].get('population2020'):
+                problems.append(f'neighborhood_census2020.json: {key} population is not the one in neighborhoods.json')
+
+    income15 = load('neighborhood_income_2015.json')
+    if income15 is not None:
+        nb = income15.get('neighborhoods') or {}
+        check_keys('neighborhood_income_2015.json', nb, 50)
+        check_range('neighborhood_income_2015.json', {'2015': nb}, sorted(nb), 5_000, 400_000)
+
+    # ── Drawn once, by hand-run scripts ──────────────────────────────────────
+    drawn = json.loads((ROOT_DIR / 'src' / 'data' / 'cityMap.json').read_text(encoding='utf-8'))
+    check_keys('cityMap.json', drawn.get('neighborhoods') or {}, 50)
+    if not all(s.get('d') and s.get('spot') and s.get('box') for s in (drawn.get('neighborhoods') or {}).values()) or not drawn.get('frame'):
+        problems.append('cityMap.json: a neighborhood has no outline, or the frame is missing — run build_city_map.py')
+
+    orgs = load('cincinnati_orgs.json')
+    if orgs is not None:
+        named = {k for o in orgs.get('organizations') or [] for k in o.get('neighborhoods') or []}
+        if named - KEYS:
+            problems.append(f'cincinnati_orgs.json: not neighborhoods: {sorted(named - KEYS)}')
 
     life = load('neighborhood_life_expectancy.json')
     if life is not None:
         check_keys('neighborhood_life_expectancy.json', life, 40)
         check_range('neighborhood_life_expectancy.json', life,
                     ['lifeExpectancy', 'cityLifeExpectancy'], 55, 95)
+        check_ranges('neighborhood_life_expectancy.json', life)
 
     hmda = load('neighborhood_hmda.json')
     if hmda is not None:
@@ -180,7 +233,7 @@ def main() -> int:
         else:
             check_keys('neighborhood_food_access.json', nb, 50)
             check_range('neighborhood_food_access.json', nb,
-                        ['pctLowAccess', 'pctLowAccessHalfMile', 'pctLowVehicleAccess'], 0, 100)
+                        ['pctNearSupermarket', 'pctLowAccess', 'pctLowAccessHalfMile', 'pctLowVehicleAccess'], 0, 100)
 
     prox = load('neighborhood_proximity.json')
     if prox is not None:
@@ -200,6 +253,54 @@ def main() -> int:
     hud = load('hud_affordable_housing.json')
     if hud is not None:
         check_keys('hud_affordable_housing.json', hud, 20)
+        # These were all missing for months in 2026, after HUD renamed a field.
+        dated = [p for r in hud.values() for p in r.get('expiringProperties') or [] if p.get('contractEnd')]
+        if len(dated) < 5:
+            problems.append(f'hud_affordable_housing.json: only {len(dated)} contracts have an end date')
+
+    owners = load('house_owners.json')
+    if owners is not None:
+        nb, city = owners.get('neighborhoods') or {}, owners.get('city') or {}
+        check_keys('house_owners.json', nb, 50)
+        houses, company = city.get('houses') or 0, city.get('company') or 0
+        if not 50_000 <= houses <= 80_000:
+            problems.append(f'house_owners.json: {houses:,} houses in the city (expected 50,000–80,000)')
+        elif not 0.15 <= company / houses <= 0.185:
+            problems.append(f'house_owners.json: {100 * company / houses:.1f}% are under a company. If that is right, change '
+                            '“about one in six” in src/data/topics.ts and this check')
+        elif any(abs(sum(r[f] for r in nb.values()) - city[f]) > 0.01 * city[f] for f in ('houses', 'company')):
+            problems.append('house_owners.json: the neighborhoods do not add up to the city')
+        if any(r['company'] > r['houses'] for r in nb.values()):
+            problems.append('house_owners.json: more company houses than houses')
+        names = [n['name'] for a in owners.get('largest') or [] for n in a['names']]
+        people = [n for n in names if not is_company(n)]
+        if len(owners.get('largest') or []) < 10 or people:
+            problems.append(f'house_owners.json: the largest addresses are incomplete, or {len(people)} names read as people’s')
+
+    money = load('city_money.json')
+    if money is not None:
+        years = money.get('years') or []
+        due = date.today().year - (0 if date.today().month >= 10 else 1)
+        if [y['year'] for y in years] != list(range(2015, due + 1)):
+            problems.append(f'city_money.json: expected every fiscal year from 2015 to {due}, found {[y["year"] for y in years]}')
+        for y in years:
+            fund, whole = y['generalFund'], y['all']
+            for part in (fund, whole):
+                if sum(part['out'].values()) != part['spent'] or sum(part['in'].values()) != part['received']:
+                    problems.append(f"city_money.json: {y['year']} does not add up")
+            safety = (fund['out'].get('police', 0) + fund['out'].get('fire', 0)) / fund['spent']
+            tax = fund['in'].get('incomeTax', 0) / fund['received']
+            if not 0.5 <= safety <= 0.8 or not 0.5 <= tax <= 0.85 or fund['spent'] > whole['spent']:
+                problems.append(f"city_money.json: {y['year']} looks wrong (police and fire {safety:.0%}, income tax {tax:.0%} of the general fund)")
+            if whole['out'].get('other', 0) > 0.14 * whole['spent'] or whole['in'].get('other', 0) > 0.12 * whole['received']:
+                problems.append(f"city_money.json: too much of {y['year']} is unsorted. Look for new fund names or resource codes")
+
+    incomes = load('cincinnati_income_percentiles.json')
+    if incomes is not None:
+        rows = incomes.get('years') or []
+        ends = [str(r['year']) for r in (rows[:1] + rows[-1:])]
+        if len(rows) < 10 or any(y not in (incomes.get('prices') or {}) for y in ends):
+            problems.append('cincinnati_income_percentiles.json: years or price levels are missing')
 
     lead = load('lead_service_lines.json')
     if lead is not None:
@@ -218,7 +319,9 @@ def main() -> int:
         else:
             check_keys('neighborhood_transit_equity.json', {r['key']: r for r in transit}, 50)
             check_range('neighborhood_transit_equity.json', {r['key']: r for r in transit},
-                        ['pctNearStop', 'pctNearFrequent'], 0, 100)
+                        ['pctNearStop', 'pctNearFrequent', 'pctInAccessArea'], 0, 100)
+            if any(r.get('stopsWheelchair', 0) > r.get('stopCount', 0) for r in transit):
+                problems.append('neighborhood_transit_equity.json: more wheelchair stops than stops')
 
     fac = load('healthcare_facilities.json')
     if fac is not None:

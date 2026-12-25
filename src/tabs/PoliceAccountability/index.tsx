@@ -1,12 +1,12 @@
 /**
- * The police pages (#police, #police/force, #police/complaints): what the City publishes about police actions: who officers
+ * The police pages (#police, #police/force, #police/complaints): who officers
  * stop and what happens next, when they use force, and what the Citizen
- * Complaint Authority found when residents complained.
+ * Complaint Authority finds when someone complains.
  *
- * Rebuilt in December 2026. Every dataset the previous version read — traffic
+ * Rebuilt in December 2026. Every dataset the previous version read: traffic
  * stops (ktgf-4sjh), use of force (748b-sht4), force subjects (4gu6-tz3f),
  * firearm discharges (n625-s9aa) and the legacy officer-involved shootings
- * file (r6q4-muts) — now returns "authentication required": the City replaced
+ * file (r6q4-muts), now returns "authentication required": the City replaced
  * them in mid-2026 with Contact Cards (unm9-wj3w) and Use of Force Incidents
  * (7mnm-yh6m). The new releases have no separate police-shootings dataset and
  * no demographics for people force was used on. Race comes from the City's
@@ -53,8 +53,8 @@ export default function PoliceAccountability({ route }: { route: Route }) {
 
       <p className="sources topic-sources">
         Sources: City of Cincinnati Open Data: CPD Contact Cards (unm9-wj3w), CPD Use of Force Incidents
-        (7mnm-yh6m), Citizen Complaint Authority Closed Complaints (ii65-eyg6). Population by race: U.S. Census
-        Bureau, American Community Survey 5-year estimates (table B03002).
+        (7mnm-yh6m), Citizen Complaint Authority Closed Complaints (ii65-eyg6). Citizen Complaint Authority, 2023 Annual
+        Report and 2024 Patterns Report. Residents by race: U.S. Census Bureau, American Community Survey 5-year estimates (table B03002).
       </p>
     </TopicPage>
   );

@@ -10,42 +10,48 @@ three columns and the month headings.
 
 After each sitting:
 
-1. Re-read the headline and text of every section you touched. They are written for the
-   current numbers.
-2. Update the matching row in `VINTAGE_ROWS` (`src/tabs/Limitations/index.tsx`), the public
-   "How current is each dataset?" table.
-3. Run `python3 scripts/validate_data.py` and `npm run build`, then look at the page.
+1. Re-read the text of every page you touched. It is written for the current numbers. A topic's
+   answer is in `src/data/topics.ts` and its note in `src/data/topicNotes.ts`.
+2. Update the matching row in `SOURCE_ROWS` (`src/tabs/Limitations/sourceList.ts`), the public list
+   of every source.
+3. Run `npm run check` and `npm run build`, then look at the page. The check recalculates the numbers
+   behind the sentences people typed, and says which ones no longer hold.
 
 ## January
 
 | What | On the site now | How |
 |---|---|---|
-| **Eviction filings** (Housing Justice) | 2021–2025, and 2026 to 19 December | Download the monthly Cincinnati census-tract file from <https://evictionlab.org/eviction-tracking/get-the-data/>, then run `python3 scripts/build_evictions.py <file>`. The site blocks scripts, so this cannot be automated. Don't commit the download. Also update the eviction figure in `FIGURES` in `src/tabs/Roadmap/index.tsx` |
-| **Water tests** (Citywide) | December 2025 to November 2026 | Copy the newest 12 monthly PFOA and PFOS results for both plants from the [Water Works PFAS table](https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/) into `citywide_manual.json`. Check whether treatment at the Bolton plant or the federal deadline has changed |
-| **Use of force, yearly totals and race** (Police Accountability) | 2020 to 22 December 2026 | Copy the yearly tables from the City's [Use of Force dashboard](https://insights.cincinnati-oh.gov/stories/s/Use-Of-Force/rvb3-v7gq/) into `src/data/forceDashboard.ts`, including the last year again now that it is complete. Each year's race counts must add up to `people` |
-| **City Council** (Methodology) | Checked December 2026 | **January 2027:** Ashlee Young takes Meeka Owens's seat. Update the member and `change_note` in `cincinnati_council.json` from the City's [Council List](https://www.cincinnati-oh.gov/council/contact-us/council-list/) |
-| **Public meeting times** (Address Lookup) | Checked December 2026 | Compare `src/components/ui/CivicCalendar.tsx` with the City's Council List, [Planning Commission](https://www.cincinnati-oh.gov/planning/cpc/) and [Zoning Board of Appeals](https://www.cincinnati-oh.gov/buildings/hearings-appeals/zoning-board-of-appeals/) pages |
+| **Eviction filings** (Evictions) | 2021–2025, and 2026 to 19 December | Download the monthly Cincinnati census-tract file from <https://evictionlab.org/eviction-tracking/get-the-data/>, then run `python3 scripts/build_evictions.py <file>`. The site blocks scripts, so this cannot be automated. Don't commit the download |
+| **Water tests** (Drinking water) | December 2025 to November 2026 | Copy the newest 12 monthly PFOA and PFOS results for both plants from the [Water Works PFAS table](https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/) into `citywide_manual.json`, and change the dates under the chart in `src/tabs/Citywide/SystemsTopics.tsx`. Check whether treatment at the Bolton plant or the federal deadline has changed |
+| **Use of force, yearly totals and race** (Use of force) | 2020 to 22 December 2026 | Copy the yearly tables from the City's [Use of Force dashboard](https://insights.cincinnati-oh.gov/stories/s/Use-Of-Force/rvb3-v7gq/) into `src/data/forceDashboard.ts`, including the last year again now that it is complete. Each year's race counts must add up to `people` |
+| **Complaints the Authority received** (Complaints) | 2024: 252 received, 95 kept | Look for a newer Patterns Report on the Citizen Complaint Authority's [special reports](https://www.cincinnati-oh.gov/ccia/special-reports/) page and copy the counts into `src/data/complaintIntake.ts`. Link to that page, never to the 2024 report, which names people who complained |
+| **Answers copied from live pages** (Topics) | Stops 2025; complaints 2017–2026; zoning to June 2026; deals to 2023 | Run `node scripts/check_facts.mjs --live`. Then move the stops answer in `src/data/topics.ts` to the year that just ended: read the new figure on the stops page, and change the same words and year in `scripts/check_facts.mjs` |
+| **City Council** (neighborhood pages, meeting sheet) | Checked December 2026 | **January 2027:** Ashlee Young takes Meeka Owens's seat. Update the member and `change_note` in `cincinnati_council.json` from the City's [Council List](https://www.cincinnati-oh.gov/council/contact-us/council-list/) |
+| **Who decides, and when they meet** (every number, neighborhood pages) | Checked 24 December 2026 | Compare `src/facts/deciders.ts` and `src/components/ui/CivicCalendar.tsx` with the [Council calendar](https://cincinnatioh.legistar.com/Calendar.aspx), the City's Council List, [Planning Commission](https://www.cincinnati-oh.gov/planning/cpc/) and [Zoning Board of Appeals](https://www.cincinnati-oh.gov/buildings/hearings-appeals/zoning-board-of-appeals/) pages, and with the pages each entry links to. Council committees change after every election |
+| **Links to other sites** (everywhere) | Checked December 2026 | Run `python3 scripts/check_links.py` (under a minute). It lists dead and moved links. Open the ones marked REFUSED yourself: those sites turn scripts away |
+| **Topic notes, source list and ideas** (Topics, About) | Read December 2026 | Read `src/data/topicNotes.ts`, `src/tabs/Limitations/sourceList.ts` and `src/tabs/Roadmap/index.tsx` once from top to bottom. Remove ideas that got built |
 | **Scheduled jobs still on** | Checked December 2026 | GitHub → Actions: the monthly refresh and the weekly dataset check should show recent runs, and none should say it is disabled. GitHub switches off scheduled jobs in public repositories after 60 days without activity |
 
 ## May
 
 | What | On the site now | How |
 |---|---|---|
-| **Infant deaths** (Citywide) | 2025, provisional | Copy from [Cradle Cincinnati's](https://www.cradlecincinnati.org/) annual report into `citywide_manual.json`. The report also finalizes the year before |
-| **Homelessness** (Citywide) | One-night count 2025; whole year 2025 | One-night: HUD's yearly report for area OH-500 (the 2025 link is on the page; change both years in it). Whole year: [Strategies to End Homelessness](https://strategiestoendhomelessness.org/central-access-point-cap-helpline/). Both go in `citywide_manual.json` |
-| **County overdose counts** (Citywide text) | 2025, and January to September 2026 | Hamilton County's yearly count, from the county or local news, into `overdoseCounty` in `citywide_manual.json`. The CDC chart updates itself |
+| **Infant deaths** | 2025, provisional | Copy from [Cradle Cincinnati's](https://www.cradlecincinnati.org/) annual report into `citywide_manual.json`. The report also finalizes the year before |
+| **Homelessness** | One-night count 2025; whole year 2025 | One-night: HUD's yearly report for area OH-500 (the 2025 link is on the page; change both years in it). Whole year: [Strategies to End Homelessness](https://strategiestoendhomelessness.org/central-access-point-cap-helpline/). Both go in `citywide_manual.json` |
+| **County overdose counts** (Overdose deaths) | 2025, and January to September 2026 | Hamilton County's yearly count, from the county or local news, into `overdoseCounty` in `citywide_manual.json`. The CDC chart updates itself |
 
 ## October
 
 | What | On the site now | How |
 |---|---|---|
-| **CDC PLACES** (Profiles) | 2025 release | Each release has a new dataset ID. Find it on data.cdc.gov and change `PLACES_DATASET` in `scripts/build_health_outcomes.py` |
-| **Zoning Reform Tracker** (Housing Justice) | Through June 2026 | Add July 2026 to June 2027 to the periods in `ConnectedCommunitiesSection.tsx`. Wait until October because the City files permits late |
-| **Lead figures** (Lead Safety, Future Work, equity section) | Health Department 2025 report; Water Works, August 2026 | Look for a newer [Lead Annual Report](https://www.cincinnati-oh.gov/health/). Update `src/tabs/LeadSafety/index.tsx` and `FIGURES` in `src/tabs/Roadmap/index.tsx` |
-| **Organizations** (`cincinnati_orgs.json`) and the groups listed on Disability Access | Checked December 2026 | Check each phone number and website. Then change the "last checked" date in `src/tabs/NeighborhoodProfiles/index.tsx` |
-| **Phone numbers on Citywide and Eviction Filings** | Checked December 2026 | Call or check each one listed under "What you can do" and "If you get an eviction notice" |
-| **"The City doesn't publish this" claims** (Methodology, Disability Access, Police) | Checked December 2026 | Open the City's list of [dashboards](https://insights.cincinnati-oh.gov/browse) and [datasets](https://data.cincinnati-oh.gov/browse?sortBy=newest) and compare new ones with the gaps listed on Methodology & Limits and at the bottom of Disability Access. In 2026 the site said use-of-force figures were gone while a City dashboard still showed them |
-| **Payroll total** (Tax & Revenue) | FY 2026: $761 million, 37% of spending | Dataset `55e3-bbia`: add up object codes starting 71 and 75 for the finished fiscal year, and divide by all spending that year. Update `src/tabs/TaxRevenue/index.tsx` |
+| **CDC PLACES** (neighborhood pages) | 2025 release | Each release has two new dataset IDs, one for census tracts and one for cities. Find both on data.cdc.gov and change `PLACES_DATASET` and `PLACES_CITY_DATASET` in `scripts/build_health_outcomes.py` |
+| **Zoning reform** | Through June 2026 | Add July 2026 to June 2027 to `PERIODS`, `PERIOD` and `WINDOW` in `src/tabs/Displacement/ConnectedCommunitiesSection.tsx`, then update the answer in `src/data/topics.ts` and its check in `scripts/check_facts.mjs`. Wait until October because the City files permits late |
+| **City budget dates** (Taxes) | The year that began July 2026 | Copy the year's public hearing and vote dates from the City's [budget engagement page](https://www.cincinnati-oh.gov/budget/budget-engagement/) into `src/tabs/TaxRevenue/index.tsx` |
+| **Lead figures** (Lead pipes) | Health Department 2025 report; Water Works, August 2026 | Look for a newer [Lead Annual Report](https://www.cincinnati-oh.gov/health/). Update `src/tabs/LeadSafety/index.tsx`, and the lead entries in `src/data/topics.ts` and `src/data/topicNotes.ts` |
+| **Groups that can help** (`cincinnati_orgs.json`) and the ones listed on the disability page | Checked 25 December 2026 | Read each group's own site. Check its phone number, and that it still does what our line says. Then change `last_updated` in the file: the site shows that date |
+| **Phone numbers on the topic pages** | Checked December 2026 | Call or check each one listed under "What you can do" and "If you get an eviction notice" |
+| **"Nobody publishes this" claims** (About, Ideas for later, Disability, Police) | Checked December 2026 | Open the City's list of [dashboards](https://insights.cincinnati-oh.gov/browse) and [datasets](https://data.cincinnati-oh.gov/browse?sortBy=newest) and compare new ones with the gaps in `src/tabs/Limitations/index.tsx`, `src/tabs/Roadmap/index.tsx` and `src/tabs/Accessibility/index.tsx`. Search the county's [map layers](https://data-cagisportal.opendata.arcgis.com/) too. In 2026 the site said use-of-force figures were gone and that nobody mapped curb ramps. Both were wrong |
+| **What each zone allows** (Address) | Read 24 December 2026 | Skim the City's [zoning code](https://library.municode.com/oh/cincinnati/codes/code_of_ordinances) for changed districts, and update `src/tabs/AddressLookup/zones.ts` |
 | **Schools** (`schools.json`) | No script | Spot-check for schools that opened or closed |
 
 ## Sources that rarely publish
@@ -56,11 +62,10 @@ Check these each October. Most years there will be nothing new.
 |---|---|---|
 | **Stroke in younger adults** (`regional_young_stroke.json`) | 1993/94–2020 | New study period about every 5 years. The file's `_from` keys name the table behind each value |
 | **Ohio high blood pressure** (same file) | 2025 | Odd-numbered years only, CDC dataset `dttw-5yxu` |
-| **EPA AirToxScreen** | 2019 | 2020 is out, but switching changes the method. See the notes in `scripts/build_ejscreen.py` |
+| **EPA AirToxScreen** | 2019 | 2020 is out, but switching changes the method. See the notes in `scripts/build_ejscreen.py`. "About 30 to 36 in a million" on Compare would change with it |
 | **USDA Food Access Research Atlas** | 2019 | New edition: update `scripts/build_food_access.py` |
-| **ITEP *Who Pays?*** (`itep_ohio_incidence.json`) | 7th edition, 2024 | Copy the Ohio figures from the new edition |
-| **State of Black Cincinnati** (Future Work, equity section) | 2024 | Update `FIGURES` in `src/tabs/Roadmap/index.tsx` and `UnifiedEquitySection.tsx` |
-| **Community Perceptions Survey** (Profiles) | 2025 | A new survey will have a new dataset ID |
+| **ITEP *Who Pays?*** (`itep_ohio_incidence.json`) | 7th edition, 2024 | Copy the Ohio figures from the new edition, including each kind of tax. Ohio's flat income tax began in 2026, so the next edition will read differently |
+| **City resident survey** (every number for a neighborhood) | 2025 | A new survey will have a new dataset ID. Change it in `src/pages/record/ResidentSurvey.tsx` |
 
 ## When something happens
 
@@ -69,14 +74,15 @@ Check these each October. Most years there will be nothing new.
 | City election (odd years; next November 2027), resignation or new leadership | `cincinnati_council.json` (`MAINTENANCE.md` §4.1) |
 | Income tax vote | `cincinnati_tax_rate_history.json`. **Never add a rate without a primary-source ordinance citation** |
 | Neighborhood boundaries or census geography change (next: 2030 Census) | `python3 scripts/refresh_all.py --crosswalk`. Slow, and everything else depends on it, so review the diff closely |
-| The Eviction Lab objects to how its data is used | Remove `neighborhood_evictions.json` and `EvictionsSection.tsx`, and the mentions in Methodology and Future Work |
+| The Eviction Lab objects to how its data is used | Remove `neighborhood_evictions.json`, `EvictionsSection.tsx`, the `evictions` measure in `src/facts/measures.ts`, its topic in `src/data/topics.ts`, and the mentions on the About pages |
 
 ## Updated by the monthly refresh, but a person must re-read the text
 
 When one of these sources adds a year, the refresh waits in a pull request instead of publishing.
-Update the text and `VINTAGE_ROWS` before merging (`MAINTENANCE.md` §4.2).
+Update the text and `SOURCE_ROWS` before merging (`MAINTENANCE.md` §4.2).
 
 - Census ACS and income levels (usually December or January)
 - HMDA mortgage applications (around mid-year)
+- The City's spending and revenue, each September. The tax page opens on the newest finished year.
 - Citywide jail, bus, overdose and murder figures. The FBI year is picked up from September on,
   because the FBI shows zeros, not blanks, for months not yet reported.

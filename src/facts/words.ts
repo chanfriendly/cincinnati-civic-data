@@ -8,6 +8,9 @@ export function pct(v: number): string {
   return `${Math.round(v)}%`;
 }
 
+/** The same share as the first word of a sentence: "Over 99%". */
+export const pctFirst = (v: number) => pct(v).replace(/^[a-z]/, (c) => c.toUpperCase());
+
 /** Rent to the nearest $10; survey figures are not good to the dollar. */
 export const rentMoney = (v: number) => `$${(Math.round(v / 10) * 10).toLocaleString('en-US')}`;
 
@@ -38,8 +41,6 @@ export function list(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
-export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-
 const FRACTIONS: Array<[number, string]> = [
   [10, '1 in 10'], [20, '1 in 5'], [25, '1 in 4'], [30, '3 in 10'], [33.3, '1 in 3'], [40, '4 in 10'],
   [50, 'half'], [60, '6 in 10'], [66.7, '2 in 3'], [70, '7 in 10'], [75, '3 in 4'], [80, '8 in 10'], [90, '9 in 10'],
@@ -54,7 +55,7 @@ const FRACTIONS: Array<[number, string]> = [
 export function shareOf(p: number, noun: string, one: string, many: string): string {
   if (p <= 0) return `Almost no ${noun} ${many}`;
   if (p < 1) return `Fewer than 1 in 100 ${noun} ${many}`;
-  if (p >= 99.5) return `Nearly all ${noun} ${many}`;
+  if (p >= 99) return `Nearly all ${noun} ${many}`;
   const near = FRACTIONS.reduce((a, b) => (Math.abs(b[0] - p) < Math.abs(a[0] - p) ? b : a));
   if (Math.abs(near[0] - p) > Math.min(1.7, Math.max(0.8, near[0] * 0.06))) return `About ${pct(p)} of ${noun} ${many}`;
   if (near[1] === 'half') return `About half of ${noun} (${pct(p)}) ${many}`;

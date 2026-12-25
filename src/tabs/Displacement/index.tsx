@@ -61,7 +61,7 @@ function HowItWorks({ scored }: { scored: number }) {
       </p>
       <p>
         The idea comes from the <Out href="https://antievictionmap.com/">Anti-Eviction Mapping Project</Out> and New
-        York’s <Out href="https://www.displacementalert.org/">Displacement Alert Project</Out>. This version is simpler
+        York’s <Out href="https://portal.displacementalert.org/">Displacement Alert Project</Out>. This version is simpler
         than either. Fuller ones also use race, education, language and the share of people who rent.
       </p>
     </Point>
@@ -129,8 +129,8 @@ export default function RisingCosts({ route }: { route: Route }) {
           <ScoreChart places={places} chosen={key} onChoose={setKey} />
           <div className="topic-words">
             <p>
-              Residents there have less to spare than in most neighborhoods, and more money is coming in. That’s where
-              rising costs are most likely to push people out.
+              Residents there have less to spare than in most neighborhoods, and more money is coming in. That’s a reason
+              to look closer, not a forecast.
             </p>
             <table className="source-table record-plain count-table">
               <thead><tr><th scope="col">Highest first, out of 100</th><th scope="col" className="num">Stretched</th><th scope="col" className="num">Money</th></tr></thead>
@@ -148,7 +148,7 @@ export default function RisingCosts({ route }: { route: Route }) {
         </div>
       </section>
 
-      <section ref={detail} className="topic-part" style={{ scrollMarginTop: 'calc(var(--stuck) + 16px)' }}>
+      <section ref={detail} className="topic-part picks-one" style={{ scrollMarginTop: 'calc(var(--stuck) + 16px)' }}>
         <h2 className="heading">{here ? here.nb.name : 'How about your neighborhood?'}</h2>
         <label htmlFor="costs-neighborhood" className="picker-place" style={{ marginTop: 14 }}>Neighborhood</label>
         <select id="costs-neighborhood" className="select" style={{ maxWidth: 420 }} value={key} onChange={(e) => setKey(e.target.value)}>

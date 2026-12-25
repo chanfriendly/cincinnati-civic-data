@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { C, Chip, CompareBar } from '../../components/ui/DesignAtoms';
+import { C, CompareBar } from '../../components/ui/DesignAtoms';
 import Topic, { ExtLink } from './Topic';
 import strokeData from '../../../public/data/regional_young_stroke.json';
 
@@ -124,7 +124,7 @@ export default function StrokeTopic() {
           strokes showed no clear trend.
         </p>
         <TrendLine />
-        <p className="text-xs mt-2" style={{ color: C.muted }}>
+        <p className="fine mt-2">
           The study counted strokes in six separate years. Shading shows the 95% confidence range.
         </p>
       </Block>
@@ -134,9 +134,9 @@ export default function StrokeTopic() {
         <div className="text-sm leading-relaxed space-y-2.5" style={body}>
           <p>
             Among patients ages 20 to 54 in {latestYear},{' '}
-            <Chip>{whole(patients20to54.hypertension.latest)}% had high blood pressure</Chip>,{' '}
-            <Chip>{whole(patients20to54.tobacco.latest)}% used tobacco</Chip> and{' '}
-            <Chip>{whole(patients20to54.diabetes.latest)}% had diabetes</Chip>. High blood pressure and diabetes became
+            <b>{whole(patients20to54.hypertension.latest)}% had high blood pressure</b>,{' '}
+            <b>{whole(patients20to54.tobacco.latest)}% used tobacco</b> and{' '}
+            <b>{whole(patients20to54.diabetes.latest)}% had diabetes</b>. High blood pressure and diabetes became
             more common among patients over time. Tobacco use did not change significantly.
           </p>
           <p>
@@ -146,8 +146,8 @@ export default function StrokeTopic() {
           </p>
           <p>
             More patients are surviving. Among those ages 20 to 39, deaths within 30 days fell from{' '}
-            <Chip>{caseFatality30DayAges20to39.first}% in {firstYear}</Chip> to{' '}
-            <Chip tone="good">{caseFatality30DayAges20to39.latest}% in {latestYear}</Chip>.
+            <b>{caseFatality30DayAges20to39.first}% in {firstYear}</b> to{' '}
+            <b>{caseFatality30DayAges20to39.latest}% in {latestYear}</b>.
           </p>
         </div>
       </Block>
@@ -209,13 +209,13 @@ export default function StrokeTopic() {
       }
     >
       <p>
-        Hospitals recorded <Chip tone="warn">{whole(ages20to39.latest)} first strokes</Chip> for every 100,000 residents
-        ages 20 to 39 that year, up from <Chip>{whole(ages20to39.first)} in {firstYear}</Chip>. Stroke at this age is still
+        Hospitals recorded <b>{whole(ages20to39.latest)} first strokes</b> for every 100,000 residents
+        ages 20 to 39 that year, up from <b>{whole(ages20to39.first)} in {firstYear}</b>. Stroke at this age is still
         uncommon, about 1 person in {oneIn(ages20to39.latest)} each year.
       </p>
       <p>
         Over the same years the rate for people 55 and older{' '}
-        <Chip tone="good">fell by {Math.abs(pctChange(ages55plus.first, ages55plus.latest))}%</Chip>.
+        <b>fell by {Math.abs(pctChange(ages55plus.first, ages55plus.latest))}%</b>.
       </p>
     </Topic>
   );

@@ -37,7 +37,8 @@ DATASETS = {
     '7mnm-yh6m': ('Police Use of Force', None),   # see KNOWN_STALE
     'ii65-eyg6': ('CCA Closed Complaints', 120),
     'uhjb-xac9': ('Building Permits', 30),
-    'tkp7-yf64': ('Residential Tax Abatements', None),
+    'tkp7-yf64': ('Residential Tax Abatements, since November 2023', None),
+    '6ck4-ukva': ('Residential Tax Abatements, before then', None),
     'pk9w-99n6': ('Private Lot Abatement Program', 60),
     'cncm-znd6': ('Code Enforcement', 30),
     'ivda-umw7': ('Inspections & Certificates', 30),
@@ -50,16 +51,18 @@ DATASETS = {
     'rg6p-b3h3': ('Food Safety Program', 60),
     'b4xq-u3su': ('GCWW Lead Service Line Replacement', 60),
     'a9hy-bv25': ('City revenue', None),
-    'qmwc-pyt8': ('City vendor spending', None),
+    '55e3-bbia': ('City spending', None),
 }
 
 # Known and already explained on the site; reported, not raised again.
 KNOWN_STALE = {
-    '7mnm-yh6m': 'cut to 7 undated records on 8 December 2026; the Police tab says it is unavailable',
+    '7mnm-yh6m': 'cut to 7 undated records on 8 December 2026; the police page copies the City’s dashboard instead',
 }
 
-ID_RE = re.compile(r"""['"]([a-z0-9]{4}-[a-z0-9]{4})['"]""")
-NOT_IDS = {'font-bold', 'text-base'}
+# The portal's ids never use 0, 1, l or o. Asking for a digit and a letter keeps
+# style names such as 'addr-help' out. It also misses an id made of letters only,
+# like the one for 311, so list those above by hand.
+ID_RE = re.compile(r"""['"]((?=[a-z-]*\d)(?=[\d-]*[a-z])[2-9a-kmnp-z]{4}-[2-9a-kmnp-z]{4})['"]""")
 
 
 def get_json(url: str):
@@ -72,7 +75,7 @@ def ids_in_code() -> set[str]:
     found: set[str] = set()
     for path in (ROOT / 'src').rglob('*.ts*'):
         found |= set(ID_RE.findall(path.read_text(encoding='utf-8')))
-    return found - NOT_IDS
+    return found
 
 
 def main() -> int:

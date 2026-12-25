@@ -4,12 +4,10 @@ import i18next from 'i18next'
 export type Language = 'en' | 'es'
 
 /**
- * Spanish is switched off for launch. Only the tab names, the Neighborhood
- * Explorer's measure names and a few Police tab strings go through
- * translation, so a Spanish visitor saw Spanish menus over English pages,
- * and browsers set to Spanish were switched to that mode without asking.
- * The plumbing stays: set this to true once src/i18n/es.json covers the
- * site, and the EN/ES toggle in the header comes back.
+ * Spanish is switched off, and nothing would change if it were on. The words
+ * in src/i18n belong to the pages from before December 2026; the 2.0 pages
+ * don't use them. The switch in the header comes back when this is true, but
+ * the pages have to be translated first, by someone fluent.
  */
 export const SPANISH_ENABLED = false
 

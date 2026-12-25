@@ -63,22 +63,25 @@ function Evidence({ topic, onClose }: { topic: Topic; onClose: () => void }) {
   );
 }
 
-interface Props {
+export interface OpeningProps {
   topic: Topic;
   /** Where "back" goes, if not to the list of questions. */
   back?: { href: string; label: string };
+  /** For a page inside a topic, such as one company's: its own heading and words, and no links to the pages next to it. */
+  own?: { heading: string; answer: React.ReactNode; know?: React.ReactNode };
 }
 
-export default function TopicOpening({ topic, back = { href: '#topics', label: 'All questions' } }: Props) {
+export default function TopicOpening({ topic, back = { href: '#topics', label: 'All questions' }, own }: OpeningProps) {
   const [open, setOpen] = useState(false);
   const n = TOPIC_NOTES[topic.id];
-  const family = sisters(topic);
+  const family = own ? [] : sisters(topic);
+  const about = own ? `${topic.question} ${own.heading}` : topic.question;
   return (
     <div className="wrap topic-top">
       <p className="nb-back no-print"><a className="link" href={back.href}>{back.label}</a></p>
-      <h1 className="title">{topic.question}</h1>
-      <p className="topic-answer">{topic.answer}</p>
-      <p className="topic-know">{n.know}</p>
+      <h1 className="title">{own?.heading ?? topic.question}</h1>
+      <div className="topic-answer">{own?.answer ?? topic.answer}</div>
+      {(own ? own.know : n.know) && <div className="topic-know">{own ? own.know : n.know}</div>}
       <div className="fact-foot">
         {n.certainty && (
           <span className="sure"><CertaintyMark level={n.certainty} /> {n.label ?? WORD[n.certainty]}</span>
@@ -86,7 +89,7 @@ export default function TopicOpening({ topic, back = { href: '#topics', label: '
         <span>Covers: {topic.area}</span>
         <button type="button" className="link no-print" onClick={() => setOpen(true)}>Where this comes from</button>
         <span className="no-print">
-          <Out href={correctionLink({ about: topic.question, says: topic.answer, source: n.sources[0]?.url })}>Tell us if we’re wrong</Out>
+          <Out href={correctionLink({ about, says: own ? undefined : topic.answer, source: n.sources[0]?.url })}>Tell us if we’re wrong</Out>
         </span>
       </div>
       {family.length > 1 && (

@@ -135,7 +135,7 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
     <figure className={`story-picture is-${scene}`}>
       <div className="story-canvas" ref={ref}>
         {w > 0 && (
-          <svg width={w} height={h} role="img" aria-label={LABELS[scene]} onPointerLeave={() => setNear(null)}>
+          <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={LABELS[scene]} onPointerLeave={() => setNear(null)}>
             <defs>
               <pattern id="no-figure" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <rect width="5" height="5" fill="#fbf8f3" /><line x1="0" y1="0" x2="0" y2="5" stroke="#b9ad9d" strokeWidth="1.2" />

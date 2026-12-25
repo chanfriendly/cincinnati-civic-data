@@ -17,7 +17,7 @@ const legalAid = <a className="link whitespace-nowrap" href="tel:+15132419400">5
 const WORDS: Record<Group, { title: string; means: string; todo: React.ReactNode; groups: CivicOrgCategory[] }> = {
   both: {
     title: 'Residents are stretched, and money is coming in',
-    means: 'Rent takes more of people’s income here, or incomes are lower, than in most neighborhoods. More money is coming in than in most. That is where rising costs are most likely to push people out. It doesn’t show that it’s happening.',
+    means: 'Rent takes more of people’s income here, or incomes are lower, than in most neighborhoods. More money is coming in than in most. That’s a reason to look closer. It doesn’t show that anyone is being pushed out.',
     todo: <>If you rent, keep copies of your lease, your rent receipts and any repair requests. If you get a notice, call Legal Aid right away at {legalAid}. Neighborhood housing groups often know what is planned nearby.</>,
     groups: ['housing-eviction'],
   },

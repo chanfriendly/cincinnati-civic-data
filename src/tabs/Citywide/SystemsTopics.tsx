@@ -1,6 +1,6 @@
 /** Metro bus service and PFAS in drinking water. */
 
-import { C, Chip } from '../../components/ui/DesignAtoms';
+import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink } from './Topic';
@@ -29,7 +29,7 @@ export function Buses() {
       action={
         <>
           Metro&rsquo;s board holds <ExtLink href="https://www.go-metro.com/about/sorta-board/meetings/">public meetings</ExtLink>.
-          Each neighborhood&rsquo;s access to stops is on the Neighborhoods tab.
+          To see which stops people in one neighborhood can walk to, open <a className="link" href="#neighborhoods/any/reach">its page</a>.
         </>
       }
       source={
@@ -40,8 +40,8 @@ export function Buses() {
       }
     >
       <p>
-        People took <Chip>{millions(first.trips).replace('M', ' million')} bus trips in {first.year}</Chip> and{' '}
-        <Chip tone="warn">{millions(latest.trips).replace('M', ' million')} in {latest.year}</Chip>. Most of that drop came
+        People took <b>{millions(first.trips).replace('M', ' million')} bus trips in {first.year}</b> and{' '}
+        <b>{millions(latest.trips).replace('M', ' million')} in {latest.year}</b>. Most of that drop came
         before the pandemic. Ridership is now back to about its 2019 level.
       </p>
       <p>
@@ -90,13 +90,13 @@ export function Water() {
     >
       <p>
         The Miller plant cleans Ohio River water with carbon filters. It supplies {miller.shareOfWaterPct}% of the
-        system&rsquo;s water, including most of the city, and its treated water had <Chip tone="good">no PFOA or PFOS</Chip>{' '}
+        system&rsquo;s water, including most of the city, and its treated water had <b>no PFOA or PFOS</b>{' '}
         in 12 monthly tests.
       </p>
       <p>
         The Bolton plant supplies the other {bolton.shareOfWaterPct}%, mainly to northwestern Hamilton County and parts of
-        Butler and Warren counties. Its treated water averaged <Chip tone="warn">{show(bolton.pfoa.after)} for PFOA</Chip>{' '}
-        and <Chip tone="warn">{show(bolton.pfos.after)} for PFOS</Chip>. The federal limit for each is {limit}.
+        Butler and Warren counties. Its treated water averaged <b>{show(bolton.pfoa.after)} for PFOA</b>{' '}
+        and <b>{show(bolton.pfos.after)} for PFOS</b>. The federal limit for each is {limit}.
       </p>
       <p>
         That is not a violation today: utilities have until 2029 to meet the limit, and EPA has proposed allowing until

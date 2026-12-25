@@ -49,12 +49,6 @@ export function per1000(count: number, population: number): number | null {
   return population > 0 ? (count / population) * 1000 : null;
 }
 
-/** "12.3" for rates ≥ 1, "0.42" below 1, "—" for null. */
-export function fmtRate(r: number | null): string {
-  if (r == null) return '—';
-  return r >= 1 ? r.toFixed(1) : r.toFixed(2);
-}
-
 /** "Mar 4, 2026" for a YYYY-MM-DD day. */
 export function fmtDay(day: string): string {
   const d = new Date(`${day}T12:00:00`);

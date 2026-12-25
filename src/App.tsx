@@ -2,9 +2,9 @@ import React, { Suspense, useEffect, useRef } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
 import Footer from './components/layout/Footer';
 import Header from './components/layout/Header';
+import { SITE_SHORT, today } from './config/site';
 import Home from './pages/Home';
-import { go, pageTitle, startRouter, useRoute, type PageId, type Route } from './utils/route';
-import type { TabChange } from './types';
+import { pageTitle, startRouter, useRoute, type PageId, type Route } from './utils/route';
 
 const AddressLookup = React.lazy(() => import('./tabs/AddressLookup'));
 const Neighborhoods = React.lazy(() => import('./pages/Neighborhoods'));
@@ -21,13 +21,10 @@ const About = React.lazy(() => import('./tabs/About'));
 
 startRouter();
 
-/** How the older pages ask for another page. */
-const onTabChange: TabChange = (tab, opts) => go(opts?.neighborhood ? `${tab}/${opts.neighborhood}` : tab);
-
 function Page({ route }: { route: Route }) {
   const pages: Record<PageId, () => React.ReactNode> = {
     home: () => <Home />,
-    address: () => <AddressLookup onTabChange={onTabChange} />,
+    address: () => <AddressLookup />,
     neighborhoods: () => <Neighborhoods route={route} />,
     topics: () => <Topics />,
     story: () => <Story route={route} />,
@@ -69,6 +66,12 @@ function Site() {
           <Page route={route} />
         </Suspense>
       </main>
+      {/* The meeting sheet says this for itself. An address is never in the link. */}
+      {route.page !== 'sheet' && (
+        <p className="print-only print-from">
+          From {SITE_SHORT}/{window.location.hash}, {today()}. Records change, so check the page before you quote a figure.
+        </p>
+      )}
       <Footer />
     </>
   );

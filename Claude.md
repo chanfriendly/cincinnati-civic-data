@@ -5,7 +5,7 @@
 A React/TypeScript web application that puts public records about Cincinnati's 50 neighborhoods in one place, for residents, community councils, organizers, journalists and students.
 
 **Live site:** <https://www.cincycivicdata.org> (the address is set once, in `src/config/site.ts` / `VITE_SITE_URL`; cincinnati-civic-data.vercel.app also still serves it)
-**Stack:** Vite 5 + React 18 + TypeScript (strict) + Tailwind CSS + Leaflet + Recharts + i18next
+**Stack:** Vite 5 + React 18 + TypeScript (strict) + Tailwind CSS + Leaflet. Charts are plain HTML and SVG; there is no chart library
 **Backend:** none. A static build on Vercel; every data request goes from the browser straight to a public API, or reads a file in `public/data/`.
 **Deploy:** Vercel builds production from the `main` branch.
 **Optional, not deployed:** `worker/` is a Cloudflare Worker that only counts presses of the "Email the Clerk" button.
@@ -15,11 +15,13 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 - **Changelog (failures and decisions):** `CHANGELOG.md` — **read this first every session**
 - Progress log: `PROGRESS.md` — narrative session history, newest first (older entries describe code that has since changed). It ends with the December 2026 pencils-down note.
 - **Brand Bible:** `BRAND_BIBLE.md` — editorial voice, color meaning, visualization philosophy, things to avoid. **Read before adding any visualization or section.**
-- **Design system:** `DESIGN_SYSTEM.md` — color tokens, typography, components. Read before touching any tab's visuals.
+- **Design system:** `DESIGN_SYSTEM.md` — color tokens, typography, components. Read before touching any page's visuals.
+- **Site 2.0:** `docs/REDESIGN_2.0.md` — who the site is for, why each page is the way it is, and what still needs a second opinion.
 - **Neighborhoods:** `src/data/neighborhoods.ts` + `neighborhoods.json` — the 50 neighborhoods, every spelling the City's datasets use, and how well census tracts fit each one. Every neighborhood lookup goes through it.
-- API helpers: `src/utils/api.ts`; query hook: `src/hooks/useSODA.ts`
-- TypeScript interfaces: `src/types/index.ts`
-- Tab components: `src/tabs/`
+- **Facts:** `src/facts/` — every figure about a neighborhood, with its source, method, limits and who decides. Pages never format a number or write a caveat of their own.
+- API helpers: `src/utils/api.ts` (`fetchSODA`); loading hook: `src/utils/useLoad.ts`
+- Pages: `src/pages/` and `src/tabs/`; links: `src/utils/route.ts`
+- **Checks:** `npm run check` (types, the site's sentences, the data files)
 - **Operational handoff:** `HANDOFF.md` — accounts and keys, maintenance calendar, what breaks first, transfer checklist
 - **Maintenance runbook:** `MAINTENANCE.md` — the monthly data refresh, per-dataset rebuild commands, manual procedures, troubleshooting
 - **Yearly updates:** `YEARLY_UPDATES.md` — everything no script keeps current, by month
@@ -28,8 +30,8 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 
 1. Read `CHANGELOG.md`: known failures, design decisions and gotchas, so you don't repeat dead ends.
 2. Run `npm install` and `npm run dev`, open <http://localhost:5173>, and check the browser console before changing anything.
-3. **Future Work page** (`src/tabs/Roadmap/index.tsx`, `SECTIONS`): it lists only ideas that are *not* built, each with a status of `idea`, `needs-data`, `needs-partner` or `open-question`. When an idea ships or is dropped, remove it. Never mark items "completed" or "in progress" there: the public page is not a progress tracker.
-4. After finishing work: add dead ends and decisions to `CHANGELOG.md`; update `MAINTENANCE.md`/`README.md` if a script, dataset or setting changed; update `VINTAGE_ROWS` in `src/tabs/Limitations/index.tsx` if a data year changed.
+3. **Ideas for later** (`src/tabs/Roadmap/index.tsx`, `GROUPS`): it lists only ideas that are *not* built, grouped by what stands in the way. When an idea ships or is dropped, remove it. Never mark items "completed" or "in progress" there: the public page is not a progress tracker.
+4. After finishing work: add dead ends and decisions to `CHANGELOG.md`; update `MAINTENANCE.md`/`README.md` if a script, dataset or setting changed; update `SOURCE_ROWS` in `src/tabs/Limitations/sourceList.ts` if a data year changed. If you typed a figure into a page, add it to `TYPED` in `scripts/check_facts.mjs`.
 
 ## Architecture Principles
 
@@ -40,7 +42,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Cincinnati first, then portable** — deep local specificity (council members by name, Cincinnati orgs by mission, Cincinnati history) before any generic abstraction. Don't dilute with common denominators prematurely.
 - **Permanent over band-aid** — before building a workaround, ask: will this be made obsolete when the real data source opens? If yes, skip it and invest in something that has permanent value. Example: a static ordinance scrape becomes useless the moment the Legistar API is enabled. A civic org directory never becomes useless.
 - **Build the data model first** — for features blocked by a future API (Legistar voting records), design the TypeScript interface and UI shell now so wiring it in later is fast.
-- **Measured vs modeled — disclose load-bearingly** — when a visualization combines primary-source data (e.g. ACS percentiles) with a model applied from outside the local geography (e.g. ITEP Ohio incidence), tag each with a visible badge. "Modeled" content needs its caveats and sourcing directly adjacent to the chart, not in a footnote. The Tax & Revenue tab is the canonical implementation of this pattern.
+- **Measured vs modeled — disclose load-bearingly** — when a visualization combines primary-source data (e.g. ACS percentiles) with a model applied from outside the local geography (e.g. ITEP Ohio incidence), tag each with a visible badge. "Modeled" content needs its caveats and sourcing directly adjacent to the chart, not in a footnote. The tax page (`src/tabs/TaxRevenue/`) is the canonical implementation of this pattern.
 
 ## Known Failures (Quick Reference)
 
@@ -55,46 +57,64 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Socrata auth header:** an `X-App-Token` header causes a CORS 403. Send `$$app_token` as a query parameter.
 - **SODA key encoding:** never percent-encode `$where`, `$limit` and other keys. Only values get `encodeURIComponent`.
 - **Building permits derived view:** `tsjj-dcaf` has no queryable columns. Use `uhjb-xac9`.
-- **City files repeat rows.** Police contact cards repeat many people (22% of 2025 stops list the driver twice), so `StopsSection.tsx` counts stops per race, never rows. A building permit number can have several rows: use `count(distinct permitnum)`. Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats an incentive's full value on every parcel it covers (count each incentive once).
+- **Rows are not events.** Police contact cards repeat many people (22% of 2025 stops list the driver twice), so `stops.ts` counts stops per race, never rows. Permits: `count(distinct permitnum)`. Lot clean-ups: `distinct sr_number_key`. Crime reports: `distinct reportnumber`. Complaints: `unique_case_number`. Code enforcement repeats some cases word for word (use `uniqueBy()`); the incentives file repeats a deal's full value on every parcel it covers (count each deal once).
+- **Residential tax breaks are in two files.** "Current" in the name of `tkp7-yf64` means since November 2023. Everything before is in `6ck4-ukva`. Neither has an end date.
+- **City spending is `55e3-bbia`.** `qmwc-pyt8` is only payments to vendors. Sort by the City's code numbers, never by the words in a line's name.
+- **People's names are never shown.** The county's owner list, permits and complaint reports hold them. `src/utils/companies.ts` decides which names are companies; when in doubt a name is a person's. Never request `HMSD_FLAG`, `DELQ_TAXES` or `FORECL_FLAG` from the parcel layer.
 - **The City assigns neighborhoods to new permits months late.** Permit comparisons stop three months back on purpose.
 - **Check CincyInsights before saying the City doesn't publish something.** Its dashboards (insights.cincinnati-oh.gov) hold figures the downloadable files leave out, such as the race of people police used force on.
 - **Never compute public meeting dates from a pattern.** The old calendar listed meetings on holidays and Council at the wrong hour. `CivicCalendar.tsx` gives usual times and links to official schedules.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
+- **A bare `#id` link changes the page,** because the hash is the address. Scroll with a button.
 - **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
 
 ## Project Architecture
 
-### The Tabs
+### The Pages
 
-| Nav label | Tab ID | Path | What it shows |
-|-----------|--------|------|---------------|
-| Address Lookup | `address` | `src/tabs/AddressLookup/` | Zoning, historic district, flood zone, lead line, crime within ¼ mile, precinct, property records, nearby places, meetings, optional OHGO traffic |
-| Neighborhoods | `neighborhoods` (default) | `src/tabs/Neighborhoods/` | Sub-views **Profiles** (`NeighborhoodProfiles/`) and **Map & Compare** (`NeighborhoodExplorer/`) |
-| Housing Justice | `displacement` | `src/tabs/Displacement/` | Sub-views **Displacement Index**, **Eviction Filings** (`EvictionsSection.tsx`), **Owner / Developer Search** (`OwnerActivity/`) and **Zoning Reform Tracker** (`ConnectedCommunitiesSection.tsx`) |
-| Lead Safety | `lead` | `src/tabs/LeadSafety/` | GCWW replacement progress by neighborhood, address lookup, what residents can do |
-| Police Accountability | `police` | `src/tabs/PoliceAccountability/` | Contact cards (stops), use of force, CCA closed complaints |
-| Disability Access | `accessibility` | `src/tabs/Accessibility/` | Disability rates by type and neighborhood, paratransit coverage, support organizations |
-| Tax & Revenue | `tax` | `src/tabs/TaxRevenue/` | Income tax rate history, income levels, ITEP modeled tax shares, City revenue and vendor spending. Uses **Measured vs Modeled** badges |
-| Citywide | `citywide` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region: overdoses, stroke, infant deaths, jail, murder cases closed, homelessness, Metro buses, drinking water. Inclusion rules are at the top of `index.tsx`; keep it to eight |
-| Methodology & Limits | `about` | `src/tabs/About/` | Sub-views **Methodology & Limits** (`Limitations/`) and **Future Work** (`Roadmap/`) |
+A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists every form and handles Back.
 
-The tab and neighborhood live in the URL hash (`src/utils/route.ts`), so links can be shared.
+| Menu | Link | Code | What it shows |
+|------|------|------|---------------|
+| (front door) | none | `src/pages/Home.tsx` | One question, one search box, the map, findings from around the city |
+| Address | `#address` | `src/tabs/AddressLookup/` | Seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote. Traffic too, with an OHGO key |
+| Neighborhoods | `#neighborhoods` | `src/pages/Neighborhoods.tsx` | Choose one of the 50 |
+| | `#neighborhoods/<key>` | `src/pages/neighborhood/` | What stands out, five questions (`src/facts/questions.ts`), who to talk to |
+| | `#neighborhoods/<key>/all` | `src/pages/record/` | Every number, City records for chosen dates, a spreadsheet |
+| | `#neighborhoods/compare` | `src/pages/compare/` | Tick what matters; all 50 in order, and why |
+| Topics | `#topics` | `src/pages/Topics.tsx`, `src/data/topics.ts` | Every question about the whole city, each with its answer |
+| | `#displacement`, `/evictions`, `/zoning`, `/incentives`, `/owners` | `src/pages/Housing.tsx`, `src/tabs/Displacement/`, `src/tabs/OwnerActivity/` | Rising costs, evictions, zoning reform, tax breaks and grants, who owns a building |
+| | `#police`, `/force`, `/complaints` | `src/tabs/PoliceAccountability/` | Stops, use of force, complaints |
+| | `#tax` | `src/tabs/TaxRevenue/` | Who pays (modeled), the City's income tax, the City's money. Uses **Measured** and **Modeled** labels |
+| | `#lead`, `#accessibility` | `src/tabs/LeadSafety/`, `src/tabs/Accessibility/` | Lead pipes; disability |
+| | `#citywide/<topic>` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region. The rules for what belongs are at the top of `index.tsx`; keep it to eight |
+| | `#story` | `src/pages/Story.tsx` | How long people live, told as you scroll |
+| (button) | `#sheet` | `src/pages/MeetingSheet.tsx`, `src/sheet/` | Up to four findings on one page to print. Kept in the visitor's browser |
+| About | `#about`, `#about/future` | `src/tabs/About/`, `Limitations/`, `Roadmap/` | How the site works, every source, ideas for later |
 
 ### Key Files
 
 ```
+src/facts/                        Every neighborhood figure: measures.ts (saved files), live.ts (City files),
+                                  facts.ts (compare, certainty, what stands out), answers.ts, sources.ts,
+                                  deciders.ts (who decides), words.ts (how numbers are written)
+src/data/topics.ts                Every citywide question and its answer in a line
+src/data/topicNotes.ts            What stands behind each answer: caveat, certainty, sources, method, limits
 src/data/neighborhoods.ts/.json   The 50 neighborhoods, spellings, populations, tract fit
-src/utils/api.ts                  Socrata, CAGIS, FEMA, OHGO helpers; static-file loaders
-src/hooks/useSODA.ts              React hook around fetchSODA()
-src/utils/route.ts                Tab and neighborhood in the URL hash
-src/config/site.ts                Site address (VITE_SITE_URL) and the Clerk of Council email
-src/tabs/NeighborhoodExplorer/    Map & Compare: dimensions.ts (measures), scoring.ts (ranks)
-src/tabs/Displacement/scoring.ts  Displacement Index
-src/types/index.ts                Shared interfaces
-src/i18n/en.json, es.json         UI strings (Spanish is hidden until reviewed)
-scripts/                          Data build scripts; refresh_all.py runs them, validate_data.py checks them
+src/components/v2/                Shared parts: map, line of fifty, bars, evidence panel, search
+src/components/ui/                Groups that can help, council, meeting times, error and waiting states
+src/v2.css                        Styles for every page, and for print
+src/utils/api.ts                  Socrata, CAGIS, FEMA and OHGO helpers
+src/utils/route.ts                Links, Back and page titles
+src/config/site.ts                Site name and address (VITE_SITE_URL), and the Clerk of Council email
+src/config/correction.ts          "Tell us if we're wrong": the form, already filled in
+src/tabs/Limitations/sourceList.ts  The public list of every source
+src/tabs/Displacement/costs.ts, scoring.ts   The rising-costs scores
+src/tabs/OwnerActivity/county.ts  The county's owner list, and the rules for asking it
+scripts/                          Data build scripts; refresh_all.py runs them. validate_data.py checks the files,
+                                  check_facts.mjs the site's sentences, check_links.py its links
 public/data/                      Files the scripts write (see README "Saved data files")
 ```
 
@@ -106,41 +126,43 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 
 | Dataset | ID | Used in |
 |---------|-----|---------|
-| CPD Reported Crime | `t9kw-3jfx` | Address Lookup, Profiles, Map & Compare |
-| CPD Contact Cards | `unm9-wj3w` | Police |
-| CPD Use of Force Incidents | `7mnm-yh6m` | Police (**unusable since 8 December 2026**: 7 records, no dates; yearly totals and race are copied by hand from the City's dashboard into `src/data/forceDashboard.ts`) |
-| CCA Closed Complaints | `ii65-eyg6` | Police |
-| Building Permits | `uhjb-xac9` | Housing Justice, Profiles, Map & Compare |
-| Residential Tax Abatements (Current) | `tkp7-yf64` | Housing Justice, Address Lookup, Profiles |
-| Private Lot Abatement Program | `pk9w-99n6` | Address Lookup, Owner Search, Profiles, Map & Compare. **Always describe as "City lot clean-ups"; never "blight", "problem properties" or "problem landlords".** |
-| Code Enforcement | `cncm-znd6` | Address Lookup, Owner Search, Housing Justice |
-| Inspections & Certificates | `ivda-umw7` | Address Lookup |
-| Housing Unit Activity | `xedz-tk7q` | Housing Justice, Owner Search (far fewer permits listed after mid-2025) |
-| Commercial Economic Incentives | `m76i-p5p9` | Housing Justice, Owner Search |
-| 311 Service Requests | `gcej-gmiw` | Profiles |
-| Community Perceptions Survey 2025 | `gdf4-fqik` | Profiles (city-wide only) |
-| Community Council Information | `h68y-9f7w` | Profiles (officers' personal contacts are deliberately not shown) |
-| Fire Incidents (including EMS) | `vnsz-a3wp` | Profiles |
-| Food Safety Program | `rg6p-b3h3` | Profiles |
-| GCWW Lead Service Line Replacement | `b4xq-u3su` | Lead Safety, Address Lookup |
-| City Revenue | `a9hy-bv25` | Tax & Revenue. Revenue is recorded as **negative** amounts: sum and negate, never filter `amount > 0`. `classifyRevenue()` in `api.ts` is a deterministic string match — **do not add AI/LLM classification** |
-| Vendor payments ("Non negative amount data") | `qmwc-pyt8` | Tax & Revenue. Vendor/procurement only; payroll is not in this dataset |
+| CPD Reported Crime | `t9kw-3jfx` | Address, neighborhood pages, Compare |
+| CPD Contact Cards | `unm9-wj3w` | Stops |
+| CPD Use of Force Incidents | `7mnm-yh6m` | Use of force (**unusable since 8 December 2026**: 7 records, no dates; yearly totals and race are copied by hand from the City's dashboard into `src/data/forceDashboard.ts`) |
+| CCA Closed Complaints | `ii65-eyg6` | Complaints |
+| Building Permits | `uhjb-xac9` | Rising costs, Zoning reform, Who owns a building, every number for a neighborhood |
+| Residential Tax Abatements (Current) | `tkp7-yf64` | Approvals since November 2023: Address, Who owns a building, Rising costs, every number for a neighborhood |
+| Residential Tax Abatements, earlier | `6ck4-ukva` | Applications from 2012 to October 2023: Address, Who owns a building |
+| Private Lot Abatement Program | `pk9w-99n6` | Address, Who owns a building, neighborhood pages. **Always describe as "City lot clean-ups"; never "blight", "problem properties" or "problem landlords".** |
+| Code Enforcement | `cncm-znd6` | Address, Who owns a building, Rising costs |
+| Inspections & Certificates | `ivda-umw7` | Address, Who owns a building |
+| Housing Unit Activity | `xedz-tk7q` | Rising costs, Who owns a building (far fewer permits listed after mid-2025) |
+| Commercial Economic Incentives | `m76i-p5p9` | Tax breaks and grants, Who owns a building |
+| 311 Service Requests | `gcej-gmiw` | Neighborhood pages |
+| Community Perceptions Survey 2025 | `gdf4-fqik` | Every number for a neighborhood (city-wide only) |
+| Community Council Information | `h68y-9f7w` | Neighborhood pages (officers' personal contacts are deliberately not shown) |
+| Fire Incidents (including EMS) | `vnsz-a3wp` | Neighborhood pages |
+| Food Safety Program | `rg6p-b3h3` | Every number for a neighborhood |
+| GCWW Lead Service Line Replacement | `b4xq-u3su` | Lead pipes, Address |
+| City Revenue | `a9hy-bv25` | Taxes, through `scripts/build_city_money.py`. Revenue is recorded as **negative** amounts: sum and negate, never filter `amount > 0` |
+| Expenses by Object Code | `55e3-bbia` | Taxes, through the same script. Every dollar spent, payroll included. Sorted by the City's code numbers: **do not add AI/LLM classification** |
 
 #### Other live sources
 
 | Source | Purpose | Auth |
 |--------|---------|------|
-| Mapbox Geocoding | Address → coordinates (Address Lookup, Owner Search) | `VITE_GEOCODING_API_KEY` (public token, domain-restricted) |
+| Mapbox Geocoding | Address → coordinates (Address, Who owns a building) | `VITE_GEOCODING_API_KEY` (public token, domain-restricted) |
 | Hamilton County CAGIS | Zoning, historic districts, precincts, parks | None. Both ArcGIS Online and `cagisonline.hamilton-co.org` allow browser requests |
+| Hamilton County parcels | Who owns a building: the Auditor's records, published by CAGIS each quarter (`src/tabs/OwnerActivity/county.ts`) | None |
 | FEMA NFHL | Flood zone (falls back to CAGIS's copy) | None |
 | OHGO | Traffic incidents and work zones (optional) | `VITE_OHGO_API_KEY` |
-| CARTO basemap | Map tiles | None |
+| CARTO basemap | Map tiles (OpenStreetMap's own, drained of color, when there is no key) | `VITE_CARTO_BASEMAPS_KEY` |
 
-Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
+Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
 
 ## Data Maintenance & Automated Refresh
 
-`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, and opens or updates one pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests". `build_crosswalk.py` runs only with `--crosswalk`.
+`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`.
 
 ## Critical Patterns — Do Not Break
 
@@ -177,9 +199,17 @@ All AI features (Address Lookup summary, Police Q&A, Explorer blurbs via OpenRou
 
 Point-in-polygon: `queryCAGISPoint(serviceUrl, lat, lng)` — 8-second timeout, one retry, throws on error.
 
-### Map & Compare scoring
+### Compare
 
-Ten measures defined in `src/tabs/NeighborhoodExplorer/dimensions.ts`, all from static files or aggregated City queries. Each score is a percentile rank among the 50 neighborhoods (80 = as good as or better than 80% of the others); the user chooses which measures count and how much. Selecting a neighborhood shows the value behind each rank. Census measures are not ranked for neighborhoods whose tracts don't fit (see above).
+`src/pages/compare/`: the visitor ticks what matters (`choices.ts`), and all 50 neighborhoods go in order (`rank.ts`). A neighborhood's score is the share of the others it does as well as or better than. A gap smaller than the measure's `minGap` counts as no difference. A neighborhood without a fair figure on anything chosen isn't placed, and the page says why. What is chosen lives in the link, so an answer can be shared. Left out on purpose: who lives somewhere (income, race, age), lot clean-ups, air toxics, building permits and schools.
+
+### Certainty
+
+`facts.ts` labels every figure counted, estimated or rough. Rough means any one of: the census areas don't fit the neighborhood (`tractFiguresFit`), half of the 90% range is wider than the typical spread between neighborhoods, or the measure has its own reason. Rough figures are shown with their label. Neighborhoods whose tracts don't fit are never ranked.
+
+### Print
+
+Every page prints. `src/v2.css` ends with the print rules. Give buttons, searches and menus `no-print`, and a part that waits for a choice `picks-one`. Phone rules are `@media screen`, so paper gets the wide layout.
 
 ## Environment Variables
 
@@ -187,7 +217,8 @@ Ten measures defined in `src/tabs/NeighborhoodExplorer/dimensions.ts`, all from 
 |----------|-------|
 | `VITE_GEOCODING_API_KEY` | Mapbox public token (`pk.…`), restricted to the site's domain. Without it, the address searches are disabled |
 | `VITE_SITE_URL` | Public address of the site; defaults to `https://www.cincycivicdata.org` |
-| `VITE_OHGO_API_KEY` | Optional; enables the traffic card |
+| `VITE_CARTO_BASEMAPS_KEY` | Free key for the light street map. Without it the maps use OpenStreetMap's tiles |
+| `VITE_OHGO_API_KEY` | Optional; enables traffic on the address page |
 | `VITE_SOCRATA_APP_TOKEN` | Optional; raises rate limits only |
 | `VITE_WORKER_URL` | Optional; the click counter in `worker/` (not deployed) |
 | `CENSUS_API_KEY` | Data scripts only (GitHub Actions secret). Not a site setting; never `VITE_`-prefix it |
@@ -201,16 +232,16 @@ Ten measures defined in `src/tabs/NeighborhoodExplorer/dimensions.ts`, all from 
 The detailed history of completed work is in `CHANGELOG.md` and the git history.
 
 - **License** — MIT for code (`LICENSE`), CC BY 4.0 for the site's text (`LICENSE-CONTENT.md`), chosen by the author in December 2026. Data stays under each source's terms.
-- **Refresh workflow setting** — must be turned on once (`MAINTENANCE.md` §0).
 - **Air toxics** — EPA has published AirToxScreen 2020 (block level); the site still uses 2019. A method change, not a URL change (`scripts/build_ejscreen.py`).
-- **Spanish** — translation is partial and machine-made; the switch stays hidden until a native speaker reviews it.
+- **Site 2.0** — built on branch `site-2.0`, not merged. See `docs/REDESIGN_2.0.md`, "Where this stands".
+- **Spanish** — the 2.0 pages are in English only. The old partial, machine-made translation is still in `src/i18n/`, but no page uses it. Remove it, or start again from the new pages with a native speaker.
 - **Eviction data** — filings by neighborhood come from the Eviction Lab's tract file (`scripts/build_evictions.py`, run by hand; the site blocks automated downloads). Published at the owner's decision (December 2026); no reuse terms were found, so keep the full credit line. By building or landlord still needs a partner.
 - **Account transfer** — per `HANDOFF.md` §3, pending an adoption decision.
 
 ## Known Issues & Workarounds
 
-- **Use-of-force data is unusable upstream** — on 8 December 2026 the City cut `7mnm-yh6m` to 7 records with no `eventdate`. The Police tab shows yearly totals and race copied from the City's CincyInsights dashboard (`src/data/forceDashboard.ts`, updated each January); the map and neighborhood list return on their own if the file is restored (`MIN_DATED_INCIDENTS` in `ForceSection.tsx`).
+- **Use-of-force data is unusable upstream** — on 8 December 2026 the City cut `7mnm-yh6m` to 7 records with no `eventdate`. The use-of-force page shows yearly totals and race copied from the City's CincyInsights dashboard (`src/data/forceDashboard.ts`, updated each January); the map and neighborhood list return on their own if the file is restored (`MIN_DATED` in `ForceDetail.tsx`).
 - **Community Perceptions Survey** — no neighborhood field; shown as city-wide figures with a disclaimer.
 - **OHGO** covers interstates and state routes only, not City streets; the card says so.
 - **Crime locations are block-level** ("8XX POPLAR ST") by City policy; map points are approximate.
-- **`cagis_neighborhood_parks.json`** is built and validated monthly but not shown on the site (Map & Compare uses `neighborhood_proximity.json`).
+- **`cagis_neighborhood_parks.json`** is built and validated monthly but not shown on the site (the park figures use `neighborhood_proximity.json`).

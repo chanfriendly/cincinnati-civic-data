@@ -2,11 +2,12 @@ name: Refresh static data
 
 # Rebuilds every file in public/data from its upstream source, checks it, then:
 #   - publishes it straight to main when the change is routine (same data
-#     year, record counts steady, values moved modestly), so Vercel redeploys
-#     with no one involved;
+#     year, record counts steady, values moved modestly, and every sentence on
+#     the site still true), so Vercel redeploys with no one involved;
 #   - opens (or updates) one pull request, "data: monthly refresh", when
-#     anything needs a look: a new data year, a big shift, lost records, or a
-#     build script that failed (scripts/compare_data.py lists the reasons);
+#     anything needs a look: a new data year, a big shift, lost records, a
+#     build script that failed (scripts/compare_data.py lists the reasons), or
+#     a sentence the new data would make wrong (scripts/check_facts.mjs);
 #   - does nothing when only the build dates changed.
 # The monthly Claude routine (MAINTENANCE.md §1) picks up held pull requests.
 #
@@ -59,16 +60,32 @@ jobs:
       - name: Validate data
         run: python scripts/validate_data.py
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      # Some sentences on the site are typed, not worked out from the data.
+      # Recalculates the numbers behind them. A source that doesn't answer is
+      # noted in the report, and doesn't count as a failure.
+      - name: Check the site's sentences against the data
+        id: facts
+        continue-on-error: true
+        run: |
+          npm ci
+          node scripts/check_facts.mjs --live --report facts-report.md
+
       # Sorts the result into none / publish / review against what is live.
       - name: Compare with the live data
         id: compare
         run: |
           python scripts/compare_data.py --report compare-report.md
+          if [ -f facts-report.md ]; then printf '\n' >> compare-report.md; cat facts-report.md >> compare-report.md; fi
           printf '\nWorkflow run (which scripts succeeded): %s\n' \
             "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> compare-report.md
 
       - name: Publish routine changes to main
-        if: steps.build.outcome == 'success' && steps.compare.outputs.decision == 'publish'
+        if: steps.build.outcome == 'success' && steps.facts.outcome == 'success' && steps.compare.outputs.decision == 'publish'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898+github-actions[bot]@users.noreply.github.com'
@@ -77,7 +94,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Open or update the data pull request
-        if: steps.build.outcome == 'failure' || steps.compare.outputs.decision == 'review'
+        if: steps.build.outcome == 'failure' || steps.facts.outcome == 'failure' || steps.compare.outputs.decision == 'review'
         uses: peter-evans/create-pull-request@v7
         with:
           branch: data/auto-refresh

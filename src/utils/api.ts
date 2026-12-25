@@ -1,6 +1,5 @@
-import { resolveNeighborhoodKey } from '../data/neighborhoods';
 import { addressKey, soqlAddress, matchesAddress } from './address';
-import type { SODAQueryParams, OHGOIncident, OHGOConstruction, NeighborhoodDisabilityStats, NeighborhoodLeadStats, NeighborhoodRacialEquityStats, NeighborhoodHMDAStats, NeighborhoodHUDStats } from '../types';
+import type { SODAQueryParams, OHGOIncident, OHGOConstruction, NeighborhoodLeadStats } from '../types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -54,7 +53,13 @@ export async function fetchSODA<T>(
 
   const url = `${SODA_BASE}/${uid}.json${buildSODAQuery(allParams)}`;
 
-  const response = await fetch(url); // no custom headers → no CORS preflight
+  let response: Response;
+  try {
+    response = await fetch(url); // no custom headers → no CORS preflight
+  } catch {
+    // Browsers each word this differently ("Failed to fetch", "Load failed"), none of it useful to a reader.
+    throw new Error('The City’s data portal didn’t answer. It may be down, or your connection may have dropped.');
+  }
 
   if (!response.ok) {
     // Try to surface the error message Socrata returns (often includes helpful detail)
@@ -63,11 +68,10 @@ export async function fetchSODA<T>(
     // (A bad app token is also a 403, so check the wording, not just the status.)
     if (/must be logged in|authentication.?required/i.test(body)) {
       console.warn(`Dataset ${uid} is no longer public (HTTP ${response.status})`);
-      throw new Error(`The City no longer gives the public access to this data (dataset ${uid}), so it can't be shown here.`);
+      throw new Error('The City no longer gives the public access to this data.');
     }
-    throw new Error(
-      `SODA API error for dataset ${uid}: HTTP ${response.status}${body ? ` — ${body.slice(0, 200)}` : ''}`
-    );
+    console.warn(`Dataset ${uid}: HTTP ${response.status}. ${body.slice(0, 300)}`);
+    throw new Error(`The City’s data portal answered with an error (${response.status}).`);
   }
 
   const data: T[] = await response.json();
@@ -108,12 +112,6 @@ export function formatDate(dateString: string | Date | undefined | null): string
     month: 'long',
     day: 'numeric',
   });
-}
-
-export function formatPercent(value: number | string | undefined, decimals = 1): string {
-  const num = typeof value === 'string' ? parseFloat(value) : value;
-  if (num === undefined || num === null || isNaN(num as number)) return 'N/A';
-  return (num as number).toFixed(decimals) + '%';
 }
 
 // ─── CAGIS / ArcGIS spatial queries ──────────────────────────────────────────
@@ -184,25 +182,6 @@ const CAGIS = 'https://cagisonline.hamilton-co.org/arcgis/rest/services';
  */
 export async function fetchZoning(lat: number, lng: number) {
   return queryCAGISPoint(`${CAGIS}/Countywide_Layers/IdentifyLayers/MapServer/13`, lat, lng);
-}
-
-/** Plain-language family for a Cincinnati zoning district code (Zoning Code, Title XIV). */
-export function zoningFamily(code: string): string | null {
-  const c = code.toUpperCase();
-  const families: [RegExp, string][] = [
-    [/^SF/, 'Single-family residential'],
-    [/^RM/, 'Multi-family residential'],
-    [/^(CN|CC|CG)/, 'Commercial'],
-    [/^DD/, 'Downtown development'],
-    [/^O[LG]/, 'Office'],
-    [/^M[LGE]/, 'Manufacturing'],
-    [/^RF/, 'Riverfront'],
-    [/^IR/, 'Institutional–residential'],
-    [/^PR/, 'Parks and recreation'],
-    [/^PD/, 'Planned development'],
-    [/^UM/, 'Urban mix'],
-  ];
-  return families.find(([re]) => re.test(c))?.[1] ?? null;
 }
 
 /**
@@ -396,131 +375,6 @@ export async function fetchOHGOConstruction(lat: number, lng: number, radiusMile
 /** True if VITE_OHGO_API_KEY is configured. Used to show setup instructions. */
 export const ohgoEnabled = !!OHGO_KEY;
 
-// ─── Neighborhood Census (ACS) Stats ──────────────────────────────────────────
-
-/**
- * One neighborhood's American Community Survey figures, built by
- * scripts/build_acs.py: tract estimates apportioned to the City's 50
- * neighborhoods with census-block population weights; medians recomputed
- * from the apportioned distributions.
- */
-export interface NeighborhoodCensusStats {
-  name: string;
-  population: number;
-  households: number | null;
-  medianHouseholdIncome: number | null;
-  medianGrossRent: number | null;
-  renterHouseholds: number | null;
-  /** % of occupied homes that are rented */
-  renterShare: number | null;
-  /** % of renter households paying 30% or more of income on rent */
-  rentBurdenRate: number | null;
-  /** % of renter households paying 50% or more */
-  severeRentBurdenRate: number | null;
-  povertyRate: number | null;
-  vacancyRate: number | null;
-  tractCount: number;
-}
-
-/** The same figures for Cincinnati as a whole, straight from the Census "place" geography. */
-export interface CityCensusStats {
-  population: number;
-  medianHouseholdIncome: number | null;
-  medianGrossRent: number | null;
-  medianAge: number | null;
-  povertyRate: number | null;
-  renterShare: number | null;
-  rentBurdenRate: number | null;
-  severeRentBurdenRate: number | null;
-  /** Residents by race and ethnicity (table B03002): the base of the police rates. */
-  raceTotal: number;
-  popBlack: number;
-  popWhiteNH: number;
-  popAsian: number;
-  popHispanic: number;
-}
-
-export interface AcsMeta {
-  source: string;
-  year: number;
-  /** e.g. "ACS 5-year 2020–2024" */
-  vintageLabel: string;
-  method: string;
-  asOf: string;
-}
-
-export interface NeighborhoodAcsData {
-  meta: AcsMeta | null;
-  city: CityCensusStats | null;
-  /** Keyed by neighborhood key (src/data/neighborhoods.ts) */
-  neighborhoods: Map<string, NeighborhoodCensusStats>;
-}
-
-/**
- * Key for any spelling of a Cincinnati neighborhood ("Mt. Adams",
- * "MOUNT ADAMS", "Lower Price Hill", "OTR"…) — the key every file in
- * public/data uses. Falls back to lowercase letters/digits for anything that
- * is not one of the 50 neighborhoods.
- */
-export function stripNeighborhoodName(name: string): string {
-  return resolveNeighborhoodKey(name);
-}
-
-let _acsPromise: Promise<NeighborhoodAcsData> | null = null;
-
-/** Load /data/neighborhood_acs.json once per page load. */
-export function fetchNeighborhoodAcs(): Promise<NeighborhoodAcsData> {
-  if (_acsPromise) return _acsPromise;
-  _acsPromise = (async () => {
-    const resp = await fetch('/data/neighborhood_acs.json');
-    if (!resp.ok) throw new Error(`ACS data file: HTTP ${resp.status}`);
-    const raw = await resp.json();
-    if (!raw || Array.isArray(raw) || !raw.neighborhoods) {
-      // Pre-2026 tract-level format: no neighborhood figures until build_acs.py runs.
-      return { meta: null, city: null, neighborhoods: new Map() };
-    }
-    return {
-      meta: raw.meta ?? null,
-      city: raw.city ?? null,
-      neighborhoods: new Map(Object.entries(raw.neighborhoods as Record<string, NeighborhoodCensusStats>)),
-    };
-  })();
-  return _acsPromise;
-}
-
-// ─── Neighborhood Disability Stats ────────────────────────────────────────────
-
-let _disabilityCachePromise: Promise<Map<string, NeighborhoodDisabilityStats>> | null = null;
-
-/**
- * Load pre-computed ACS disability statistics for every Cincinnati neighborhood.
- * Returns a Map keyed by stripNeighborhoodName() output (lowercase alphanumeric).
- *
- * Data source: /data/neighborhood_disability.json
- * Generated by: scripts/build_disability.py (run locally — Census API is blocked
- * from the Cowork sandbox due to network restrictions).
- *
- * If the file is empty ({}) — i.e., the build script has not been run yet —
- * the returned Map will be empty. The Accessibility tab handles this gracefully
- * by showing a "data not yet loaded" notice with build instructions.
- */
-export async function fetchNeighborhoodDisabilityStats(): Promise<Map<string, NeighborhoodDisabilityStats>> {
-  if (_disabilityCachePromise) return _disabilityCachePromise;
-
-  _disabilityCachePromise = (async () => {
-    const resp = await fetch('/data/neighborhood_disability.json');
-    if (!resp.ok) throw new Error(`Disability data file not found: HTTP ${resp.status}`);
-    const raw: Record<string, NeighborhoodDisabilityStats> = await resp.json();
-    const result = new Map<string, NeighborhoodDisabilityStats>();
-    for (const [key, value] of Object.entries(raw)) {
-      result.set(key, value);
-    }
-    return result;
-  })();
-
-  return _disabilityCachePromise;
-}
-
 // ─── Neighborhood Lead Service Line Stats ─────────────────────────────────────
 
 let _leadCachePromise: Promise<Map<string, NeighborhoodLeadStats>> | null = null;
@@ -600,281 +454,4 @@ export async function searchLeadByAddress(
   // LIKE is a substring match ("1600 %VINE%" also finds "1600 VINEYARD"): keep exact matches.
   const rows = key ? resp.data.filter((r) => matchesAddress(r.address, key)) : resp.data;
   return rows.slice(0, 10);
-}
-
-// ─── Racial Equity ────────────────────────────────────────────────────────────
-
-/**
- * Pre-computed ACS race-disaggregated equity statistics per neighborhood.
- * Built by `scripts/build_racial_equity.py` from ACS 5-Year 2022.
- *
- * Returns an empty Map if the build script hasn't been run yet.
- * The RacialEquitySection handles this gracefully with a build notice.
- */
-let _racialEquityCachePromise: Promise<Map<string, NeighborhoodRacialEquityStats>> | null = null;
-
-export async function fetchNeighborhoodRacialEquityStats(): Promise<Map<string, NeighborhoodRacialEquityStats>> {
-  if (_racialEquityCachePromise) return _racialEquityCachePromise;
-
-  _racialEquityCachePromise = (async () => {
-    const resp = await fetch('/data/neighborhood_racial_equity.json');
-    if (!resp.ok) throw new Error(`Racial equity data not found: HTTP ${resp.status}`);
-    const raw: Record<string, NeighborhoodRacialEquityStats> = await resp.json();
-    const map = new Map<string, NeighborhoodRacialEquityStats>();
-    for (const [key, val] of Object.entries(raw)) {
-      map.set(key, val);
-    }
-    return map;
-  })();
-
-  return _racialEquityCachePromise;
-}
-
-// ─── HMDA Mortgage Lending ────────────────────────────────────────────────────
-
-/**
- * Pre-computed CFPB HMDA mortgage lending outcomes per neighborhood.
- * Built by `scripts/build_hmda.py` from the HMDA Data Browser API (no auth).
- *
- * Includes a special '_county' key with Hamilton County totals — used for the
- * county-level benchmark display at the top of the mortgage section.
- *
- * Returns an empty Map if the build script hasn't been run yet.
- */
-let _hmdaCachePromise: Promise<Map<string, NeighborhoodHMDAStats>> | null = null;
-
-export async function fetchNeighborhoodHMDAStats(): Promise<Map<string, NeighborhoodHMDAStats>> {
-  if (_hmdaCachePromise) return _hmdaCachePromise;
-
-  _hmdaCachePromise = (async () => {
-    const resp = await fetch('/data/neighborhood_hmda.json');
-    if (!resp.ok) throw new Error(`HMDA data not found: HTTP ${resp.status}`);
-    const raw: Record<string, NeighborhoodHMDAStats> = await resp.json();
-    const map = new Map<string, NeighborhoodHMDAStats>();
-    for (const [key, val] of Object.entries(raw)) {
-      map.set(key, val);
-    }
-    return map;
-  })();
-
-  return _hmdaCachePromise;
-}
-
-// ─── HUD Affordable Housing ───────────────────────────────────────────────────
-
-let _hudCachePromise: Promise<Map<string, NeighborhoodHUDStats>> | null = null;
-
-export async function fetchNeighborhoodHUDStats(): Promise<Map<string, NeighborhoodHUDStats>> {
-  if (_hudCachePromise) return _hudCachePromise;
-
-  _hudCachePromise = (async () => {
-    const resp = await fetch('/data/hud_affordable_housing.json');
-    if (!resp.ok) throw new Error(`HUD data not found: HTTP ${resp.status}`);
-    const raw: Record<string, NeighborhoodHUDStats> = await resp.json();
-    const map = new Map<string, NeighborhoodHUDStats>();
-    for (const [key, val] of Object.entries(raw)) {
-      map.set(key, val);
-    }
-    return map;
-  })();
-
-  return _hudCachePromise;
-}
-
-// ─── City Revenue (Socrata a9hy-bv25) ─────────────────────────────────────────
-
-/**
- * One row of aggregated Cincinnati revenue data — per fiscal year, per revenue line.
- * Raw dataset a9hy-bv25 is accounting-line-level; we aggregate server-side via SODA.
- */
-export interface CityRevenueRow {
-  fiscal_year: string;      // e.g. "2024"
-  resource_name: string;    // e.g. "CITY INCOME TAX"
-  total: number;            // net revenue in dollars, after refunds (see fetchCityRevenue)
-}
-
-/**
- * Broad-category buckets we roll the ~hundreds of raw resource_name values into
- * for display. Pure string matching; no AI involved. The classifier is a
- * deterministic function so two viewers see the same numbers.
- */
-export type RevenueCategory =
-  | 'Income Tax'
-  | 'Property Tax'
-  | 'Utility Charges'
-  | 'Charges for Services'
-  | 'Licenses, Fines & Permits'
-  | 'Intergovernmental'
-  | 'Investment Income'
-  | 'Internal Transfers'
-  | 'Borrowing'
-  | 'Other';
-
-/**
- * Categories that are not revenue: money moved or charged between City funds and
- * departments, and borrowed money (bond and note proceeds, which must be repaid).
- * The Tax & Revenue tab leaves both out of its totals and says how much it left out.
- */
-export function isNonRevenue(c: RevenueCategory): c is 'Internal Transfers' | 'Borrowing' {
-  return c === 'Internal Transfers' || c === 'Borrowing';
-}
-
-/**
- * Classify a raw Cincinnati revenue resource_name into one of our display buckets.
- *
- * This is an editable classifier, not an authoritative CAFR mapping. If a line
- * is miscategorized, fix it here — deterministic behavior beats cleverness.
- * Rule order matters; each comment says why a rule sits where it does.
- */
-export function classifyRevenue(resourceName: string): RevenueCategory {
-  const n = resourceName.toUpperCase();
-  // First, so "PREMIUM ON BOND/NOTES SOLD" can't fall through to a revenue bucket.
-  if ((n.includes('BOND') || n.includes('NOTES')) && (n.includes('PROCEEDS') || n.includes('PREMIUM'))) return 'Borrowing';
-  // Interfund transfers and charges between departments (overhead, labor, materials,
-  // fringe benefits, computer services). Before the CHARGE rule below.
-  if (n.includes('TRANSFER OF FUNDS') || n.includes('INTERDEPARTMENTAL') ||
-      n.includes('FRINGE BENEFIT REIMBUR') || n.includes('OVERHEAD CHARGES') ||
-      n.includes('DIRECT LABOR CHARGE') || n.includes('DIRECT MATERIAL CHARGE') ||
-      n.includes('CITY AGENCY CHARGES') || n.includes('INTERNAL SVC')) return 'Internal Transfers';
-  // Before income tax: "INCOME TAX-REAL PROPERTY" (resource code 8517) and
-  // "INCOME TAX-TANG PROPERTY" post to the funds that receive property tax (bond
-  // retirement, General Fund, TIF districts), not to the income-tax funds.
-  if (n.includes('REAL PROPERTY') || n.includes('TANG PROPERTY') ||
-      n.includes('REAL ESTATE TAX') || n.includes('PROPERTY TAX')) return 'Property Tax';
-  if (n.includes('INCOME TAX') || n.includes('EARNINGS TAX')) return 'Income Tax';
-  if (n.includes('WATER') || n.includes('SEWER') || n.includes('STORMWATER')) return 'Utility Charges';
-  if (n.includes('INTEREST') || n.includes('INVESTMENT') || n.includes('INVESTMN')) return 'Investment Income';
-  // Money from other governments, including state-collected taxes shared with the
-  // City (Local Government Fund, gasoline tax, casino tax).
-  if (n.includes('STATE SHARE') || n.includes('FEDERAL') || n.includes('HAMILTON COUNTY') ||
-      n.includes('HAMCO') || n.includes('LOC GOVT FUND') || n.includes('OTHER GOVT') ||
-      n.includes('BD OF EDUCATION') || n.includes('GASOLINE TAX') || n.includes('CASINO TAX') ||
-      n.includes('GRANT') || n.includes('INTERGOVERNMENTAL')) return 'Intergovernmental';
-  if (n.includes('LICENSE') || n.includes('PERMIT') || n.includes('FINE') ||
-      n.includes('FORFEIT') || n.includes('TICKET')) return 'Licenses, Fines & Permits';
-  // Smaller local taxes (hotel, short-term rental, admissions, cannabis) are taxes,
-  // not charges: keep "SHORT TERM RENTAL EXCISE TAX" away from the RENTAL rule.
-  if (n.includes(' TAX')) return 'Other';
-  if (n.includes('PARKING') || n.includes('ADMISSION') || n.includes('CHARGE') ||
-      n.includes('FEE') || n.includes('SALE') || n.includes('RENTAL')) return 'Charges for Services';
-  return 'Other';
-}
-
-/**
- * Fetch Cincinnati city revenue, server-aggregated by fiscal_year × resource_name.
- *
- * Sign convention: the City's financial system records revenue as a credit, so
- * money coming in has a NEGATIVE amount and refunds and corrections are positive
- * (FY2026: CITY INCOME TAX nets to about -$442M). We sum every amount and flip the
- * sign, so `total` is net revenue after refunds. An earlier version kept only
- * amount > 0, which selected the refunds and corrections (about 7% of the dollars)
- * and showed income tax as ~3% of revenue.
- *
- * Dataset: https://data.cincinnati-oh.gov/Fiscal-Sustainability/City-of-Cincinnati-Revenue/a9hy-bv25
- * Coverage: fiscal year 2015 (from July 2014) to present, updated daily.
- */
-export async function fetchCityRevenue(): Promise<CityRevenueRow[]> {
-  type Row = { fiscal_year?: string; resource_name?: string; total?: string };
-  const { data } = await fetchSODA<Row>('a9hy-bv25', {
-    $select: 'fiscal_year, resource_name, sum(amount) as total',
-    $group: 'fiscal_year, resource_name',
-    $order: 'fiscal_year DESC, total ASC',
-    $limit: 50000,
-  });
-
-  const out: CityRevenueRow[] = [];
-  for (const r of data) {
-    const fy = (r.fiscal_year ?? '').trim();
-    const name = (r.resource_name ?? '').trim();
-    const total = -Number(r.total ?? 0);
-    // Lines that net to a refund in a year are kept so category totals stay net.
-    if (!fy || !name || !Number.isFinite(total) || total === 0) continue;
-    out.push({ fiscal_year: fy, resource_name: name, total });
-  }
-  return out;
-}
-
-// ─── City Spending / Expenditures (Socrata qmwc-pyt8) ─────────────────────────
-
-/**
- * One row of aggregated Cincinnati vendor-payment data — per fiscal year, per fund.
- * Dataset qmwc-pyt8 is transaction-level vendor payments from the Cincinnati
- * Financial System (CFS). Personnel/payroll costs are NOT in this dataset.
- */
-export interface CitySpendingRow {
-  fiscal_year: string;   // e.g. "2024"
-  fund_desc: string;     // e.g. "General"
-  total: number;         // sum of positive payment amounts
-}
-
-export type SpendingCategory =
-  | 'Water & Sewer'
-  | 'Capital Projects'
-  | 'Risk & Insurance'
-  | 'General Government'
-  | 'Community Development'
-  | 'Transit & Streets'
-  | 'Public Health'
-  | 'Recreation & Culture'
-  | 'Internal Services'
-  | 'Other';
-
-/**
- * Classify a fund_desc string into a display spending category.
- * Deterministic string match — no AI involved.
- */
-export function classifySpending(fundDesc: string): SpendingCategory {
-  const f = fundDesc.toUpperCase();
-  if (f.includes('SEWER') || f.includes('MSD') || f.includes('WATER WORKS') ||
-      f.includes('STORMWATER')) return 'Water & Sewer';
-  if (f.includes('CAPITAL') || f.includes('INCOME TAX INFRA') ||
-      f.includes('INCOME TAX PIF') || f.includes('MUNICIPAL PUBLIC IMPROVT')) return 'Capital Projects';
-  if (f.includes('RISK MANAGEMENT') || f.includes('WORKERS') ||
-      f.includes('EMPLOYEE WORKERS') || f.includes('EMPLOYEE SAFETY')) return 'Risk & Insurance';
-  if (f === 'GENERAL') return 'General Government';
-  if (f.includes('COMMUNITY DEV') || f.includes('URBAN REDEV') ||
-      f.includes('HOME INVESTMENT') || f.includes('FISCAL RECOVERY') ||
-      f.includes('ARP') || f.includes('EQUIVALENT') || f.includes('EQUIV') ||
-      f.includes('HOUSING OPP') || f.includes('EMERGENCY SHELTER')) return 'Community Development';
-  if (f.includes('STREETCAR') || f.includes('STREET CONST') ||
-      f.includes('PARKING')) return 'Transit & Streets';
-  if (f.includes('HEALTH') || f.includes('CLEAR') ||
-      f.includes('COMMUNITY HEALTH')) return 'Public Health';
-  if (f.includes('GOLF') || f.includes('RECREATION') ||
-      f.includes('CENTENNIAL') || f.includes('PARKS') ||
-      f.includes('FORESTRY')) return 'Recreation & Culture';
-  if (f.includes('FLEET') || f.includes('ENTERPRISE TECHNOLOGY') ||
-      f.includes('FUEL SYSTEM') || f.includes('GEOGRAPHIC INFO') ||
-      f.includes('CAGIS')) return 'Internal Services';
-  return 'Other';
-}
-
-/**
- * Fetch Cincinnati city vendor payments, server-aggregated by fiscal_year × fund_desc.
- *
- * Important: this dataset (qmwc-pyt8) contains vendor/procurement payments from
- * the Cincinnati Financial System. Personnel and payroll costs are NOT included.
- *
- * Dataset: https://data.cincinnati-oh.gov/Growing-Economic-Opportunities/Non-negative-amount-data/qmwc-pyt8
- * Coverage: FY 2014 to present, updated weekly.
- */
-export async function fetchCitySpending(): Promise<CitySpendingRow[]> {
-  type Row = { fiscal_year?: string; fund_desc?: string; total?: string };
-  const { data } = await fetchSODA<Row>('qmwc-pyt8', {
-    $select: 'fiscal_year, fund_desc, sum(amount) as total',
-    $where: 'amount > 0',
-    $group: 'fiscal_year, fund_desc',
-    $order: 'fiscal_year DESC, total DESC',
-    $limit: 10000,
-  });
-
-  const out: CitySpendingRow[] = [];
-  for (const r of data) {
-    const fy = (r.fiscal_year ?? '').trim();
-    const fund = (r.fund_desc ?? '').trim();
-    const total = Number(r.total ?? 0);
-    if (!fy || !fund || !Number.isFinite(total) || total <= 0) continue;
-    out.push({ fiscal_year: fy, fund_desc: fund, total });
-  }
-  return out;
 }

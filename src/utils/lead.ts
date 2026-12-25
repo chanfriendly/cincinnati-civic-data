@@ -1,64 +1,78 @@
 /**
- * Shared wording for Greater Cincinnati Water Works (GCWW) lead service line
- * records, used by the Lead Safety tab and Address Lookup so a record is
- * described the same way in both places.
+ * Shared wording for Greater Cincinnati Water Works lead service line records,
+ * so the lead page and the address page describe a record the same way.
  *
  * Records come from Cincinnati Open Data b4xq-u3su, "GCWW Private-Side
- * One-off Lead Service Line Replacement": program records, not an inventory
- * of every service line in the city.
+ * One-off Lead Service Line Replacement": a list of the program's work, not an
+ * inventory of every service line in the city.
  */
 
-import { C } from '../components/ui/DesignAtoms';
 import type { LeadReplacementRecord } from './api';
 
 export const GCWW_MAP_URL = 'https://gcww.maps.arcgis.com/apps/webappviewer/index.html?id=0a170c268c694e46a8a4e394630df0bd';
 export const GCWW_CONTACT_URL = 'https://www.cincinnati-oh.gov/water/contact-us/';
-export const GCWW_PHONE = '513-591-7700';
-export const LEAD_DATASET_UID = 'b4xq-u3su';
+/** The Water Works' lead line, 513-651-LEAD (checked December 24, 2026, https://la.mygcww.org/). */
+export const LEAD_PHONE = '513-651-5323';
+export const LEAD_PHONE_WORDS = '513-651-LEAD (5323)';
 
-/** Plain name for a GCWW material code (PB, CU, GS…). */
+const upper = (s: string | undefined) => (s ?? '').toUpperCase();
+const isLead = (code: string | undefined) => ['PB', 'LDNR'].includes(upper(code));
+
+/** Plain name for a material code (PB, CU, GS…). */
 export function materialLabel(code: string | undefined): string {
-  const c = (code ?? '').toUpperCase();
-  if (c === 'PB') return 'Lead';
-  if (c === 'LDNR') return 'Lead (marked do not replace)';
+  const c = upper(code);
+  if (c === 'PB' || c === 'LDNR') return 'Lead';
   if (c === 'CU') return 'Copper';
   if (c === 'BR') return 'Brass';
   if (c === 'GS' || c === 'GI') return 'Galvanized steel';
   if (c === 'DI') return 'Ductile iron';
   if (c === 'CI') return 'Cast iron';
-  if (!c || c === 'NULL' || c === 'UN' || c === 'UNK') return 'Unknown';
-  return code ?? 'Unknown';
+  return 'Not stated';
 }
 
-/** Where a record stands, in plain words. */
+/** The day the work was done. Dates before the program's first replacement, in 2018, are errors. */
+function doneOn(r: LeadReplacementRecord): Date | null {
+  const day = (r.replacement_date ?? r.privatereplacedate ?? '').slice(0, 10);
+  return Number(day.slice(0, 4)) >= 2018 ? new Date(`${day}T12:00:00`) : null;
+}
+const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+/** Where a record stands, in a few words for a table. */
 export function statusLabel(r: LeadReplacementRecord): string {
   const s = (r.status ?? '').toLowerCase();
-  const date = (r.replacement_date ?? r.privatereplacedate ?? '').slice(0, 10);
-  if (s === 'complete') return date && Number(date.slice(0, 4)) >= 2018 ? `Replaced (${date})` : 'Replaced';
-  if (s === 'notice to proceed sent') return 'Scheduled — contractor notified';
-  if (s === 'owner accepted') return 'Owner accepted — awaiting work';
-  if (s === 'pending quote') return 'Waiting on a contractor quote';
-  if (s === 'pending owner acceptance') return "Waiting on the owner's answer";
-  if (s === 'do not replace') {
-    const m = (r.privatematerialtype ?? '').toUpperCase();
-    return m === 'PB' || m === 'LDNR' ? 'Not replaced — still recorded as lead' : 'No replacement needed';
-  }
-  return r.status ?? 'Unknown';
+  const done = doneOn(r);
+  if (s === 'complete') return done ? `Replaced, ${month(done)}` : 'Replaced';
+  if (s === 'notice to proceed sent') return 'Scheduled, contractor told to start';
+  if (s === 'owner accepted') return 'Owner said yes, waiting for the work';
+  if (s === 'pending quote') return 'Waiting for a contractor’s price';
+  if (s === 'pending owner acceptance') return 'Waiting for the owner’s answer';
+  if (s === 'do not replace') return isLead(r.privatematerialtype) ? 'Still lead, marked “do not replace”' : 'Nothing to replace';
+  return r.status ?? 'Not stated';
 }
 
-/** Background and text colour for a record card. */
-export function recordTone(r: LeadReplacementRecord): { bg: string; fg: string } {
+/** The same thing as a sentence that answers "Is the water pipe lead?" */
+export function inWords(r: LeadReplacementRecord): string {
   const s = (r.status ?? '').toLowerCase();
-  const m = (r.privatematerialtype ?? '').toUpperCase();
-  if (s === 'complete') return { bg: C.hillLight, fg: C.hill };
-  if (m === 'PB' || m === 'LDNR') return { bg: C.brickLight, fg: C.brick };
-  return { bg: C.limestone, fg: C.muted };
-}
-
-/** "Both sides", "Public side only" or "Private side" for the replacement field. */
-export function scopeLabel(replacement: string | undefined): string | null {
-  if (!replacement) return null;
-  if (replacement === 'Full') return 'Both sides';
-  if (replacement === 'Public Only') return 'Public side only';
-  return 'Private side';
+  const lead = isLead(r.privatematerialtype);
+  const done = doneOn(r);
+  if (s === 'complete') {
+    // Some finished records were never updated and still give the old material.
+    if (lead) return 'The Water Works’ record says the work here is done, but it still lists the owner’s side as lead. Call them to find out which is right.';
+    const side = r.replacement === 'Full' ? 'Both sides of the pipe' : r.replacement === 'Public Only' ? 'The City’s side of the pipe' : 'The owner’s side of the pipe';
+    return `${side} ${r.replacement === 'Full' ? 'were' : 'was'} replaced${done ? ` in ${month(done)}` : ''}, according to the Water Works.`;
+  }
+  if (s === 'do not replace') {
+    return lead
+      ? 'Yes, according to the Water Works: the owner’s side is recorded as lead and marked “do not replace”. The record doesn’t say why.'
+      : `The owner’s side isn’t lead, according to the Water Works${r.privatematerialtype ? `: it’s recorded as ${materialLabel(r.privatematerialtype).toLowerCase()}` : ''}.`;
+  }
+  const stage: Record<string, string> = {
+    'notice to proceed sent': 'The replacement has been scheduled.',
+    'owner accepted': 'The owner has agreed to a replacement, and the work hasn’t been done yet.',
+    'pending quote': 'The program is waiting for a contractor’s price to replace it.',
+    'pending owner acceptance': 'The program has offered to replace it and is waiting for the owner’s answer.',
+  };
+  if (lead && stage[s]) return `Yes, according to the Water Works: the owner’s side is recorded as lead. ${stage[s]}`;
+  if (stage[s]) return `The Water Works has a replacement under way here. ${stage[s]}`;
+  return 'The Water Works has a record for this address that doesn’t say whether the pipe is lead.';
 }

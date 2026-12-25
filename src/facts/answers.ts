@@ -10,7 +10,7 @@ import { fact } from './facts';
 import type { RequestType } from './live';
 import { MEASURES } from './measures';
 import type { Fact, QuestionId } from './types';
-import { count, incomeMoney, list, pct, rentMoney, roughly } from './words';
+import { count, incomeMoney, list, pct, pctFirst, rentMoney, roughly } from './words';
 
 /** The saved facts listed under a question, in order. */
 export function factsUnder(question: QuestionId, nb: Neighborhood): Array<{ id: string; fact: Fact | null; missing: string | null }> {
@@ -35,7 +35,7 @@ export function shortAnswer(question: QuestionId, nb: Neighborhood, top?: Reques
     case 'health': {
       const life = fact('life', nb), diabetes = fact('diabetes', nb), flood = fact('flood', nb)!;
       const parts: string[] = [];
-      if (flood.value >= 10) parts.push(`${pct(flood.value)} of people live in a high-risk flood zone.`);
+      if (flood.value >= 10) parts.push(`${pctFirst(flood.value)} of people live in a high-risk flood zone.`);
       if (solid(life)) parts.push(`Life expectancy is about ${Math.round(life.value)} years; in the city it is ${life.measure.city}.`);
       if (solid(diabetes) && parts.length < 2) parts.push(`About ${pct(diabetes.value)} of adults have diabetes.`);
       if (parts.length < 2) {
@@ -66,7 +66,7 @@ export function shortAnswer(question: QuestionId, nb: Neighborhood, top?: Reques
     }
     case 'reach': {
       const bus = fact('bus', nb)!, park = fact('park', nb)!;
-      const near = bus.value === 0 ? 'Nobody lives' : bus.value >= 99.5 ? 'Everyone lives' : `${pct(bus.value)} of people live`;
+      const near = bus.value === 0 ? 'Nobody lives' : bus.value >= 99.5 ? 'Everyone lives' : `${pctFirst(bus.value)} of people live`;
       return `${near} a short walk from a frequent bus. The average resident has ${count(park.value)} acres of park within half a mile.`;
     }
   }
@@ -82,11 +82,4 @@ const MAP = cityMap.neighborhoods as unknown as Record<string, { next: string[] 
 /** Bordering neighborhoods, longest shared border first. */
 export function nextDoor(nb: Neighborhood): Neighborhood[] {
   return (MAP[nb.key]?.next ?? []).flatMap((k) => getNeighborhood(k) ?? []);
-}
-
-/** "11,345 people, next to Corryville, Evanston and Walnut Hills" */
-export function oneLine(nb: Neighborhood): string {
-  const next = nextDoor(nb).slice(0, 3).map((n) => n.name);
-  const people = `${count(nb.population2020)} people`;
-  return next.length ? `${people}, next to ${list(next)}` : people;
 }

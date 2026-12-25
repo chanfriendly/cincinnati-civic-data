@@ -16,6 +16,7 @@ import { SOURCE_ROWS } from './sourceList';
 const GITHUB = 'https://github.com/chanfriendly/cincinnati-civic-data';
 
 const SECTIONS: Array<[id: string, heading: string]> = [
+  ['why', 'Why it exists'],
   ['sure', 'How sure are we?'],
   ['lines', 'Neighborhood lines'],
   ['gaps', 'What we can’t show, and why'],
@@ -58,6 +59,18 @@ export default function Limitations() {
       </nav>
 
       <div className="about-text">
+        <Part id="why">
+          <p>
+            Most of Cincinnati’s public records are open, but they’re scattered across dozens of websites, in formats that take technical skill to
+            use. So the people with the most at stake in the City’s decisions, such as tenants, parents and community organizers, are the least
+            likely to see them. This site tries to close that gap.
+          </p>
+          <p>
+            Many of the questions here involve tradeoffs: new housing and who can afford to stay, transit and who it serves, flood protection and
+            building on the riverfront. The site tries to show those tradeoffs, not settle them.
+          </p>
+        </Part>
+
         <Part id="sure">
           <p>Most findings on this site carry one of three labels.</p>
           <dl className="about-labels">
@@ -189,18 +202,19 @@ export default function Limitations() {
 
         <Part id="taxes">
           <p>The <a className="link" href="#tax">tax page</a> mixes facts with one model, and labels each.</p>
-          <Point title="Measured: the City’s income tax rate, what the City collects, and household incomes.">
+          <Point title="Measured: the City’s income tax rate, what the City collects and spends, and household incomes.">
             <p>
-              The rate has been 1.8% since October 2020, and 2.1% before that. It’s the same at every income. Revenue is after
-              refunds, without loans or transfers between City funds. Incomes come from a Census survey, so they have a margin
-              of error, and public figures stop where the top 5% begins.
+              The rate has been 1.8% since October 2020, and was 2.1% before that. It’s the same at every income. What the City collects is after
+              refunds, without loans or money moved between City funds. What it spends is dollars spent, not dollars budgeted, for fiscal years
+              that are over. We sort both into groups by the City’s own account codes.
             </p>
+            <p>Incomes come from a Census survey, so they have a margin of error, and public figures stop where the top 5% begins.</p>
           </Point>
           <Point title="Modeled: how much of their income people pay in state and local taxes.">
             <p>
               The Institute on Taxation and Economic Policy (ITEP) models how Ohio’s sales, property and income taxes fall on
-              each income group. We apply its statewide figures to Cincinnati incomes. No Cincinnati household pays exactly
-              that share. If you need a figure to cite, cite ITEP.
+              each income group across the whole state. No Cincinnati household pays exactly that share. If you need a figure to
+              cite, cite ITEP.
             </p>
             <p>We show it because the City’s flat rate alone would make taxes here look more even than they are.</p>
           </Point>
@@ -255,8 +269,8 @@ export default function Limitations() {
           </Point>
           <Point title="It’s only in English for now.">
             <p>
-              A Spanish version was started with machine translation. It’s switched off until fluent speakers have reviewed a
-              full one. If you’d like to help, use the form below.
+              Software translated part of an earlier version into Spanish. Nobody fluent had reviewed it, so it was never switched on. If you’d
+              like to help with a full one, use the form below.
             </p>
           </Point>
         </Part>

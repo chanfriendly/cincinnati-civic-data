@@ -1,6 +1,6 @@
 /**
  * Who decides. Every entry was checked against the body's own page (or the
- * law) on the date below. There is no data feed for this, so it is on the
+ * law) on December 24, 2026. There is no data feed for this, so it is on the
  * yearly list in YEARLY_UPDATES.md: council committees change every two years,
  * boards move their meetings, and a wrong room number sends someone to an
  * empty building.
@@ -8,8 +8,6 @@
  * Meeting times are "usually", never a computed date. Every one links to the
  * official schedule.
  */
-
-export const DECIDERS_CHECKED = '2026-12-24';
 
 export interface Decider {
   name: string;
@@ -77,6 +75,7 @@ export const DECIDERS = {
   cca: {
     name: 'Citizen Complaint Authority',
     role: 'Investigates serious complaints about police officers. Its board reviews the findings, and the City Manager decides whether to accept them. To file a complaint, call 513-352-1600.',
+    when: `Its board usually meets on the first Monday of the month, 5:00 PM, ${ROOM}.`,
     url: 'https://www.cincinnati-oh.gov/ccia/citizen-complaint-board-meetings/',
     urlLabel: 'Board meetings',
   },

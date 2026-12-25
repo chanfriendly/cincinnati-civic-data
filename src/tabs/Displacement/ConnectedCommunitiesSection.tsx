@@ -23,7 +23,10 @@
  * Data: Cincinnati Building Permits (uhjb-xac9), permits of type "Building",
  * by the date applied. Years run July to June around the reform; the City's
  * records assign a neighborhood to recent permits a few months late, which
- * does not affect these completed years.
+ * does not affect these completed years. A permit for work on an existing
+ * building can have several rows, so permits are counted by number. (Permits
+ * for new buildings had no repeats in December 2026, so their homes can be
+ * added up.)
  */
 
 import { useMemo } from 'react';
@@ -58,7 +61,7 @@ type ByPeriod = Record<PeriodId, number>;
 const zero = (): ByPeriod => ({ b: 0, y1: 0, y2: 0 });
 const isPeriod = (v: string | undefined): v is PeriodId => v === 'b' || v === 'y1' || v === 'y2';
 
-type WorkRow = { w?: string; workclassmapped?: string; n?: string };
+type CountRow = { w?: string; n?: string };
 type HomesRow = { w?: string; band?: string; permits?: string; homes?: string };
 type LargerRow = { w?: string; n?: string; homes?: string };
 type PlaceRow = { w?: string; neighborhood?: string; n?: string };
@@ -66,28 +69,28 @@ type PlaceRow = { w?: string; neighborhood?: string; n?: string };
 async function loadPermits() {
   const ask = async <T,>(select: string, where: string, group: string) =>
     (await fetchSODA<T>('uhjb-xac9', { $select: `${PERIOD} as w, ${select}`, $where: `${WINDOW}${where}`, $group: `w${group}`, $limit: 1000 })).data;
-  const [work, small, larger, places] = await Promise.all([
-    ask<WorkRow>('workclassmapped, count(*) as n', '', ', workclassmapped'),
-    ask<HomesRow>(`${BAND} as band, count(*) as permits, sum(units::number) as homes`, " AND workclass = 'RNEW'", ', band'),
-    ask<LargerRow>('count(*) as n, sum(units::number) as homes', " AND workclass = 'CNEW'", ''),
-    ask<PlaceRow>('neighborhood, count(*) as n', " AND workclassmapped = 'New'", ', neighborhood'),
+  const [all, created, small, larger, places] = await Promise.all([
+    ask<CountRow>('count(distinct permitnum) as n', '', ''),
+    ask<CountRow>('count(distinct permitnum) as n', " AND workclassmapped = 'New'", ''),
+    ask<HomesRow>(`${BAND} as band, count(distinct permitnum) as permits, sum(units::number) as homes`, " AND workclass = 'RNEW'", ', band'),
+    ask<LargerRow>('count(distinct permitnum) as n, sum(units::number) as homes', " AND workclass = 'CNEW'", ''),
+    ask<PlaceRow>('neighborhood, count(distinct permitnum) as n', " AND workclassmapped = 'New'", ', neighborhood'),
   ]);
-  if (!work.length) throw new Error('The City’s permit file came back empty.');
-  return { work, small, larger, places };
+  if (!all.length) throw new Error('The City’s permit file came back empty.');
+  return { all, created, small, larger, places };
 }
 type Permits = Awaited<ReturnType<typeof loadPermits>>;
 
-function tally({ work, small, larger }: Permits) {
+function tally({ all, created, small, larger }: Permits) {
   const t = {
     all: zero(), existing: zero(), created: zero(),
     small: zero(), smallHomes: zero(), one: zero(), middle: zero(), row: zero(), unknown: zero(),
     larger: zero(), largerHomes: zero(),
   };
-  for (const r of work) {
-    if (!isPeriod(r.w)) continue;
-    t.all[r.w] += num(r.n);
-    (r.workclassmapped === 'New' ? t.created : t.existing)[r.w] += num(r.n);
-  }
+  for (const r of all) if (isPeriod(r.w)) t.all[r.w] += num(r.n);
+  for (const r of created) if (isPeriod(r.w)) t.created[r.w] += num(r.n);
+  // A few permits have one row as a new building and one as an existing one. They count as new.
+  for (const p of PERIODS) t.existing[p.id] = t.all[p.id] - t.created[p.id];
   const bands: Record<string, ByPeriod> = { '1': t.one, '2-4': t.middle, '5+': t.row, none: t.unknown };
   for (const r of small) {
     if (!isPeriod(r.w) || !r.band || !(r.band in bands)) continue;

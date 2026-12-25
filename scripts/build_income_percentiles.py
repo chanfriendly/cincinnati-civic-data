@@ -35,6 +35,7 @@ releases, so they are preferred for city and neighborhood figures.
 
 {
   "source": { "dataset": "ACS 5-Year, Table B19080", "place": "Cincinnati, OH" },
+  "prices": { "2012": 229.594, ... },
   "years": [
     {
       "year": 2012,
@@ -44,6 +45,13 @@ releases, so they are preferred for city and neighborhood figures.
     ...
   ]
 }
+
+"prices" holds the average Consumer Price Index of each of those years (BLS
+series CUUR0000SA0, all items, U.S. city average), so the site can compare
+incomes in the same dollars. ACS dollars are those of the release's last year.
+If the Bureau of Labor Statistics doesn't answer, the figures already in the
+file are kept. A year without twelve months of prices is left out, and the site
+then says nothing about prices for it.
 
 The first ACS 5-year data release was 2009 (for 2005–2009). B19080 was added
 later; the earliest year we reliably pull is typically 2012.
@@ -141,6 +149,25 @@ def fetch_year(year: int, api_key: Optional[str]) -> Optional[dict]:
     }
 
 
+def fetch_prices(years: list[int], known: dict[str, float]) -> dict[str, float]:
+    """Average Consumer Price Index for each year, from the public BLS API (no key, ten years a call)."""
+    prices = dict(known)
+    for start in range(min(years), max(years) + 1, 10):
+        try:
+            r = requests.post("https://api.bls.gov/publicAPI/v1/timeseries/data/", timeout=30, json={
+                "seriesid": ["CUUR0000SA0"], "startyear": str(start), "endyear": str(min(start + 9, max(years)))})
+            points = r.json()["Results"]["series"][0]["data"]
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as e:
+            print(f"  ! prices from {start}: {e}. Keeping the ones in the file.", file=sys.stderr)
+            continue
+        months: dict[str, list[float]] = {}
+        for p in points:
+            if p["period"] != "M13" and p["value"] not in ("-", ""):
+                months.setdefault(p["year"], []).append(float(p["value"]))
+        prices.update({y: round(sum(v) / 12, 3) for y, v in months.items() if len(v) == 12})
+    return {str(y): prices[str(y)] for y in years if str(y) in prices}
+
+
 def main() -> int:
     api_key = os.environ.get("CENSUS_API_KEY") or None
     if not api_key:
@@ -170,8 +197,10 @@ def main() -> int:
     if not records:
         print("No data fetched. Aborting — not overwriting existing file.", file=sys.stderr)
         return 1
+    known: dict[str, float] = {}
     if OUT_PATH.exists():
-        previous = json.loads(OUT_PATH.read_text()).get("years", [])
+        old = json.loads(OUT_PATH.read_text())
+        previous, known = old.get("years", []), old.get("prices", {})
         if len(records) < len(previous):
             print(f"Only {len(records)} years fetched (file has {len(previous)}). "
                   "Aborting — not overwriting existing file.", file=sys.stderr)
@@ -190,8 +219,10 @@ def main() -> int:
             "p40": "40th percentile (upper limit of second quintile)",
             "p60": "60th percentile (upper limit of third / middle quintile)",
             "p80": "80th percentile (upper limit of fourth quintile)",
-            "p95": "95th percentile (lower limit of top 5%)"
+            "p95": "95th percentile (lower limit of top 5%)",
+            "prices": "Average Consumer Price Index of that year, all items, U.S. city average (BLS series CUUR0000SA0)"
         },
+        "prices": fetch_prices([r["year"] for r in records], known),
         "years": records
     }
 
