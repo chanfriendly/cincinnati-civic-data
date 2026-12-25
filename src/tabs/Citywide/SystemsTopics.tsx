@@ -45,8 +45,8 @@ export function Buses() {
         before the pandemic. Ridership is now back to about its 2019 level.
       </p>
       <p>
-        Service is another story. Buses ran {Math.round((latest.serviceHours / before.serviceHours - 1) * 100)}% more hours
-        in {latest.year} than in 2019, the most since these records begin in {first.year}. County voters approved new money
+        Buses ran {Math.round((latest.serviceHours / before.serviceHours - 1) * 100)}% more hours in {latest.year} than in 2019,
+        the most since these records begin in {first.year}. County voters approved new money
         for Metro, Issue 7, in 2020.
       </p>
     </Topic>

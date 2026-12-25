@@ -355,6 +355,10 @@ def main() -> int:
             if len(rows) < fewest:
                 problems.append(f'citywide_trends.json: {section} has {len(rows)} years (expected {fewest} or more)')
             check_range(f'citywide_trends.json ({section})', {str(r.get('year')): r for r in rows}, [field], lo, hi)
+        early = (trends.get('overdose') or {}).get('early') or {}
+        check_range('citywide_trends.json (overdose, early counts)',
+                    {'last 12 months': early.get('last12Months') or {}, **{str(r.get('year')): r for r in early.get('years') or []}},
+                    ['deaths'], 50, 1_000)
 
     evict = load('neighborhood_evictions.json')
     if evict is not None:

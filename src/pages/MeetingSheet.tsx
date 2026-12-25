@@ -150,7 +150,7 @@ export default function MeetingSheet({ route }: { route: Route }) {
         <p className="lead" style={{ marginTop: 14, maxWidth: '44rem' }}>
           {mine
             ? `Pick up to ${NUMBER[SHEET_MAX].toLowerCase()} findings and say what you want. You get one page to print, with where each finding comes from and who decides.`
-            : 'These are the findings they picked. Print it as it is, or make it your own.'}
+            : 'These are the findings they picked. Print it as it is, or make it yours and change it.'}
         </p>
         {items.length > 0 && (
           <div className="sheet-actions">

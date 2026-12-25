@@ -33,12 +33,12 @@ The site (as of December 2026):
 1. **Front door** — one question, "What do you want to know about Cincinnati?", one search box and the drawn map.
 2. **Address** — seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote.
 3. **Neighborhoods** — what stands out in each of the 50, then five questions with their answers showing. Behind that, every number we have. **Compare** puts all 50 in order by what you care about.
-4. **Topics** — 21 questions about the whole city, each with its answer in a line. Eight of them exist only for the city, county or region. To add one of those, take one out.
+4. **City** — 21 questions about the whole city, each with its answer in a line. Eight of them exist only for the city, county or region. To add one of those, take one out.
 5. **The story** — how long people live, told as you scroll.
 6. **Meeting sheet** — up to four findings on one page to print.
 7. **About** — how the site works, every source, and ideas nobody has built.
 
-The menu has four items: Address, Neighborhoods, Topics, About.
+The menu has four items: Address, Neighborhoods, City, About.
 
 Keep the count to roughly this. We want **fewer, deeper** screens, not
 a navigation tree.
@@ -61,6 +61,15 @@ system) but adapted to civic data:
 - **No corporate filler.** Christian's CLAUDE.md banned phrases like
   "passionate professional" and "results-driven." Same rule here. No
   "leverage," no "empower," no "stakeholder."
+- **Don't announce the style.** No "in plain words" and no "simply put."
+  Write the plain sentence.
+- **Say what a thing is.** "It comes from a survey," where we used to write
+  "It is a survey, not a count." Keep a contrast only when readers would
+  otherwise get it wrong: "It counts reports, not crimes."
+- **Say a limit once,** next to the number it limits. A caution that turns
+  up four times stops being read.
+- **Years run "2010 to 2019" in sentences and tables.** Labels under a
+  chart's columns may use a dash to fit.
 - **No emoji. No exclamation marks.** Tone is measured.
 - **Write so it can be translated.** The 2.0 pages are in English only,
   but the intent to offer Spanish is real. Avoid idioms when there's a

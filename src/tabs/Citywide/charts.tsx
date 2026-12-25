@@ -112,6 +112,7 @@ export function LineTrend({
  * instead. When they are too narrow for every year, some years are left out,
  * counting back from the last. `unfinished` says where the records stop in a year
  * they don't cover, such as { 2026: 'to Dec 8' }: that column is paler, and labelled.
+ * An empty string makes a column paler without a label; say why under the chart.
  */
 export function Columns({
   title, rows, unit, color = C.river, height = 170, fmt = format, max, showNumbers = false, shortLabels = false, unfinished = {},
@@ -158,7 +159,7 @@ export function Columns({
             <g key={r.label} textAnchor="middle">
               {r.value !== null && (
                 <>
-                  <path fill={unfinished[r.label] ? '#9fb7b9' : color}
+                  <path fill={r.label in unfinished ? '#9fb7b9' : color}
                     d={`M${cx - bar / 2} ${base} v${-Math.max(0, h(r.value) - 3)} q0 -3 3 -3 h${bar - 6} q3 0 3 3 v${Math.max(0, h(r.value) - 3)} Z`}>
                     <title>{`${r.label}: ${fmt(r.value)}`}</title>
                   </path>

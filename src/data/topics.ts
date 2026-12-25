@@ -58,7 +58,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'overdoses', to: 'citywide/overdoses', short: 'Overdose deaths', group: 'Health', area: 'Hamilton County',
     question: 'Are overdose deaths going down?',
-    answer: 'They fell by half in three years. In 2026 they stopped falling.',
+    answer: 'They fell by more than half in four years. In 2026 they stopped falling.',
     words: ['overdose', 'opioid', 'fentanyl', 'drugs', 'heroin', 'deaths', 'narcan'],
   },
   {

@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-25",
   "jail": {
     "rateBasis": "per 100,000 residents ages 15 to 64",
     "years": [
@@ -330,7 +330,19 @@
         "year": 2024,
         "deaths": 197
       }
-    ]
+    ],
+    "early": {
+      "years": [
+        {
+          "year": 2025,
+          "deaths": 151
+        }
+      ],
+      "last12Months": {
+        "through": "2026-03",
+        "deaths": 147
+      }
+    }
   },
   "murders": {
     "years": [
@@ -417,12 +429,12 @@
     ],
     "periods": [
       {
-        "label": "2010–2019",
+        "label": "2010 to 2019",
         "city": 51,
         "unitedStates": 58
       },
       {
-        "label": "2021–2025",
+        "label": "2021 to 2025",
         "city": 61,
         "unitedStates": 56
       }

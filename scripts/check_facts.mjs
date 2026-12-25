@@ -4,7 +4,7 @@
  *
  * Most figures on the site are worked out from the files in public/data, so
  * they move when the data does. Some sentences are typed, because a person had
- * to decide what the numbers mean ("They fell by half in three years"). This
+ * to decide what the numbers mean ("They fell by more than half in four years"). This
  * script recalculates the numbers behind those, and checks that every measure
  * has something sensible to say about all 50 neighborhoods, and doesn't say it
  * twice.
@@ -142,11 +142,12 @@ const TOPICS = 'src/data/topics.ts';
 
 /** file, words that must be in it, and a test giving [still true?, what the data says now] */
 const TYPED = [
-  [TOPICS, 'They fell by half in three years. In 2026 they stopped falling.', () => {
-    const { years } = trends.overdose, now = last(years), before = years.find((y) => y.year === now.year - 3);
-    const change = manual.overdoseCounty.changeJanToSep2026Pct;
-    return [between(now.deaths / before.deaths, 0.4, 0.6) && change >= 0,
-      `${before.deaths} deaths in ${before.year}, ${now.deaths} in ${now.year}; ${change}% change in early 2026`];
+  [TOPICS, 'They fell by more than half in four years. In 2026 they stopped falling.', () => {
+    const { years, early } = trends.overdose, all = [...years, ...early.years], now = last(all);
+    const before = all.find((y) => y.year === now.year - 4), year = early.last12Months;
+    const { year: part, deaths, yearBefore } = manual.overdoseCounty.januaryToSeptember;
+    return [now.year === 2025 && part === 2026 && now.deaths < before.deaths / 2 && deaths >= yearBefore * 0.95 && year.deaths >= now.deaths * 0.9,
+      `${before.deaths} deaths in ${before.year}, ${now.deaths} in ${now.year}, ${year.deaths} in the 12 months through ${year.through}; ${yearBefore} from January to September ${part - 1}, ${deaths} in ${part}`];
   }],
   [TOPICS, 'The death rate for Black babies more than doubled in two years.', () => {
     const now = last(manual.infantDeaths.periods), then = manual.infantDeaths.rate2023.black;

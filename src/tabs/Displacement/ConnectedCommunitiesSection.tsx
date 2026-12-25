@@ -236,7 +236,7 @@ export default function ConnectedCommunitiesSection() {
             <Point title="How to read these counts">
               <ul>
                 <li>Each year runs from July to June, because the reform passed in June 2024. “Change” compares the second year with the year before.</li>
-                <li>They show what was filed, not what the reform caused. Interest rates, building costs and other City programs changed over the same years.</li>
+                <li>Interest rates, building costs and other City programs changed over the same years, so a rise or a fall can have other causes.</li>
                 <li>A permit is an application. Some projects are never built.</li>
                 <li>The number of homes is as people entered it on each permit.</li>
                 <li>Houses, two- and three-family homes and rowhouses come under the residential building code. Apartment and mixed-use buildings come under the commercial code. A four-home building can be under either.</li>

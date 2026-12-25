@@ -31,8 +31,8 @@ export const LEGISTAR_REQUEST_MAILTO: string =
     'I am writing to ask that the City turn on public access to the Legistar Web API ' +
     '(webapi.legistar.com) for Cincinnati City Council’s legislative records.\n\n' +
     'Council’s legislation and votes are already public on the Legistar website. A public data ' +
-    'feed would let residents, journalists, researchers and civic tools, such as the Cincinnati ' +
-    `Civic Data Platform (${SITE_HOST}), place council decisions next to data about the ` +
+    'feed would let residents, journalists, researchers and civic tools, such as Cincinnati ' +
+    `Civic Data (${SITE_HOST}), place council decisions next to data about the ` +
     'neighborhoods they affect. Many cities that use Legistar already offer this feed.\n\n' +
     'Thank you for your consideration.'
   );

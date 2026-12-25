@@ -51,7 +51,6 @@ export default function WhoPays() {
           <p className="fine">
             From the Institute on Taxation and Economic Policy’s <Out href={itep.source.url}>Who Pays? report on Ohio</Out>: 2024 tax law, at
             2023 incomes. It leaves out seniors, and it assumes landlords pass part of their property tax on in rent.
-            Economists disagree on how much they do.
           </p>
         </div>
       </div>

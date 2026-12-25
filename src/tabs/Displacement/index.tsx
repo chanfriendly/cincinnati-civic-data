@@ -129,8 +129,8 @@ export default function RisingCosts({ route }: { route: Route }) {
           <ScoreChart places={places} chosen={key} onChoose={setKey} />
           <div className="topic-words">
             <p>
-              Residents there have less to spare than in most neighborhoods, and more money is coming in. That’s a reason
-              to look closer, not a forecast.
+              Residents there have less to spare than in most neighborhoods, and more money is coming in. That
+              can’t predict who will have to move.
             </p>
             <table className="source-table record-plain count-table">
               <thead><tr><th scope="col">Highest first, out of 100</th><th scope="col" className="num">Stretched</th><th scope="col" className="num">Money</th></tr></thead>

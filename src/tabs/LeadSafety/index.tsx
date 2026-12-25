@@ -84,7 +84,7 @@ function Program({ stats, nb }: { stats: NeighborhoodLeadStats | null; nb: Neigh
   if (!stats) {
     return (
       <p className="nb-intro">
-        The program’s records list no properties in {nb.name}. That doesn’t mean it has no lead lines. The{' '}
+        The program’s records list no properties in {nb.name}. There could still be lead lines. The{' '}
         <Out href={GCWW_MAP_URL}>Water Works’ map</Out> shows what is known about each address.
       </p>
     );
@@ -106,8 +106,7 @@ function Program({ stats, nb }: { stats: NeighborhoodLeadStats | null; nb: Neigh
           ]}
         />
         <p className="fine">
-          These are the properties the program has handled, not every water line here. A small number can mean few lead
-          lines, or little work so far. The file doesn’t say why some are marked “do not replace”.{nb.note && ` ${nb.note}`}
+          The program hasn’t handled every water line here. A small number can mean few lead lines, or little work so far. The file doesn’t say why some are marked “do not replace”.{nb.note && ` ${nb.note}`}
         </p>
       </div>
       <div>
@@ -146,7 +145,7 @@ function CityWideComparison({ map, here }: { map: Map<string, NeighborhoodLeadSt
   return (
     <details className="nb-how">
       <summary className="link">Every neighborhood in a table</summary>
-      <p>These follow where the program has worked, not where the lead is. A small number can mean few lead lines, or little work so far.</p>
+      <p>These counts follow where the program has worked. They can’t tell you where the most lead is.</p>
       <div className="table-scroll">
         <table className="panel-table" style={{ marginTop: 12, maxWidth: 760 }}>
           <thead>
@@ -220,8 +219,8 @@ function AddressSearch() {
       <div aria-live="polite">
         {results !== null && (results.length === 0 ? (
           <p className="lead-answer">
-            The program has no record that matches “{searched}”. That doesn’t mean the pipe isn’t lead: it means the program
-            hasn’t recorded work there. Look for it on the <Out href={GCWW_MAP_URL}>Water Works’ map</Out>, or call <Call />.
+            The program has no record that matches “{searched}”. It hasn’t recorded work there, so the pipe could still be
+            lead. Look for it on the <Out href={GCWW_MAP_URL}>Water Works’ map</Out>, or call <Call />.
           </p>
         ) : (
           <>

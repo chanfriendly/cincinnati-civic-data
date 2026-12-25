@@ -59,8 +59,8 @@ function WhoItIsUsedOn() {
             people {(black.rate / white.rate).toFixed(1)} times as often as on white people.
           </p>
           <p className="fine">
-            Residents are an imperfect yardstick. Some of these people don’t live in Cincinnati, and force happens most where officers are
-            sent. The gap is a reason to look closer. On its own it neither proves nor rules out bias.
+            Some of these people don’t live in Cincinnati, and force happens most where officers are sent, so the gap alone can’t prove bias or
+            rule it out.
           </p>
         </div>
         <TallyBars titled caption={`People police used force on, for every 1,000 residents of each group, ${when}`}

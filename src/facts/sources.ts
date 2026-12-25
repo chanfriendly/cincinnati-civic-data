@@ -29,7 +29,7 @@ export interface Source {
   copied: string;
 }
 
-const acsYears = `${acs.meta.year - 4}–${acs.meta.year}`;
+const acsYears = `${acs.meta.year - 4} to ${acs.meta.year}`;
 const evictionYears = evictions.meta.rateYears;
 const metro = transit[0];
 const day = (yyyymmdd: string) => `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
@@ -56,7 +56,7 @@ export const SOURCES = {
   },
   life: {
     name: 'CDC, National Center for Health Statistics, U.S. Small-area Life Expectancy Estimates Project',
-    short: `CDC, ${life.avondale.dataYears.replace('-', '–')}`,
+    short: `CDC, ${life.avondale.dataYears.replace('-', ' to ')}`,
     years: `Deaths from ${life.avondale.dataYears.replace('-', ' through ')}, the only years published`,
     url: 'https://www.cdc.gov/nchs/nvss/usaleep/usaleep.html',
     copied: life.avondale.asOf,

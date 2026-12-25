@@ -89,8 +89,8 @@ export default function CityIncomeTax() {
       <div className="topic-split" style={{ marginTop: 18 }}>
         <div className="topic-words">
           <p>
-            {RATE}% of what you earn from work, whether you earn a little or a lot. Everyone 18 or older who lives or works in the city owes
-            it. There’s no break for low pay.
+            {RATE}% of what you earn from work. Everyone 18 or older who lives or works in the city owes it, and there’s no break for
+            low pay.
           </p>
           <p>
             Ohio law keeps it off Social Security, pensions, unemployment pay, interest and dividends. If you also pay income tax to another

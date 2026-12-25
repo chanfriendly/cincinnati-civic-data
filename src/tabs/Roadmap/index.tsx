@@ -144,8 +144,8 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         title: 'Give neighbors early notice when someone asks to change or get around the zoning rules.',
         body: (
           <p>
-            These requests often come before a big development, and neighbors may not hear about one until the hearing. The agendas are PDFs, not
-            data.
+            These requests often come before a big development, and neighbors may not hear about one until the hearing. The agendas are
+            only published as PDFs.
           </p>
         ),
         groups: 'Cincinnati Preservation Association',
@@ -201,10 +201,10 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         groups: 'Legal Aid Society of Greater Cincinnati, Housing Opportunities Made Equal and the Coalition on Homelessness and Housing in Ohio',
       },
       {
-        title: 'Bring back plain-language summaries written by AI.',
+        title: 'Bring back summaries written by AI.',
         body: (
           <p>
-            Earlier versions of the site had them. They came out in July 2026, because there was no money for the AI service and nobody to check
+            Earlier versions of the site had them. We took them out in July 2026, because there was no money for the AI service and nobody to check
             what it wrote. Bringing them back would take steady funding, a named person who reviews the writing, and a clear label on all of it.
           </p>
         ),
@@ -221,7 +221,7 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         body: (
           <p>
             People who live and organize in a neighborhood see things no public record does. Which places show warning signs that nothing on this
-            site picks up? It’s also the best check on whether a number here means what it seems to.
+            site picks up? Does a number here mean what it seems to?
           </p>
         ),
         groups: 'Over-the-Rhine Community Housing and Price Hill Will',

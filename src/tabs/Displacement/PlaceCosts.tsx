@@ -17,14 +17,14 @@ const legalAid = <a className="link whitespace-nowrap" href="tel:+15132419400">5
 const WORDS: Record<Group, { title: string; means: string; todo: React.ReactNode; groups: CivicOrgCategory[] }> = {
   both: {
     title: 'Residents are stretched, and money is coming in',
-    means: 'Rent takes more of people’s income here, or incomes are lower, than in most neighborhoods. More money is coming in than in most. That’s a reason to look closer. It doesn’t show that anyone is being pushed out.',
+    means: 'Rent takes more of people’s income here, or incomes are lower, than in most neighborhoods. More money is coming in than in most. That doesn’t show that anyone is being pushed out.',
     todo: <>If you rent, keep copies of your lease, your rent receipts and any repair requests. If you get a notice, call Legal Aid right away at {legalAid}. Neighborhood housing groups often know what is planned nearby.</>,
     groups: ['housing-eviction'],
   },
   stretched: {
     title: 'Residents are stretched, but less money is coming in',
     means: 'Rent takes more of people’s income here, or incomes are lower, than in most neighborhoods. Less money is coming in than in most, so far. That can change, especially next to a neighborhood where it already has.',
-    todo: 'Protections work best before prices rise. Tenant associations, community land trusts and a voice in zoning decisions all take time to set up.',
+    todo: 'Tenant associations and community land trusts take time to set up, so it helps to start before prices rise.',
     groups: ['housing-eviction', 'economic-development'],
   },
   money: {

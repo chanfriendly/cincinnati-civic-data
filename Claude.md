@@ -66,6 +66,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Never compute public meeting dates from a pattern.** The old calendar listed meetings on holidays and Council at the wrong hour. `CivicCalendar.tsx` gives usual times and links to official schedules.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
+- **Overdose deaths have four counts that don't follow on from each other** (CDC final, CDC early, the county's dashboard, the coroner). The chart is CDC only. The table in `CHANGELOG.md` says what each one counts.
 - **A bare `#id` link changes the page,** because the hash is the address. Scroll with a button.
 - **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
@@ -84,7 +85,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 | | `#neighborhoods/<key>` | `src/pages/neighborhood/` | What stands out, five questions (`src/facts/questions.ts`), who to talk to |
 | | `#neighborhoods/<key>/all` | `src/pages/record/` | Every number, City records for chosen dates, a spreadsheet |
 | | `#neighborhoods/compare` | `src/pages/compare/` | Tick what matters; all 50 in order, and why |
-| Topics | `#topics` | `src/pages/Topics.tsx`, `src/data/topics.ts` | Every question about the whole city, each with its answer |
+| City | `#topics` | `src/pages/Topics.tsx`, `src/data/topics.ts` | Every question about the whole city, each with its answer |
 | | `#displacement`, `/evictions`, `/zoning`, `/incentives`, `/owners` | `src/pages/Housing.tsx`, `src/tabs/Displacement/`, `src/tabs/OwnerActivity/` | Rising costs, evictions, zoning reform, tax breaks and grants, who owns a building |
 | | `#police`, `/force`, `/complaints` | `src/tabs/PoliceAccountability/` | Stops, use of force, complaints |
 | | `#tax` | `src/tabs/TaxRevenue/` | Who pays (modeled), the City's income tax, the City's money. Uses **Measured** and **Modeled** labels |

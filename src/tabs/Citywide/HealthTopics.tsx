@@ -55,19 +55,38 @@ export function InfantDeaths() {
   );
 }
 
+/** CDC's early counts, for the time after its last final year (scripts/build_citywide.py). */
+const EARLY: { years: Array<{ year: number; deaths: number }>; last12Months: { through: string; deaths: number } } = trends.overdose.early;
+const LATEST = 'Latest';
+/** The coroner, in 2017: the counts are of people who died in the county, and not all of them lived there. */
+const CORONER_ON_COUNTS = 'https://www.turnto23.com/conquering-addiction/ohio-region-sees-huge-jump-in-opioid-overdose-deaths';
+/** "2026-03" as "March 2026", or some months before it. */
+const month = (ym: string, back = 0) =>
+  new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 1 - back, 15).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
 export function Overdoses() {
   const { years } = trends.overdose;
   const peak = years.reduce((a, b) => (b.deaths > a.deaths ? b : a));
   const latest = years[years.length - 1];
-  const county = manual.overdoseCounty;
+  const early = EARLY.years[EARLY.years.length - 1];
+  const { through, deaths } = EARLY.last12Months;
+  const { januaryToSeptember: county, coroner } = manual.overdoseCounty;
+  // Twelve months that end in December are a calendar year, which has its own column.
+  const rolling = through.endsWith('-12') ? [] : [{ label: LATEST, value: deaths }];
   return (
     <Topic
       id="overdoses"
       chart={
         <Columns title="Overdose deaths of county residents" unit="Deaths"
-          rows={years.map(y => ({ label: String(y.year), value: y.deaths }))} />
+          rows={[...years, ...EARLY.years].map(y => ({ label: String(y.year), value: y.deaths })).concat(rolling)}
+          unfinished={{ ...Object.fromEntries(EARLY.years.map(y => [y.year, ''])), [LATEST]: '12 months' }} />
       }
-      chartNote="CDC figures. The county's own counts differ, partly because the two agencies count by different rules."
+      chartNote={
+        <>
+          CDC figures. The paler columns are early counts, which can still change.
+          {rolling.length > 0 && ` The last one is the 12 months from ${month(through, 11)} through ${month(through)}.`}
+        </>
+      }
       action={
         <>
           Hamilton County Public Health{' '}
@@ -78,21 +97,26 @@ export function Overdoses() {
       }
       source={
         <>
-          CDC, <ExtLink href="https://data.cdc.gov/d/psx4-wq38">county injury and overdose deaths</ExtLink>. County
-          records reported by <ExtLink href="https://www.wvxu.org/health/2026-03-25/overdose-deaths-hamilton-county-lowest-point-over-decade">WVXU</ExtLink>{' '}
-          and <ExtLink href="https://www.fox19.com/2026/12/03/hamilton-county-overdose-deaths-jump-4-after-years-decline/">Fox19</ExtLink>.
+          CDC, <ExtLink href="https://data.cdc.gov/d/psx4-wq38">county injury and overdose deaths</ExtLink>{' '}
+          and <ExtLink href="https://data.cdc.gov/d/gb4e-yj24">early overdose counts by county</ExtLink>. Hamilton County Public
+          Health, <ExtLink href="https://hamiltoncountyhealth.org/monthly-fatal-overdose-report/">fatal overdose dashboard</ExtLink>.
+          The coroner&rsquo;s counts are from <ExtLink href="https://www.wvxu.org/health/2026-03-25/overdose-deaths-hamilton-county-lowest-point-over-decade">WVXU</ExtLink>,
+          and the drugs involved from <ExtLink href="https://www.fox19.com/2026/12/03/hamilton-county-overdose-deaths-jump-4-after-years-decline/">Fox19</ExtLink>.
         </>
       }
     >
       <p>
-        CDC counted <b>{peak.deaths} deaths in {peak.year}</b> and{' '}
-        <b>{latest.deaths} in {latest.year}</b>. The county&rsquo;s own records go back further: a peak
-        of {county.deaths2017} in 2017 and {county.deaths2025} in 2025, the fewest since 2012.
+        CDC counted <b>{peak.deaths} deaths in {peak.year}</b> and <b>{latest.deaths} in {latest.year}</b>.
+        {early && <> Its early count for {early.year} is <b>{early.deaths}</b>.</>}
       </p>
       <p>
-        From January through September 2026, deaths were {county.changeJanToSep2026Pct}% higher than in the same months of
-        2025. The county says the main drivers are fentanyl and other
+        In {county.year} the drop stopped. The county recorded {county.deaths} deaths from January through September,
+        and {county.yearBefore} in the same months of {county.year - 1}. It says the main drivers are fentanyl and other
         synthetic opioids, along with cocaine.
+      </p>
+      <p className="fine">
+        The county coroner&rsquo;s counts are higher, partly because they
+        include <ExtLink href={CORONER_ON_COUNTS}>people who lived elsewhere</ExtLink> and died here: {coroner['2017']} at the peak in 2017, {coroner['2024']} in 2024 and {coroner['2025']} in 2025.
       </p>
     </Topic>
   );

@@ -163,7 +163,7 @@ function Work({ listing, place }: { listing: Listing | null; place: Place }) {
           {permits.length > FIRST && !all && <p><button type="button" className="link" onClick={() => setAll(true)}>Show all {count(permits.length)}</button></p>}
           <p className="fine" style={{ maxWidth: '46rem', marginTop: 14 }}>
             Work done without a permit isn’t here. Neither is small work that needs none, such as painting. We leave out the name on
-            each permit because it’s usually the contractor’s, not the owner’s. The link has the details.
+            each permit because it’s usually the contractor’s. The link has the details.
           </p>
           <p className="source-line">Source: City of Cincinnati, <Out href="https://data.cincinnati-oh.gov/d/uhjb-xac9">building permits</Out>, updated daily.</p>
         </>

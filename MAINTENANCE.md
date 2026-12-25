@@ -44,7 +44,7 @@ and leaves a pull request.
 2. Runs `scripts/validate_data.py`, which stops the run if any file looks broken: missing
    neighborhoods, impossible percentages, empty downloads and similar.
 3. Runs `scripts/check_facts.mjs --live`, which recalculates the numbers behind the sentences people typed ("They fell by
-   half in three years") and reads every sentence about all 50 neighborhoods for broken or repeated ones. If the new data
+   more than half in four years") and reads every sentence about all 50 neighborhoods for broken or repeated ones. If the new data
    would make a sentence wrong, nothing is published: see "When a sentence no longer holds" below.
 4. Runs `scripts/compare_data.py`, which compares the new files with what is live and decides:
    - **none**: only the build dates (`asOf`) changed. Nothing happens.
@@ -188,7 +188,7 @@ by hand"); GitHub's runners can reach every source.
 | `build_transit.py` | `sorta_stops.json`, `neighborhood_transit_equity.json` | Metro (SORTA) GTFS feed | With each service change, a few times a year |
 | `build_healthcare_facilities.py` | `healthcare_facilities.json` | HRSA health center sites, OpenStreetMap | Continuously |
 | `build_recreation_centers.py` | `recreation_centers.json` | Cincinnati Recreation Commission website | Rarely |
-| `build_citywide.py` | `citywide_trends.json` | Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders) | Each adds a year once a year. A new year is always held for review, because the Citywide headlines are written for the current values. If the FBI refuses the request, the saved murder figures are kept and the run shows a warning; an optional `FBI_API_KEY` secret (free, api.data.gov/signup) prevents that |
+| `build_citywide.py` | `citywide_trends.json` | Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders) | Each adds a year once a year. The CDC's early overdose counts also move every quarter; the page says which columns are early. A new year is always held for review, because the Citywide headlines are written for the current values. If the FBI refuses the request, the saved murder figures are kept and the run shows a warning; an optional `FBI_API_KEY` secret (free, api.data.gov/signup) prevents that |
 
 ### Run only when something changes
 

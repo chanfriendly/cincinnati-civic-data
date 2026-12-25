@@ -174,8 +174,8 @@ function LargestAddresses({ data }: { data: HouseOwners }) {
           the bills for {count(top.houses)} of the city’s houses, under {count(top.names.length)} names.
         </p>
         <p className="fine">
-          It’s only a clue. A shared address can mean one owner, one manager, or the same accountant or law office, and one owner can
-          use several addresses.
+          A shared address can mean one owner, one manager, or the same accountant or law office, and one owner can use several
+          addresses.
         </p>
       </div>
       <div className="table-scroll" style={{ marginTop: 16 }}>

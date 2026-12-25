@@ -37,7 +37,7 @@ export default function TaxRevenue() {
       </section>
 
       <section className="topic-aside">
-        <h2 className="heading">What this page can’t show</h2>
+        <h2 className="heading">Questions we couldn’t answer</h2>
         <p>
           What people pay in property tax, by neighborhood. The rate is the same across nearly all of the city, so bills depend on what a home is
           worth and on any tax breaks.

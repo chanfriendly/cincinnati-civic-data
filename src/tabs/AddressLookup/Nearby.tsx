@@ -186,7 +186,7 @@ function Details({ stops, parks, schools, care }: Nearby) {
       </div>
       <div className="addr-part">
         <Point title="These are straight lines, so the walk is longer">
-          <p>We measure on the map, not along the sidewalk. A hill, a highway or a missing sidewalk can make a short distance a hard walk.</p>
+          <p>A hill, a highway or a missing sidewalk can make a short distance a hard walk.</p>
         </Point>
         <Point title="The list of clinics, dentists and pharmacies has gaps">
           <p>

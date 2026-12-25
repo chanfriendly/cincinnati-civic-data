@@ -125,9 +125,9 @@ function Detail({ file }: { file: File }) {
             <div className="topic-split" style={{ marginTop: 40 }}>
               <div className="topic-words">
                 <p>
-                  {places.length > 0 && `Police recorded the most in ${places[0].name}, with ${count(places[0].value)}. `}These are counts, not
-                  rates. Force is used where officers work, including downtown and nightlife areas that draw people from across the region.
-                  It describes police actions, not the people who live there.
+                  {places.length > 0 && `Police recorded the most in ${places[0].name}, with ${count(places[0].value)}. `}These are
+                  counts. Officers use force where they work, including downtown and nightlife areas that draw people from across the region,
+                  so a high count says little about the people who live there.
                 </p>
                 <RankBars title={`Neighborhoods with the most incidents, ${when}`} rows={places.slice(0, 10)} max={places[0]?.value ?? 1} />
               </div>

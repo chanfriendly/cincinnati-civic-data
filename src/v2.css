@@ -911,20 +911,22 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .story-canvas svg { display: block; }
 .story-caption { flex: none; font-size: 13px; line-height: 1.45; color: var(--muted); min-height: 40px; padding-top: 8px; }
 
-@media (min-width: 900px) {
+/* Words beside the picture wherever there is room. A phone held sideways has the width for it, but not the height to stack them. */
+@media (min-width: 900px), (min-width: 620px) and (max-height: 500px) {
   .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); column-gap: clamp(36px, 5vw, 80px); }
   .story-cover { grid-column: 1; min-height: calc(100vh - var(--stuck)); display: flex; flex-direction: column; justify-content: center; padding-block: 24px; }
   .story-picture { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: var(--stuck); height: calc(100vh - var(--stuck)); padding-block: 28px 18px; }
   .story-steps { grid-column: 1; }
-  .story-step { min-height: 84vh; padding-block: 8vh; }
+  .story-step { min-height: 84vh; padding-block: 8vh; scroll-margin-top: var(--stuck); }
   .story-step:last-child { min-height: 78vh; }
 }
-@media (max-width: 899px) {
+@media (max-width: 619px), (max-width: 899px) and (min-height: 501px) {
+  .story { --picture: max(43vh, 290px); }
   .story-cover { padding-block: 26px 22px; }
   /* The picture stays put under the menu and the words pass beneath it. */
-  .story-picture { position: sticky; top: var(--stuck); z-index: 5; height: 43vh; min-height: 290px; margin-inline: calc(-1 * var(--edge)); padding: 8px var(--edge) 6px; border-bottom: 1px solid var(--rule); }
+  .story-picture { position: sticky; top: var(--stuck); z-index: 5; height: var(--picture); margin-inline: calc(-1 * var(--edge)); padding: 8px var(--edge) 6px; border-bottom: 1px solid var(--rule); }
   .story-caption { min-height: 41px; padding-top: 5px; line-height: 1.38; }
-  .story-step { min-height: 74vh; padding-block: 26px 12vh; }
+  .story-step { min-height: 74vh; padding-block: 26px 12vh; scroll-margin-top: calc(var(--stuck) + var(--picture)); }
   .story-step:last-child { min-height: 52vh; padding-bottom: 40px; }
 }
 

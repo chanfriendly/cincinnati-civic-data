@@ -26,7 +26,7 @@ const FILE_NAME: Record<LiveGroup, string> = {
 const ORGS_CHECKED = new Date(`${orgs._meta.last_updated}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
 const PARTS = [
-  { id: 'main', title: 'The main numbers', says: 'Everything on the short page and more, next to the whole city.' },
+  { id: 'main', title: 'The main numbers', says: 'Everything on the short page, and the measures we left off it.' },
   { id: 'race', title: 'Race, income and home loans', says: 'The same measures for each group, here and across the city.' },
   { id: 'rents', title: 'Apartments with lowered rents', says: 'Homes where the federal housing department, HUD, helps with the rent, and the help is tied to the building.' },
   { id: 'buses', title: 'Buses and income', says: 'Whether frequent buses run near the people who are least likely to own a car.' },

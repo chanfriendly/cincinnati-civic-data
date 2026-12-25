@@ -125,7 +125,7 @@ function Crime({ nb, dates }: PartProps) {
       <ul className="record-notes">
         <li>
           “Everything else” is what police call Part 2: simple assault, vandalism, fraud, drug and weapons charges and
-          more. Many of these are written up when police stop or arrest someone, so the count says as much about where
+          others. Many of these are written up when police stop or arrest someone, so the count says as much about where
           officers patrol as about how often these things happen.
         </li>
         <li>Many crimes are never reported, and how often people report them differs from place to place.</li>

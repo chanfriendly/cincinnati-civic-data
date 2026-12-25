@@ -173,6 +173,8 @@ Nothing may be reachable only through it: every page that uses it also has a pla
 - Check **390px** and **320px**, also after a lookup or with a menu open. 320px is also a laptop zoomed to 400%.
 - Nothing may scroll sideways except a table inside `.table-scroll`. That box must stay `position: relative`, or labels meant for
   screen readers widen the page.
+- Whatever stays pinned hides what the page scrolls to. Give the target a `scroll-margin-top` as tall as the pinned part.
+- Check sideways too (844 by 390). The story puts its words beside the picture there.
 - Things people press are at least 44px tall, or 32px for small links in a row.
 - Text in an input is at least 16px. iPhones zoom the page otherwise.
 
@@ -211,7 +213,7 @@ Every page prints. The rules are at the end of `v2.css`.
 5. Add every figure you typed to `scripts/check_facts.mjs`, and every source to `src/tabs/Limitations/sourceList.ts`.
 6. Run `npm run check`. Look at it on a computer, on a phone, at 320px and on paper.
 
-The same question and answer then show up on the Topics page, in search and in the page's title.
+The same question and answer then show up on the City page, in search and in the page's title.
 
 ## Adding a figure about a neighborhood
 

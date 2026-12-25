@@ -183,5 +183,5 @@ export function tractShareNote(n: Neighborhood, vintage: CensusVintage): string 
     ? `${one ? 'that extends' : 'that extend'} outside the city`
     : `it shares mainly with ${getNeighborhood(t.mostly)?.name ?? 'a neighboring area'}`;
   return `Census figures for ${n.name} come from ${tracts} ${where}; only ${t.share}% of ${whose} residents ` +
-    `live in ${n.name}. Read them as describing the wider area, not ${n.name} alone.`;
+    `live in ${n.name}. Read them as figures for the wider area.`;
 }

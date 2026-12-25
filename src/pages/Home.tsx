@@ -19,7 +19,7 @@ const HomeFacts = React.lazy(() => import('./HomeFacts'));
 const DOORS = [
   { to: '#address', name: 'My address', about: 'Zoning, flood risk, lead pipes, reported crime and who to call about one property.' },
   { to: '#neighborhoods', name: 'My neighborhood', about: 'What stands out in any of the City’s 50 neighborhoods, and how sure we are.' },
-  { to: '#topics', name: 'The whole city', about: 'Policing, evictions, taxes, overdoses, buses and more, as questions with answers.' },
+  { to: '#topics', name: 'The whole city', about: 'Questions about policing, evictions, taxes, overdoses and buses, each with an answer.' },
 ];
 
 /** On the front page: one from each group, the ones people ask about most. */

@@ -150,7 +150,7 @@ export function startRouter(): void {
 // ── What each page is called in the browser's tab ────────────────────────────
 
 const TITLES: Record<PageId, string> = {
-  home: '', address: 'Look up an address', neighborhoods: 'Neighborhoods', topics: 'Topics', story: 'How long people live',
+  home: '', address: 'Look up an address', neighborhoods: 'Neighborhoods', topics: 'Questions about the whole city', story: 'How long people live',
   sheet: 'Your meeting sheet', displacement: 'Housing', lead: 'Lead pipes', police: 'Police', accessibility: 'Disability',
   tax: 'Taxes', citywide: 'The whole city', about: 'About',
 };

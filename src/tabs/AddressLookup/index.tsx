@@ -55,7 +55,7 @@ function Start({ onFound }: { onFound: (p: Place) => void }) {
         <h1 className="title">What do public records say about your address?</h1>
         <p className="lead">
           The City, the county and FEMA each keep their own records of a property. Type a street address to see what they
-          have, in plain words.
+          have.
         </p>
         <AddressSearch
           label="Street address in Hamilton County" onFound={onFound} fromMain
@@ -156,8 +156,8 @@ function Result({ place, search }: { place: Place; search: React.ReactNode }) {
           <div>
             <h2 id="addr-check" className="heading">Does this match what you know?</h2>
             <p className="nb-intro">
-              You know this place better than a database does. Records can be late, or filed under the wrong address. If
-              something looks wrong, say so and we’ll check it. The form doesn’t include the address unless you add it.
+              Records can be late, or filed under the wrong address. If something looks wrong, say so and we’ll check it. The
+              form doesn’t include the address unless you add it.
             </p>
           </div>
           <a className="btn btn-main" href={correctionLink({ about: 'The address page' })} target="_blank" rel="noopener noreferrer">

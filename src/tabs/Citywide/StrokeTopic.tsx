@@ -117,7 +117,7 @@ export default function StrokeTopic() {
       <summary className="cursor-pointer select-none text-[14px] font-medium" style={{ color: C.riverDeep }}>
         More about stroke: the trend since 1993, who is affected, and blood pressure
       </summary>
-      <Block label="Ischemic strokes per 100,000 residents ages 20–54">
+      <Block label="Ischemic strokes per 100,000 residents ages 20 to 54">
         <Heading>Most of the increase came before 2010. The rate has stayed high since.</Heading>
         <p className="text-sm leading-relaxed" style={body}>
           Strokes caused by a blocked blood vessel, called ischemic strokes, account for the rise. Rates of bleeding
@@ -156,7 +156,7 @@ export default function StrokeTopic() {
         <div className="rounded-md p-5 text-[13px] leading-relaxed" style={{ background: C.riverLight, color: C.riverDeep }}>
           <p className="label">Check your blood pressure</p>
           <h4 className="serif font-medium mt-1.5 mb-2" style={{ fontSize: 19, lineHeight: 1.3 }}>
-            High blood pressure is not only a condition of older age.
+            Young adults can have high blood pressure too.
           </h4>
           <p className="mb-2.5">
             In a {ohioHighBloodPressure.year} survey, about {whole(ohioHighBloodPressure.ages25to34.value)}% of Ohio
@@ -180,11 +180,11 @@ export default function StrokeTopic() {
         <>
           <p className="label" style={{ color: C.muted }}>First strokes per 100,000 residents a year</p>
           <CompareBar
-            label="Ages 20–39" value={ages20to39.latest} cityValue={ages20to39.first}
+            label="Ages 20 to 39" value={ages20to39.latest} cityValue={ages20to39.first}
             max={SHARED_BAR_MAX} format={whole} tone="negative" baselineLabel="was"
           />
           <CompareBar
-            label="Ages 40–54" value={ages40to54.latest} cityValue={ages40to54.first}
+            label="Ages 40 to 54" value={ages40to54.latest} cityValue={ages40to54.first}
             max={SHARED_BAR_MAX} format={whole} baselineLabel="was"
           />
         </>

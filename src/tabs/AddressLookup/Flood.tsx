@@ -68,7 +68,7 @@ function Details({ zone, shaded, high, fromCounty }: Flood) {
           </>
         ) : (
           <div>
-            <h4 className="topic-sub">Low risk isn’t no risk</h4>
+            <h4 className="topic-sub">You may still want flood insurance</h4>
             <ul>
               <li>The map is about rivers and creeks. Many flood insurance claims come from outside the high-risk areas, after heavy rain or a backed-up drain.</li>
               <li>Homeowners and renters insurance don’t cover floods. You can buy flood insurance here through the <Insurance />.</li>

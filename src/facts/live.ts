@@ -258,7 +258,7 @@ async function loadRequests(): Promise<StaticMeasure[]> {
       id: 'requests', label: '311 requests', source: 'requests311', minGap: 45,
       method: 'We count every request the City logged here through 311: by phone, on the website or in the app.',
       limits: [
-        'It counts what people reported, not what is wrong. A neighborhood that has given up on calling looks fine.',
+        'It counts what people reported. A neighborhood that has given up on calling looks fine.',
         'The same pothole can be reported more than once.',
       ],
       deciders: ['councilServices'],
@@ -316,10 +316,10 @@ async function loadFire(): Promise<StaticMeasure[]> {
   return [rateMeasure({
     id: 'fire', label: 'Fire Department calls', source: 'fire', minGap: 40,
     method: 'We count every call the Fire Department answered here, including ambulance runs, alarms and crashes.',
-    limits: ['It counts calls, not people. One person can call many times.', 'Hospitals, nursing homes and large buildings bring many calls to one address.'],
+    limits: ['One person can call many times.', 'Hospitals, nursing homes and large buildings bring many calls to one address.'],
     deciders: ['councilSafety'],
     opening: (n) => `Fire crews answered ${about(n)} ${s(n, 'call', 'calls')}`,
-    caveat: 'Most are medical emergencies, not fires.',
+    caveat: 'Most are medical emergencies.',
   }, tally(data.map((r) => ({ label: r.neighborhood, n: r.n }))), periodWords(start, newestOf(data)))];
 }
 

@@ -56,6 +56,58 @@ reasons are in `docs/REDESIGN_2.0.md`. Each page's numbers were recalculated fro
 
 Fire calls, 311 requests, housing units and the newer tax break file had no repeats when checked.
 
+### Overdose deaths: four counts, and we mixed two
+
+The page went live with a chart that stopped at 2024 and text about 2025 and 2026. It also set the CDC's 197 deaths for 2024
+beside the coroner's 194 for 2025, which looked flat. Every count fell by about a quarter to a third that year.
+The chart now adds the CDC's early counts in a paler color, and the text keeps each count apart.
+
+| Who counts | What | 2021 | 2024 | 2025 | Latest |
+|---|---|---|---|---|---|
+| CDC, final (`psx4-wq38`) | residents of the county | 394 | 197 | not out | |
+| CDC, early (`gb4e-yj24`) | residents, 12 months ending each month | 399 | 202 | 151 | 147, through March 2026 |
+| County Public Health dashboard | residents, accidental only | 359 | 179 | 128 | 118 so far in 2026 |
+| County Public Health dashboard | deaths in the county, accidental only | 454 | 223 | 154 | 125 for January to September 2026, 120 a year earlier |
+| Coroner, through news reports | deaths in the county, wherever the person lived | 515 | 277 | 194 | |
+
+- **Never let one count follow another.** The CDC's go in the chart. The county's 2026 figure is compared only with its own
+  2025 figure. "4% higher" was five deaths, so the page gives both numbers.
+- The dashboard opens on deaths *in* the county. Its Resident Filter changes that, and nothing in a news report says which
+  view its number came from.
+- **Look at the publisher's own dashboard before quoting a news story about it.**
+
+### The words on the page
+
+A pass over every sentence. No banned words and no em dashes turned up. What gave the writing away was repetition: 59
+sentences built as "X, not Y", the same caution four times ("a reason to look closer"), and headings that said "in plain
+words". 24 of the 59 stay, because readers would otherwise get the number wrong ("It counts reports, not crimes"). The rules
+are in `BRAND_BIBLE.md` §1. Mistakes it turned up:
+
+- The panel behind life expectancy described its range as a survey's. It comes from death records.
+- The source list said the tax model is "applied to Cincinnati incomes". It covers all of Ohio.
+- "They came out in July 2026" was meant to say the AI features were removed, and read as if they were launched.
+- "Economists disagree" named no economists. It is gone.
+
+The menu says **City** where it said Topics. The address is still `#topics`, so old links work. In sentences, "the City" with
+a capital C still means the City government.
+
+### Which other topics could carry a story
+
+Checked on 25 December 2026 against what makes the life expectancy story work: one gap anyone can feel, a map, an obvious
+explanation that fails, and something a reader can do. In order:
+
+| Topic | What the data shows | What is missing |
+|---|---|---|
+| Homeowners' tax breaks (`6ck4-ukva`, `tkp7-yf64`) | 2012 to October 2023: Hyde Park, Mt. Lookout, Oakley and Columbia-Tusculum have 14% of the houses and got 38% of the value. Westwood, West Price Hill, College Hill and Mt. Washington have 28% and got 2%. Council changed the rules in 2023. The review due by 1 September 2026 is late (WVXU, 13 October 2026) | Why our totals for 2017 to 2021 are 16% to 22% above the City's consultant's (1,889 breaks, $200 million). The file dates a break by its application |
+| Evictions | Winton Hills has about as many renters as Mt. Airy and twice the poverty, and landlords there file a fifth as many cases | Who files. The last full count by landlord covers 2014 to 2017 |
+| Company-owned houses | 17% of houses. Three in four of those last changed hands in 2018 or later | The county's list holds only each house's latest sale, so a house that a company bought and sold again is gone. The Auditor's yearly transfer files (2017 on) have every sale. They also have people's names |
+| Police stops | From 61,753 in 2009 to 16,535 in 2025. For every stop of a white person there were 1.5 of a Black person, and now 2.2 | **Don't publish that trend yet.** It jumps from 1.7 to 2.4 in 2020, the year the City changed its records. The City has to say whether the jump is real |
+
+- `ordinance_number` in `tkp7-yf64` says which rules a break came under. `106-2023` is the reform: 266 of 775 breaks so far, 52%
+  of them in the "Lift" neighborhoods, which got 28% before. 225 of the 775 have no value yet, so count breaks there and don't
+  add up dollars. Hardly any approvals are dated after July 2026.
+- The county's parcel service refuses eight requests at once. Four work, and take about two minutes.
+
 ### Unfinished years
 
 Go by the last date in the file, not by the calendar. The rebuilt stops page had lost the fix of 22 December (below) and
@@ -118,6 +170,9 @@ right before and after New Year's. **To test a page that works with years, set t
 - **React runs effects twice in development.** The address handed from the front door was lost on the second run.
 - **Scrolling tables need `position: relative`**, or labels meant only for screen readers widen the whole page.
 - **Test at 320 px**, also after a lookup. It is the width of a laptop zoomed to 400%.
+- **What stays pinned hides what you scroll to.** On a phone, "Skip to your neighborhood" landed its menu behind the story's
+  chart. Give the target a `scroll-margin-top` as tall as the pinned part (`--picture` in `v2.css`), then press the button on
+  a phone-sized screen, upright and sideways, and look.
 - **Phone styles are `@media screen`.** Paper is narrow too, and used to get the phone's folded tables.
 - **A download's address is kept for a minute.** Safari fails if it is released at once.
 - **Links.** Some ohio.gov pages answer scripts with 404 but open in a browser. `check_links.py` lists sites that refuse

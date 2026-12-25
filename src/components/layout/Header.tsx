@@ -20,7 +20,7 @@ const Seal = () => (
 const PLACES: Array<{ to: string; label: string; pages: PageId[] }> = [
   { to: '#address', label: 'Address', pages: ['address'] },
   { to: '#neighborhoods', label: 'Neighborhoods', pages: ['neighborhoods'] },
-  { to: '#topics', label: 'Topics', pages: ['topics', 'story', 'displacement', 'lead', 'police', 'accessibility', 'tax', 'citywide'] },
+  { to: '#topics', label: 'City', pages: ['topics', 'story', 'displacement', 'lead', 'police', 'accessibility', 'tax', 'citywide'] },
   { to: '#about', label: 'About', pages: ['about'] },
 ];
 

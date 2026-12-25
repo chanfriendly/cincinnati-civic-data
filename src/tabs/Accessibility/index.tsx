@@ -127,7 +127,7 @@ function GettingAround({ nbKey }: { nbKey: string }) {
       <div className="topic-words">
         <h3 className="topic-sub">Bus stops</h3>
         <p>
-          Metro says every city bus has a ramp. Its stops are another matter. Metro’s own schedule file marks{' '}
+          Metro says every city bus has a ramp. Its schedule file marks{' '}
           {t ? (
             <>{t.stopsWheelchair === 0 ? 'none' : t.stopsWheelchair} of {nb!.name}’s {t.stopCount} stops as usable by someone in a wheelchair, and {cityMarked} of {cityStops.toLocaleString()} across the city.</>
           ) : (

@@ -40,7 +40,7 @@ function Body({ fact }: { fact: Fact }) {
       <p className="sure" style={{ fontWeight: 600 }}><CertaintyMark level={fact.certainty} /> {certaintyLabel(fact)}</p>
       <p style={{ marginTop: 4 }}>
         {fact.certaintyNote}
-        {fact.range && ' If the survey were repeated many times, nine ranges out of ten would hold the true figure.'}
+        {fact.range && ' A range worked out this way holds the true figure about nine times out of ten.'}
       </p>
 
       <h3>Where is it from?</h3>

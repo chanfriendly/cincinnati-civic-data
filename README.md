@@ -21,7 +21,7 @@ The site is a static React app. It has no server of its own, no accounts and no 
 | **Address** | For any address in Cincinnati: City records on the building, lead pipe, flood zone, what the zoning allows, what's nearby, crime reports within ¼ mile, and where you vote. Traffic too, if an OHGO key is set | City open data, CAGIS, FEMA, Metro (SORTA), HRSA, OpenStreetMap, OHGO |
 | **Neighborhoods** | What stands out about each of the 50, then five questions: who lives there, how healthy it is, whether people can afford to stay, what they can reach without a car, and what they call the City about. Behind that, every number we have, with a spreadsheet to download | Census, CDC, HUD, Eviction Lab, City open data, Metro, USDA, EPA, FEMA |
 | **Compare** | Tick what matters to you, and all 50 neighborhoods go in order, with the reasons | The same |
-| **Topics** | 21 questions about the whole city, each with its answer: overdoses, stroke, infant deaths, disability, how long people live, evictions, rising costs, homelessness, taxes, zoning reform, tax breaks, police stops, use of force, complaints, the jail, murders solved, lead pipes, drinking water, buses, and who owns a building | Listed on each page |
+| **City** | 21 questions about the whole city, each with its answer: overdoses, stroke, infant deaths, disability, how long people live, evictions, rising costs, homelessness, taxes, zoning reform, tax breaks, police stops, use of force, complaints, the jail, murders solved, lead pipes, drinking water, buses, and who owns a building | Listed on each page |
 | **Your meeting sheet** | Pick up to four findings, add what you want to ask for, and print one page with sources and who decides. It stays in your browser | — |
 | **About** | How each number is made, every source and how current it is, known gaps, how to report a mistake, and ideas nobody has built yet | — |
 
@@ -97,7 +97,7 @@ The site uses two kinds of data.
 
 ### How tract figures become neighborhood figures
 
-Census and CDC figures are published for census tracts, which don't line up with neighborhood borders. `scripts/build_crosswalk.py` splits each tract between neighborhoods in proportion to where its residents live, using 2020 census-block populations (2010 blocks for sources still on 2010 tracts). Where a neighborhood's figures mostly describe people who live elsewhere, the site says so next to the number. The About page explains this in plain language.
+Census and CDC figures are published for census tracts, which don't line up with neighborhood borders. `scripts/build_crosswalk.py` splits each tract between neighborhoods in proportion to where its residents live, using 2020 census-block populations (2010 blocks for sources still on 2010 tracts). Where a neighborhood's figures mostly describe people who live elsewhere, the site says so next to the number. The About page explains this.
 
 ### Saved data files
 
@@ -128,8 +128,8 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `cincinnati_tax_rate_history.json` | City Finance; ordinances | — | City income tax rates. **Never add a rate without a primary-source citation.** |
 | `regional_young_stroke.json` | Greater Cincinnati/N. Kentucky Stroke Study; CDC BRFSS | — | Regional stroke rates for ages 20–54, 1993/94–2020 (copied by hand) |
 | `neighborhood_evictions.json` | Eviction Lab, Eviction Tracking System | `build_evictions.py` (by hand, yearly) | Eviction cases filed per year and per 100 renter households |
-| `citywide_trends.json` | Vera Institute, FTA, CDC, FBI | `build_citywide.py` | Jail population, bus ridership, overdose deaths, murder cases closed |
-| `citywide_manual.json` | Cradle Cincinnati, HUD, Strategies to End Homelessness, GCWW | — | Infant deaths, homelessness, PFAS tests (copied by hand) |
+| `citywide_trends.json` | Vera Institute, FTA, CDC, FBI | `build_citywide.py` | Jail population, bus ridership, overdose deaths (with early counts for the latest months), murder cases closed |
+| `citywide_manual.json` | Cradle Cincinnati, HUD, Strategies to End Homelessness, GCWW, Hamilton County | — | Infant deaths, homelessness, PFAS tests, the county's own overdose counts (copied by hand) |
 | `itep_ohio_incidence.json` | ITEP *Who Pays?*, 7th edition | — | Modeled Ohio state and local tax shares by income group and kind of tax |
 
 The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_city_map.py` from the City's boundaries.

@@ -102,7 +102,7 @@ export default function BusesAndIncome({ nb }: { nb: Neighborhood }) {
       <p className="fine">
         Each dot is a neighborhood. The dashed lines mark the one in the middle. “Near” is a quarter mile in a straight
         line, and “frequent” is a bus about every 15 minutes on weekdays from 7 AM to 7 PM, counting every route at the
-        stop. Income doesn’t explain where buses run; routes also follow jobs, density and history.
+        stop. Income alone doesn’t explain where buses run. Routes also follow jobs and how many people live nearby.
       </p>
       <Point title="The same figures as a table">
         <table className="source-table record-table record-plain">

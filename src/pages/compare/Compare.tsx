@@ -143,7 +143,7 @@ function Best({ order, weighed }: { order: Order; weighed: Weighed[] }) {
           </li>
         ))}
       </ol>
-      <p className="fine">Neighbors on this list are often too close to call.</p>
+      <p className="fine">Places next to each other on this list often differ by very little.</p>
     </>
   );
 }

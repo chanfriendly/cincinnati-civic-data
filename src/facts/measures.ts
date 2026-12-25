@@ -109,7 +109,7 @@ const studentCaveat = (key: string) =>
     : null;
 
 const SMALL_NUMBERS = 'In a small neighborhood, a few households can move this figure a lot.';
-const SURVEY_LIMIT = 'It is a survey, not a count, so the true figure is likely somewhere in a range around it.';
+const SURVEY_LIMIT = 'It comes from a survey, so the true figure is likely somewhere in a range around it.';
 
 // ── Who lives here? ──────────────────────────────────────────────────────────
 
@@ -470,7 +470,7 @@ const home: StaticMeasure[] = [
     method: 'HUD publishes every building where it helps pay the rent. We place each on the neighborhood map, add up the homes, and divide by the homes that were rented at the 2020 census.',
     limits: [
       'Public housing and vouchers that move with a family are not on this list.',
-      'It says how many homes have help, not how many people are waiting for one.',
+      'It doesn’t show how many people are waiting for one of these homes.',
     ],
     deciders: ['hud', 'councilHousing'],
     claims: { higher: '', lower: '' },
@@ -532,7 +532,7 @@ const reach: StaticMeasure[] = [
     format: (v) => `${pct(v)} of residents`, short: pct, better: 'higher', minGap: 12, canStandOut: true, listed: true,
     method: 'From Metro’s published schedule and the 2020 Census. We count residents within a quarter mile, in a straight line, of a stop with at least 48 departures between 7 AM and 7 PM on a weekday: about one every 15 minutes, counting every route.',
     limits: [
-      'It is the schedule, not whether the bus came. It doesn’t show crowding, or where the buses go.',
+      'It is the published schedule. It doesn’t show late buses, crowding or where the buses go.',
       'A straight line is shorter than the walk.',
     ],
     deciders: ['metro', 'councilServices'],

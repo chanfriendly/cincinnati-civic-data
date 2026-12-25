@@ -3,8 +3,8 @@
 import { STORY, TOPICS, TOPIC_GROUPS, type Topic } from '../data/topics';
 import { QUESTIONS } from '../facts/questions';
 
-/** The place an answer covers, where that isn't simply the city. */
-const elsewhere = (t: Topic) => (t.area.startsWith('City') || t.area.startsWith('A') ? null : t.area);
+/** The place an answer covers, where that isn't simply the city. It ends a sentence here, so only names keep a capital. */
+const elsewhere = (t: Topic) => (t.area.startsWith('City') || t.area.startsWith('A') ? null : t.area.replace('Five', 'five'));
 
 export default function Topics() {
   return (

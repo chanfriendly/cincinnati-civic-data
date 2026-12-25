@@ -8,7 +8,8 @@ Writes public/data/citywide_trends.json, used by the Citywide tab:
              (Vera Institute, Incarceration Trends)
   bus        Metro bus trips and hours of bus service by calendar year
              (Federal Transit Administration, National Transit Database)
-  overdose   overdose deaths of Hamilton County residents (CDC)
+  overdose   overdose deaths of Hamilton County residents (CDC): final years, and
+             CDC's early counts for what the final file doesn't have yet
   murders    murders reported and cleared by Cincinnati police (FBI)
 
 Runs monthly from refresh_all.py. The tab's headlines are written for the
@@ -43,6 +44,7 @@ VERA_CSV = ('https://raw.githubusercontent.com/vera-institute/incarceration-tren
             'main/incarceration_trends_county.csv')
 NTD = 'https://data.transportation.gov/resource/8bui-9xvu.json'
 CDC = 'https://data.cdc.gov/resource/psx4-wq38.json'
+CDC_EARLY = 'https://data.cdc.gov/resource/gb4e-yj24.json'
 FBI = 'https://api.usa.gov/crime/fbi/cde/summarized/agency/OHCIP0000/HOM'
 FIRST_JAIL_YEAR = 2000
 FIRST_MURDER_YEAR = 2010
@@ -96,7 +98,26 @@ def build_bus() -> dict:
 def build_overdose() -> dict:
     rows = http_get_json(CDC, {'$where': f"geoid='{COUNTY}' AND intent='Drug_OD'", '$limit': 100})
     years = [{'year': int(r['period']), 'deaths': int(r['count_sup'])} for r in rows if r['period'].isdigit()]
-    return {'years': sorted(years, key=lambda r: r['year'])}
+    years.sort(key=lambda r: r['year'])
+    return {'years': years, 'early': early_overdoses(years[-1]['year'])}
+
+
+def early_overdoses(last_final: int) -> dict:
+    """
+    CDC's early counts, for the time after the last final year. Each row is the
+    total for the 12 months ending in that month, so a December row is a calendar
+    year. Same death certificates, also by where the person lived. For 2020
+    through 2024 they ended up 1% to 4% above the final figures.
+    """
+    rows = http_get_json(CDC_EARLY, {'$where': f"fips='{COUNTY}'", '$limit': 1000})
+    totals = {r['monthendingdate'][:7]: int(r['provisional_drug_overdose'])
+              for r in rows if r.get('provisional_drug_overdose')}
+    newest = max(totals)
+    return {
+        'years': [{'year': y, 'deaths': totals[f'{y}-12']}
+                  for y in range(last_final + 1, int(newest[:4]) + 1) if f'{y}-12' in totals],
+        'last12Months': {'through': newest, 'deaths': totals[newest]},
+    }
 
 
 def last_full_fbi_year() -> int:
@@ -131,7 +152,7 @@ def build_murders() -> dict:
     return {
         'years': [{'year': y, 'murders': round(murders[y]), 'cleared': round(cleared[y])} for y in years],
         'periods': [
-            {'label': f'{span.start}–{span.stop - 1}', 'city': share(cleared, murders, span),
+            {'label': f'{span.start} to {span.stop - 1}', 'city': share(cleared, murders, span),
              'unitedStates': share(us_cleared, us_murders, span)}
             for span in (decade, recent)
         ],

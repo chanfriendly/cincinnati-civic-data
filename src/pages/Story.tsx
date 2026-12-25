@@ -144,7 +144,7 @@ export default function Story({ route }: { route?: Route }) {
 
   const skip = () => {
     const el = refs.current[last];
-    el?.scrollIntoView({ block: 'center' });
+    el?.scrollIntoView({ block: 'start' }); // v2.css leaves room for what stays put above it
     el?.querySelector('select')?.focus({ preventScroll: true });
   };
 
@@ -185,7 +185,7 @@ export default function Story({ route }: { route?: Route }) {
               <p><a className="link" href="#sheet">Make a meeting sheet</a></p>
             </li>
             <li>
-              <p><strong>Tell us what we missed.</strong> If this doesn’t match what you know about where you live, we want to hear it.</p>
+              <p><strong>Tell us what we missed.</strong> The form takes about two minutes, and you don’t need an account.</p>
               <p><Out href={correctionLink({ about: 'The life expectancy story', says: STORY.answer, source: life.url })}>Tell us if we’re wrong</Out></p>
             </li>
           </ul>

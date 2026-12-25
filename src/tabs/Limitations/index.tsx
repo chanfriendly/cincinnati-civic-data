@@ -62,12 +62,11 @@ export default function Limitations() {
         <Part id="why">
           <p>
             Most of Cincinnati’s public records are open, but they’re scattered across dozens of websites, in formats that take technical skill to
-            use. So the people with the most at stake in the City’s decisions, such as tenants, parents and community organizers, are the least
-            likely to see them. This site tries to close that gap.
+            use. This site puts them in one place, for residents, community councils, organizers, journalists and students.
           </p>
           <p>
-            Many of the questions here involve tradeoffs: new housing and who can afford to stay, transit and who it serves, flood protection and
-            building on the riverfront. The site tries to show those tradeoffs, not settle them.
+            Many of the questions here involve tradeoffs, such as new housing and who can afford to stay. The site gives you the numbers and leaves
+            the choice to you.
           </p>
         </Part>
 
@@ -89,8 +88,8 @@ export default function Limitations() {
 
         <Part id="lines">
           <p>
-            Cincinnati draws its neighborhoods two ways, and the lines don’t match. It’s the most important thing to know
-            before you quote a number from this site.
+            Cincinnati draws its neighborhoods two ways, and the lines don’t match. Read this before you quote a
+            number from this site.
           </p>
           <p>
             We use the City’s 50 statistical neighborhoods, which it draws for reporting things like crime, permits and
@@ -151,7 +150,7 @@ export default function Limitations() {
               neighborhood. Both would have to come from hospital or insurance records.
             </p>
           </Point>
-          <Point title="Crime near an address is near the block, not at a home.">
+          <Point title="The crime map is only accurate to the block.">
             <p>For privacy, the City hides the last two digits of an address and moves each point to a random spot on the block.</p>
           </Point>
           <Point title="Air toxics figures are from 2019.">
@@ -166,11 +165,11 @@ export default function Limitations() {
               <Out href="https://www.cincinnati-oh.gov/manager/community-survey/">survey report</Out> says where they are.
             </p>
           </Point>
-          <Point title="We show flood zones, not the odds that one property floods.">
-            <p>Estimates for single properties are sold, not published. We use FEMA’s maps instead.</p>
+          <Point title="We can’t show the odds that one property floods.">
+            <p>Companies sell those estimates. We use FEMA’s flood zones, which are public.</p>
           </Point>
-          <Point title="Live traffic covers interstates and state routes, not City streets.">
-            <p>It comes from the Ohio Department of Transportation, which only reports on roads the state manages.</p>
+          <Point title="Live traffic leaves out City streets.">
+            <p>It comes from the Ohio Department of Transportation, which reports on interstates and state routes.</p>
           </Point>
         </Part>
 
@@ -205,8 +204,8 @@ export default function Limitations() {
           <Point title="Measured: the City’s income tax rate, what the City collects and spends, and household incomes.">
             <p>
               The rate has been 1.8% since October 2020, and was 2.1% before that. It’s the same at every income. What the City collects is after
-              refunds, without loans or money moved between City funds. What it spends is dollars spent, not dollars budgeted, for fiscal years
-              that are over. We sort both into groups by the City’s own account codes.
+              refunds, without loans or money moved between City funds. What it spends is what it paid out in fiscal years that are over, which
+              can differ from the budget. We sort both into groups by the City’s own account codes.
             </p>
             <p>Incomes come from a Census survey, so they have a margin of error, and public figures stop where the top 5% begins.</p>
           </Point>
@@ -231,10 +230,9 @@ export default function Limitations() {
         <Part id="students">
           <Point title="Some of a community assessment can’t come from here.">
             <p>
-              Frameworks for community health assessment ask about a neighborhood’s history, what residents value and how they
-              see where they live. No public record holds that, and we don’t invent stand-ins. It has to come from walking
-              around, going to a community council meeting and talking with people. Use this site to prepare, and to check
-              numbers afterward.
+              Community health assessments ask about a neighborhood’s history, what residents value and how they see where they
+              live. No public record holds that. It has to come from walking around, going to a community council meeting and
+              talking with people.
             </p>
           </Point>
           <Point title="Cite the original source for a figure, and this site for its neighborhood estimates.">
@@ -255,16 +253,16 @@ export default function Limitations() {
         </Part>
 
         <Part id="site">
-          <Point title="It isn’t a City website.">
+          <Point title="The City doesn’t run this site.">
             <p>
-              It’s an independent project. Its code is <Out href={GITHUB}>public</Out>. Nothing here is a legal or financial
+              It’s an independent project, and its code is <Out href={GITHUB}>public</Out>. Nothing here is a legal or financial
               record, so check the source before you act on a figure.
             </p>
           </Point>
           <Point title="No AI writes, scores or ranks anything while you use it.">
             <p>
               Rankings and scores are fixed calculations, and each page explains its own. Earlier versions had AI summaries and
-              a question box. They came out in July 2026, because nobody was paid to check what they said.
+              a question box. We took them out in July 2026, because nobody was paid to check what they said.
             </p>
           </Point>
           <Point title="It’s only in English for now.">

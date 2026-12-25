@@ -9,7 +9,7 @@ import Roadmap from '../Roadmap';
 const PARTS = [
   {
     id: 'methods', href: '#about', short: 'How this site works', title: 'How this site works',
-    says: 'Public records about Cincinnati, gathered in one place and put in plain words. This page covers how the numbers are made, what they leave out and how to tell us when one is wrong.',
+    says: 'How the numbers are made, what they leave out, and how to tell us when one is wrong.',
   },
   {
     id: 'future', href: '#about/future', short: 'Ideas for later', title: 'What this site could do next',

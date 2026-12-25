@@ -40,20 +40,24 @@ const acsYears = `${acs.meta.year - 4} to ${acs.meta.year}`;
 const first = <T>(list: T[]) => list[0];
 const last = <T>(list: T[]) => list[list.length - 1];
 const filingYears = evictions.meta.rateYears;
+/** "2026-03" as "March 2026" */
+const monthOf = (ym: string) => new Date(`${ym}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
 export const TOPIC_NOTES: Record<string, TopicNotes> = {
   // ── Health ──
   overdoses: {
     know: 'These numbers can’t say what caused the drop.',
     certainty: 'counted',
-    sure: 'From death certificates, gathered by the CDC. Recent figures can still change a little.',
-    years: `${first(trends.overdose.years).year} to ${last(trends.overdose.years).year}, with the county’s own figures for 2026`,
+    sure: 'From death certificates, gathered by the CDC. Figures for the last year or two are early counts and can still change.',
+    years: `${first(trends.overdose.years).year} to ${last(trends.overdose.years).year}, with early counts through ${monthOf(trends.overdose.early.last12Months.through)}`,
     sources: [
       { name: 'CDC, county injury and overdose deaths', url: 'https://data.cdc.gov/d/psx4-wq38' },
-      { name: 'County figures reported by WVXU, March 2026', url: 'https://www.wvxu.org/health/2026-03-25/overdose-deaths-hamilton-county-lowest-point-over-decade' },
+      { name: 'CDC, early overdose counts by county', url: 'https://data.cdc.gov/d/gb4e-yj24' },
+      { name: 'Hamilton County Public Health, fatal overdose dashboard', url: 'https://hamiltoncountyhealth.org/monthly-fatal-overdose-report/' },
+      { name: 'Coroner’s counts reported by WVXU, March 2026', url: 'https://www.wvxu.org/health/2026-03-25/overdose-deaths-hamilton-county-lowest-point-over-decade' },
       { name: 'County figures reported by Fox19, December 2026', url: 'https://www.fox19.com/2026/12/03/hamilton-county-overdose-deaths-jump-4-after-years-decline/' },
     ],
-    how: 'Deaths of people who lived in Hamilton County, by year. The county’s own counts differ a little, partly because the two agencies count by different rules.',
+    how: 'Deaths of people who lived in Hamilton County, by year. The county’s figures for 2026 are deaths that happened in the county, wherever the person lived.',
     limits: [
       'What caused the drop, or why it stopped.',
       'What is happening in one neighborhood. The CDC publishes estimates for small areas, but most of them cross neighborhood or city lines.',
@@ -98,7 +102,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
   disability: {
     know: 'These are survey estimates, and they swing more in small neighborhoods.',
     certainty: 'estimated',
-    sure: 'The Census Bureau asks a sample of households, not everyone, so every figure has a margin of error.',
+    sure: 'The Census Bureau asks a sample of households, so every figure has a margin of error.',
     years: acsYears,
     sources: [{ name: 'U.S. Census Bureau, American Community Survey, tables B18101 to B18107, C18108 and C18130', url: ACS }],
     how: 'The survey asks about six kinds of difficulty: hearing, seeing, thinking, walking, self-care and living on your own. A person can have more than one.',
@@ -128,7 +132,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['court', 'councilHealth'],
   },
   displacement: {
-    know: 'This compares neighborhoods. It does not count people moving out, which no public record in Cincinnati shows.',
+    know: 'No public record in Cincinnati shows who has had to move out, so this page can only compare neighborhoods.',
     certainty: 'estimated',
     sure: 'It combines Census survey estimates with counts of permits and tax breaks. We rebuilt the scores three other reasonable ways, and each one moved 3 to 8 of the 43 scored neighborhoods into a different group.',
     years: `Census figures for ${acsYears}. Permits and tax breaks for the last three years`,
@@ -191,10 +195,10 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['councilHealth', 'county'],
   },
   tax: {
-    know: 'The shares of income come from a statewide model, not from anyone’s tax return. Other parts of this page are counted, and each one says which it is.',
+    know: 'The shares of income come from a statewide model. Other parts of this page are counted, and each one says which it is.',
     certainty: 'estimated',
     label: 'Modeled for all of Ohio',
-    sure: 'The Institute on Taxation and Economic Policy works out what households at each income level pay. It is a careful estimate, not a count.',
+    sure: 'The Institute on Taxation and Economic Policy estimates what households at each income level pay.',
     years: 'Ohio’s 2024 tax law, at 2023 income levels',
     sources: [
       { name: 'Institute on Taxation and Economic Policy, Who Pays?, 7th edition', url: 'https://itep.org/ohio-who-pays-7th-edition/' },
@@ -202,7 +206,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
       { name: 'City of Cincinnati, expenses by object code', url: city('55e3-bbia') },
       { name: 'U.S. Census Bureau, American Community Survey (incomes)', url: ACS },
     ],
-    how: 'State and local income, sales and property taxes, added up as a share of income. Part of property tax is assumed to be passed on to renters. Economists disagree on how much.',
+    how: 'State and local income, sales and property taxes, added up as a share of income. Part of property tax is assumed to be passed on to renters.',
     limits: [
       'What any one household in Cincinnati pays. The city’s local income tax is higher than in many Ohio cities.',
       'The effect of federal taxes, which take a larger share from high earners, or of benefits such as SNAP.',
@@ -213,15 +217,15 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
 
   // ── Police and justice ──
   stops: {
-    know: 'Residents are an imperfect yardstick, because many people stopped don’t live in Cincinnati. The gap is a reason to look closer. On its own it neither proves nor rules out bias.',
+    know: 'Many people who are stopped don’t live in Cincinnati, so residents are an imperfect comparison. The gap is a reason to look closer. On its own it neither proves nor rules out bias.',
     certainty: 'counted',
-    sure: 'Every stop that has a contact card in the City’s file. Officers fill in the cards, so they show what was written down, not everything that happened.',
+    sure: 'Every stop that has a contact card in the City’s file. Officers fill in the cards, so they show only what was written down.',
     years: '2009 to the latest record. The page reads the City’s file as you look',
     sources: [
       { name: 'City of Cincinnati, police contact cards', url: city('unm9-wj3w') },
       { name: 'U.S. Census Bureau, American Community Survey, table B03002 (population by race)', url: ACS },
     ],
-    how: 'We count stops, not records. A stop with a Black driver and a white passenger counts once for each group. The City’s file repeats many people: in 2025, about 1 in 5 stops listed the driver twice. Each group’s stops are divided by the number of residents in that group.',
+    how: 'The City’s file repeats many people: in 2025, about 1 in 5 stops listed the driver twice. So we count stops. One with a Black driver and a white passenger counts once for each group. Each group’s stops are divided by the number of residents in that group.',
     limits: [
       'Why the gap exists. Stops happen most where officers are assigned, which follows calls for service and reported crime.',
       'Whether a stop was justified. A warning, citation or arrest is the officer’s decision at the scene, not a conviction.',
@@ -283,7 +287,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['county'],
   },
   murders: {
-    know: 'A closed case usually means an arrest. It doesn’t mean anyone was convicted.',
+    know: 'Police usually close a case with an arrest, whether or not anyone is convicted.',
     certainty: 'counted',
     sure: 'Cincinnati police report each murder, and each case they close, to the FBI.',
     years: `${first(trends.murders.years).year} to ${last(trends.murders.years).year}`,
@@ -351,7 +355,7 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
   owners: {
     certainty: 'counted',
     know: 'We show the names of companies and organizations, never of people.',
-    sure: 'It’s a count of every house on the county’s list, not a sample. We tell companies from people by the words in their names. When we aren’t sure we count a person, so the true share is probably a little higher.',
+    sure: 'We count every house on the county’s list, and tell companies from people by the words in their names. When we aren’t sure we count a person, so the true share is probably a little higher.',
     years: 'The county updates its list every quarter. We count the houses again every month',
     sources: [
       { name: 'Hamilton County parcels, from the Auditor’s records', url: 'https://www.arcgis.com/home/item.html?id=b9c115e7b74a44fd95b951905101cdb2' },

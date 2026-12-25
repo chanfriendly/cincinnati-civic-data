@@ -15,10 +15,9 @@
     "pretermDeaths": { "2023": 22, "2025": 41 }
   },
   "overdoseCounty": {
-    "_from": "Hamilton County records via WVXU (March 25, 2026) and Fox19 (December 3, 2026)",
-    "deaths2017": 570,
-    "deaths2025": 194,
-    "changeJanToSep2026Pct": 4
+    "_from": "januaryToSeptember: deaths in the county, from the Trend Alert on Hamilton County Public Health's fatal overdose dashboard (https://hamiltoncountyhealth.org/monthly-fatal-overdose-report/), read December 25, 2026. coroner: Hamilton County Coroner's Office, via WVXU (March 25, 2026). It counts everyone who died in the county, wherever they lived (the coroner, 2017: https://www.turnto23.com/conquering-addiction/ohio-region-sees-huge-jump-in-opioid-overdose-deaths).",
+    "januaryToSeptember": { "year": 2026, "deaths": 125, "yearBefore": 120 },
+    "coroner": { "2017": 570, "2024": 277, "2025": 194 }
   },
   "homelessness": {
     "area": "Hamilton County",

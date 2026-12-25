@@ -37,7 +37,7 @@ function Answer({ records }: Lead) {
   if (!records.length) {
     return (
       <p>
-        The Water Works’ replacement program has no record of this address. That doesn’t mean the pipe isn’t lead.{' '}
+        The Water Works’ replacement program has no record of this address, so the pipe could still be lead.{' '}
         <TheirMap>Its map</TheirMap> shows what it knows about every address.
       </p>
     );

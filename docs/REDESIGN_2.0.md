@@ -21,7 +21,7 @@ speak at a meeting. Students, reporters and researchers come third: nothing they
 | Before | After |
 |---|---|
 | Lands on Avondale | A front door that asks what you want to know: an address, a neighborhood, or the whole city |
-| Nine tabs | Four menu items (Address, Neighborhoods, Topics, About) and one search box |
+| Nine tabs | Four menu items (Address, Neighborhoods, City, About) and one search box |
 | Nine numbered sections per neighborhood | What stands out, then five questions with the answer showing on each; one opens at a time |
 | The same six facts for everyone | Up to three ways this neighborhood differs most from the city, good and bad |
 | Method notes at the page foot | "Where this comes from" on every number: source, dates, how sure, what it can't tell you |
@@ -41,7 +41,7 @@ The full record is still there, behind "See every number we have". Old links sti
 - **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
   `/all` has every number, the City's records for dates you choose, and a spreadsheet to download.
 - **Compare** (`#neighborhoods/compare`): the choices are in the link, so an answer can be shared.
-- **Topics** (`#topics`): 21 questions about the whole city, in five groups. Each topic page opens with the answer, the one
+- **City** (`#topics`): 21 questions about the whole city, in five groups. Each topic page opens with the answer, the one
   thing to know first, how sure we are and where it comes from.
 - **Story** (`#story`): how long people live in Avondale and in Hyde Park, told as you scroll.
 - **Meeting sheet** (`#sheet`): kept in the visitor's own browser. A shared link carries the findings, never what they wrote.
@@ -125,7 +125,8 @@ If two of the five get stuck in the same place, fix that before anything else.
 
 Every page is rebuilt and merged.
 
-**Checked:** every page on a computer, on a phone and at 320 px; every link; every sentence about all 50 neighborhoods; the
+**Checked:** every page on a computer, on a phone and at 320 px; every page on a phone in Safari's and Firefox's engines as
+well as Chrome's; every link; every sentence about all 50 neighborhoods; the
 19 typed findings against the data; use by keyboard alone; printing; the spreadsheet; shared links.
 
 **Not checked:** a screen reader; printing in Safari or Firefox; anyone who isn't us.
