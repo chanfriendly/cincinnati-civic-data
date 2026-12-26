@@ -667,6 +667,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .topic-aside { margin-top: clamp(36px, 4vw, 56px); border-top: 1px solid var(--ink); padding-top: 20px; }
 .topic-part { margin-top: clamp(40px, 4.4vw, 64px); }
 .topic-part > .topic-split { margin-top: 18px; }
+.topic-lead { font: 400 clamp(18px, 1.45vw, 20px)/1.55 Newsreader, Georgia, serif; max-width: 42rem; margin-top: 10px; text-wrap: pretty; }
 .topic-sub { font-weight: 600; font-size: 17px; }
 .topic-help { display: grid; gap: 26px clamp(36px, 5vw, 80px); margin-top: 18px; }
 @media (min-width: 760px) { .topic-help { grid-template-columns: 1fr 1fr; } }
@@ -682,6 +683,23 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .gap { max-width: 46rem; margin-top: 18px; }
 .gap p + p { margin-top: 6px; }
 [aria-busy='true'] { opacity: .55; }
+/* Drinking water: which plant serves where, and the lists that are the map's key. */
+.stayed { display: flex; gap: 2px; }
+/* The widths are the data, so the words never set them: the last block's words run back over its neighbor's space. */
+.stayed > div { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; font-size: 14px; line-height: 1.35; }
+.stayed b { font-size: 22px; font-weight: 500; }
+.stayed i { display: block; height: 34px; }
+.stayed > div:last-child > :not(i) { justify-self: end; width: max-content; max-width: 60px; text-align: right; }
+@media screen and (min-width: 900px) { .stayed > div:last-child > :not(i) { max-width: none; } }
+@media screen and (max-width: 480px) { .stayed b { font-size: 18px; } .stayed > div { font-size: 13px; } }
+.water-map { display: grid; gap: 24px clamp(32px, 4vw, 60px); margin-top: 22px; }
+@media screen and (min-width: 900px) { .water-map { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: start; } }
+.water-key { display: grid; gap: 18px; font-size: 15px; line-height: 1.5; }
+.water-key h3 { font-weight: 600; }
+.water-key p { margin-top: 3px; }
+.water-swatch { display: inline-block; vertical-align: -2px; margin-right: 9px; outline: 1px solid var(--rule); border-radius: 2px; print-color-adjust: exact; }
+@media print, (min-width: 560px) and (max-width: 899px) { .water-key { grid-template-columns: 1fr 1fr; } }
+@media print { .water-map { break-inside: avoid; gap: 12px; margin-top: 10px; } .topic-lead { break-after: avoid; } .water-map > :first-child { max-width: 5in; } .water-key { gap: 8px 24px; font-size: 12px; line-height: 1.35; } }
 /* Taxes: which figures are measured and which are modeled, and the City's money in and out. */
 .kind-tag { margin-top: 8px; font-size: 15px; }
 .limits { list-style: disc; padding-left: 20px; margin-top: 8px; display: grid; gap: 6px; font-size: 15px; line-height: 1.5; }

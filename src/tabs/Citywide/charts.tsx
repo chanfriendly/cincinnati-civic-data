@@ -65,7 +65,7 @@ interface ChartProps {
   showNumbers?: boolean;
 }
 
-function ChartTitle({ children }: { children: React.ReactNode }) {
+export function ChartTitle({ children }: { children: React.ReactNode }) {
   return <p className="label mb-2" style={{ color: C.muted }}>{children}</p>;
 }
 

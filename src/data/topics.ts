@@ -14,13 +14,14 @@ import evictions from '../../public/data/neighborhood_evictions.json';
 import filed from '../../public/data/eviction_addresses.json';
 import itep from '../../public/data/itep_ohio_incidence.json';
 import trends from '../../public/data/citywide_trends.json';
+import manual from '../../public/data/citywide_manual.json';
 import stroke from '../../public/data/regional_young_stroke.json';
 import breaks from '../../public/data/tax_breaks.json';
 import houses from '../../public/data/company_houses.json';
 import { dayOf, monthOf } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED } from './forceDashboard';
 
-export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Water and buses' | 'Look it up yourself';
+export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Public services' | 'Look it up yourself';
 
 export interface Topic {
   id: string;
@@ -48,6 +49,8 @@ function forceAnswer(): string {
   return partial ? `${now}. In ${lastYear.year} it was ${lastYear.incidents}.` : `${now}, down from ${lastYear.incidents} in ${lastYear.year}.`;
 }
 const jailPeak = trends.jail.years.reduce((a, b) => (b.people > a.people ? b : a));
+const { county: murderCases } = manual.murders;
+const outside = manual.homelessness.outside.slice(-1)[0];
 const firstBusYear = trends.bus.years[0].year;
 const { first, latest } = stroke.incidence.ages20to39;
 const strokeRise = Math.round((latest / first - 1) * 100);
@@ -65,7 +68,7 @@ const companyShare = (from: number, to: number) => {
 const listed = Object.values(filed.neighborhoods).flatMap((n): number[] => n.listed);
 const nearest = (n: number, step: number) => (Math.round(n / step) * step).toLocaleString('en-US');
 
-export const TOPIC_GROUPS: TopicGroup[] = ['Health', 'Housing and money', 'Police and justice', 'Water and buses', 'Look it up yourself'];
+export const TOPIC_GROUPS: TopicGroup[] = ['Health', 'Housing and money', 'Police and justice', 'Public services', 'Look it up yourself'];
 
 export const TOPICS: Topic[] = [
   // ── Health ── (infant deaths third, by the owner's choice)
@@ -115,9 +118,9 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'homelessness', to: 'citywide/homelessness', short: 'Homelessness', group: 'Housing and money', area: 'Hamilton County',
-    question: 'How many people have nowhere to live?',
-    answer: 'About 1,000 on one winter night. Nearly 7,000 over a year.',
-    words: ['homeless', 'homelessness', 'shelter', 'unhoused', 'encampment'],
+    question: 'Is homelessness growing?',
+    answer: `Yes, after years of falling. In ${outside.year}, ${outside.people.toLocaleString('en-US')} people slept outside at some point, more than twice as many as in 2022.`,
+    words: ['homeless', 'homelessness', 'shelter', 'unhoused', 'encampment', 'sleeping outside', 'camp', 'nowhere to live'],
   },
   {
     id: 'tax', to: 'tax', short: 'Taxes', group: 'Housing and money', area: 'City and state',
@@ -179,26 +182,26 @@ export const TOPICS: Topic[] = [
     words: ['jail', 'prison', 'incarceration', 'arrest', 'bail', 'justice center'],
   },
   {
-    id: 'murders', to: 'citywide/murders', short: 'Murders solved', group: 'Police and justice', area: 'City',
-    question: 'How many murders get solved?',
-    answer: 'Police now close about six in ten cases, up from five in ten in the 2010s.',
-    words: ['murder', 'homicide', 'solved', 'clearance', 'killing', 'gun'],
+    id: 'murders', to: 'citywide/murders', short: 'Murders', group: 'Police and justice', area: 'City and county',
+    question: 'What happens after a murder?',
+    answer: `Police close about six in ten cases. Since ${murderCases.from}, ${murderCases.murder.arrested.toLocaleString('en-US')} people in the county have been arrested for murder, and ${murderCases.murder.convicted} convicted of it.`,
+    words: ['murder', 'homicide', 'solved', 'clearance', 'killing', 'gun', 'conviction', 'sentence', 'parole', 'manslaughter', 'domestic violence', 'gang', 'prison'],
   },
-  // ── Water and buses ──
+  // ── Public services ──
   {
-    id: 'lead', to: 'lead', short: 'Lead pipes', group: 'Water and buses', area: 'City, by neighborhood',
+    id: 'lead', to: 'lead', short: 'Lead pipes', group: 'Public services', area: 'City, by neighborhood',
     question: 'Are there still lead pipes in the ground?',
     answer: 'Yes. In June 2026 about 31,000 water lines were lead or of unknown material. Replacing one is free for the owner.',
     words: ['lead', 'pipes', 'water', 'service line', 'poisoning', 'children', 'water works', 'gcww'],
   },
   {
-    id: 'water', to: 'citywide/water', short: 'Drinking water', group: 'Water and buses', area: 'Water Works customers',
+    id: 'water', to: 'citywide/water', short: 'Drinking water', group: 'Public services', area: 'Water Works customers',
     question: 'Are there “forever chemicals” in the tap water?',
     answer: 'Not from the plant that serves most of the city. A smaller plant, mostly for the northwest suburbs, doesn’t remove them yet.',
     words: ['water', 'pfas', 'drinking', 'tap', 'chemicals', 'bolton', 'miller'],
   },
   {
-    id: 'buses', to: 'citywide/buses', short: 'Metro buses', group: 'Water and buses', area: 'Metro’s whole system',
+    id: 'buses', to: 'citywide/buses', short: 'Metro buses', group: 'Public services', area: 'Metro’s whole system',
     question: 'Are more people riding the bus?',
     answer: `No. Metro runs more service than in ${firstBusYear}, for half as many trips.`,
     words: ['bus', 'buses', 'streetcar', 'metro', 'transit', 'sorta', 'ridership', 'routes'],

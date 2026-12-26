@@ -141,6 +141,7 @@ const last = (list) => list[list.length - 1];
 const between = (n, low, high) => n >= low && n <= high;
 const pct = (n) => `${Math.round(n * 100)}%`;
 const TOPICS = 'src/data/topics.ts';
+const MURDERS = 'src/tabs/Citywide/MurderTopic.tsx';
 const BREAKS = 'src/pages/TaxBreakStory.tsx';
 const HOUSES = 'src/pages/CompanyStory.tsx';
 const CASES = 'src/pages/EvictionStory.tsx';
@@ -190,10 +191,21 @@ const TYPED = [
     const any = sum('anyDisability') / sum('pop'), poor = sum('disabilityPoverty') / sum('disabilityTotal');
     return [between(any, 0.133, 0.153) && Math.round(poor * 100) === 38, `${(any * 100).toFixed(1)}% of residents, ${pct(poor)} of them in poverty`];
   }],
-  [TOPICS, 'About 1,000 on one winter night. Nearly 7,000 over a year.', () => {
-    const night = last(manual.homelessness.oneNight).people, year = manual.homelessness.wholeYear2025.people;
-    return [between(night, 950, 1050) && between(year, 6700, 6999), `${night} on one night, ${year} over a year`];
+  [TOPICS, 'more than twice as many as in 2022.', () => {
+    const { outside } = manual.homelessness, now = last(outside), then = outside.find((y) => y.year === 2022);
+    return [now.people > 2 * then.people && now.people === Math.max(...outside.map((y) => y.people)), `${then.people} people outside in 2022, ${now.people} in ${now.year}, the most since ${outside[0].year}`];
   }],
+  ['src/tabs/Citywide/HomelessTopic.tsx', 'still fewer than in 2019.', () => {
+    const { wholeYear } = manual.homelessness, now = last(wholeYear), then = wholeYear.find((y) => y.year === 2019);
+    return [now.people < then.people, `${now.people} people in ${now.year}, ${then.people} in 2019`];
+  }],
+  ['src/tabs/Citywide/HomelessTopic.tsx', 'The money has. The number of places hasn', () => {
+    const { places: { years }, results } = manual.homelessness, now = last(years), start = years[0];
+    const prices = 1.324; // consumer prices, 2015 to 2024 (Bureau of Labor Statistics, CPI-U yearly averages 237.0 and 313.7)
+    const real = results.latest.grantMillions / (results.first.grantMillions * prices) - 1;
+    return [results.latest.year === 2024 && between(real, 0.28, 0.4) && now.housing < start.housing && between(now.shelter, 850, 950), `the grant rose ${pct(real)} after inflation; ${now.shelter} beds and ${now.housing} places in ${now.year}`];
+  }],
+  ['src/tabs/Citywide/HomelessTopic.tsx', 'About half got one.', () => [between(manual.homelessness.wholeYear2025.pctPlaced, 46, 54), `${manual.homelessness.wholeYear2025.pctPlaced}% were placed`]],
   [TOPICS, 'The racial gap has not closed.', () => {
     const known = trends.jail.years.filter((y) => y.blackRate && y.whiteRate), now = last(known), ratio = now.blackRate / now.whiteRate;
     return [ratio > 2, `the rate for Black residents is ${ratio.toFixed(1)} times the rate for white residents in ${now.year}`];
@@ -202,11 +214,24 @@ const TYPED = [
     const { years } = trends.jail, peak = years.reduce((a, b) => (b.people > a.people ? b : a)), share = last(years).people / peak.people;
     return [between(share, 0.45, 0.55), `${pct(share)} of the ${peak.people} people held in ${peak.year}`];
   }],
-  [TOPICS, 'Police now close about six in ten cases, up from five in ten in the 2010s.', () => {
-    const [decade, recent] = trends.murders.periods;
-    return [between(recent.city, 56, 64) && between(decade.city, 46, 54), `${recent.city}% in ${recent.label}, ${decade.city}% in ${decade.label}`];
+  [TOPICS, 'Police close about six in ten cases.', () => {
+    const recent = trends.murders.periods[1];
+    return [between(recent.city, 56, 64), `${recent.city}% in ${recent.label}`];
   }],
-  ['src/tabs/Citywide/SafetyTopics.tsx', 'It now closes a larger one.', () => {
+  [MURDERS, 'Most people arrested for murder aren&rsquo;t convicted of murder.', () => {
+    const { murder, manslaughter } = manual.murders.county;
+    return [murder.convicted < murder.arrested / 2 && manslaughter.convicted > manslaughter.arrested, `${murder.arrested} arrested and ${murder.convicted} convicted, and for manslaughter ${manslaughter.arrested} and ${manslaughter.convicted}`];
+  }],
+  [MURDERS, 'More than half were in their 20s or 30s.', () => {
+    const { victims } = manual.murders, now = last(trends.murders.years);
+    const counted = trends.murders.years.filter((y) => y.year >= victims.from).reduce((n, y) => n + y.murders, 0);
+    return [victims.ages20to39 > victims.people / 2 && counted === victims.people, `${victims.ages20to39} of ${victims.people} through ${victims.through}; the FBI's count through ${now.year} is ${counted}`];
+  }],
+  [MURDERS, 'when violence at home was the most common one:', () => {
+    const { domestic, argument, murders } = manual.murders.motives2022;
+    return [domestic > argument, `${domestic} of ${murders}, and ${argument} arguments`];
+  }],
+  [MURDERS, 'The city now closes a larger one.', () => {
     const [decade, recent] = trends.murders.periods;
     return [decade.city < decade.unitedStates && recent.city > recent.unitedStates, `${recent.city}% here and ${recent.unitedStates}% in the country in ${recent.label}`];
   }],

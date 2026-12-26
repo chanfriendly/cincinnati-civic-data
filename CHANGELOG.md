@@ -14,6 +14,34 @@
 
 ---
 
+## 26 December 2026 — Murders and homelessness rebuilt, and a map of the Bolton plant's water
+
+- **Murders.** The old page said only what share of cases police close. It now follows a case past the arrest. In Hamilton County from
+  2000 to 2025, 1,270 people were arrested for murder and 337 were convicted of it. For manslaughter it was 131 and 778.
+  - Both come from the Ohio Attorney General's new dashboard (June 2026), which has no download. `murders._from` in
+    `citywide_manual.json` lists the offenses to choose. Count people, not charges.
+  - **Never call 337 out of 1,270 a conviction rate.** The dashboard doesn't link an arrest to its conviction, some cases are still
+    open, and a murder charge often ends as manslaughter. The page puts the two counts side by side and says so.
+  - Sentences are "not coded" for 415 of 483 murder convictions, so there is no local figure for time served. The page gives Ohio's
+    minimums and the national median.
+  - Nobody publishes overturned convictions as a count, or a recent count of gang killings. The newest police breakdown of reasons we
+    found is for 2022. The page says all three. It names no victim, suspect or defendant.
+- **Homelessness.** The page said nothing had changed in ten years. That was true only of the count taken on one night in January. People
+  found sleeping outside during the year went from 752 in 2022 to 1,823 in 2024, the most since 2013.
+  - Some of that is better outreach (a team for families began in 2024), but the count was already up 46% in 2023.
+  - Strategies to End Homelessness has taken its yearly data reports off its site. 2013 to 2023 come from the Internet Archive's copy, and
+    2024 from page 45 of the City's 2026 Annual Action Plan. We found no 2025 figure for people outside.
+  - HUD's bed reports for 2016 and 2018 answer 404, so the chart skips those years.
+  - **There is no local survey of why people avoid shelters, and no count of assaults in them.** There is also no count of where people come
+    from. The page says so and gives New York's survey, labeled as New York's.
+- **Bolton's water.** The Water Works' only map of its two plants that we found is in its 2005 report. We traced it
+  (`scripts/water_areas_2005.json`) and lined it up with today's county boundary, so an edge can be half a mile off. College Hill, Mt. Airy
+  and Westwood can get either plant's water. Don't use the map to tell someone which plant serves an address: send them to Water Works.
+- **"Water and buses" is now "Public services."** Only the name changed. The best thing to add is how long fire crews and ambulances take to arrive
+  (`vnsz-a3wp` has the times for about 85% of calls since 2015), then 311. School quality still has no source we trust.
+
+---
+
 ## 26 December 2026 — The tax page, other cities' houses, the streetcar, and I-75
 
 - **The tax page had six bar charts and no clear point.** It now opens with its answer drawn: seven piles of coins, one coin for

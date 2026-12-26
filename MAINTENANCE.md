@@ -201,6 +201,7 @@ by hand"); GitHub's runners can reach every source.
 | `build_census2020.py` | `neighborhood_census2020.json` | After the 2030 census. Needs `CENSUS_API_KEY` |
 | `build_income_2015.py` | `neighborhood_income_2015.json` | Never, unless the method in `build_acs.py` changes. Needs `CENSUS_API_KEY` |
 | `build_city_map.py` | `src/data/cityMap.json`, the drawn map | After `build_crosswalk.py` changes the neighborhood boundaries |
+| `build_water_map.py` | `src/data/waterMap.json`, the map on the drinking water page | The Water Works publishes a newer map of its two plants. Trace it into `scripts/water_areas_2005.json` first, and rename that file for the new year |
 
 ### Updated by hand
 

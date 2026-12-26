@@ -21,7 +21,7 @@ The site is a static React app. It has no server of its own, no accounts and no 
 | **Address** | For any address in Cincinnati: City records on the building, lead pipe, flood zone, what the zoning allows, what's nearby, crime reports within ¼ mile, and where you vote. Traffic too, if an OHGO key is set | City open data, CAGIS, FEMA, Metro (SORTA), HRSA, OpenStreetMap, OHGO |
 | **Neighborhoods** | What stands out about each of the 50, then five questions: who lives there, how healthy it is, whether people can afford to stay, what they can reach without a car, and what they call the City about. Behind that, every number we have, with a spreadsheet to download | Census, CDC, HUD, Eviction Lab, City open data, Metro, USDA, EPA, FEMA |
 | **Compare** | Tick what matters to you, and all 50 neighborhoods go in order, with the reasons | The same |
-| **City** | 24 questions about the whole city, each with its answer: overdoses, stroke, infant deaths, disability, how long people live, evictions, rising costs, homelessness, taxes, zoning reform, tax breaks, police stops, use of force, complaints, the jail, murders solved, lead pipes, drinking water, buses, and who owns a building | Listed on each page |
+| **City** | 24 questions about the whole city, each with its answer: overdoses, stroke, infant deaths, disability, how long people live, evictions, rising costs, homelessness, taxes, zoning reform, tax breaks, police stops, use of force, complaints, the jail, murders, lead pipes, drinking water, buses, and who owns a building | Listed on each page |
 | **Four stories** | How long people live, who gets a tax break for a house, who owns the city's houses, and where eviction cases come from. Each is told as you scroll, and ends in your neighborhood | CDC, Census, City open data, Hamilton County Auditor, Eviction Lab |
 | **Your meeting sheet** | Pick up to four findings, add what you want to ask for, and print one page with sources and who decides. It stays in your browser | — |
 | **About** | How each number is made, every source and how current it is, known gaps, how to report a mistake, and ideas nobody has built yet | — |
@@ -134,10 +134,10 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `neighborhood_evictions.json` | Eviction Lab, Eviction Tracking System | `build_evictions.py` (by hand, yearly) | Eviction cases filed per year and per 100 renter households |
 | `eviction_addresses.json` | Eviction Lab, the 100 buildings in the county with the most cases | `build_eviction_addresses.py` (by hand, once or twice a year) | How many of each neighborhood's cases came from those addresses. No address, landlord or tenant is in it |
 | `citywide_trends.json` | Vera Institute, FTA, CDC, FBI | `build_citywide.py` | Jail population, bus ridership, overdose deaths (with early counts for the latest months), murder cases closed |
-| `citywide_manual.json` | Cradle Cincinnati, HUD, Strategies to End Homelessness, GCWW, Hamilton County | — | Infant deaths, homelessness, PFAS tests, the county's own overdose counts (copied by hand) |
+| `citywide_manual.json` | Cradle Cincinnati, HUD, Strategies to End Homelessness, GCWW, Hamilton County, Ohio Attorney General, FBI, Cincinnati police | — | Infant deaths, homelessness, murder arrests and convictions, PFAS tests, the county's own overdose counts (copied by hand) |
 | `itep_ohio_incidence.json` | ITEP *Who Pays?*, 7th edition | — | Modeled Ohio state and local tax shares by income group and kind of tax |
 
-The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_city_map.py` from the City's boundaries.
+The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_city_map.py` from the City's boundaries. The map of who gets which plant's water is `src/data/waterMap.json`, built by `scripts/build_water_map.py` from `scripts/water_areas_2005.json`, which was traced by hand from the Water Works' 2005 report.
 
 `scripts/refresh_all.py` runs every build script and keeps going past failures; `scripts/validate_data.py` checks the results before anything reaches the site. `scripts/check_facts.mjs` then checks that the sentences people typed still match the numbers, and `scripts/check_links.py` tests every outside link.
 

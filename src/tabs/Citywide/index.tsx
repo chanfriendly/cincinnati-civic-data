@@ -18,7 +18,9 @@ import Topics from '../../pages/Topics';
 import type { Route } from '../../utils/route';
 import { InfantDeaths, Overdoses } from './HealthTopics';
 import StrokeTopic from './StrokeTopic';
-import { Homelessness, Jail, MurdersClosed } from './SafetyTopics';
+import Homelessness from './HomelessTopic';
+import Murders from './MurderTopic';
+import { Jail } from './SafetyTopics';
 import { Buses, Water } from './SystemsTopics';
 
 const PAGES: Record<string, React.FC> = {
@@ -26,7 +28,7 @@ const PAGES: Record<string, React.FC> = {
   stroke: StrokeTopic,
   infants: InfantDeaths,
   jail: Jail,
-  murders: MurdersClosed,
+  murders: Murders,
   homelessness: Homelessness,
   buses: Buses,
   water: Water,

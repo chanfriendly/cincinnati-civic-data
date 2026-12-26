@@ -1,10 +1,8 @@
-/** The county jail, murder cases closed by police, and homelessness. */
+/** The county jail. */
 
-import { C } from '../../components/ui/DesignAtoms';
 import trends from '../../../public/data/citywide_trends.json';
-import manual from '../../../public/data/citywide_manual.json';
-import Topic, { ExtLink, Phone } from './Topic';
-import { Bars, Columns, LineTrend } from './charts';
+import Topic, { ExtLink } from './Topic';
+import { LineTrend } from './charts';
 
 export function Jail() {
   const { years } = trends.jail;
@@ -43,89 +41,6 @@ export function Jail() {
       <p>
         In {race.year}, Black residents were jailed at <b>{gap(race)} times</b> the rate of white
         residents. In {peak.year} it was {gap(peak)} times.
-      </p>
-    </Topic>
-  );
-}
-
-export function MurdersClosed() {
-  const { years, periods } = trends.murders;
-  const [decade, recent] = periods;
-  const recentYears = years.filter(y => y.year >= 2021);
-  const sum = (key: 'murders' | 'cleared') => recentYears.reduce((s, y) => s + y[key], 0);
-  const peak = years.reduce((a, b) => (b.murders > a.murders ? b : a));
-  const latest = years[years.length - 1];
-  return (
-    <Topic
-      id="murders"
-      chart={
-        <Bars title="Cases closed for every 100 murders" max={100} rows={[
-          { label: `Cincinnati, ${recent.label}`, value: recent.city, display: String(recent.city) },
-          { label: `Cincinnati, ${decade.label}`, value: decade.city, display: String(decade.city) },
-          { label: `United States, ${recent.label}`, value: recent.unitedStates, display: String(recent.unitedStates), color: C.muted },
-          { label: `United States, ${decade.label}`, value: decade.unitedStates, display: String(decade.unitedStates), color: C.muted },
-        ]} />
-      }
-      chartNote="Several years are combined because one year's figure moves a lot. 2020 falls between the two periods."
-      action={
-        <>
-          If you know something about an open case, Crime Stoppers takes anonymous tips: <Phone number="513-352-3040" />.
-        </>
-      }
-      source={
-        <>
-          FBI, <ExtLink href="https://cde.ucr.cjis.gov/">Crime Data Explorer</ExtLink>, reported by the Cincinnati Police
-          Department. Percentages are this site&rsquo;s calculation.
-        </>
-      }
-    >
-      <p>
-        From {recentYears[0].year} to {latest.year}, Cincinnati police reported <b>{sum('murders')} murders</b> and
-        closed <b>{sum('cleared')} cases</b>. In the 2010s the city closed a smaller share than the country as a
-        whole. It now closes a larger one.
-      </p>
-      <p>
-        Murders peaked at {peak.murders} in {peak.year}. There were {latest.murders} in {latest.year}, about the same as in
-        2019.
-      </p>
-    </Topic>
-  );
-}
-
-export function Homelessness() {
-  const { oneNight, wholeYear2025: year } = manual.homelessness;
-  const latest = oneNight[oneNight.length - 1];
-  return (
-    <Topic
-      id="homelessness"
-      chart={
-        <Columns title="People counted on one night in January" unit="People" shortLabels
-          rows={oneNight.map(y => ({ label: String(y.year), value: y.people }))} />
-      }
-      chartNote="We found no 2016 report."
-      action={
-        <>
-          If you have nowhere to stay, or are about to lose your home, call the Central Access Point helpline:{' '}
-          <Phone number="513-381-7233" />.
-        </>
-      }
-      source={
-        <>
-          HUD, <ExtLink href="https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_OH-500-2025_OH_2025.pdf">one-night counts</ExtLink>;{' '}
-          <ExtLink href="https://strategiestoendhomelessness.org/central-access-point-cap-helpline/">Strategies to End Homelessness</ExtLink>{' '}
-          (whole year).
-        </>
-      }
-    >
-      <p>
-        The one-night count has barely moved in ten years: <b>{latest.people?.toLocaleString()} people in {latest.year}</b>.
-        But across all of 2025, <b>{year.people.toLocaleString()} people</b> were homeless at some point,
-        and {year.pctChildren}% of them were children.
-      </p>
-      <p>
-        That year&rsquo;s one-night count found no families sleeping outside. Over the full year, outreach workers
-        found {year.familiesFoundUnsheltered}. About half of the {year.householdsCalled.toLocaleString()} households that
-        called the helpline were placed in a shelter or housing program.
       </p>
     </Topic>
   );

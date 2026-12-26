@@ -1,6 +1,6 @@
 {
   "note": "Figures copied by hand from reports. scripts/build_citywide.py writes the others to citywide_trends.json.",
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-26",
   "infantDeaths": {
     "area": "Hamilton County",
     "_from": "Cradle Cincinnati 2025 annual report, pages 5 and 6 (periods); 2025 Year in Review (2023 rates and causes). 2025 is provisional.",
@@ -21,24 +21,71 @@
   },
   "homelessness": {
     "area": "Hamilton County",
-    "_from": "HUD Continuum of Care reports, OH-500, 'Total Homeless Persons'. No 2016 report was found at HUD's address for it.",
-    "oneNight": [
-      { "year": 2015, "people": 1063 },
-      { "year": 2016, "people": null },
-      { "year": 2017, "people": 1162 },
-      { "year": 2018, "people": 1114 },
-      { "year": 2019, "people": 1082 },
-      { "year": 2020, "people": 1092 },
-      { "year": 2021, "people": 1016 },
-      { "year": 2022, "people": 1081 },
-      { "year": 2023, "people": 967 },
-      { "year": 2024, "people": 1031 },
-      { "year": 2025, "people": 1040 }
+    "_from": "wholeYear and outside: Strategies to End Homelessness, everyone in a shelter or met by outreach workers in the year, and those met outside. 2013 to 2023: its 2023 data report, pages 4 and 8. 2024 total and 2025 total: its Central Access Point page. 2024 outside: the City's 2026 Annual Action Plan, page 45. No 2025 figure for people outside was found.",
+    "wholeYear": [
+      { "year": 2013, "people": 7306 }, { "year": 2014, "people": 6886 }, { "year": 2015, "people": 7025 },
+      { "year": 2016, "people": 7001 }, { "year": 2017, "people": 7197 }, { "year": 2018, "people": 7036 },
+      { "year": 2019, "people": 7028 }, { "year": 2020, "people": 6151 }, { "year": 2021, "people": 6062 },
+      { "year": 2022, "people": 6038 }, { "year": 2023, "people": 6142 }, { "year": 2024, "people": 6489 },
+      { "year": 2025, "people": 6821 }
     ],
+    "outside": [
+      { "year": 2013, "people": 1692 }, { "year": 2014, "people": 1113 }, { "year": 2015, "people": 1111 },
+      { "year": 2016, "people": 978 }, { "year": 2017, "people": 979 }, { "year": 2018, "people": 965 },
+      { "year": 2019, "people": 838 }, { "year": 2020, "people": 1024 }, { "year": 2021, "people": 917 },
+      { "year": 2022, "people": 752 }, { "year": 2023, "people": 1100 }, { "year": 2024, "people": 1823 }
+    ],
+    "familiesOutside": { "2023": 11, "2025": 318 },
+    "whereTheyStayed2024": {
+      "_from": "The City's 2026 Annual Action Plan, page 45: 28% were outside at some point, 12% only outside and 16% both.",
+      "pctShelterOnly": 72, "pctBoth": 16, "pctOutsideOnly": 12
+    },
+    "oneNight": {
+      "_from": "HUD Continuum of Care report, OH-500: everyone counted on one night in January, and those outside.",
+      "first": { "year": 2015, "people": 1063 }, "latest": { "year": 2025, "people": 1040, "outside": 55 }
+    },
+    "places": {
+      "_from": "HUD Housing Inventory Count, OH-500. shelter: year-round emergency shelter and transitional beds. housing: permanent supportive housing and rapid re-housing. HUD's address has no 2016 or 2018 report.",
+      "years": [
+        { "year": 2015, "shelter": 942, "housing": 3408 }, { "year": 2016, "shelter": null, "housing": null },
+        { "year": 2017, "shelter": 971, "housing": 3557 }, { "year": 2018, "shelter": null, "housing": null },
+        { "year": 2019, "shelter": 899, "housing": 3423 }, { "year": 2020, "shelter": 1131, "housing": 3199 },
+        { "year": 2021, "shelter": 935, "housing": 3670 }, { "year": 2022, "shelter": 908, "housing": 3400 },
+        { "year": 2023, "shelter": 971, "housing": 3229 }, { "year": 2024, "shelter": 874, "housing": 2977 },
+        { "year": 2025, "shelter": 913, "housing": 3161 }
+      ]
+    },
+    "results": {
+      "_from": "HUD System Performance Measures, OH-500, years ending September 30. exits: people who left shelter, transitional housing or rapid re-housing, and the share who went to a lasting home. returned: the share back within two years. grantMillions: HUD's yearly award.",
+      "first": { "year": 2015, "pctLastingHome": 57, "pctReturned": 25, "grantMillions": 18.0 },
+      "latest": { "year": 2024, "pctLastingHome": 48, "pctReturned": 18, "grantMillions": 32.1 }
+    },
     "wholeYear2025": {
       "_from": "Strategies to End Homelessness, Central Access Point page",
-      "people": 6821, "pctChildren": 23, "familiesFoundUnsheltered": 318, "householdsCalled": 4469, "pctPlaced": 51
+      "pctChildren": 23, "householdsCalled": 4469, "pctPlaced": 51
     }
+  },
+  "murders": {
+    "area": "county: Hamilton County. Everything else: Cincinnati",
+    "_from": "county: people, not charges, from the Ohio Attorney General's Ohio Crime Statistics Dashboard (https://ocsd.ohioattorneygeneral.gov), arrests and convictions dated 2000 through 2025, adults, read December 26, 2026. murder is murder and aggravated murder. manslaughter adds voluntary manslaughter (2903.03: 12 arrested, 257 convicted) to involuntary manslaughter and reckless homicide (2903.04 and 2903.041: 119 arrested, 521 convicted); vehicular homicide is left out.",
+    "county": {
+      "from": 2000, "through": 2025,
+      "murder": { "arrested": 1270, "convicted": 337 },
+      "manslaughter": { "arrested": 131, "convicted": 778 }
+    },
+    "victims": {
+      "_from": "FBI Crime Data Explorer, expanded homicide data for the Cincinnati Police Department, 2021 through 2025, read December 26, 2026",
+      "from": 2021, "through": 2025, "people": 368, "black": 315, "male": 305, "ages20to39": 203, "shot": 316, "reasonBlank": 220
+    },
+    "motives2022": {
+      "_from": "Cincinnati Police Department, 2022 Homicide Trends. Its figures for other motives aren't given.",
+      "murders": 78, "domestic": 28, "argument": 20
+    },
+    "thisYear": {
+      "_from": "Cincinnati police, via WLWT, December 2026",
+      "year": 2026, "through": "December 12", "murders": 54, "yearBefore": 69
+    },
+    "parole2025": { "_from": "Ohio Department of Rehabilitation and Correction, 2026 annual report: Parole Board decisions, all crimes", "granted": 206, "denied": 813 }
   },
   "water": {
     "_from": "Greater Cincinnati Water Works PFAS table dated 11/30/2026: the 12 monthly samples from December 2025 to November 2026, newest first, parts per trillion. 0 means not detected. The table dates the August 2026 samples 2011; their position shows they are 2026.",

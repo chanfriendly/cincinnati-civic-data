@@ -16,6 +16,7 @@ import filed from '../../public/data/eviction_addresses.json';
 import breaks from '../../public/data/tax_breaks.json';
 import houses from '../../public/data/company_houses.json';
 import trends from '../../public/data/citywide_trends.json';
+import manual from '../../public/data/citywide_manual.json';
 import acs from '../../public/data/neighborhood_acs.json';
 import stroke from '../../public/data/regional_young_stroke.json';
 import type { DeciderId } from '../facts/deciders';
@@ -249,18 +250,23 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['councilHousing', 'councilBudget'],
   },
   homelessness: {
-    know: 'People staying with friends or relatives are mostly left out of the one-night count.',
+    know: 'This counts people outreach workers met, so it also rises when more workers go looking.',
     certainty: 'counted',
-    sure: 'It counts the people who were found, in shelters and outside. Some people are always missed.',
-    years: '2015 to 2025',
+    sure: 'Shelters and outreach teams record each person they serve in one shared system, so nobody is counted twice in a year. People they never met are missing.',
+    years: `${first(manual.homelessness.outside).year} to ${last(manual.homelessness.outside).year}. Everyone, in a shelter or outside, through ${last(manual.homelessness.wholeYear).year}`,
     sources: [
-      { name: 'HUD, one-night count for 2025', url: 'https://files.hudexchange.info/reports/published/CoC_PopSub_CoC_OH-500-2025_OH_2025.pdf' },
-      { name: 'Strategies to End Homelessness (whole year)', url: 'https://strategiestoendhomelessness.org/central-access-point-cap-helpline/' },
+      { name: 'Strategies to End Homelessness, 2023 data report (archived)', url: 'https://web.archive.org/web/20241119190801/https://www.strategiestoendhomelessness.org/wp-content/uploads/DataDeck2023.pdf' },
+      { name: 'Strategies to End Homelessness, totals for 2024 and 2025', url: 'https://strategiestoendhomelessness.org/central-access-point-cap-helpline/' },
+      { name: 'City of Cincinnati, 2026 Annual Action Plan (people outside in 2024)', url: 'https://www.cincinnati-oh.gov/community-development/hud-entitlement-grant-submissions/annual-action-plan/draft-2026-hud-annual-action-plan/' },
+      { name: 'HUD, beds and places in 2025', url: 'https://files.hudexchange.info/reports/published/CoC_HIC_CoC_OH-500-2025_OH_2025.pdf' },
+      { name: 'HUD, results by year', url: 'https://files.hudexchange.info/resources/documents/System-Performance-Measures-Data-Since-FY-2015.xlsx' },
     ],
-    how: 'One figure counts people without a home on a single night in January. The other counts everyone who was homeless at any point in the year.',
+    how: 'Someone who slept outside and in a shelter in the same year is in both counts, and once in the total. The 2024 figure for people outside comes from the City, which got it from the same records.',
     limits: [
-      'Whether family homelessness is rising. A program that looks for families outside began in 2024, so more are now being found.',
       'How many people are staying on someone’s couch.',
+      'How much of the rise since 2024 is new, and how much comes from a team that began looking for families that year.',
+      'How many people came here from somewhere else.',
+      'How often people are hurt or robbed in shelters.',
     ],
     deciders: ['councilHealth', 'county'],
   },
@@ -356,20 +362,25 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['county'],
   },
   murders: {
-    know: 'Police usually close a case with an arrest, whether or not anyone is convicted.',
+    know: 'Closing a case usually means an arrest. It doesn’t mean anyone was convicted.',
     certainty: 'counted',
-    sure: 'Cincinnati police report each murder, and each case they close, to the FBI.',
-    years: `${first(trends.murders.years).year} to ${last(trends.murders.years).year}`,
-    sources: [{ name: 'FBI, Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' }],
-    how: 'Cases closed for every 100 murders, over several years together, because one year’s figure moves a lot. The percentages are our own.',
+    sure: 'Police report each murder, and each case they close, to the FBI. Arrests and convictions are the State’s records for the whole county.',
+    years: `Cases closed, ${first(trends.murders.years).year} to ${last(trends.murders.years).year}. Arrests and convictions, ${manual.murders.county.from} to ${manual.murders.county.through}`,
+    sources: [
+      { name: 'FBI, Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' },
+      { name: 'Ohio Attorney General, Ohio Crime Statistics Dashboard', url: 'https://ocsd.ohioattorneygeneral.gov/convictions' },
+    ],
+    how: 'Cases closed for every 100 murders, over several years together, because one year’s figure moves a lot. Arrests and convictions count people, not charges. Murder includes aggravated murder but not attempted murder. Manslaughter includes reckless homicide.',
     limits: [
       'Which murders were solved. A case closed this year can be from an earlier one.',
-      'Whether anyone was convicted. Cases also close when, for example, the suspect has died.',
+      'What happened to each person arrested. The State counts arrests and convictions separately, and some of these arrests haven’t reached a verdict.',
+      'How many manslaughter convictions began as a murder charge. Some are for deaths that were never called murder, such as overdoses.',
+      'How often someone wrongly convicted is still in prison.',
     ],
     deciders: ['councilSafety'],
   },
 
-  // ── Water and buses ──
+  // ── Public services ──
   lead: {
     know: 'The count adds lines known to be lead to lines nobody has checked, so not all of them are lead.',
     certainty: 'counted',
@@ -397,11 +408,12 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     sources: [
       { name: 'Greater Cincinnati Water Works, PFAS test results', url: 'https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/' },
       { name: 'Greater Cincinnati Water Works, water sources', url: 'https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-sources-resource-protection/' },
+      { name: 'Greater Cincinnati Water Works, 2005 report (map of the two plants)', url: 'https://cincyweb.cincinnati-oh.gov/water/water-quality-and-treatment/water-quality-reports/2005-water-quality-report/' },
       { name: 'EPA, limits on PFAS', url: 'https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas' },
     ],
     how: 'The average of 12 monthly tests. “None found” means below what the lab can detect.',
     limits: [
-      'Which plant your water comes from. The Water Works doesn’t list it by neighborhood.',
+      'Which plant your water came from today. The map is traced from a 2005 report, and water can go miles past its line.',
       'What it means for any one person’s health.',
     ],
     deciders: ['councilBudget'],

@@ -5,6 +5,7 @@ import trends from '../../../public/data/citywide_trends.json';
 import manual from '../../../public/data/citywide_manual.json';
 import Topic, { ExtLink } from './Topic';
 import { Bars, LineTrend } from './charts';
+import WaterMap from './WaterMap';
 
 const millions = (v: number) => `${(v / 1e6).toFixed(1)}M`;
 const thousands = (v: number) => `${Math.round(v / 1000)}K`;
@@ -81,6 +82,20 @@ export function Water() {
           ]} />
       }
       chartNote="Tests from December 2025 to November 2026. PFOA is one of the most studied forever chemicals. “None found” means below what the lab can detect."
+      more={
+        <section className="topic-part">
+          <h2 className="heading">Who gets Bolton’s water?</h2>
+          <p className="topic-lead">
+            Mostly the northwest suburbs. In the city, College Hill, Mt. Airy and Westwood can get water from either plant.
+          </p>
+          <WaterMap />
+          <p className="fine" style={{ marginTop: 18, maxWidth: '46rem' }}>
+            Traced from the Water Works&rsquo; 2005 report, the newest we found that maps the two plants, so an edge can be
+            half a mile off. The pipes connect, and water from either plant can go miles past the line. Bolton&rsquo;s share
+            of the water, {bolton.shareOfWaterPct}%, was the same in 2005.
+          </p>
+        </section>
+      }
       action={
         <>
           Ask Water Works which plant serves your address: <ExtLink href="https://www.cincinnati-oh.gov/water/contact-us/">contact page</ExtLink>.
@@ -89,8 +104,10 @@ export function Water() {
       }
       source={
         <>
-          Greater Cincinnati Water Works, <ExtLink href="https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/">PFAS test results</ExtLink>{' '}
-          and <ExtLink href="https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-sources-resource-protection/">water sources</ExtLink>;{' '}
+          Greater Cincinnati Water Works, <ExtLink href="https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-your-health/pfas/pfas-table/">PFAS test results</ExtLink>,{' '}
+          <ExtLink href="https://www.cincinnati-oh.gov/water/water-quality-and-treatment/water-sources-resource-protection/">water sources</ExtLink>{' '}
+          and <ExtLink href="https://cincyweb.cincinnati-oh.gov/water/water-quality-and-treatment/water-quality-reports/2005-water-quality-report/">2005 report</ExtLink>{' '}
+          (map);{' '}
           <ExtLink href="https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas">EPA</ExtLink> (limits);{' '}
           <ExtLink href="https://www.wvxu.org/politics/2026-12-07/cincinnati-council-approves-water-rate-increase-expands-payment-assistance">WVXU</ExtLink>{' '}
           and <ExtLink href="https://www.fox19.com/2026/12/02/cincinnati-water-rates-could-rise-next-5-years-under-gcww-proposal/">Fox19</ExtLink>{' '}
@@ -104,8 +121,7 @@ export function Water() {
         in 12 monthly tests.
       </p>
       <p>
-        The Bolton plant supplies the other {bolton.shareOfWaterPct}%, mainly to northwestern Hamilton County and parts of
-        Butler and Warren counties. Its treated water averaged <b>{show(bolton.pfoa.after)} for PFOA</b>{' '}
+        The Bolton plant supplies the other {bolton.shareOfWaterPct}%, from wells beside the Great Miami River. Its treated water averaged <b>{show(bolton.pfoa.after)} for PFOA</b>{' '}
         and <b>{show(bolton.pfos.after)} for PFOS</b>. The federal limit for each is {limit}.
       </p>
       <p>

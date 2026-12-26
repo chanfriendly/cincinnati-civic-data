@@ -68,6 +68,8 @@ These guide every feature decision. When evaluating new work, run it through the
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
 - **Overdose deaths have four counts that don't follow on from each other** (CDC final, CDC early, the county's dashboard, the coroner). The chart is CDC only. The table in `CHANGELOG.md` says what each one counts.
+- **Murder arrests and murder convictions are two separate counts.** The Attorney General's dashboard doesn't link them, so never divide one by the other and call it a conviction rate.
+- **The one-night homeless count hides the change.** It has been about 1,000 since 2015 while the number of people found outside over a year more than doubled from 2022 to 2024. Lead with the yearly count.
 - **A bare `#id` link changes the page,** because the hash is the address. Scroll with a button.
 - **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
@@ -169,7 +171,7 @@ Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen,
 
 ## Data Maintenance & Automated Refresh
 
-`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads. `build_company_cities.py` runs by hand each October, because it depends on eight other cities' servers.
+`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads. `build_company_cities.py` runs by hand each October, because it depends on eight other cities' servers. `build_water_map.py` runs by hand, only if the Water Works publishes a newer map of its two plants.
 
 ## Critical Patterns — Do Not Break
 
