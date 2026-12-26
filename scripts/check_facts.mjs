@@ -145,6 +145,7 @@ const BREAKS = 'src/pages/TaxBreakStory.tsx';
 const HOUSES = 'src/pages/CompanyStory.tsx';
 const CASES = 'src/pages/EvictionStory.tsx';
 const RECORDS = 'src/tabs/AddressLookup/Records.tsx';
+const { cities } = data('company_cities');
 const same = (keys, others) => [...keys].sort().join() === [...others].sort().join();
 const points = (...shares) => shares.map((s) => `${s.toFixed(1)}%`).join(' and ');
 const falls = (list) => list.every((v, i) => i === 0 || v < list[i - 1]);
@@ -158,6 +159,27 @@ const TYPED = [
     const { year: part, deaths, yearBefore } = manual.overdoseCounty.januaryToSeptember;
     return [now.year === 2025 && part === 2026 && now.deaths < before.deaths / 2 && deaths >= yearBefore * 0.95 && year.deaths >= now.deaths * 0.9,
       `${before.deaths} deaths in ${before.year}, ${now.deaths} in ${now.year}, ${year.deaths} in the 12 months through ${year.through}; ${yearBefore} from January to September ${part - 1}, ${deaths} in ${part}`];
+  }],
+  [HOUSES, 'Next to other large cities, Cincinnati is toward the high end.', () => {
+    const rank = cities.findIndex((c) => c.id === 'cincinnati') + 1;
+    return [rank >= 2 && rank <= cities.length / 3 && falls(cities.map((c) => c.company / c.houses)), `${rank} of ${cities.length} cities`];
+  }],
+  [HOUSES, 'That doesn’t explain the gap.', () => {
+    const here = cities.find((c) => c.id === 'cincinnati'), share = (100 * here.business) / here.houses;
+    return [share > 11, `${share.toFixed(1)}% here by business names alone, against about 6% in the country`];
+  }],
+  ['src/tabs/TaxRevenue/CityMoney.tsx', 'Most of its general fund goes to police and fire', () => {
+    const shares = data('city_money').years.map(({ generalFund: { out, spent } }) => (out.police + out.fire) / spent);
+    return [Math.min(...shares) > 0.5, `between ${pct(Math.min(...shares))} and ${pct(Math.max(...shares))} in every year shown`];
+  }],
+  ['src/tabs/TaxRevenue/WhoPays.tsx', 'The share falls at every step up in income.', () => {
+    const { groups } = data('itep_ohio_incidence');
+    return [falls(groups.map((g) => g.effective_tax_rate_pct)), points(groups[0].effective_tax_rate_pct, last(groups).effective_tax_rate_pct)];
+  }],
+  ['src/tabs/TaxRevenue/WhoPays.tsx', 'Income tax leans the other way, but not by enough to make up for the other two.', () => {
+    const { groups } = data('itep_ohio_incidence'), low = groups[0], top = last(groups), gap = (k) => low[k] - top[k];
+    return [gap('sales_pct') > gap('property_pct') && gap('property_pct') > 0 && gap('income_pct') < 0 && gap('sales_pct') + gap('property_pct') > -gap('income_pct'),
+      `${gap('sales_pct').toFixed(1)} points for sales, ${gap('property_pct').toFixed(1)} for property, ${gap('income_pct').toFixed(1)} for income`];
   }],
   [TOPICS, 'The death rate for Black babies more than doubled in two years.', () => {
     const now = last(manual.infantDeaths.periods), then = manual.infantDeaths.rate2023.black;
@@ -195,6 +217,14 @@ const TYPED = [
   ['src/tabs/Citywide/SystemsTopics.tsx', 'Ridership is now back to about its 2019 level.', () => {
     const { years } = trends.bus, now = last(years), share = now.trips / years.find((y) => y.year === 2019).trips;
     return [between(share, 0.93, 1.07) && now.serviceHours === Math.max(...years.map((y) => y.serviceHours)), `${pct(share)} of 2019's trips in ${now.year}`];
+  }],
+  ['src/tabs/Citywide/SystemsTopics.tsx', 'The streetcar explains little of the drop. By 2015, the year before it opened, bus trips were already down', () => {
+    const { years } = trends.bus, now = last(years), at = years.find((y) => y.year === 2015), before = (years[0].trips - at.trips) / (years[0].trips - now.trips);
+    return [before > 0.66, `${pct(before)} of the drop came before it opened`];
+  }],
+  ['src/tabs/Citywide/SystemsTopics.tsx', 'less than a tenth of what buses have lost.', () => {
+    const { years, streetcar } = trends.bus, share = last(streetcar).trips / (years[0].trips - last(years).trips);
+    return [between(share, 0.05, 0.1), `the streetcar's trips in ${last(streetcar).year} come to ${pct(share)} of what buses have lost`];
   }],
   [TOPICS, 'Not from the plant that serves most of the city.', () => {
     const mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, { miller, bolton } = manual.water;

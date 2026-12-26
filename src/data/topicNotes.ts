@@ -4,8 +4,8 @@
  * you and who decides. Shown at the top of every topic page and in its
  * "Where this comes from" panel (components/v2/TopicOpening.tsx).
  *
- * One entry per topic in topics.ts. `know` is always visible, so it is the
- * caveat someone would be wrong without, in a sentence or two. Everything
+ * One entry per topic in topics.ts. `know` is always visible, so it is only for
+ * a caveat someone would be wrong without, in a sentence or two. Everything
  * here is written by hand: re-read it with the topic's answer each January
  * (YEARLY_UPDATES.md).
  */
@@ -21,11 +21,12 @@ import stroke from '../../public/data/regional_young_stroke.json';
 import type { DeciderId } from '../facts/deciders';
 import type { Certainty } from '../facts/types';
 import { fmtDay, monthOf } from '../utils/soql';
+import { CITIES, NATION } from './housesElsewhere';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from './forceDashboard';
 import { BREAK_DASHBOARD, BREAK_DASHBOARD_URL } from './taxBreakDashboard';
 
 export interface TopicNotes {
-  know: string;
+  know?: string;
   /** Left out for pages that search or rank instead of answering. */
   certainty?: Certainty;
   /** In place of "Counted" or "Estimated", where neither word is quite right. */
@@ -49,7 +50,6 @@ const filingYears = evictions.meta.rateYears;
 export const TOPIC_NOTES: Record<string, TopicNotes> = {
   // ── Health ──
   overdoses: {
-    know: 'These numbers can’t say what caused the drop.',
     certainty: 'counted',
     sure: 'From death certificates, gathered by the CDC. Figures for the last year or two are early counts and can still change.',
     years: `${first(trends.overdose.years).year} to ${last(trends.overdose.years).year}, with early counts through ${monthOf(trends.overdose.early.last12Months.through)}`,
@@ -86,7 +86,6 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['health'],
   },
   infants: {
-    know: 'The 2025 figures are provisional, and a single year swings more than a five-year average.',
     certainty: 'counted',
     sure: 'Every birth and every infant death in the county is recorded. The 2025 count isn’t final.',
     years: '2010 to 2025',
@@ -219,12 +218,14 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     sources: [
       { name: 'Hamilton County parcels, from the Auditor’s records', url: PARCELS },
       { name: 'City of Cincinnati, code enforcement cases', url: city('cncm-znd6') },
+      ...CITIES.filter((c) => c.id !== 'cincinnati').map((c) => ({ name: `${c.name}’s property list`, url: c.url })),
+      ...NATION.counts.map((c) => ({ name: `${c.name}, houses that belong to companies in the whole country`, url: c.url })),
       { name: 'Federal Reserve Bank of Cleveland on investors’ purchases, September 2025', url: 'https://www.clevelandfed.org/publications/cd-reports/2025/20250904-investor-owned-home-trends-from-select-counties-in-oh-and-pa' },
       { name: 'Federal Reserve Bank of Cleveland on the size of investors, October 2026', url: 'https://www.clevelandfed.org/publications/cd-reports/2026/20261015-tracking-property-investor-patterns' },
       { name: 'The federal law on large investors, 42 U.S.C. 19521', url: 'https://uscode.house.gov/us/usc/119-124/t42/s19521/' },
       { name: 'WVXU on the Port’s houses, April 2026', url: 'https://www.wvxu.org/local-news/2026-04-14/port-homes-investor-raineth-housing' },
     ],
-    how: 'A person lives in the house if their address on the list is the house, or if the county gives them the credit for living in a house they own. We put companies’ houses together when their bills go to the same address. For City cases we use only houses that had the same owner for all three years. The second comparison sets each company’s house beside others in the same neighborhood with the same number of homes and about the same value.',
+    how: 'A person lives in the house if their address on the list is the house, or if the county gives them the credit for living in a house they own. We put companies’ houses together when their bills go to the same address. For City cases we use only houses that had the same owner for all three years. The second comparison sets each company’s house beside others in the same neighborhood with the same number of homes and about the same value. For the other cities we counted one-family houses, and told companies from people by the same words. Some of those lists cut long names short, which can hide a company. When we cut Cincinnati’s names the same way, its share fell by a quarter of a point.',
     limits: [
       'Whether a house is rented, what the rent is, or whether it’s empty.',
       'Who is behind a company. One owner can use several names and several addresses.',
@@ -264,7 +265,6 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     deciders: ['councilHealth', 'county'],
   },
   tax: {
-    know: 'The shares of income come from a statewide model. Other parts of this page are counted, and each one says which it is.',
     certainty: 'estimated',
     label: 'Modeled for all of Ohio',
     sure: 'The Institute on Taxation and Economic Policy estimates what households at each income level pay.',
@@ -415,8 +415,8 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
       { name: 'Federal Transit Administration, National Transit Database', url: 'https://data.transportation.gov/d/8bui-9xvu' },
       { name: 'Metro on Issue 7', url: 'https://www.go-metro.com/reinventing-metro' },
     ],
-    how: 'Every Metro bus route, including the ones that leave the city.',
-    limits: ['Why riders have not come back.', 'How many different people ride.'],
+    how: 'Every Metro bus route, including the ones that leave the city. The streetcar belongs to the City and is counted on its own, from its first whole year, 2017. Access rides for people with disabilities are left out.',
+    limits: ['Why riders have not come back.', 'How many different people ride.', 'How many streetcar riders used to take the bus.'],
     deciders: ['metro'],
   },
 

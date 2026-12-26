@@ -14,6 +14,32 @@
 
 ---
 
+## 26 December 2026 — The tax page, other cities' houses, the streetcar, and I-75
+
+- **The tax page had six bar charts and no clear point.** It now opens with its answer drawn: seven piles of coins, one coin for
+  each dollar out of $100 of income, from $12.70 down to $6.30. A second set of piles shows why (mostly sales tax). Then the
+  City's own tax on the pay you type in, and $100 of the general fund cut into blocks. The tables and older charts are in folds.
+  Every modeled picture still has its label and its limits beside it.
+- **"Most of its general fund goes to police and fire."** Say general fund. It isn't true of all the money the City spends, which
+  includes water and sewers.
+- **Companies own about 14% of one-family houses here and about 6% in the country.** Two data companies publish a national share,
+  by rules that differ from ours. So we also counted nine cities ourselves, by one rule (`build_company_cities.py`). Cincinnati is
+  third, after Detroit (19%) and Cleveland (16%). The script's header says which cities we couldn't use, and why.
+  - Some cities cut long names short, which can hide "LLC". Cutting Cincinnati's names the same way lowers its share by a quarter
+    of a point, so the order holds.
+  - The Lincoln Institute's "Who Owns America" (2025) has 25 big-city counties at 11.4% on average, but counts all residential
+    parcels, and Hamilton County isn't in its table. It isn't on the site.
+  - Detroit's older layer, `Parcels_Current`, stopped in February 2025. Use `parcel_file_current`.
+- **The streetcar explains little of what buses lost.** About 10 of the 12.7 million lost trips were gone by 2015, the year before it
+  opened. In 2025 it carried 1.1 million. Metro reported its trips until 2019 (`50012`, mode `SR`) and the City since (`55311`). Nobody
+  has published how many of its riders used to take the bus.
+- **I-75 was drawn right.** It is within 18 meters of OpenStreetMap's line everywhere. Where a neighborhood's edge runs beside it without
+  matching, that edge follows something else: Central Parkway, the Mill Creek or West McMicken Avenue. One thing was missing. North of
+  Hartwell the two directions split around Lockland, and only one was drawn. Now both are.
+- **A topic's `know` line is optional.** The overdose, infant death and tax pages don't have one.
+
+---
+
 ## 26 December 2026 — The other three stories move like the first
 
 The tax break, houses and evictions stories swapped one drawing for another at each step. In the first story the same dots travel

@@ -2,8 +2,9 @@
  * The first story: how far apart life expectancy is across the city, what goes
  * with it, and how sure we are. How a story is told is in story/Telling.tsx.
  *
- * The widest gap in the data (23 years) is told in the step about certainty,
- * where the reasons not to lead with it are.
+ * The widest gap in the data is 23 years, from Corryville to Mt. Adams. The story
+ * doesn’t lead with it, because each of those figures rests on one census tract and
+ * Corryville’s leaves out about half its residents. The chart in the last step marks both.
  */
 
 import { Out } from '../components/v2/Evidence';
@@ -18,17 +19,15 @@ import { CITY, HIGH_INCOME_YEARS, LIVES, LOW_INCOME_YEARS, THIRD, lifeOf } from 
 import type { Route } from '../utils/route';
 
 const avondale = lifeOf('avondale')!, hydePark = lifeOf('hydepark')!;
-const lowest = LIVES[0], highest = LIVES[LIVES.length - 1];
 const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 const STEPS: Step<Scene>[] = [
   {
     scene: 'city', heading: 'What the number means',
     says: (
-      <>
-        <p>Life expectancy turns the death rates in one place into one number: how long a baby born there would live, on average, if those rates never changed. For Cincinnati it was {CITY} years.</p>
-        <p>It describes a place in those years. It can’t say how long any one person will live, and it doesn’t follow people who move away.</p>
-      </>
+      <p>
+        Life expectancy turns the death rates in one place into one number: how long a baby born there would live, on average, if those rates never changed. For Cincinnati it was {CITY} years.
+      </p>
     ),
   },
   {
@@ -45,7 +44,7 @@ const STEPS: Step<Scene>[] = [
     says: (
       <>
         <p>Cincinnati Children’s, UC Medical Center, the VA, Good Samaritan and Christ Hospital are all within a mile of Avondale. Distance can’t explain a figure about four years below the city’s.</p>
-        <p>Whether people can afford to go, or get seen when they do, is a different question. These figures can’t answer it.</p>
+        <p>Whether people can afford to go, or get seen when they do, is a different question.</p>
       </>
     ),
   },
@@ -61,10 +60,9 @@ const STEPS: Step<Scene>[] = [
   {
     scene: 'sure', heading: 'How sure are we?',
     says: (
-      <>
-        <p>Even at the closest ends of their ranges, Avondale and Hyde Park are nine years apart. That is far too much to be chance.</p>
-        <p>The widest gap here is {Math.round(highest.years - lowest.years)} years, from {lowest.name} to {highest.name}. We don’t lead with it. Each of those figures rests on a single census tract, and Corryville’s leaves out about half its residents.</p>
-      </>
+      <p>
+        Even at the closest ends of their ranges, Avondale and Hyde Park are nine years apart. That is far too much to be chance.
+      </p>
     ),
   },
 ];

@@ -10,6 +10,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { CITIES, NATION } from '../../data/housesElsewhere';
 import { getNeighborhood } from '../../data/neighborhoods';
 import { count, list, pct } from '../../facts/words';
 import {
@@ -18,7 +19,7 @@ import {
 import { Bar, CityShapes, Column, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, TINT, Tag, WHOLE, fit, moved, useBefore, useSize, type Point } from './drawing';
 import { houses } from './shapes';
 
-export type Scene = 'hundred' | 'value' | 'map' | 'owners' | 'cases' | 'market' | 'check' | 'yours';
+export type Scene = 'hundred' | 'value' | 'cities' | 'map' | 'owners' | 'cases' | 'market' | 'check' | 'yours';
 
 const [, LIGHT, MIDDLE, DARK] = SHADES;
 
@@ -41,6 +42,7 @@ const said = (kind: 'litter' | 'building') => OWNERS.map((o) => `${pct(CASES[kin
 const LABELS: Record<Scene, string> = {
   hundred: `A hundred small houses. ${OF_100.company} belong to a company or an organization, ${OF_100.elsewhere} to a person with another address, and ${OF_100.livesThere} to someone who lives there.`,
   value: `Bars for the share of houses that belong to a company, by the county’s value for the house. It falls from ${pct(BANDS[0].share)} of the cheapest to ${pct(BANDS[BANDS.length - 1].share)} of the most expensive.`,
+  cities: `A row of small houses for each city, one house for each percent of its one-family houses that belong to a company or an organization. ${CITIES.map((c) => `${c.name}: ${pct(c.share)}`).join('. ')}. The United States: about ${NATION.share}%.`,
   map: `A map of Cincinnati’s neighborhoods, darker where companies own more of the houses. The darkest, at 28% or more, are ${list(RANKED.filter((k) => shareIn(k)! >= 28).map((k) => PLACES[k].name))}.`,
   owners: `${count(SIZES.length)} circles, one for each address, larger where it has more houses. One large circle of ${LARGEST} is in the middle, the other ${count(SIZES.filter((n) => n >= 10).length - 1)} with 10 houses or more are around it, and thousands with one house fill the rest.`,
   cases: `Bars for the share of houses with a City case in three years. Trash or tall grass: ${said('litter')}. Building code: ${said('building')}.`,
@@ -48,6 +50,13 @@ const LABELS: Record<Scene, string> = {
   check: `The same bars without Corryville and CUF. The share still falls from ${pct(BANDS[0].away)} to ${pct(BANDS[BANDS.length - 1].away)}.`,
   yours: 'The map of houses that belong to companies, with the neighborhood you chose outlined.',
 };
+
+/** A row for each city, highest first, then one for the country. */
+const PLACES_COMPARED = [...CITIES, { id: 'nation', name: 'United States', share: NATION.share }].map((c) => {
+  const mine = c.id === 'cincinnati', nation = c.id === 'nation';
+  return { ...c, mine, nation, of100: Math.round(c.share), color: mine ? DARK : nation ? STONE : LIGHT };
+});
+const MOST_OF_100 = Math.max(...PLACES_COMPARED.map((c) => c.of100));
 
 /** A circle for each address, its area the number of houses, laid out like the seeds of a sunflower with the largest in the middle. */
 function seeds() {
@@ -111,6 +120,7 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
   const captions: Record<Scene, React.ReactNode> = {
     hundred: 'If the city had 100 houses, this is who they would belong to.',
     value: 'The share of houses that belong to a company or an organization, by what the county says the house is worth.',
+    cities: 'Each house stands for 1% of the one-family houses there. The U.S. figure was counted in other ways.',
     map: <Key names={STEPS} none={NO_SHARE} />,
     owners: <Key names={SEED_NAMES} shades={SEED_SHADES} />,
     cases: 'Bars: houses with a case in three years. Lines: the same, for houses like the ones companies own.',
@@ -140,6 +150,10 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
   const money = (v: number) => (small ? `$${v / 1000}k` : `$${v.toLocaleString('en-US')}`);
   const bandName = ({ from, to }: { from: number; to: number | null }) =>
     (to === null ? `${money(from)} or more` : from === 0 ? `Under ${money(to)}` : `${money(from)} to ${money(to)}`);
+
+  // A row of houses for each city, and a gap before the country.
+  const cityNames = small ? 96 : 128, cityRow = Math.min(54, (h - 8) / (PLACES_COMPARED.length + 0.5)), cityTop = (h - cityRow * (PLACES_COMPARED.length + 0.5)) / 2;
+  const cityHouse = Math.min(cityRow * 0.92, (w - edge - cityNames - 44) / MOST_OF_100);
 
   // A circle for each address.
   const drawn = scene === 'map' || scene === 'owners' || scene === 'cases';
@@ -211,6 +225,27 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
               ...rest, opacity: on ? 1 : 0, fill: on || who === 'company' ? color : TINT, pointerEvents: 'none',
             }}
           />
+        );
+      })}
+
+      {PLACES_COMPARED.map(({ id, name, of100, share: v, mine: ours, nation, color }, i) => {
+        const on = scene === 'cities', x = edge + cityNames, y = cityTop + (i + (nation ? 0.5 : 0)) * cityRow, middle = y + cityRow / 2;
+        return (
+          <g key={id} className="story-fade" style={shown('cities')}>
+            <text x={edge} y={middle + 5} className={ours ? 'story-name' : 'story-tick'}>{name}</text>
+            {Array.from({ length: of100 }, (_, n) => (
+              <path
+                key={n} d={houses(0, 1, cityHouse)} fill={color} className={on ? 'story-dealt' : undefined}
+                style={{ ...moved(x + n * cityHouse, middle - cityHouse * 0.4, '', i * 0.04), '--from': `translate(${x}px, ${middle - cityHouse * 0.4}px)` } as React.CSSProperties}
+              />
+            ))}
+            <text
+              x={x + of100 * cityHouse + 7} y={middle + 5} className={`${ours ? 'story-name' : 'story-note'}${on ? ' story-told' : ''}`}
+              style={{ '--wait': `${i * 0.04}s` } as React.CSSProperties}
+            >
+              {nation ? `${v}%` : pct(v)}
+            </text>
+          </g>
         );
       })}
 

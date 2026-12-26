@@ -97,7 +97,7 @@ export default function HomeFacts() {
         <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
           <Strip fact={fact('life', 'avondale')!} also={fact('life', 'hydepark')!} />
         </Teaser>
-        <Teaser story={story('breaks')} title="Each circle is a neighborhood. Larger means a larger share.">
+        <Teaser story={story('breaks')} title="Houses and their tax breaks, by neighborhood">
           <Circles
             rows={[[BY_HOMES, EAST.homes, 'of the city’s houses and condos'], [BY_VALUE, EAST.value, 'of the value of its tax breaks']]}
             note={`Dark: ${EAST.names.join(' ')}. 2012 to October 2023.`}

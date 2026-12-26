@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "readOn": "2026-12-26",
+    "note": "One-family houses, from each city’s or county’s own property list. Only totals: no name is in this file."
+  },
+  "cities": [
+    {
+      "id": "detroit",
+      "name": "Detroit",
+      "url": "https://data.detroitmi.gov/",
+      "houses": 180610,
+      "company": 33481,
+      "business": 27543
+    },
+    {
+      "id": "cleveland",
+      "name": "Cleveland",
+      "url": "https://data.clevelandohio.gov/",
+      "houses": 81108,
+      "company": 13067,
+      "business": 12696
+    },
+    {
+      "id": "cincinnati",
+      "name": "Cincinnati",
+      "url": "https://data-cagisportal.opendata.arcgis.com/",
+      "houses": 57116,
+      "company": 7776,
+      "business": 7569
+    },
+    {
+      "id": "columbus",
+      "name": "Columbus",
+      "url": "https://www.franklincountyauditor.com/",
+      "houses": 172030,
+      "company": 20776,
+      "business": 20657
+    },
+    {
+      "id": "indianapolis",
+      "name": "Indianapolis",
+      "url": "https://data.indy.gov/",
+      "houses": 243240,
+      "company": 27052,
+      "business": 27474
+    },
+    {
+      "id": "milwaukee",
+      "name": "Milwaukee",
+      "url": "https://data.milwaukee.gov/dataset/mprop",
+      "houses": 89265,
+      "company": 9030,
+      "business": 7431
+    },
+    {
+      "id": "philadelphia",
+      "name": "Philadelphia",
+      "url": "https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/",
+      "houses": 430021,
+      "company": 42825,
+      "business": 35871
+    },
+    {
+      "id": "buffalo",
+      "name": "Buffalo",
+      "url": "https://data.buffalony.gov/d/4t8s-9yih",
+      "houses": 38006,
+      "company": 3117,
+      "business": 2877
+    },
+    {
+      "id": "minneapolis",
+      "name": "Minneapolis",
+      "url": "https://opendata.minneapolismn.gov/",
+      "houses": 76488,
+      "company": 3902,
+      "business": 2804
+    }
+  ]
+}

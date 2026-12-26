@@ -9,7 +9,7 @@ import { C } from '../../components/ui/DesignAtoms';
 
 const format = (v: number) => v.toLocaleString();
 
-function useWidth(initial = 360) {
+export function useWidth(initial = 360) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initial);
   useEffect(() => {
@@ -23,8 +23,10 @@ function useWidth(initial = 360) {
 }
 
 interface Row { label: string; value: number | null }
+/** A second line on the same scale. Its rows may cover only some of the years. `name` labels the first line. */
+interface Second { name: string; unit: string; label: string; rows: Array<{ label: string; value: number }>; color: string }
 
-function Numbers({ rows, unit, fmt }: { rows: Row[]; unit: string; fmt: (v: number) => string }) {
+function Numbers({ rows, unit, fmt, also }: { rows: Row[]; unit: string; fmt: (v: number) => string; also?: Second }) {
   return (
     <details className="mt-2 text-[13px]" style={{ color: C.muted }}>
       <summary className="cursor-pointer select-none">Show the numbers</summary>
@@ -33,6 +35,7 @@ function Numbers({ rows, unit, fmt }: { rows: Row[]; unit: string; fmt: (v: numb
           <tr>
             <th scope="col" className="text-left font-medium pr-6 pb-1">Year</th>
             <th scope="col" className="text-right font-medium pb-1">{unit}</th>
+            {also && <th scope="col" className="text-right font-medium pb-1 pl-6">{also.unit}</th>}
           </tr>
         </thead>
         <tbody>
@@ -40,6 +43,7 @@ function Numbers({ rows, unit, fmt }: { rows: Row[]; unit: string; fmt: (v: numb
             <tr key={r.label}>
               <td className="pr-6">{r.label}</td>
               <td className="text-right" style={{ color: C.ink }}>{r.value === null ? 'no figure' : fmt(r.value)}</td>
+              {also && <td className="text-right pl-6" style={{ color: C.ink }}>{(() => { const v = also.rows.find(a => a.label === r.label)?.value; return v === undefined ? '' : fmt(v); })()}</td>}
             </tr>
           ))}
         </tbody>
@@ -67,8 +71,8 @@ function ChartTitle({ children }: { children: React.ReactNode }) {
 
 /** Line over evenly spaced years. `mark` lists the labels whose values are written on the line. */
 export function LineTrend({
-  title, rows, unit, color = C.river, height = 170, fmt = format, max, mark, showNumbers = true,
-}: ChartProps & { mark: string[] }) {
+  title, rows, unit, color = C.river, height = 170, fmt = format, max, mark, showNumbers = true, also,
+}: ChartProps & { mark: string[]; also?: Second }) {
   const { ref, width } = useWidth();
   const pad = { x: 26, top: 26, bottom: 24 };
   const top = max ?? Math.max(...rows.map(r => r.value ?? 0)) * 1.05;
@@ -76,19 +80,31 @@ export function LineTrend({
   const y = (v: number) => height - pad.bottom - (v / top) * (height - pad.top - pad.bottom);
   const points = rows.flatMap((r, i) => (r.value === null ? [] : [{ ...r, value: r.value, i }]));
   const step = (width - pad.x * 2) / (rows.length - 1);
+  const second = also?.rows.map(r => ({ ...r, i: rows.findIndex(y => y.label === r.label) })).filter(r => r.i >= 0) ?? [];
+  const end = second[second.length - 1];
 
   return (
     <figure ref={ref}>
       <ChartTitle>{title}</ChartTitle>
       <svg viewBox={`0 0 ${width} ${height}`} className="block w-full h-auto" role="img"
-        aria-label={`${title}. ${points.filter(p => mark.includes(p.label)).map(p => `${p.label}: ${fmt(p.value)}`).join('; ')}`}>
+        aria-label={`${title}. ${also ? `${also.name}: ` : ''}${points.filter(p => mark.includes(p.label)).map(p => `${p.label}: ${fmt(p.value)}`).join('; ')}${also && end ? `. ${also.label}: ${second[0].label}: ${fmt(second[0].value)}; ${end.label}: ${fmt(end.value)}` : ''}`}>
         <line x1={pad.x - 12} x2={width - pad.x + 12} y1={y(0)} y2={y(0)} stroke={C.rule} />
         <path d={`M${points.map(p => `${x(p.i).toFixed(1)} ${y(p.value).toFixed(1)}`).join(' L')}`}
           fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+        {also && end && (
+          <g>
+            <path d={`M${second.map(p => `${x(p.i).toFixed(1)} ${y(p.value).toFixed(1)}`).join(' L')}`}
+              fill="none" stroke={also.color} strokeWidth={2} strokeLinejoin="round" />
+            <circle cx={x(end.i)} cy={y(end.value)} r={4} fill={also.color} stroke={C.limestone} strokeWidth={2} />
+            <text className="serif" x={x(end.i)} y={y(end.value) - 10} textAnchor="middle" fontSize={15} fontWeight={500} fill={C.ink}>{fmt(end.value)}</text>
+            <text x={x(second[0].i) - 2} y={y(second[0].value) - 9} fontSize={13} fontWeight={600} fill={C.ink}>{also.label}</text>
+            <text x={x(5)} y={y(points[5].value) + 24} textAnchor="end" fontSize={13} fontWeight={600} fill={C.ink}>{also.name}</text>
+          </g>
+        )}
         {points.map(p => (
           <g key={p.label} textAnchor="middle">
             <rect x={x(p.i) - step / 2} y={0} width={step} height={height} fill="transparent">
-              <title>{`${p.label}: ${fmt(p.value)}`}</title>
+              <title>{`${p.label}: ${fmt(p.value)}${also ? (v => (v === undefined ? '' : `, ${also.label.toLowerCase()} ${fmt(v)}`))(second.find(s => s.i === p.i)?.value) : ''}`}</title>
             </rect>
             {mark.includes(p.label) && (
               <>
@@ -100,7 +116,7 @@ export function LineTrend({
           </g>
         ))}
       </svg>
-      {showNumbers && <Numbers rows={rows} unit={unit} fmt={fmt} />}
+      {showNumbers && <Numbers rows={rows} unit={unit} fmt={fmt} also={also} />}
     </figure>
   );
 }

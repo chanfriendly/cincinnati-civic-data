@@ -103,6 +103,8 @@ block, so it describes the right people even in small neighborhoods. Income, ren
   about 13 years apart, because both figures hold up.
 - **That story names race once.** 81% of Avondale's residents are Black and 85% of Hyde Park's are white. Leaving that out
   would hide the most obvious thing about the pair. The page doesn't say what caused the gap.
+- **The tax page draws its answer before anything else.** One coin is one dollar out of $100 of income. In bars, a gap between 13% and
+  6% looked like one more bar chart.
 - **The tax break story leads with four neighborhoods that touch, not the four with the most.** Over-the-Rhine is second by
   value. Many of its breaks are for condos, and the page says so on its map. The page doesn't say who owns the houses, or why
   some places got so few breaks, because the records don't.

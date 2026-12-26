@@ -90,8 +90,8 @@ export function Overdoses() {
       action={
         <>
           Hamilton County Public Health{' '}
-          <ExtLink href="https://hamiltoncountyhealth.org/services/overdose-prevention/community-outreach-and-education/">mails free naloxone</ExtLink>,
-          which can reverse an opioid overdose. In a crisis, call or text{' '}
+          <ExtLink href="https://hamiltoncountyhealth.org/services/overdose-prevention/community-outreach-and-education/">mails free naloxone</ExtLink>{' '}
+          (Narcan), which can reverse an opioid overdose. In a crisis, call or text{' '}
           <a href="tel:988" className="underline underline-offset-2">988</a>.
         </>
       }

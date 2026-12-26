@@ -10,18 +10,21 @@ const millions = (v: number) => `${(v / 1e6).toFixed(1)}M`;
 const thousands = (v: number) => `${Math.round(v / 1000)}K`;
 
 export function Buses() {
-  const { years } = trends.bus;
+  const { years, streetcar } = trends.bus;
   const first = years[0];
   const latest = years[years.length - 1];
   const before = years.find(y => y.year === 2019) ?? first;
+  const opened = years.find(y => y.year === 2015) ?? first;
+  const rides = streetcar[streetcar.length - 1];
   const mark = [String(first.year), '2019', String(latest.year)];
   return (
     <Topic
       id="buses"
       chart={
         <div className="space-y-6">
-          <LineTrend title="Bus trips a year" unit="Trips" color={C.brick} height={150} mark={mark} fmt={millions}
-            rows={years.map(y => ({ label: String(y.year), value: y.trips }))} />
+          <LineTrend title="Trips a year" unit="Bus trips" color={C.brick} height={210} mark={mark} fmt={millions}
+            rows={years.map(y => ({ label: String(y.year), value: y.trips }))}
+            also={{ name: 'Buses', label: 'Streetcar', unit: 'Streetcar trips', color: C.river, rows: streetcar.map(y => ({ label: String(y.year), value: y.trips })) }} />
           <LineTrend title="Hours of bus service a year" unit="Hours" height={120} mark={mark} fmt={thousands}
             rows={years.map(y => ({ label: String(y.year), value: y.serviceHours }))} />
         </div>
@@ -35,7 +38,7 @@ export function Buses() {
       source={
         <>
           Federal Transit Administration, <ExtLink href="https://data.transportation.gov/d/8bui-9xvu">National Transit Database</ExtLink>{' '}
-          (buses only). Issue 7: <ExtLink href="https://www.go-metro.com/reinventing-metro">Metro</ExtLink>.
+          (Metro buses and the streetcar). Issue 7: <ExtLink href="https://www.go-metro.com/reinventing-metro">Metro</ExtLink>.
         </>
       }
     >
@@ -48,6 +51,13 @@ export function Buses() {
         Buses ran {Math.round((latest.serviceHours / before.serviceHours - 1) * 100)}% more hours in {latest.year} than in 2019,
         the most since these records begin in {first.year}. County voters approved new money
         for Metro, Issue 7, in 2020.
+      </p>
+      <p>
+        The streetcar explains little of the drop. By 2015, the year before it opened, bus trips were already down
+        to {Math.round(opened.trips / 1e6)} million. The streetcar carried {millions(rides.trips).replace('M', ' million')} trips
+        in {rides.year}. Even if all of those had been bus trips, that&rsquo;s
+        less than a tenth of what buses have lost. We couldn&rsquo;t find a count of how many of its riders used to
+        take the bus.
       </p>
     </Topic>
   );

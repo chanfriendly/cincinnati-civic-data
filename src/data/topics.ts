@@ -122,7 +122,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'tax', to: 'tax', short: 'Taxes', group: 'Housing and money', area: 'City and state',
     question: 'Who feels local taxes most?',
-    answer: `People who earn the least. Ohio’s lowest earners pay about ${Math.round(taxShare('lowest_20'))}% of their income in state and local taxes. The top 1% pay about ${Math.round(taxShare('top_1'))}%.`,
+    answer: `Ohio’s lowest earners pay about ${Math.round(taxShare('lowest_20'))}% of their income in state and local taxes. The top 1% pay about ${Math.round(taxShare('top_1'))}%.`,
     words: ['tax', 'taxes', 'income tax', 'revenue', 'budget', 'spending', 'money', 'general fund', 'police budget', 'inflation'],
   },
   {
@@ -201,7 +201,7 @@ export const TOPICS: Topic[] = [
     id: 'buses', to: 'citywide/buses', short: 'Metro buses', group: 'Water and buses', area: 'Metro’s whole system',
     question: 'Are more people riding the bus?',
     answer: `No. Metro runs more service than in ${firstBusYear}, for half as many trips.`,
-    words: ['bus', 'buses', 'metro', 'transit', 'sorta', 'ridership', 'routes'],
+    words: ['bus', 'buses', 'streetcar', 'metro', 'transit', 'sorta', 'ridership', 'routes'],
   },
   // ── Look it up yourself ──
   {

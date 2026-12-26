@@ -108,7 +108,7 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
   return (
     <Frame box={ref} w={w} h={h} scene={scene} label={LABELS[scene]} caption={caption} onLeave={() => setNear(null)}>
       <CityShapes view={view} on={!chart} fill={fills} onPoint={setNear}>
-        <path d={cityMap.i75} className="story-road" style={{ opacity: scene === 'all' ? 1 : 0 }} />
+        <g className="story-road" style={{ opacity: scene === 'all' ? 1 : 0 }}><path d={cityMap.i75} /><path d={cityMap.i75} /></g>
       </CityShapes>
 
       <g className="story-fade" style={{ opacity: scene === 'two' ? 1 : 0 }}>
@@ -128,7 +128,7 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
       </g>
 
       <g className="story-fade" style={{ opacity: scene === 'all' ? 1 : 0 }}>
-        <text x={onMap([690, 40])[0]} y={Math.max(12, onMap([690, 62])[1])} className="story-note">I-75</text>
+        <text x={onMap([690, 55])[0] + 8} y={Math.max(12, onMap([690, 62])[1])} className="story-note">I-75</text>
       </g>
 
       <g className="story-fade" style={{ opacity: scene === 'care' ? 1 : 0 }}>

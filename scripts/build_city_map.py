@@ -65,6 +65,9 @@ BACKWATER = (-84.8186, 39.1133, 7.5)
 # Neighborhoods whose outline has a slit in it too narrow to draw (drawing units)
 SLITS = {'california': 2.6}
 
+# How far apart the two sides of the interstate must be to draw both (drawing units; one is about 170 feet)
+SPLIT = 4.0
+
 # Label sizes in drawing units, so that a name never gets smaller than about 11 px:
 # the first for the front door, where the map is drawn 1,680 px wide; the second
 # for the page of all 50, where it is about two thirds of that.
@@ -277,7 +280,9 @@ def svg(ring: list[Point]) -> str:
 
 def interstate_75() -> str:
     """The stretch in Ohio, from the Brent Spence Bridge north. The Census Bureau
-    draws the interstate in pieces; the longest one that starts at the bridge is it."""
+    draws the interstate in pieces; the longest one that starts at the bridge is it.
+    North of Hartwell the two directions part around Lockland, up to half a mile
+    from each other, so the other side is drawn there too."""
     roads = http_get_json(ROADS, {
         'where': "NAME = 'I- 75'", 'outFields': 'NAME', 'f': 'geojson', 'geometryPrecision': 5,
         'geometry': f'{LON0},{LAT0},{LON1},{LAT1}', 'geometryType': 'esriGeometryEnvelope',
@@ -285,10 +290,31 @@ def interstate_75() -> str:
     }, timeout=90)
     lines = [[project(*p[:2]) for p in f['geometry']['coordinates']] for f in roads['features']]
     line = max((r for r in lines if min(p[1] for p in r) < 0), key=len)
-    line = simplify([p for p in line if p[1] > 0], 0.4)
-    if len(line) < 20:
+    if len(line) < 200:
         raise RuntimeError(f'I-75 looks wrong: {len(line)} points')
-    return 'M' + 'L'.join(f'{round(x, 1):g} {round(y, 1):g}' for x, y in line)
+
+    def off(p: Point) -> float:
+        """How far a point is from the line."""
+        def to(a: Point, b: Point) -> float:
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+            return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+        return min(to(a, b) for a, b in zip(line, line[1:]))
+
+    apart = []
+    for other in lines:
+        if other is line or min(p[1] for p in other) >= 0:
+            continue
+        run: list[Point] = []
+        for p in [*(q for q in other if q[1] > 0), line[0]]:
+            run.append(p)
+            if off(p) < 0.6:  # back beside the line
+                if max(map(off, run)) > SPLIT:
+                    apart.append(run)
+                run = [p]
+    drawn = [simplify(r, 0.4) for r in [[p for p in line if p[1] > 0], *apart]]
+    log(f'  I-75: {len(line)} points, and {len(apart)} stretch where the two directions part')
+    return ''.join('M' + 'L'.join(f'{round(x, 1):g} {round(y, 1):g}' for x, y in r) for r in drawn)
 
 
 # ── Labels ───────────────────────────────────────────────────────────────────

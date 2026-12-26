@@ -94,7 +94,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 | | `#citywide/<topic>` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region. The rules for what belongs are at the top of `index.tsx`; keep it to eight |
 | | `#story` | `src/pages/Story.tsx` | How long people live, told as you scroll |
 | | `#story/tax-breaks` | `src/pages/TaxBreakStory.tsx` | Who gets a tax break for fixing up a house or building one, told the same way |
-| | `#story/company-houses` | `src/pages/CompanyStory.tsx` | Who owns the city's houses, and what companies own |
+| | `#story/company-houses` | `src/pages/CompanyStory.tsx` | Who owns the city's houses, what companies own, and how that compares with eight other cities and the country (`src/data/housesElsewhere.ts`) |
 | | `#story/evictions` | `src/pages/EvictionStory.tsx` | Where eviction cases come from. **Never name a private landlord, an address or a tenant there** |
 | (button) | `#sheet` | `src/pages/MeetingSheet.tsx`, `src/sheet/` | Up to four findings on one page to print. Kept in the visitor's browser |
 | About | `#about`, `#about/future` | `src/tabs/About/`, `Limitations/`, `Roadmap/` | How the site works, every source, ideas for later |
@@ -169,7 +169,7 @@ Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen,
 
 ## Data Maintenance & Automated Refresh
 
-`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads.
+`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads. `build_company_cities.py` runs by hand each October, because it depends on eight other cities' servers.
 
 ## Critical Patterns — Do Not Break
 

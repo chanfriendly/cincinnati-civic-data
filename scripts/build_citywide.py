@@ -6,7 +6,8 @@ Writes public/data/citywide_trends.json, used by the Citywide tab:
 
   jail       people held in the Hamilton County jail, by year and race
              (Vera Institute, Incarceration Trends)
-  bus        Metro bus trips and hours of bus service by calendar year
+  bus        Metro bus trips and hours of bus service by calendar year, and
+             streetcar trips since its first whole year
              (Federal Transit Administration, National Transit Database)
   overdose   overdose deaths of Hamilton County residents (CDC): final years, and
              CDC's early counts for what the final file doesn't have yet
@@ -40,6 +41,7 @@ from sna_common import DATA_DIR, http_get, http_get_json, log, today, write_json
 
 COUNTY = '39061'
 METRO_NTD_ID = '50012'
+CITY_NTD_ID = '55311'
 VERA_CSV = ('https://raw.githubusercontent.com/vera-institute/incarceration-trends/'
             'main/incarceration_trends_county.csv')
 NTD = 'https://data.transportation.gov/resource/8bui-9xvu.json'
@@ -78,20 +80,27 @@ def build_jail() -> dict:
             'years': [by_year[y] for y in sorted(by_year)]}
 
 
-def build_bus() -> dict:
-    # MB = bus. Demand-response (Access paratransit) and the streetcar are left out.
-    rows = http_get_json(NTD, {'$where': f"ntd_id='{METRO_NTD_ID}' AND mode='MB'", '$limit': 50000})
+def ntd_years(where: str) -> list[dict]:
+    """Trips and hours of service for each whole year. A year needs all 12 months."""
     trips: dict[int, float] = defaultdict(float)
     hours: dict[int, float] = defaultdict(float)
     months: dict[int, set[str]] = defaultdict(set)
-    for r in rows:
+    for r in http_get_json(NTD, {'$where': where, '$limit': 50000}):
         year = int(r['date'][:4])
         trips[year] += float(r.get('upt') or 0)
         hours[year] += float(r.get('vrh') or 0)
         months[year].add(r['date'][5:7])
+    return [{'year': y, 'trips': round(trips[y]), 'serviceHours': round(hours[y])}
+            for y in sorted(trips) if len(months[y]) == 12]
+
+
+def build_bus() -> dict:
+    # MB = bus, SR = streetcar. Demand-response (Access paratransit) is left out.
+    # Metro reported the streetcar until the City took it over in 2020.
+    streetcar = ntd_years(f"ntd_id in ('{METRO_NTD_ID}', '{CITY_NTD_ID}') AND mode='SR'")
     return {
-        'years': [{'year': y, 'trips': round(trips[y]), 'serviceHours': round(hours[y])}
-                  for y in sorted(trips) if len(months[y]) == 12],
+        'years': ntd_years(f"ntd_id='{METRO_NTD_ID}' AND mode='MB'"),
+        'streetcar': [{'year': r['year'], 'trips': r['trips']} for r in streetcar],
     }
 
 

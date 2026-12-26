@@ -294,6 +294,19 @@ def main() -> int:
         shares = {f'{kind} ({group})': whose['cases'][kind][group] for kind in ('litter', 'building') for group in ('all', 'alike')}
         check_range(name, shares, list(kinds), 1, 60)
 
+    elsewhere = load('company_cities.json')
+    if elsewhere is not None:
+        cities = {c['id']: c for c in elsewhere.get('cities') or []}
+        if len(cities) < 6 or 'cincinnati' not in cities:
+            problems.append(f'company_cities.json: {len(cities)} cities, or Cincinnati is missing')
+        for key, c in cities.items():
+            if c['houses'] < 20_000 or not 0.02 <= c['company'] / c['houses'] <= 0.35 or not 0 < c['business'] <= c['houses']:
+                problems.append(f'company_cities.json: {key} looks wrong ({c["company"]:,} of {c["houses"]:,} houses)')
+        if owners is not None and 'cincinnati' in cities:
+            here, ours = cities['cincinnati'], owners['city']['byKind']['one']
+            if abs(here['company'] / here['houses'] - ours['company'] / ours['houses']) > 0.015:
+                problems.append('company_cities.json: Cincinnati has moved more than 1.5 points from house_owners.json. Run build_company_cities.py')
+
     breaks = load('tax_breaks.json')
     if breaks is not None:
         nb, city, groups = breaks.get('neighborhoods') or {}, breaks.get('city') or {}, breaks.get('groups') or {}
@@ -401,6 +414,10 @@ def main() -> int:
             if len(rows) < fewest:
                 problems.append(f'citywide_trends.json: {section} has {len(rows)} years (expected {fewest} or more)')
             check_range(f'citywide_trends.json ({section})', {str(r.get('year')): r for r in rows}, [field], lo, hi)
+        cars = (trends.get('bus') or {}).get('streetcar') or []
+        if len(cars) < 9:
+            problems.append(f'citywide_trends.json: the streetcar has {len(cars)} years (expected 9 or more)')
+        check_range('citywide_trends.json (streetcar)', {str(r.get('year')): r for r in cars}, ['trips'], 50_000, 5_000_000)
         early = (trends.get('overdose') or {}).get('early') or {}
         check_range('citywide_trends.json (overdose, early counts)',
                     {'last 12 months': early.get('last12Months') or {}, **{str(r.get('year')): r for r in early.get('years') or []}},

@@ -262,6 +262,9 @@ For makeup (race, age, what people call about) use one bar per group, all in
 `river`, with a thin line where the city is. Don't stack them and don't pick
 rainbow: a reader can compare lengths, not slices.
 
+One exception: the City's general fund on the tax page is $100 cut into blocks. There the point is
+that two blocks take most of the space, not how the rest compare.
+
 ### 3.6 Trends are small
 
 A trend is a short line or a row of columns, with only the years that matter

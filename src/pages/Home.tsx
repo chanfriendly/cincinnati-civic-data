@@ -76,13 +76,11 @@ export default function Home() {
           />
         </div>
         <div className="hero-side" aria-live="off">
-          {nb ? (
+          {nb && (
             <Caption
               name={nb.name} people={nb.population2020.toLocaleString('en-US')} claims={claims[nb.key] ?? []}
               link={touch.current ? `#neighborhoods/${nb.key}` : undefined}
             />
-          ) : (
-            <p className="fine hero-hint">{wide ? 'Point at a neighborhood to see what stands out there.' : 'Tap a neighborhood to see what stands out there.'}</p>
           )}
         </div>
         <nav className="hero-doors" aria-label="Where to start">

@@ -12,18 +12,19 @@
  * companies own more now than before.
  */
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Out } from '../components/v2/Evidence';
 import { TopicEvidence } from '../components/v2/TopicOpening';
 import { correctionLink } from '../config/correction';
+import { CITIES, CITIES_READ, NATION } from '../data/housesElsewhere';
 import { TOPICS } from '../data/topics';
 import { count, list, pct } from '../facts/words';
 import type { Route } from '../utils/route';
 import CompanyPicture, { ADDRESSES, type Scene } from './story/CompanyPicture';
 import Telling, { type Step } from './story/Telling';
 import {
-  AS_OF, BANDS, BY_SIZE, CAMPUS, CASES, CHEAPEST, FIFTY_OR_MORE, INSPECTED, IN_CINCINNATI, IN_OHIO, LARGEST, LAW_AT, MAY_LIVE_THERE, OF_100,
-  OVER_LAW, PLACES, PURCHASES, RANKED, TYPICAL_VALUE, shareIn,
+  AS_OF, BANDS, BY_SIZE, CAMPUS, CASES, CHEAPEST, FIFTY_OR_MORE, INSPECTED, IN_CINCINNATI, IN_OHIO, LARGEST, LAW_AT,
+  MAY_LIVE_THERE, OF_100, OVER_LAW, PLACES, PURCHASES, RANKED, TYPICAL_VALUE, shareIn,
 } from './story/companyHouses';
 
 const TOPIC = TOPICS.find((t) => t.id === 'company-houses')!;
@@ -44,6 +45,8 @@ const place = (key: string) => PLACES[key].name;
 const larger = RANKED.filter((k) => !CAMPUS.includes(k) && PLACES[k].houses >= 1000).slice(0, 2);
 const lowest = RANKED.slice(-2);
 const byNumber = [...RANKED].sort((a, b) => PLACES[b].company - PLACES[a].company).slice(0, 3);
+const here = CITIES.findIndex((c) => c.id === 'cincinnati');
+const named = (c: (typeof CITIES)[number]) => <React.Fragment key={c.id}>{c.name}, at {pct(c.share)}</React.Fragment>;
 const words = ['no', 'one', 'two', 'three', 'four', 'five'];
 
 const STEPS: Step<Scene>[] = [
@@ -54,6 +57,16 @@ const STEPS: Step<Scene>[] = [
         <p>Companies and organizations own {pct(BANDS[0].share)} of the houses the county values at less than $50,000. The share falls with every step up in price. A typical house of theirs is worth {thousands(TYPICAL_VALUE.company)}. A typical one with its owner living in it is worth {thousands(TYPICAL_VALUE.livesThere)}.</p>
         <p>The number of homes matters too. They own {pct(BY_SIZE[0])} of one-family houses, {pct(BY_SIZE[1])} of two-family houses and {pct(BY_SIZE[2])} of three-family houses.</p>
         <p>The list shows who owns a house. It doesn’t show who lives there, what they pay, or whether it’s empty.</p>
+      </>
+    ),
+  },
+  {
+    scene: 'cities', heading: 'Is that a lot?',
+    says: (
+      <>
+        <p>It’s more than in the country as a whole. Two data companies, <Out href={NATION.counts[0].url}>{NATION.counts[0].name}</Out> and <Out href={NATION.counts[1].url}>{NATION.counts[1].name}</Out>, each put the national share of one-family houses at about {NATION.share}%. Here it’s {pct(CITIES[here].share)}.</p>
+        <p>Next to other large cities, Cincinnati is toward the high end. We counted one-family houses in eight others the same way. It comes after {CITIES.slice(0, here).map(named).reduce((a, b) => <>{a}, and {b}</>)}. It’s above {list(CITIES.slice(here + 1).map((c) => c.name))}, which is the lowest at {pct(CITIES[CITIES.length - 1].share)}.</p>
+        <p>One of the national counts leaves out owners we include, such as churches and public agencies. That doesn’t explain the gap. Counting only names with a word such as LLC or INC, Cincinnati’s share is still {pct(CITIES[here].business)}.</p>
       </>
     ),
   },
@@ -92,7 +105,7 @@ const STEPS: Step<Scene>[] = [
     scene: 'market', heading: 'Are companies buying more?',
     says: (
       <>
-        <p>They make up more of the buyers than they did. <Out href={FED_BUYING}>The Cleveland Fed found</Out> that investors made {PURCHASES[0].share}% of house purchases in {PURCHASES[0].year} and {PURCHASES[2].share}% in {PURCHASES[2].year}, across seven counties that include Hamilton. What they own has grown much more slowly, partly because many of those sales are from one investor to another. In Hamilton County <Out href={FED_OWNERS}>their share of houses rose</Out> about 0.2 percentage points a year from 2018 to 2025.</p>
+        <p>Yes. <Out href={FED_BUYING}>The Cleveland Fed found</Out> that investors made {PURCHASES[0].share}% of house purchases in {PURCHASES[0].year} and {PURCHASES[2].share}% in {PURCHASES[2].year}, across seven counties that include Hamilton. The share of houses that investors own has grown much more slowly, partly because many of those sales are from one investor to another. In Hamilton County <Out href={FED_OWNERS}>it rose</Out> about 0.2 percentage points a year from 2018 to 2025.</p>
         <p>From January 7, 2027, <Out href={FEDERAL_LAW}>a federal law</Out> keeps investors with {LAW_AT} or more one- and two-family homes from buying others, with wide exceptions. They can still buy new houses, houses that need major repairs, houses from each other and, until January 2029, houses from smaller investors. They can keep what they have. On the county’s list, {words[OVER_LAW] ?? OVER_LAW} address{OVER_LAW === 1 ? ' has' : 'es have'} that many in the city. The law counts houses anywhere, so it can cover others too.</p>
         <p>Some houses are going the other way. In 2022 the Port, a public development agency, bought 194 rentals from an out-of-town owner, to sell to people who would live in them. By April 2026 <Out href={WVXU_PORT}>it had sold 79</Out>.</p>
       </>
@@ -148,6 +161,7 @@ export default function CompanyStory({ route }: { route?: Route }) {
         sources={(
           <>
             Sources: <Out href={COUNTY_LIST}>Hamilton County Auditor’s records</Out>, published by CAGIS. City of Cincinnati for <Out href={CITY_CASES}>code enforcement cases</Out>.{' '}
+            Each city’s own property list, read {day(CITIES_READ)}: {CITIES.filter((c) => c.id !== 'cincinnati').map((c, i) => <React.Fragment key={c.id}>{i > 0 && ', '}<Out href={c.url}>{c.name}</Out></React.Fragment>)}.{' '}
             Federal Reserve Bank of Cleveland for <Out href={FED_BUYING}>purchases</Out> and <Out href={FED_OWNERS}>the size of owners</Out>.{' '}
             <Out href={FEDERAL_LAW}>42 U.S.C. 19521</Out> for the federal law. WVXU for <Out href={WVXU_PORT}>the Port</Out>.{' '}
             <button type="button" className="link no-print" onClick={() => setOpen(true)}>How we worked this out</button>

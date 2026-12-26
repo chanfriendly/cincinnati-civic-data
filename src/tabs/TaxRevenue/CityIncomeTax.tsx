@@ -1,4 +1,4 @@
-/** Cincinnati's own income tax: the rate, what it comes to at each step of the city's incomes, and what it brings in. */
+/** Cincinnati's own income tax: the rate, what it comes to on your pay and at each step of the city's incomes, and what it brings in. */
 
 import acs from '../../../public/data/neighborhood_acs.json';
 import incomes from '../../../public/data/cincinnati_income_percentiles.json';
@@ -10,6 +10,7 @@ import { pct } from '../../facts/words';
 import { fmtDay } from '../../utils/soql';
 import { Columns } from '../Citywide/charts';
 import Kind from './Kind';
+import YourPay from './YourPay';
 
 const [now, before] = rates.history;
 const RATE = now.rate_pct;
@@ -82,15 +83,16 @@ function IncomesAndPrices() {
 }
 
 export default function CityIncomeTax() {
+  const start = Math.round((middle ?? last.p60) / 1000) * 1000;
   return (
     <section className="topic-part">
-      <h2 className="heading">What does Cincinnati’s own income tax cost?</h2>
+      <h2 className="heading">What does Cincinnati’s own income tax cost you?</h2>
       <Kind is="Measured">from the City’s tax rules and its books</Kind>
       <div className="topic-split" style={{ marginTop: 18 }}>
         <div className="topic-words">
           <p>
-            {RATE}% of what you earn from work. Everyone 18 or older who lives or works in the city owes it, and there’s no break for
-            low pay.
+            {RATE}% of what you earn from work, whether you make $20,000 or $2{'\u00a0'}million. Everyone 18 or older who lives or works in the city
+            owes it, and there’s no break for low pay.
           </p>
           <p>
             Ohio law keeps it off Social Security, pensions, unemployment pay, interest and dividends. If you also pay income tax to another
@@ -104,38 +106,43 @@ export default function CityIncomeTax() {
           </p>
         </div>
         <div>
-          <table className="source-table record-plain count-table ladder">
-            <caption className="label">Cincinnati households by yearly income, and what {RATE}% comes to if all of it is from work</caption>
-            <thead><tr><th scope="col">Households</th><th scope="col" className="num">Income</th><th scope="col" className="num">City tax</th></tr></thead>
-            <tbody>
-              {ladder.map((r) => (
-                <tr key={r.who}>
-                  <th scope="row">{r.who}</th>
-                  <td className="num tnum">{usd(Math.min(r.income, CAP))}</td>
-                  <td className="num tnum">{tax(r.income)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="fine" style={{ marginTop: 10 }}>
-            Incomes are Census Bureau survey estimates for {years(last.year)}.{capped(last.p95) && ` The Bureau doesn’t publish household incomes above ${usd(CAP)}.`}
-          </p>
+          <YourPay rate={RATE} start={start} />
+          {middle && <p className="fine" style={{ marginTop: 12 }}>We started with about what the middle household in Cincinnati makes. What you type stays in your browser.</p>}
         </div>
-      </div>
-      <div className="topic-split" style={{ marginTop: 'clamp(28px, 3vw, 42px)' }}>
-        <div className="topic-words">
-          <p>
-            The tax brought in {usd(newest.incomeTax / 1e6)} million in fiscal year {newest.year}, which ran from July {newest.year - 1} through June {newest.year}.
-          </p>
-          <p className="fine">
-            The rate fell from {before.rate_pct}% to {RATE}% on {fmtDay(now.effective_from!)}, partway through fiscal year 2021. These are dollars of
-            each year. Prices rose too.
-          </p>
-        </div>
-        <Columns title="City income tax collected each fiscal year, in millions of dollars" unit="Millions of dollars" rows={collected}
-          fmt={(v) => Math.round(v).toLocaleString('en-US')} />
       </div>
       <div style={{ marginTop: 26 }}>
+        <Point title="What does it come to at other incomes in Cincinnati?">
+          <div className="table-scroll">
+            <table className="source-table record-plain count-table">
+              <caption className="sr-only">Cincinnati households by yearly income, and what {RATE}% comes to if all of it is from work</caption>
+              <thead><tr><th scope="col">Households</th><th scope="col" className="num">Income</th><th scope="col" className="num">City tax</th></tr></thead>
+              <tbody>
+                {ladder.map((r) => (
+                  <tr key={r.who}>
+                    <th scope="row">{r.who}</th>
+                    <td className="num tnum">{usd(Math.min(r.income, CAP))}</td>
+                    <td className="num tnum">{tax(r.income)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The tax is {RATE}% of income, if all of it is from work. Incomes are Census Bureau survey estimates
+            for {years(last.year)}.{capped(last.p95) && ` The Bureau doesn’t publish household incomes above ${usd(CAP)}.`}
+          </p>
+        </Point>
+        <Point title="How much does the tax bring in?">
+          <p>
+            {usd(newest.incomeTax / 1e6)} million in fiscal year {newest.year}, which ran from July {newest.year - 1} through June {newest.year}. The
+            rate fell from {before.rate_pct}% to {RATE}% on {fmtDay(now.effective_from!)}, partway through fiscal year 2021. These are dollars of
+            each year. Prices rose too.
+          </p>
+          <div style={{ marginTop: 16, maxWidth: '36rem' }}>
+            <Columns title="City income tax collected each fiscal year, in millions of dollars" unit="Millions of dollars" rows={collected}
+              fmt={(v) => Math.round(v).toLocaleString('en-US')} />
+          </div>
+        </Point>
         <Point title={`Why was the rate ${before.rate_pct}% before October 2020?`}>
           <p>
             The other {(before.rate_pct - RATE).toFixed(1)}% paid for Metro buses. In November 2019, city voters agreed to end it if Hamilton County

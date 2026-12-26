@@ -45,6 +45,7 @@ does it.
 | `river-light` | `#e6efef` | The row that is yours in a table |
 | `brick` | `#b34728` | The one claim on a page that hurts, and messages when something is wrong |
 | `hill`, `ochre` | `#5a7a3e`, `#c8861a` | Not used for data. The logo's hills are `hill` |
+| `road` | `#f0b43c` | A highway on a map, always with an ink edge, so it shows on pale and dark neighborhoods. Never data |
 
 - **Nothing is colored good or bad.** No red and green on crime, disability, income or anything else about people.
 - **Brick is rare.** If two things on a page are brick, one of them shouldn't be.
@@ -136,6 +137,8 @@ There is no chart library. Charts are HTML and SVG, about 100 lines each.
 | Years | `Columns`, `LineTrend` (`src/tabs/Citywide/charts.tsx`) | One figure over time |
 | Few bars | `Bars` (same file) | A handful of values, with a line to compare against |
 | Two scores | `ScoreChart` (`src/tabs/Displacement/`) | Rising costs only |
+| Out of $100 | `EveryGroup`, `EachKind` (`src/tabs/TaxRevenue/Coins.tsx`) | Piles of coins, one for each dollar, side by side. Taxes only |
+| $100 cut up | `Hundred` (`src/tabs/TaxRevenue/`) | One block for each thing the money went to. Names stay on the blocks. On a narrow screen the smallest become one block, listed underneath |
 
 Use the line of fifty for any neighborhood-against-city comparison, so people only have to learn it once. A band around the dot
 is the range the true figure likely falls in. A hollow dot is a rough figure.
