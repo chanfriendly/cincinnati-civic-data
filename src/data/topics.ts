@@ -156,6 +156,12 @@ export const TOPICS: Topic[] = [
   },
   // ── Police and justice ──
   {
+    id: 'police-reform', to: 'story/police-reform', short: 'Police reform', group: 'Police and justice', area: 'City',
+    question: 'Did Cincinnati’s police reform last?',
+    answer: `Partly. Police used force 1,266 times in 2000 and 319 times in 2021. In ${thisYear.year} it was ${thisYear.incidents}${FORCE_DASHBOARD_COPIED < `${thisYear.year}-12-31` ? ` by ${dayOf(FORCE_DASHBOARD_COPIED)}` : ''}, and most of the people were Black.`,
+    words: ['police', 'reform', 'collaborative agreement', 'timothy thomas', 'use of force', '2001', 'riots', 'unrest', 'cops', 'race', 'black united front', 'killed', 'shooting', 'arrests'],
+  },
+  {
     // From the page: Police, stops in 2025.
     id: 'stops', to: 'police', short: 'Stops', group: 'Police and justice', area: 'City',
     question: 'Who do police stop?',

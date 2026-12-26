@@ -18,6 +18,7 @@
  *   #story/tax-breaks               the story about tax breaks for fixing up or building a home
  *   #story/company-houses           the story about who owns the city's houses
  *   #story/evictions                the story about where eviction cases come from
+ *   #story/police-reform            the story about whether the police reform lasted
  *   #sheet                          your meeting sheet
  *
  * A hash is used rather than a path because the site is one static page: a

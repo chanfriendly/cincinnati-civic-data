@@ -14,7 +14,7 @@ import { getNeighborhood } from '../../data/neighborhoods';
 import { count, exactRate, pct, whole } from '../../facts/words';
 import { Bar, CityShapes, Column, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, Tag, WHOLE, fit, moved, useSize, type Point } from './drawing';
 import { ADDRESSES, BY_POVERTY, CITY_RATE, COURT, LISTED_CASES, MT_AIRY, OTHER_CASES, PERIOD, PLACES, RATES, WINTON_HILLS, rateOf } from './evictionCases';
-import { blocksIn, type Block } from './shapes';
+import { blocksIn, person, type Block } from './shapes';
 
 export type Scene = 'blocks' | 'map' | 'poverty' | 'few' | 'complex' | 'public' | 'court' | 'check' | 'yours';
 
@@ -46,9 +46,6 @@ const LABELS: Record<Scene, string> = {
   check: 'The blocks and dots from the start of the story.',
   yours: 'The map of cases for every 100 renter households, with the neighborhood you chose outlined.',
 };
-
-const person = (x: number, y: number, s: number) =>
-  `M${x + s / 2},${y}a${s * 0.21},${s * 0.21} 0 1 1 -.01,0zM${x},${y + s * 1.02}v${-s * 0.2}a${s * 0.3},${s * 0.3} 0 0 1 ${s * 0.3},${-s * 0.3}h${s * 0.4}a${s * 0.3},${s * 0.3} 0 0 1 ${s * 0.3},${s * 0.3}v${s * 0.2}z`;
 
 export default function EvictionPicture({ scene, yours }: { scene: Scene; yours: string | null }) {
   const [ref, { w, h }] = useSize();

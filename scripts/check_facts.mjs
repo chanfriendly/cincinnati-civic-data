@@ -49,10 +49,10 @@ async function site(modules) {
   }
 }
 
-const { facts, measures, answers, places, questions, lives, breaks, houses, cases, live } = await site({
+const { facts, measures, answers, places, questions, lives, breaks, houses, cases, reform, dashboard, live } = await site({
   facts: 'facts/facts.ts', measures: 'facts/measures.ts', answers: 'facts/answers.ts', places: 'data/neighborhoods.ts',
   questions: 'facts/questions.ts', lives: 'pages/story/lives.ts', breaks: 'pages/story/breaks.ts', live: 'facts/live.ts',
-  houses: 'pages/story/companyHouses.ts', cases: 'pages/story/evictionCases.ts',
+  houses: 'pages/story/companyHouses.ts', cases: 'pages/story/evictionCases.ts', reform: 'pages/story/policeReform.ts', dashboard: 'data/forceDashboard.ts',
 });
 
 // ── Every sentence about one neighborhood ────────────────────────────────────
@@ -145,6 +145,7 @@ const MURDERS = 'src/tabs/Citywide/MurderTopic.tsx';
 const BREAKS = 'src/pages/TaxBreakStory.tsx';
 const HOUSES = 'src/pages/CompanyStory.tsx';
 const CASES = 'src/pages/EvictionStory.tsx';
+const REFORM = 'src/pages/PoliceStory.tsx';
 const RECORDS = 'src/tabs/AddressLookup/Records.tsx';
 const { cities } = data('company_cities');
 const same = (keys, others) => [...keys].sort().join() === [...others].sort().join();
@@ -449,6 +450,37 @@ const TYPED = [
   }],
   ['src/tabs/Limitations/sourceList.ts', 'years: \'October 2025 to September 2026\'', () => [
     cases.PERIOD.from === 'October 2025' && cases.PERIOD.to === 'September 2026', `the list covers ${cases.PERIOD.from} to ${cases.PERIOD.to}`]],
+  [TOPICS, 'Police used force 1,266 times in 2000 and 319 times in 2021.', () => [
+    reform.timesIn(2000) === 1266 && reform.timesIn(2021) === 319 && reform.LOWEST.year === 2021,
+    `${reform.timesIn(2000)} and ${reform.timesIn(2021)}. The lowest full year is ${reform.LOWEST.year}`]],
+  [TOPICS, 'and most of the people were Black.', () => [reform.shareIn(reform.NOW) > 55, `${reform.shareIn(reform.NOW).toFixed(0)}% in ${reform.NOW}`]],
+  [REFORM, 'a quarter of what it had been.', () => {
+    const left = reform.timesIn(2021) / reform.timesIn(2000);
+    return [between(left, 0.22, 0.28), pct(left)];
+  }],
+  [REFORM, 'That accounts for most of the drop in force up to then.', () => {
+    const [then, now] = [2000, 2016].map(reform.arrestsIn), part = Math.log(now.people / then.people) / Math.log(reform.timesIn(2016) / reform.timesIn(2000));
+    return [part > 0.7, `fewer arrests make up ${pct(part)} of it, and less force per arrest the rest`];
+  }],
+  [REFORM, 'on about half as many Black people as they did in 2000.', () => {
+    const full = dashboard.FORCE_DASHBOARD.filter((y) => !(reform.SO_FAR && y.year === reform.NOW));
+    const then = (reform.shareIn(2000) / 100) * reform.timesIn(2000), now = last(full).black;
+    return [between(now / then, 0.4, 0.6), `${now} in ${last(full).year} against ${then.toFixed(0)}`];
+  }],
+  [REFORM, 'so Black people’s share of it hasn’t come down.', () => {
+    const later = reform.FORCE.filter((y) => y.year > 2000 && y.share !== null);
+    return [later.every((y) => y.share >= reform.shareIn(2000)), `${reform.shareIn(2000).toFixed(0)}% in 2000, then ${later.map((y) => y.share.toFixed(0)).join(', ')}`];
+  }],
+  [REFORM, 'But the two have moved together.', () => {
+    const ups = (list) => list.slice(1).map((v, i) => (v > list[i] ? 'up' : 'down')).join(', ');
+    const force = ups(reform.STOPS.map((y) => reform.timesIn(y.year))), stops = ups(reform.STOPS.map((y) => y.stops));
+    return [force === stops && last(reform.STOPS).year === reform.NOW, `force went ${force}; stops went ${stops}; stops end in ${last(reform.STOPS).year} and force in ${reform.NOW}`];
+  }],
+  [REFORM, 'At first, and again lately.', () => {
+    const each = reform.STRETCHES.map((s) => s.people / (s.to - s.from + 1)), [first, then, middle, lately] = each;
+    return [between(then, 0.8, 1.3) && lately < 1.3 && middle > 2 && reform.STRETCHES[0].people === reform.STRETCHES[2].people && last(reform.STRETCHES).to === reform.NOW,
+      `${[first, then, middle, lately].map((n) => n.toFixed(1)).join(', ')} a year, through ${last(reform.STRETCHES).to}`];
+  }],
   ['src/pages/compare/Behind.tsx', 'about 30 to 36 in a million', () => {
     const v = Object.values(data('neighborhood_ejscreen')).map((n) => n.ejIndex).filter(Boolean), low = Math.min(...v), high = Math.max(...v);
     return [Math.round(low) === 30 && Math.round(high) === 36, `${low.toFixed(1)} to ${high.toFixed(1)}`];
@@ -470,6 +502,12 @@ const TYPED_LIVE = [
     const year = await stops.loadYear(2025), of = (id) => year.groups.find((g) => g.id === id);
     const times = stops.timesAsOften(of('black'), of('white'), (g) => g.stops);
     return [times?.toFixed(1) === '2.9', `${times?.toFixed(2)} times, over ${year.stops} stops`];
+  }],
+  // The story's copy of the yearly counts. Update STOPS each January.
+  ['src/pages/story/policeReform.ts', 'export const STOPS: Array<{ year: number; stops: number }> = [', async () => {
+    const rows = await ask('unm9-wj3w', { select: 'date_extract_y(eventdate) as y, count(distinct reportnumber) as n', where: `eventdate >= '${reform.STOPS[0].year}-01-01'`, group: 'y', order: 'y' });
+    const now = reform.STOPS.map((y) => Number(rows.find((r) => Number(r.y) === y.year)?.n ?? 0));
+    return [reform.STOPS.every((y, i) => (y.year === reform.NOW ? now[i] >= y.stops * 0.99 : Math.abs(now[i] / y.stops - 1) < 0.01)), `${now.join(', ')} from ${reform.STOPS[0].year}`];
   }],
   [TOPICS, 'In 4 of 10 cases it closed, it upheld at least one allegation.', async () => {
     const { complaints } = await site({ complaints: 'tabs/PoliceAccountability/complaints.ts' });

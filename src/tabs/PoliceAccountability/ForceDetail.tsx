@@ -167,9 +167,10 @@ export default function ForceDetail() {
           </Gap>
         )}
       <p className="fine" style={{ marginTop: 16, maxWidth: '46rem' }}>
-        We can’t count police shootings. The City no longer publishes that file, and its list of reported shootings doesn’t say whether an
-        officer fired. The Citizen Complaint Authority investigates them, and <a className="link" href="#police/complaints">its closed
-        cases</a> are public.
+        We can’t count every police shooting. The City no longer publishes that file, and its list of reported shootings doesn’t say whether
+        an officer fired. The Citizen Complaint Authority investigates them, and <a className="link" href="#police/complaints">its closed
+        cases</a> are public. <a className="link" href="#story/police-reform">The story of the police reform</a> counts the people police
+        have killed since 1995.
       </p>
     </section>
   );

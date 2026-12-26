@@ -328,6 +328,9 @@ details > summary { cursor: pointer; }
   .home-stories { grid-template-columns: 1fr 1fr; row-gap: 20px; }
   .home-story { grid-row: span 4; grid-template-rows: subgrid; }
   .home-story:nth-child(n + 3) { margin-top: 44px; }
+  /* A story left over at the end takes the whole row: words on the left, its picture on the right. */
+  .home-story:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template: auto auto 1fr / 1fr 1fr; column-gap: inherit; }
+  .home-story:last-child:nth-child(odd) > div { grid-area: 1 / 2 / span 3; }
   .home-wait { min-height: 1000px; }
 }
 .labels { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 22px clamp(28px, 4vw, 60px); }

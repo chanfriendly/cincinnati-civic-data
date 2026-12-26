@@ -37,14 +37,11 @@ export default function PoliceAccountability({ route }: { route: Route }) {
       <section className="topic-aside">
         <h2 className="heading">Why Cincinnati publishes this data</h2>
         <p>
-          In April 2001 a Cincinnati police officer shot and killed Timothy Thomas, a 19-year-old unarmed Black
-          man, in Over-the-Rhine, and days of unrest followed. Civil rights groups had already sued the City
-          over racial profiling. In 2002 the City, the police union, the ACLU of Ohio and the Cincinnati Black
-          United Front settled that suit with the Collaborative Agreement, and the City signed a separate
-          agreement with the U.S. Department of Justice on police use of force. The Collaborative Agreement
-          created the Citizen Complaint Authority and required officers to record the race of the people they
-          stop, which is where the figures on stops come from.
+          In April 2001 a Cincinnati police officer shot and killed Timothy Thomas, who was 19, Black and unarmed, and days of
+          unrest followed. The Collaborative Agreement that came out of it in 2002 created the Citizen Complaint Authority, and
+          has officers record the race of the people they stop.
         </p>
+        <p><a className="btn" href="#story/police-reform">Read the story: did the reform last?</a></p>
         <p>
           Looking for reported crime? It is on <a className="link" href="#neighborhoods/any/calls">each neighborhood’s page</a>,
           for every 1,000 residents.

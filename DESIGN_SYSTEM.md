@@ -231,7 +231,7 @@ A story needs a gap anyone can feel, a map, an easy explanation that leaves some
    "Skip to your neighborhood" on a phone, and print it.
 5. Make the picture one drawing that changes, not a set of drawings that swap. See the next section.
 6. Put it on the front page with a `Teaser` in `src/pages/HomeFacts.tsx`: the question, the answer, and a small picture of the same
-   finding. They sit two by two. If one of the questions in `FRONT` (`src/pages/Home.tsx`) now repeats the story, swap it.
+   finding. They sit two by two, and one left over at the end takes the whole row. If one of the questions in `FRONT` (`src/pages/Home.tsx`) now repeats the story, swap it.
 
 ### How a story moves
 

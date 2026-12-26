@@ -44,8 +44,8 @@ function useStep(count: number) {
 }
 
 interface YoursProps {
-  /** The measure (src/facts/measures.ts) the last step gives for the chosen neighborhood. */
-  measure: string;
+  /** The measure (src/facts/measures.ts) the last step gives for the chosen neighborhood. Without one, `also` says it all. */
+  measure?: string;
   /** What to say where it has no figure. */
   missing?: (name: string) => string;
   /** Anything else worth knowing about the chosen neighborhood. */
@@ -55,7 +55,7 @@ interface YoursProps {
 /** The last step: the reader's own neighborhood, with everything a finding has anywhere else. */
 function Yours({ nb, onChange, measure, missing, also }: YoursProps & { nb: string | null; onChange: (key: string | null) => void }) {
   const showEvidence = useEvidence();
-  const found = nb ? fact(measure, nb) : null;
+  const found = nb && measure ? fact(measure, nb) : null;
   const name = nb ? getNeighborhood(nb)!.name : '';
   return (
     <>

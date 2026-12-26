@@ -1,14 +1,16 @@
-/** The part of the front door that needs the data: the four stories, each with a picture of what it found. */
+/** The part of the front door that needs the data: the five stories, each with a picture of what it found. */
 
 import React from 'react';
 import Strip from '../components/v2/Strip';
 import { STORY, TOPICS, type Topic } from '../data/topics';
 import { fact } from '../facts/facts';
 import { count, pct } from '../facts/words';
+import { dayOf } from '../utils/soql';
 import { BY_HOMES, BY_VALUE, EXTENT, type Circle } from './story/breakCircles';
 import { EAST } from './story/breaks';
 import { BANDS, CHEAPEST } from './story/companyHouses';
 import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
+import { FIRST, FORCE, LOWEST, NOW, SO_FAR, timesIn } from './story/policeReform';
 import { blocksIn, houses } from './story/shapes';
 
 const story = (id: string) => TOPICS.find((t) => t.id === id)!;
@@ -86,12 +88,31 @@ function Cases() {
   );
 }
 
+/** A column for each year police used force. The dark ones are the years the story starts with. */
+function Force() {
+  const slot = WIDE / FORCE.length, high = 130;
+  return (
+    <>
+      <div className="home-cases">
+        <svg viewBox={`0 0 ${WIDE} ${high}`} aria-hidden="true">
+          {FORCE.map(({ year, times }, i) => times !== null && (
+            <rect key={year} x={i * slot + slot * 0.13} y={high - (times / timesIn(FIRST)) * high} width={slot * 0.74} height={(times / timesIn(FIRST)) * high}
+              className={[FIRST, LOWEST.year, NOW].includes(year) ? undefined : 'is-rest'} />
+          ))}
+        </svg>
+        <p><strong>{count(timesIn(FIRST))}</strong> in {FIRST}, <strong>{LOWEST.times}</strong> in {LOWEST.year}, <strong>{timesIn(NOW)}</strong> {SO_FAR ? `in ${NOW} by ${dayOf(SO_FAR)}` : `in ${NOW}`}</p>
+      </div>
+      <p className="strip-caption">A blank year has no count made the same way.</p>
+    </>
+  );
+}
+
 export default function HomeFacts() {
   return (
     <section className="band band-paper" aria-labelledby="home-stories">
       <div className="wrap home-start">
         <h2 id="home-stories" className="heading">Not sure where to start?</h2>
-        <p className="lead">Here are four stories from the records to get you going.</p>
+        <p className="lead">Here are five stories from the records to get you going.</p>
       </div>
       <div className="wrap home-stories">
         <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
@@ -111,6 +132,9 @@ export default function HomeFacts() {
         </Teaser>
         <Teaser story={story('eviction-addresses')} title={`Eviction cases in the city, ${PERIOD.from} to ${PERIOD.to}`}>
           <Cases />
+        </Teaser>
+        <Teaser story={story('police-reform')} title={`Times police used force each year, ${FIRST} to ${NOW}`}>
+          <Force />
         </Teaser>
       </div>
     </section>

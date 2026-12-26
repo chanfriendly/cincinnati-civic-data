@@ -26,6 +26,7 @@
  */
 
 import { fetchSODA } from '../../utils/api';
+import { neighborhoodsForLabel } from '../../data/neighborhoods';
 import { num } from '../../utils/soql';
 import { RESIDENTS, throughToday, yearWhere } from './shared';
 
@@ -163,6 +164,41 @@ export async function loadYears(): Promise<StopsByYear> {
   });
   const latest = data.reduce<string | null>((m, r) => (r.last && (!m || r.last > m) ? r.last : m), null);
   return { years: data.map((r) => ({ year: num(r.y), stops: num(r.n) })).filter((r) => r.year >= FIRST_YEAR), latest: latest?.slice(0, 10) ?? null };
+}
+
+export interface StopsHere {
+  /** Stops in each year since the first one asked for, oldest first. */
+  years: Array<{ year: number; stops: number }>;
+  /** Neighborhoods the City counts under one name, this one included, or null. */
+  together: string[] | null;
+}
+
+/**
+ * Stops in every neighborhood for each year since `first`. The City joins a few
+ * neighborhoods under one name ("Riverside_Sedamsville"). Those stops count for
+ * both, and `together` says so.
+ */
+export async function loadPlaces(first: number): Promise<{ places: Map<string, StopsHere>; latest: string | null }> {
+  const { data } = await fetchSODA<{ place?: string; y?: string; n?: string; last?: string }>(UID, {
+    $select: 'snaneighborhood as place, date_extract_y(eventdate) as y, count(distinct reportnumber) as n, max(eventdate) as last',
+    $where: throughToday('eventdate', `${first}-01-01`),
+    $group: 'place, y',
+    $limit: 5000,
+  });
+  const latest = data.reduce<string | null>((m, r) => (r.last && (!m || r.last > m) ? r.last : m), null)?.slice(0, 10) ?? null;
+  const upTo = latest ? Number(latest.slice(0, 4)) : first;
+  const places = new Map<string, StopsHere>();
+  for (const row of data) {
+    const named = [...new Set((row.place ?? '').split('_').flatMap(neighborhoodsForLabel))];
+    for (const n of named) {
+      const here = places.get(n.key) ?? { years: Array.from({ length: upTo - first + 1 }, (_, i) => ({ year: first + i, stops: 0 })), together: null };
+      const year = here.years.find((y) => y.year === num(row.y));
+      if (year) year.stops += num(row.n);
+      if (named.length > 1) here.together = named.map((m) => m.name);
+      places.set(n.key, here);
+    }
+  }
+  return { places, latest };
 }
 
 /** How many times as often one group is stopped as another, for its number of residents. */

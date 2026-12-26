@@ -117,15 +117,17 @@ export default function Limitations() {
         </Part>
 
         <Part id="gaps">
-          <Point title="Use of force has no neighborhood figures right now, and police shootings aren’t shown.">
+          <Point title="Use of force has no neighborhood figures right now, and police shootings are only yearly counts.">
             <p>
               In 2026 the City closed public access to its older police files, including the one on police shootings. It cut
               the file that replaced the use-of-force records to 7 undated rows on December 8, 2026. So we copy the yearly
               totals, and the race of the people force was used on, from the City’s own dashboard.
             </p>
             <p>
-              The City’s file on shootings doesn’t say whether an officer fired, so we don’t use it as a stand-in. Closed{' '}
-              <a className="link" href="#police/complaints">Citizen Complaint Authority cases</a> do include police shootings.
+              The City’s newer file on shootings doesn’t say whether an officer fired, so we don’t use it.{' '}
+              <a className="link" href="#story/police-reform">The story of the police reform</a> counts the people police killed each
+              year, from national databases and news reports. Closed{' '}
+              <a className="link" href="#police/complaints">Citizen Complaint Authority cases</a> include shootings where nobody died.
             </p>
           </Point>
           <Point title="Eviction filings are estimates by neighborhood, and a filing doesn’t always end in an eviction.">

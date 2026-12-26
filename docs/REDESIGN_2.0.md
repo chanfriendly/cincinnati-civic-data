@@ -35,17 +35,17 @@ The full record is still there, behind "See every number we have". Old links sti
 
 ## The pages
 
-- **Front door** (no hash): the map, one search box, three doors, the four stories, and findings from around the city.
+- **Front door** (no hash): the map, one search box, three doors, the five stories, and findings from around the city.
 - **Address** (`#address`): City records, lead pipe, flood zone, what can be built, what's nearby, crime reports and where
   you vote. Traffic too, when a key is set.
 - **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
   `/all` has every number, the City's records for dates you choose, and a spreadsheet to download.
 - **Compare** (`#neighborhoods/compare`): the choices are in the link, so an answer can be shared.
-- **City** (`#topics`): 24 questions about the whole city, in five groups. Each topic page opens with the answer, the one
+- **City** (`#topics`): 25 questions about the whole city, in five groups. Each topic page opens with the answer, the one
   thing to know first, how sure we are and where it comes from.
 - **Stories**, told as you scroll: how long people live in Avondale and in Hyde Park (`#story`), who gets a tax break for
-  fixing up a house or building one (`#story/tax-breaks`), who owns the city's houses (`#story/company-houses`), and where
-  eviction cases come from (`#story/evictions`).
+  fixing up a house or building one (`#story/tax-breaks`), who owns the city's houses (`#story/company-houses`), where
+  eviction cases come from (`#story/evictions`), and whether police reform lasted (`#story/police-reform`).
 - **Meeting sheet** (`#sheet`): kept in the visitor's own browser. A shared link carries the findings, never what they wrote.
 - **About** (`#about`, `#about/future`): how the site works, every source, and ideas nobody has built.
 
@@ -108,6 +108,8 @@ block, so it describes the right people even in small neighborhoods. Income, ren
 - **The tax break story leads with four neighborhoods that touch, not the four with the most.** Over-the-Rhine is second by
   value. Many of its breaks are for condos, and the page says so on its map. The page doesn't say who owns the houses, or why
   some places got so few breaks, because the records don't.
+- **The police reform story answers "partly".** Force fell by three quarters and the racial gap didn't close. The story says both, says
+  what the City was doing in the years since, and never says why force fell or rose. Timothy Thomas is the only person it names.
 - **Five questions, not four.** "Who lives here?" earned its own place: it is the first thing students, reporters and
   new neighbors ask, and it is not a problem to be solved.
 - **Compare leaves things out.** You can't rank neighborhoods by who lives in them (income, race, age), or by lot

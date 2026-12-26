@@ -14,6 +14,40 @@
 
 ---
 
+## 26 December 2026 — A fifth story: did Cincinnati's police reform last?
+
+`#story/police-reform`. The answer is "partly". Police used force 1,266 times in 2000, 319 in 2021 and 564 in 2026 by 22 December. Black
+people were at least 68% of the people it was used on in 2000 and 83% in 2025.
+
+- **Nobody publishes force as one series.** It took seven documents, and they don't all count the same thing:
+
+  | Years | Source | Used? |
+  |---|---|---|
+  | 2000 | Police records, through WVXU (April 2021) | Yes |
+  | 2001, 2002 | Court monitor's first report, appendix 4 | Yes |
+  | 2003 (866), 2006 (about 780) | Court monitor | **No.** They leave out people hurt in an arrest, which every other year includes |
+  | 2004, 2005 | RAND's yearly reports | Yes |
+  | 2007 to 2016 | City review of the agreement, table 3 | Yes |
+  | 2017, 2019 | Police records, through WVXU (July 2021) | Yes |
+  | 2018 | Only an average exists | **No** |
+  | 2020 on | City dashboard | Yes. WVXU's 2020 count (345) is five lower |
+
+- **Before September 2002 officers reported less force than they used** (Schatmeier 2013), so the real drop is probably bigger. The story says so.
+- **Most of the drop is fewer arrests.** Force per 1,000 arrests was 27 in 2000, 22 in 2016 and 15 in 2019. A first draft compared only 2000
+  with 2019, which made it look as if officers had steadily used less force in each arrest. RAND said in 2009 that force fell because arrests did.
+- **Don't use the FBI's arrest counts for Cincinnati.** They are zero from 1997 to 2016. Arrests come from the police department's own table
+  (2000 to 2016) and the City Manager's summary (2019). We found nothing complete after that.
+- **No cause.** Arrests and force fell in most big cities. From 2021 to 2025 stops and force both rose 51%, and nobody has explained either.
+- **Deaths came from two national databases and news reports,** because the City took down its file on police shootings. The totals agree with the
+  Enquirer's. Until April 2001 the only list has Black men and boys alone, so "18 from 1995 to 2001" may be low. The person killed by
+  a University of Cincinnati officer in 2015 isn't counted, because it's another police force, and the page says so.
+- **Names.** Only Timothy Thomas. No officer, no one else who was killed, no suspect. `KILLED` holds counts by year and nothing else.
+- **Stops, force and complaints stay as their own pages.** People come to those to look something up. The story links to all three.
+- A query that asked Socrata for `max()` of a text field inside a second query hung for over 90 seconds. `count(distinct reportnumber)`
+  grouped by neighborhood and year takes about two (`loadPlaces` in `stops.ts`).
+
+---
+
 ## 26 December 2026 — Murders and homelessness rebuilt, and a map of the Bolton plant's water
 
 - **Murders.** The old page said only what share of cases police close. It now follows a case past the arrest. In Hamilton County from

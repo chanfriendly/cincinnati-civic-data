@@ -32,3 +32,7 @@ export function blocksIn(sizes: number[], x: number, y: number, w: number, h: nu
   }
   return out;
 }
+
+/** A head and shoulders, `s` wide and a little taller, with its top left corner at x, y. */
+export const person = (x: number, y: number, s: number) =>
+  `M${x + s / 2},${y}a${s * 0.21},${s * 0.21} 0 1 1 -.01,0zM${x},${y + s * 1.02}v${-s * 0.2}a${s * 0.3},${s * 0.3} 0 0 1 ${s * 0.3},${-s * 0.3}h${s * 0.4}a${s * 0.3},${s * 0.3} 0 0 1 ${s * 0.3},${s * 0.3}v${s * 0.2}z`;
