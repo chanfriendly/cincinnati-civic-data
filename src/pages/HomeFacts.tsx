@@ -5,6 +5,7 @@ import Strip from '../components/v2/Strip';
 import { STORY, TOPICS, type Topic } from '../data/topics';
 import { fact } from '../facts/facts';
 import { count, pct } from '../facts/words';
+import { BY_HOMES, BY_VALUE, EXTENT, type Circle } from './story/breakCircles';
 import { EAST } from './story/breaks';
 import { BANDS, CHEAPEST } from './story/companyHouses';
 import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
@@ -26,13 +27,18 @@ function Teaser({ story: { id, question, answer, to }, title, children }: { stor
   );
 }
 
-/** Shares of the whole city. Each bar is all of it, and the dark part is the share. */
-function Shares({ rows, note }: { rows: Array<[share: number, of: string]>; note: string }) {
+/** Every neighborhood as a circle, sized by its homes and then by its tax breaks. The dark ones are the four the story starts with. */
+function Circles({ rows, note }: { rows: Array<[circles: Circle[], share: number, of: string]>; note: string }) {
   return (
     <>
-      <ul className="home-shares">
-        {rows.map(([share, of]) => (
-          <li key={of}><strong>{pct(share)}</strong> {of}<span aria-hidden="true"><i style={{ width: `${share}%` }} /></span></li>
+      <ul className="home-pair">
+        {rows.map(([circles, share, of]) => (
+          <li key={of}>
+            <svg viewBox={EXTENT.join(' ')} aria-hidden="true">
+              {circles.map((c) => <circle key={c.key} cx={c.x} cy={c.y} r={c.r} className={EAST.keys.includes(c.key) ? undefined : 'is-rest'} />)}
+            </svg>
+            <strong>{pct(share)}</strong> {of}
+          </li>
         ))}
       </ul>
       <p className="strip-caption">{note}</p>
@@ -44,7 +50,7 @@ function Shares({ rows, note }: { rows: Array<[share: number, of: string]>; note
 function Hundreds({ rows, note }: { rows: Array<[share: number, of: string]>; note: string }) {
   return (
     <>
-      <ul className="home-hundreds">
+      <ul className="home-pair">
         {rows.map(([share, of]) => {
           const dark = Math.round(share);
           return (
@@ -91,10 +97,10 @@ export default function HomeFacts() {
         <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
           <Strip fact={fact('life', 'avondale')!} also={fact('life', 'hydepark')!} />
         </Teaser>
-        <Teaser story={story('breaks')} title={EAST.names.join(' ')}>
-          <Shares
-            rows={[[EAST.homes, 'of the city’s houses and condos'], [EAST.value, 'of the value of its tax breaks']]}
-            note="Each bar is the whole city. Tax breaks from 2012 to October 2023."
+        <Teaser story={story('breaks')} title="Each circle is a neighborhood. Larger means a larger share.">
+          <Circles
+            rows={[[BY_HOMES, EAST.homes, 'of the city’s houses and condos'], [BY_VALUE, EAST.value, 'of the value of its tax breaks']]}
+            note={`Dark: ${EAST.names.join(' ')}. 2012 to October 2023.`}
           />
         </Teaser>
         <Teaser story={story('company-houses')} title="Houses that belong to a company or an organization">

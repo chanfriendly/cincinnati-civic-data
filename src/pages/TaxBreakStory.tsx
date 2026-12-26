@@ -22,6 +22,7 @@ import { list, pct, roughly } from '../facts/words';
 import type { Route } from '../utils/route';
 import BreakPicture, { type Scene } from './story/BreakPicture';
 import Telling, { type Step } from './story/Telling';
+import { homesShare, valueShare } from './story/breakCircles';
 import {
   BIGGEST, BIGGEST_HIGH, CITY, CITY_RATE, EAST, EAST_FILLED_IN, EAST_HIGH, EAST_LOW, FEW, GREEN, LARGE_JOBS, LIFT, NONE, NO_VALUE, REST,
   TERMS, TYPICAL, inTier, tierOf, type Tier,
@@ -45,6 +46,15 @@ const lasts = (tier: Tier) => {
 };
 
 const STEPS: Step<Scene>[] = [
+  {
+    scene: 'value', heading: 'The same city, by tax breaks',
+    says: (
+      <>
+        <p>If the breaks had been spread evenly over the city’s homes, a neighborhood’s share of them would match its share of the homes. The four on the east side got more than twice that. Hyde Park by itself has {pct(homesShare('hydepark'))} of the homes and got {pct(valueShare('hydepark'))} of the value.</p>
+        <p>Over-the-Rhine got the next most, {pct(valueShare('overtherhine'))}, with {pct(homesShare('overtherhine'))} of the homes. Westwood has more homes than any other neighborhood, {pct(homesShare('westwood'))} of the city’s, and got {pct(valueShare('westwood'))} of the value.</p>
+      </>
+    ),
+  },
   {
     scene: 'typical', heading: 'What the break is',
     says: (

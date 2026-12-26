@@ -70,8 +70,8 @@ the number inside them.
 
 - **No small-caps labels above headings, and no 01 / 02 / 03.** The sections are questions now, and they are not a
   sequence, so numbering them said something untrue.
-- **No page-load fade.** The only motion is a story's picture changing as you scroll. It is off for people who ask
-  their device for less motion.
+- **No page-load fade.** The only motion is a story's picture changing as you scroll. The same marks carry over from one
+  scene to the next, so what moves shows what became of it. It is off for people who ask their device for less motion.
 - **The strip replaces paired bars** for neighborhood-against-city comparisons.
 - **Numbers in sentences are plain bold, not colored chips.** A page with ten chips had ten things shouting. Bold keeps the
   number easy to find and leaves color for the charts.

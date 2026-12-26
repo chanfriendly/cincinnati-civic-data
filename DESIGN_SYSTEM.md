@@ -221,13 +221,34 @@ The same question and answer then show up on the City page, in search and in the
 A story needs a gap anyone can feel, a map, an easy explanation that leaves something out, and something a reader can do.
 
 1. Do steps 1, 2, 4 and 5 above. The figures come from a file in `public/data/`, through a small module in `src/pages/story/`.
-2. Write the words with `Telling.tsx`: the question, the answer, five or six steps, then what a reader can do. Every step has to
+2. Write the words with `Telling.tsx`: the question, the answer, five to seven steps, then what a reader can do. Every step has to
    make sense without its picture, because on paper only one picture prints.
 3. Draw the picture with the parts in `drawing.tsx` and `shapes.ts`. Write the numbers on the marks. Give each scene its own alt text.
 4. Look at every step at 1280, 390 and 320px and at 844 by 390. Labels run into each other at the small sizes first. Press
    "Skip to your neighborhood" on a phone, and print it.
-5. Put it on the front page with a `Teaser` in `src/pages/HomeFacts.tsx`: the question, the answer, and a small picture of the same
+5. Make the picture one drawing that changes, not a set of drawings that swap. See the next section.
+6. Put it on the front page with a `Teaser` in `src/pages/HomeFacts.tsx`: the question, the answer, and a small picture of the same
    finding. They sit two by two. If one of the questions in `FRONT` (`src/pages/Home.tsx`) now repeats the story, swap it.
+
+### How a story moves
+
+What moves shows what became of it. The dots leave the map and line up by income. The hundred houses sort themselves by price
+before they turn into bars. An address is the same dark block in every scene.
+
+- **Keep the marks.** Draw a mark once, outside the scenes, and give it a new place with `moved()` when the scene changes.
+  `v2.css` does the moving: `story-piece` for a mark that travels, `is-gone` for one on its way out, `story-dot` for a dot.
+- **Every trip has to be true.** The dots that become owners leave the map in proportion to the company houses in each
+  neighborhood. If a trip would suggest something the data doesn't say, fade instead. Eviction addresses only ever go to
+  the middle of their neighborhood.
+- **What can't travel grows.** `Bar` and `Column` start at zero, `Ride` carries the number on their end, and `story-draw`
+  draws a line from left to right. Words that would be flown over come last, with `story-late`.
+- **Arrivals build, exits fade.** About a second for each scene. A longer one, like the houses, waits only when the reader comes
+  from the scene it follows (`useBefore`).
+- **All of it is in one block of `v2.css`,** inside `prefers-reduced-motion: no-preference`. Put a delay in `--wait` or `--rest`.
+  Never write `transition-delay` on an element: people who asked for less motion would get a late jump.
+- To look at a move halfway, change the scene and run
+  `document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 450; })` in the browser's console. Scroll back up too, and
+  scroll past everything fast.
 
 ## Adding a figure about a neighborhood
 

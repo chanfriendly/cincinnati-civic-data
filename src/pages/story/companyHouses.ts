@@ -30,8 +30,8 @@ const { one, two, three } = ownerFile.city.byKind;
 /** The company share of houses with one, two and three homes. */
 export const BY_SIZE = [one, two, three].map((k) => shareOf(k.company, k.houses));
 
-interface Band { from: number; to: number | null; share: number; /** Without Corryville and CUF. */ away: number }
-export const BANDS: Band[] = file.byValue.map((b) => ({ from: b.from, to: b.to, share: shareOf(b.company, b.houses), away: shareOf(b.companyAway, b.housesAway) }));
+interface Band { from: number; to: number | null; houses: number; company: number; share: number; /** Without Corryville and CUF. */ away: number }
+export const BANDS: Band[] = file.byValue.map((b) => ({ from: b.from, to: b.to, houses: b.houses, company: b.company, share: shareOf(b.company, b.houses), away: shareOf(b.companyAway, b.housesAway) }));
 /** Houses the county values at less than $100,000. */
 const low = file.byValue.filter((b) => b.to !== null && b.to <= 100_000);
 export const CHEAPEST = shareOf(low.reduce((n, b) => n + b.company, 0), low.reduce((n, b) => n + b.houses, 0));

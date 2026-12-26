@@ -1,17 +1,20 @@
 /**
- * The picture beside the story of where eviction cases come from. The listed
- * addresses are the darkest color in every scene.
+ * The picture beside the story of where eviction cases come from. The 57 listed
+ * addresses are 57 dark blocks, and they are the same blocks all the way
+ * through. They go to their neighborhoods on the map, line up in the bar for
+ * each neighborhood, and one of them becomes the complex in Mt. Airy.
  *
  * Never put an address on the map or name a private landlord here. The
- * neighborhood is as close as this gets.
+ * neighborhood is as close as this gets, so every block from a neighborhood
+ * goes to the same spot in the middle of it.
  */
 
 import React, { useMemo, useState } from 'react';
 import { getNeighborhood } from '../../data/neighborhoods';
 import { count, exactRate, pct, whole } from '../../facts/words';
-import { CityShapes, Frame, Key, NO_FIGURE, SHADES, SHAPES, STONE, Tag, WHOLE, fit, useSize, type Point } from './drawing';
+import { Bar, CityShapes, Column, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, Tag, WHOLE, fit, moved, useSize, type Point } from './drawing';
 import { ADDRESSES, BY_POVERTY, CITY_RATE, COURT, LISTED_CASES, MT_AIRY, OTHER_CASES, PERIOD, PLACES, RATES, WINTON_HILLS, rateOf } from './evictionCases';
-import { blocksIn } from './shapes';
+import { blocksIn, type Block } from './shapes';
 
 export type Scene = 'blocks' | 'map' | 'poverty' | 'few' | 'complex' | 'public' | 'court' | 'check' | 'yours';
 
@@ -26,6 +29,10 @@ const shade = (key: string) => {
 const BUSY = PLACES.filter((p) => p.cases >= 200);
 const [then, now] = MT_AIRY;
 const { usual, years: wintonYears } = WINTON_HILLS;
+/** The block for that complex. */
+const COMPLEX = ADDRESSES.findIndex((a) => a.key === 'mtairy' && a.cases === now.one);
+/** For each block, the cases at larger addresses in the same neighborhood: how far along the bar it goes. */
+const AHEAD = ADDRESSES.map((a, i) => ADDRESSES.slice(0, i).reduce((n, o) => n + (o.key === a.key ? o.cases : 0), 0));
 const rest = (y: { all: number; one: number }) => y.all - y.one;
 
 const LABELS: Record<Scene, string> = {
@@ -91,13 +98,26 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
   const years = [{ label: w < 330 ? `’${short(usual.from)}–’${short(usual.to)}` : `${usual.from}–${short(usual.to)}`, cases: usual.cases, old: true }, ...wintonYears.map((y) => ({ label: String(y.year), cases: y.cases, old: false }))];
   const slot = (w - 2 * edge) / years.length, column = Math.min(62, slot * 0.68), high = (v: number) => (v / Math.max(330, ...years.map((y) => y.cases))) * (floor - roof);
 
+  // ── Where the blocks and the dots are ──
+  const whole57 = scene === 'blocks' || scene === 'check';
+  const spot = (key: string): Point => { const r = rateOf(key); return scene === 'poverty' && r ? [atPoverty(r.poverty), atRate(r.rate)] : mid(key); };
+  const airyAt = (i: number) => w * (i === 0 ? 0.27 : 0.73) - airy / 2;
+  /** Where a block is drawn, or null while it isn't. */
+  const blockAt = (i: number): Block | null => {
+    const { key, cases } = ADDRESSES[i], line = bars.findIndex((p) => p.key === key);
+    if (whole57) { const b = field?.blocks[i]; return b ? { x: b.x + 0.75, y: b.y + 0.75, w: Math.max(1, b.w - 1.5), h: Math.max(1, b.h - 1.5) } : null; }
+    if (scene === 'few' && line >= 0) return { x: edge + names + long(AHEAD[i]), y: barsTop + line * barRow, w: Math.max(1, long(cases) - 1), h: barThick };
+    if (scene === 'complex' && i === COMPLEX) return { x: airyAt(1), y: floor - tall(cases), w: airy, h: tall(cases) };
+    return null;
+  };
+
   // ── Who has a lawyer ──
   const each = Math.min((w - 2 * edge) / 10, 58), body = each * 0.72, rowsApart = low ? h / 2 : Math.min(170, h / 2.2), peopleTop = (h - rowsApart - body - 40) / 2 + 40;
 
   const mine = scene === 'yours' && yours ? { name: getNeighborhood(yours)!.name, rate: rateOf(yours) } : null;
 
   const told = () => {
-    if (block !== null && (scene === 'blocks' || scene === 'check')) {
+    if (block !== null && whole57) {
       const { key, cases } = ADDRESSES[block];
       return `One address in ${getNeighborhood(key)!.name}: ${cases} cases`;
     }
@@ -111,7 +131,7 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
     blocks: 'Each dark block is an address, sized by its cases. Each small dot is a case at some other address.',
     map: <Key names={STEPS} none={NO_RATE} />,
     poverty: `Each dot is a neighborhood. ${small ? 'Tap' : 'Point at'} one to see which. Each line is the rate for a group of them together.`,
-    few: `The ${bars.length} neighborhoods with the most cases, ${PERIOD.from} to ${PERIOD.to}. Dark: cases at the listed addresses.`,
+    few: `The ${bars.length} neighborhoods with the most cases, ${PERIOD.from} to ${PERIOD.to}. Each dark piece is a listed address.`,
     complex: 'Eviction cases in Mt. Airy. Dark: the one complex. Pale: everywhere else in the neighborhood.',
     public: `Eviction cases in Winton Hills. The first column is a yearly average. ${wintonYears[wintonYears.length - 1].year} runs to ${WINTON_HILLS.through}.`,
     court: 'Dark: has a lawyer.',
@@ -132,7 +152,7 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
       </CityShapes>
 
       {field && (
-        <g className="story-fade" style={{ ...shown('blocks', 'check'), pointerEvents: scene === 'blocks' || scene === 'check' ? 'auto' : 'none' }}>
+        <g className="story-fade" style={shown('blocks', 'check')}>
           <defs>
             <pattern id="case-dot" x={field.dots} y={head} width={field.pitch} height={field.pitch} patternUnits="userSpaceOnUse">
               <circle cx={field.pitch / 2} cy={field.pitch / 2} r={field.pitch * 0.34} fill={MIDDLE} />
@@ -142,7 +162,6 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
           <text x={edge} y={small || low ? 45 : 56} className={small ? 'story-note' : 'story-name'}>{ADDRESSES.length} addresses</text>
           <text x={small ? w - edge : field.dots} y={small || low ? 28 : 34} textAnchor={small ? 'end' : 'start'} className="story-big">{count(OTHER_CASES)}</text>
           <text x={small ? w - edge : field.dots} y={small || low ? 45 : 56} textAnchor={small ? 'end' : 'start'} className={small ? 'story-note' : 'story-name'}>all other addresses</text>
-          {field.blocks.map((b, i) => <rect key={i} x={b.x + 0.75} y={b.y + 0.75} width={Math.max(1, b.w - 1.5)} height={Math.max(1, b.h - 1.5)} rx="1.5" fill={block === i ? MIDDLE : DARK} onPointerEnter={() => setBlock(i)} onPointerDown={() => setBlock(i)} />)}
           <rect x={field.dots} y={head} width={field.across * field.pitch} height={field.full * field.pitch} fill="url(#case-dot)" />
           <rect x={field.dots} y={head + field.full * field.pitch} width={field.left * field.pitch} height={field.pitch} fill="url(#case-dot)" />
         </g>
@@ -171,7 +190,17 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
             {(i > 1 || !small) && <text x={atPoverty(i === 3 ? 60 : b.from) + 2} y={atRate(b.rate) + (i > 1 ? 17 : -7)} className="story-note">{exactRate(b.rate)}</text>}
           </g>
         ))}
-        {RATES.map((r) => <circle key={r.key} cx={atPoverty(r.poverty)} cy={atRate(r.rate)} r={named.includes(r.key) || near === r.key ? 7 : small ? 4 : 5} fill={named.includes(r.key) || near === r.key ? DARK : MIDDLE} className="story-point" />)}
+      </g>
+      {RATES.map(({ key }) => {
+        const on = scene === 'poverty', line = bars.findIndex((p) => p.key === key), lit = named.includes(key) || near === key;
+        const [x, y] = scene === 'few' && line >= 0 ? [edge + names + 4, barsTop + line * barRow + barThick / 2] : spot(key);
+        return (
+          <g key={key} className={`story-dot${on ? '' : ' is-gone'}`} style={{ ...moved(x, y), opacity: on ? 1 : 0, pointerEvents: 'none' }}>
+            <circle r={lit ? 7 : small ? 4 : 5} style={{ fill: lit ? DARK : MIDDLE, fillOpacity: 1, stroke: 'var(--limestone)', strokeWidth: 2 }} />
+          </g>
+        );
+      })}
+      <g className={`story-fade${scene === 'poverty' ? ' story-late' : ''}`} style={shown('poverty')}>
         {named.map((key) => {
           const r = rateOf(key)!, last = r.poverty > 70, above = last || (small && r.poverty > 40);
           return <text key={key} x={last ? x1 : atPoverty(r.poverty) + (above ? 0 : 11)} y={atRate(r.rate) + (above ? -14 : 5)} textAnchor={last ? 'end' : above ? 'middle' : 'start'} className="story-note">{r.name}</text>;
@@ -180,13 +209,14 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
 
       <g className="story-fade" style={shown('few')}>
         {bars.map((p, i) => {
-          const y = barsTop + i * barRow, line = y + barThick / 2 + 4.5;
+          const y = barsTop + i * barRow, line = y + barThick / 2 + 4.5, on = scene === 'few';
           return (
             <g key={p.key}>
               <text x={edge} y={line} className="story-tick">{p.name}</text>
-              <rect x={edge + names} y={y} width={long(p.cases)} height={barThick} rx="2" fill={LIGHT} />
-              {p.listed > 0 && <rect x={edge + names} y={y} width={long(p.listed)} height={barThick} rx="2" fill={DARK} />}
-              <text x={edge + names + long(p.cases) + 7} y={line} className="story-note">{p.listed === 0 ? 'none' : pct(p.share)}<tspan style={{ fontWeight: 400 }}>{` of ${count(p.cases)}`}</tspan></text>
+              <Bar x={edge + names} y={y} length={long(p.cases)} thick={barThick} fill={LIGHT} on={on} wait={i * 0.025} />
+              <Ride from={[edge + names, line]} to={[edge + names + long(p.cases), line]} on={on} wait={i * 0.025}>
+                <text x="7" className="story-note">{p.listed === 0 ? 'none' : pct(p.share)}<tspan style={{ fontWeight: 400 }}>{` of ${count(p.cases)}`}</tspan></text>
+              </Ride>
             </g>
           );
         })}
@@ -194,29 +224,49 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
 
       <g className="story-fade" style={shown('complex')}>
         {MT_AIRY.map((y, i) => {
-          const x = w * (i === 0 ? 0.27 : 0.73) - airy / 2, base = floor - tall(y.one);
+          const x = airyAt(i), base = floor - tall(y.one), on = scene === 'complex', wait = i * 0.25;
           return (
             <g key={y.from}>
-              <rect x={x} y={floor - tall(y.all)} width={airy} height={tall(rest(y)) - 2} rx="3" fill={LIGHT} />
-              <rect x={x} y={base} width={airy} height={tall(y.one)} rx="3" fill={DARK} />
-              <text x={x + airy / 2} y={floor - tall(y.all) - 10} textAnchor="middle" className="story-big">{y.all}</text>
-              <text x={x + airy / 2} y={(floor - tall(y.all) + base) / 2 + 5} textAnchor="middle" className="story-name" style={{ stroke: 'none' }}>{rest(y)}{!small && ' elsewhere'}</text>
-              <text x={x + airy / 2} y={(base + floor) / 2 + 5} textAnchor="middle" className="story-name" style={{ fill: '#fff', stroke: 'none' }}>{y.one}{!small && ' at one complex'}</text>
+              <Column x={x} floor={floor} wide={airy} tall={tall(y.all)} fill={LIGHT} on={on} wait={wait} />
+              {/* In the second year the complex is its own block, on its way from the bar before. */}
+              {i === 0 && <Column x={x} floor={floor} wide={airy} tall={tall(y.one)} fill={DARK} on={on} wait={wait} />}
+              <Ride from={[x + airy / 2, floor]} to={[x + airy / 2, floor - tall(y.all)]} on={on} wait={wait}><text y="-10" textAnchor="middle" className="story-big">{y.all}</text></Ride>
               <text x={x + airy / 2} y={floor + (low ? 14 : 20)} textAnchor="middle" className={small ? 'story-note' : 'story-name'}>{small ? y.from : `${y.from} to`}</text>
               <text x={x + airy / 2} y={floor + (low ? 29 : small ? 36 : 40)} textAnchor="middle" className={small ? 'story-note' : 'story-name'}>{small ? `to ${y.to}` : y.to}</text>
+              <text x={x + airy / 2} y={(floor - tall(y.all) + base) / 2 + 5} textAnchor="middle" className={`story-name${on ? ' story-in' : ''}`} style={{ stroke: 'none' }}>{rest(y)}{!small && ' elsewhere'}</text>
             </g>
           );
         })}
       </g>
 
+      {ADDRESSES.map(({ key }, i) => {
+        const at57 = blockAt(i), [x, y] = spot(key);
+        return (
+          <rect
+            key={i} width="1" height="1" fill={block === i && whole57 ? MIDDLE : DARK} className={`story-piece${at57 ? '' : ' is-gone'}`}
+            style={{
+              ...(at57 ? moved(at57.x, at57.y, `scale(${at57.w.toFixed(2)}, ${at57.h.toFixed(2)})`) : moved(x - 3, y - 3, 'scale(6)')),
+              // On the map they land before they fade. In a chart that isn't about them they're gone at once.
+              '--rest': map ? '0s' : '-.65s', opacity: at57 ? 1 : 0, pointerEvents: whole57 ? 'auto' : 'none',
+            } as React.CSSProperties}
+            onPointerEnter={() => setBlock(i)} onPointerDown={() => setBlock(i)}
+          />
+        );
+      })}
+      <g className={`story-fade${scene === 'complex' ? ' story-late' : ''}`} style={shown('complex')}>
+        {MT_AIRY.map((y, i) => (
+          <text key={y.from} x={airyAt(i) + airy / 2} y={floor - tall(y.one) / 2 + 5} textAnchor="middle" className="story-name" style={{ fill: '#fff', stroke: 'none' }}>{y.one}{!small && ' at one complex'}</text>
+        ))}
+      </g>
+
       <g className="story-fade" style={shown('public')}>
         <line x1={edge} x2={w - edge} y1={floor} y2={floor} className="story-grid" />
         {years.map((y, i) => {
-          const x = edge + slot * i + (slot - column) / 2;
+          const x = edge + slot * i + (slot - column) / 2, on = scene === 'public', wait = i * 0.09;
           return (
             <g key={y.label}>
-              <rect x={x} y={floor - high(y.cases)} width={column} height={high(y.cases)} rx="3" fill={y.old ? STONE : DARK} />
-              <text x={x + column / 2} y={floor - high(y.cases) - 8} textAnchor="middle" className="story-name">{y.cases}</text>
+              <Column x={x} floor={floor} wide={column} tall={high(y.cases)} fill={y.old ? STONE : DARK} on={on} wait={wait} />
+              <Ride from={[x + column / 2, floor]} to={[x + column / 2, floor - high(y.cases)]} on={on} wait={wait}><text y="-8" textAnchor="middle" className="story-name">{y.cases}</text></Ride>
               <text x={x + column / 2} y={floor + 19} textAnchor="middle" className="story-tick">{y.label}</text>
             </g>
           );
@@ -229,7 +279,12 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
           return (
             <g key={who}>
               <text x={edge} y={y - (low ? 8 : 14)} className="story-name">{who}: {v / 10} in 10 with a lawyer</text>
-              {Array.from({ length: 10 }, (_, i) => <path key={i} d={person(edge + i * each, y + body * 0.42, body)} fill={i < v / 10 ? DARK : LIGHT} />)}
+              {Array.from({ length: 10 }, (_, i) => (
+                <path
+                  key={i} d={person(edge + i * each, y + body * 0.42, body)} className={`story-fill${scene === 'court' ? '' : ' is-off'}`}
+                  style={{ fill: scene === 'court' && i < v / 10 ? DARK : LIGHT, '--wait': `${(row * 0.5 + i * 0.07).toFixed(2)}s` } as React.CSSProperties}
+                />
+              ))}
             </g>
           );
         })}

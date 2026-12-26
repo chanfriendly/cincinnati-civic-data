@@ -227,6 +227,18 @@ const TYPED = [
     const { EAST, BIGGEST, PLACES } = breaks, rest = Object.keys(PLACES).filter((k) => !EAST.keys.includes(k)).sort((a, b) => PLACES[b].homes - PLACES[a].homes);
     return [same(BIGGEST.keys, rest.slice(0, 4)), rest.slice(0, 5).map((k) => `${PLACES[k].name} ${PLACES[k].homes}`).join(', ')];
   }],
+  [BREAKS, 'The four on the east side got more than twice that.', () => {
+    const { EAST } = breaks;
+    return [EAST.value > 2 * EAST.homes, `${points(EAST.homes, EAST.value)} of the homes and the value`];
+  }],
+  [BREAKS, 'Over-the-Rhine got the next most,', () => {
+    const { PLACES } = breaks, by = (field) => Object.keys(PLACES).sort((a, b) => PLACES[b][field] - PLACES[a][field]);
+    return [same(by('value').slice(0, 2), ['hydepark', 'overtherhine']) && by('value')[0] === 'hydepark', by('value').slice(0, 3).map((k) => PLACES[k].name).join(', ')];
+  }],
+  [BREAKS, 'Westwood has more homes than any other neighborhood,', () => {
+    const { PLACES } = breaks, by = Object.keys(PLACES).sort((a, b) => PLACES[b].homes - PLACES[a].homes);
+    return [by[0] === 'westwood', by.slice(0, 2).map((k) => `${PLACES[k].name} ${PLACES[k].homes}`).join(', ')];
+  }],
   [BREAKS, 'most of the value went to new houses.', () => [breaks.NEW_HOUSES > 55, `${breaks.NEW_HOUSES.toFixed(1)}% of it`]],
   [BREAKS, 'Fixing up a house typically left no more untaxed there than in the rest of the city.', () => {
     const { east, elsewhere } = breaks.TYPICAL;

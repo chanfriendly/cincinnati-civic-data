@@ -1,9 +1,12 @@
 /**
- * The picture beside the story of who owns the city's houses. Companies'
- * houses are the darkest color wherever they are compared with others.
+ * The picture beside the story of who owns the city's houses. It opens on a
+ * hundred houses. They sort themselves by price, and turn into the bars that
+ * say how many belong to a company. Later the companies' houses lift off
+ * the map and come back as a circle for each owner.
  *
- * The words say everything the picture does. No address is named: the circles
- * show only how many houses each one has.
+ * Companies' houses are the darkest color wherever they are compared with
+ * others. The words say everything the picture does. No address is named: the
+ * circles show only how many houses each one has.
  */
 
 import React, { useMemo, useState } from 'react';
@@ -12,7 +15,7 @@ import { count, list, pct } from '../../facts/words';
 import {
   BANDS, CASES, CITY_SHARE, FIFTY_OR_MORE, JUST_ONE, LARGEST, OF_100, PLACES, PURCHASES, RANKED, SIZES, shareIn, type Who,
 } from './companyHouses';
-import { Bar, CityShapes, Frame, Key, NO_FIGURE, SHADES, SHAPES, STONE, Tag, WHOLE, fit, useSize, type Point } from './drawing';
+import { Bar, CityShapes, Column, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, TINT, Tag, WHOLE, fit, moved, useBefore, useSize, type Point } from './drawing';
 import { houses } from './shapes';
 
 export type Scene = 'hundred' | 'value' | 'map' | 'owners' | 'cases' | 'market' | 'check' | 'yours';
@@ -58,6 +61,33 @@ function seeds() {
   });
   return { all, reach: Math.sqrt(used) };
 }
+/** Shares `n` things out in proportion to some sizes, in whole numbers. */
+function shareOut(n: number, sizes: number[]): number[] {
+  const all = sizes.reduce((a, b) => a + b, 0), exact = sizes.map((s) => (s / all) * n), out = exact.map(Math.floor);
+  const next = exact.map((e, i) => [e - out[i], i]).sort((a, b) => b[0] - a[0]);
+  for (let i = 0; out.reduce((a, b) => a + b, 0) < n; i += 1) out[next[i][1]] += 1;
+  return out;
+}
+/** The hundred houses: who each belongs to, which step in value it goes to, and its place in that row. Companies' houses come first. */
+const HUNDRED = (() => {
+  const dark = shareOut(OF_100.company, BANDS.map((b) => b.company)), pale = shareOut(100 - OF_100.company, BANDS.map((b) => b.houses - b.company));
+  const rows = (counts: number[], after: number[]) => counts.flatMap((n, band) => Array.from({ length: n }, (_, i) => ({ band, place: after[band] + i })));
+  const who = OWNERS.flatMap((o) => Array.from({ length: OF_100[o.who] }, () => o));
+  return [...rows(dark, dark.map(() => 0)), ...rows(pale, dark)].map((at, i) => ({ ...at, who: who[i].who, color: who[i].color }));
+})();
+const LONGEST_ROW = Math.max(...HUNDRED.map((o) => o.place)) + 1;
+
+const SEEDS = seeds();
+/**
+ * The circles for 10 houses or more come off the map one by one. As many leave
+ * each neighborhood as it has company houses for its share. That says where the
+ * houses are, and nothing about where any one owner's are.
+ */
+const LARGE = SEEDS.all.filter((c) => c.n >= 10);
+const LEAVING = shareOut(LARGE.length, RANKED.map((k) => PLACES[k].company)).flatMap((n, i) => Array.from({ length: n }, (_, j) => ({ key: RANKED[i], j })));
+/** Every so many of the largest first, so they don't all leave the same neighborhood. */
+const FROM = LARGE.map((_, i) => LEAVING[(i * 37) % LEAVING.length]);
+
 const SEED_NAMES = ['One house', '2 to 9', '10 or more'];
 const SEED_SHADES = [LIGHT, MIDDLE, DARK];
 
@@ -103,6 +133,10 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
   const names = small ? 104 : 174, row = Math.min(52, (h - 26) / BANDS.length), thick = row * (low ? 0.6 : 0.54);
   const top = (h - row * BANDS.length - 18) / 2 + 18;
   const wide = (v: number) => (v / Math.max(34, BANDS[0].share)) * (w - edge - names - 46);
+  const each = Math.min(thick * 1.1, (w - edge - names) / LONGEST_ROW);
+  /** Coming from the hundred houses, the bars wait until those are sorted into their rows and have stayed there for a moment. */
+  const sorting = useBefore(scene) === 'hundred', rest = { '--rest': sorting ? '.5s' : '0s' } as React.CSSProperties;
+  const barAt = (i: number): Point => [edge + names, top + i * row];
   const money = (v: number) => (small ? `$${v / 1000}k` : `$${v.toLocaleString('en-US')}`);
   const bandName = ({ from, to }: { from: number; to: number | null }) =>
     (to === null ? `${money(from)} or more` : from === 0 ? `Under ${money(to)}` : `${money(from)} to ${money(to)}`);
@@ -110,12 +144,12 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
   // A circle for each address.
   const drawn = scene === 'map' || scene === 'owners' || scene === 'cases';
   const circles = useMemo(() => {
-    const { all, reach } = seeds(), k = (Math.min(w, h) / 2 - 4) / reach;
-    const path = (keep: (n: number) => boolean) => all.filter((c) => keep(c.n)).map(({ r, x, y }) => {
+    const k = (Math.min(w, h) / 2 - 4) / SEEDS.reach;
+    const path = (keep: (n: number) => boolean) => SEEDS.all.filter((c) => keep(c.n)).map(({ r, x, y }) => {
       const size = (r * k * 0.94).toFixed(2), across = (r * k * 1.88).toFixed(2);
       return `M${(x * k - r * k * 0.94).toFixed(1)},${(y * k).toFixed(1)}a${size},${size} 0 1 0 ${across},0a${size},${size} 0 1 0 -${across},0`;
     }).join('');
-    return w > 0 ? { k, paths: [path((n) => n === 1), path((n) => n > 1 && n < 10), path((n) => n >= 10)] } : null;
+    return w > 0 ? { k, paths: [path((n) => n === 1), path((n) => n > 1 && n < 10)] } : null;
   }, [w, h]);
 
   // City cases: two kinds, three bars each.
@@ -137,10 +171,9 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
 
       <g className="story-fade" style={shown('hundred')}>
         {OWNERS.map(({ who, lines, color }, i) => {
-          const from = OWNERS.slice(0, i).reduce((n, o) => n + OF_100[o.who], 0), y = labelsTop + i * apart;
+          const y = labelsTop + i * apart;
           return (
             <g key={who}>
-              <path d={houses(from, from + OF_100[who], pitch)} transform={`translate(${edge}, ${gridTop})`} fill={color} />
               <path d={houses(0, 1, close ? 24 : 32)} transform={`translate(${beside}, ${y + (close ? 3 : 1)})`} fill={color} />
               <text x={beside + (close ? 24 : 32)} y={y + (close ? 21 : 26)} className="story-big">{OF_100[who]}</text>
               {inLine
@@ -151,25 +184,35 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
         })}
       </g>
 
+      <g className={`story-fade${scene === 'value' ? ' story-late' : ''}`} style={{ ...shown('value'), ...rest }}>
+        <line x1={edge + names + wide(CITY_SHARE)} x2={edge + names + wide(CITY_SHARE)} y1={top - 6} y2={top + row * BANDS.length - (row - thick) + 5} className="story-cityline" />
+        <text x={edge + names + wide(CITY_SHARE)} y={top - 11} textAnchor="middle" className="story-tick">All houses, {pct(CITY_SHARE)}</text>
+      </g>
       <g className="story-fade" style={shown('value', 'check')}>
-        {scene !== 'check' && (
-          <>
-            <line x1={edge + names + wide(CITY_SHARE)} x2={edge + names + wide(CITY_SHARE)} y1={top - 6} y2={top + row * BANDS.length - (row - thick) + 5} className="story-cityline" />
-            <text x={edge + names + wide(CITY_SHARE)} y={top - 11} textAnchor="middle" className="story-tick">All houses, {pct(CITY_SHARE)}</text>
-          </>
-        )}
         {BANDS.map((b, i) => {
-          const y = top + i * row, v = scene === 'check' ? b.away : b.share;
+          const [x, y] = barAt(i), check = scene === 'check', on = check || scene === 'value', wait = (sorting && !check ? 1.05 : 0) + i * 0.04;
           return (
             <g key={b.from}>
               <text x={edge} y={y + thick / 2 + 5} className="story-tick">{bandName(b)}</text>
-              {scene === 'check' && <Bar x={edge + names} y={y} length={wide(b.share)} thick={thick} fill={LIGHT} />}
-              <Bar x={edge + names} y={y} length={wide(v)} thick={thick} fill={DARK} />
-              <text x={edge + names + wide(b.share) + 8} y={y + thick / 2 + 5} className="story-name" style={{ strokeWidth: 12 }}>{pct(v)}</text>
+              <Bar x={x} y={y} length={wide(b.share)} thick={thick} fill={LIGHT} on={on} wait={wait} />
+              <Bar x={x} y={y} length={wide(check ? b.away : b.share)} full={wide(b.share)} thick={thick} fill={DARK} on={on} wait={wait} />
+              <Ride from={[x, y]} to={[x + wide(b.share), y]} on={on} wait={wait}><text x="8" y={thick / 2 + 5} className="story-name" style={{ strokeWidth: 12 }}>{pct(check ? b.away : b.share)}</text></Ride>
             </g>
           );
         })}
       </g>
+      {HUNDRED.map(({ band, place, who, color }, i) => {
+        const on = scene === 'hundred', [x, y] = barAt(band);
+        return (
+          <path
+            key={i} d={houses(0, 1, pitch)} className={`story-piece${on ? '' : ' is-gone'}`}
+            style={{
+              ...(on ? moved(edge + (i % 10) * pitch, gridTop + Math.floor(i / 10) * pitch) : moved(x + place * each, y + (thick - each * 0.74) / 2, `scale(${(each / pitch).toFixed(3)})`)),
+              ...rest, opacity: on ? 1 : 0, fill: on || who === 'company' ? color : TINT, pointerEvents: 'none',
+            }}
+          />
+        );
+      })}
 
       <g style={shown('map')} className="story-fade">
         <Tag on from={mid('corryville')} at={small ? at(474, 74) : at(716, 72)} end={small ? 'end' : 'start'} name="Corryville" value={pct(shareIn('corryville')!)} />
@@ -178,14 +221,27 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
       </g>
 
       {drawn && circles && (
-        <g className="story-fade" style={shown('owners')}>
-          <g transform={`translate(${w / 2}, ${h / 2})`}>
-            {circles.paths.map((d, i) => <path key={i} d={d} fill={SEED_SHADES[i]} />)}
-            <text y={close ? 5 : 2} textAnchor="middle" className="story-name" style={{ fill: '#fff', stroke: 'none', fontSize: low ? 12 : small ? 15 : 26 }}>{LARGEST}</text>
-            {!close && <text y="20" textAnchor="middle" className="story-note" style={{ fill: '#fff', stroke: 'none' }}>houses</text>}
-          </g>
+        <g className={`story-fade${scene === 'owners' ? ' story-after' : ''}`} style={shown('owners')}>
+          {circles.paths.map((d, i) => (
+            <path key={i} d={d} fill={SEED_SHADES[i]} className={`story-bloom${scene === 'owners' ? '' : ' is-off'}`} style={moved(w / 2, h / 2, `scale(${scene === 'owners' ? 1 : 0.8})`, (1 - i) * 0.15)} />
+          ))}
         </g>
       )}
+      {circles && LARGE.map(({ x, y, r: size }, i) => {
+        const on = scene === 'owners', { key, j } = FROM[i], [mx, my] = mid(key), far = Math.sqrt(j) * 9 * view.s, big = size * circles.k * 0.94;
+        return (
+          <circle
+            key={i} r={big} fill={DARK} className={`story-square${on ? '' : ' is-gone'}`}
+            style={{ ...(on ? moved(w / 2 + x * circles.k, h / 2 + y * circles.k, '', (i % 12) * 0.02) : moved(mx + far * Math.cos(j * 2.4), my + far * Math.sin(j * 2.4), `scale(${(3 / big).toFixed(3)})`)), opacity: on ? 1 : 0 }}
+          />
+        );
+      })}
+      <g className={`story-fade${scene === 'owners' ? ' story-late' : ''}`} style={shown('owners')}>
+        <g transform={`translate(${w / 2}, ${h / 2})`}>
+          <text y={close ? 5 : 2} textAnchor="middle" className="story-name" style={{ fill: '#fff', stroke: 'none', fontSize: low ? 12 : small ? 15 : 26 }}>{LARGEST}</text>
+          {!close && <text y="20" textAnchor="middle" className="story-note" style={{ fill: '#fff', stroke: 'none' }}>houses</text>}
+        </g>
+      </g>
 
       <g className="story-fade" style={shown('cases')}>
         {CASE_KINDS.map(([kind, title], k) => {
@@ -199,8 +255,12 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
                   <g key={who}>
                     <text x={edge} y={barTop + caseBar / 2 + 5} className="story-tick">{short}</text>
                     <text x={numbers} y={barTop + caseBar / 2 + 5} textAnchor="end" className="story-name">{pct(all[who])}</text>
-                    <Bar x={bars0} y={barTop} length={share(all[who]) - bars0} thick={caseBar} fill={color} />
-                    <line x1={share(alike[who])} x2={share(alike[who])} y1={barTop - 3} y2={barTop + caseBar + 3} className="story-lead" style={{ strokeWidth: 2.5 }} />
+                    <Bar x={bars0} y={barTop} length={share(all[who]) - bars0} thick={caseBar} fill={color} on={scene === 'cases'} wait={i * 0.08} />
+                    {/* It starts at the end of the bar, and slides to where it belongs. */}
+                    <line
+                      y1={barTop - 3} y2={barTop + caseBar + 3} className={`story-lead${scene === 'cases' ? ' story-slip' : ''}`}
+                      style={{ strokeWidth: 2.5, transform: `translateX(${share(alike[who])}px)`, '--from': `${share(all[who])}px` } as React.CSSProperties}
+                    />
                   </g>
                 );
               })}
@@ -211,12 +271,11 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
 
       <g className="story-fade" style={shown('market')}>
         {PURCHASES.map(({ year, share: v }, i) => {
-          const x = (w * (2 * i + 1)) / 6 - column / 2;
+          const x = (w * (2 * i + 1)) / 6 - column / 2, on = scene === 'market';
           return (
             <g key={year}>
-              <rect x={x} y={floor - tall(v)} width={column} height={tall(v)} rx="4" fill={i === PURCHASES.length - 1 ? DARK : STONE} />
-              <rect x={x} y={floor - 5} width={column} height="5" fill={i === PURCHASES.length - 1 ? DARK : STONE} />
-              <text x={x + column / 2} y={floor - tall(v) - 10} textAnchor="middle" className="story-big">{v}%</text>
+              <Column x={x} floor={floor} wide={column} tall={tall(v)} fill={i === PURCHASES.length - 1 ? DARK : STONE} on={on} wait={i * 0.22} />
+              <Ride from={[x + column / 2, floor]} to={[x + column / 2, floor - tall(v)]} on={on} wait={i * 0.22}><text y="-10" textAnchor="middle" className="story-big">{v}%</text></Ride>
               <text x={x + column / 2} y={floor + (small ? 20 : 26)} textAnchor="middle" className="story-name">{year}</text>
             </g>
           );

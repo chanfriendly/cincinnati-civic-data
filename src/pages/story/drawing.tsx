@@ -32,13 +32,61 @@ export function useSize() {
   return [ref, size] as const;
 }
 
+/** The scene before this one, for a move that only makes sense coming from there. */
+export function useBefore<S>(scene: S): S | null {
+  const [seen, setSeen] = useState<{ now: S; before: S | null }>({ now: scene, before: null });
+  if (seen.now === scene) return seen.before;
+  setSeen({ now: scene, before: seen.now });
+  return seen.now;
+}
+
 /** For what the dark bars are compared with. */
 export const STONE = '#9a8f82';
 
-/** A bar with a straight edge at zero and round corners at the end that shows the number. */
-export function Bar({ x, y, length, thick, fill }: { x: number; y: number; length: number; thick: number; fill: string }) {
-  const r = Math.min(4, length / 2);
-  return <path d={`M${x},${y}h${length - r}a${r},${r} 0 0 1 ${r},${r}v${thick - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${r - length}z`} fill={fill} />;
+/**
+ * Where a mark is now. Marks that keep their place in the drawing travel from
+ * one scene to the next, because v2.css gives their classes a transition:
+ * story-piece for a mark that moves, story-grow for a bar or a number on its
+ * end, story-draw for a line. `wait` starts one a little after the others.
+ */
+export const moved = (x: number, y: number, more = '', wait = 0) =>
+  ({ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) ${more}`, '--wait': `${wait.toFixed(3)}s` }) as React.CSSProperties;
+/** For what grows when its scene comes on. When the scene ends it fades first, and goes back to nothing out of sight. */
+export const growing = (on: boolean) => `story-grow${on ? '' : ' is-off'}`;
+
+/**
+ * A bar with a straight edge at zero and round corners at the end that shows the
+ * number. It grows from zero when `on` turns true. Give `full` when the length
+ * changes from one scene to another, so the bar stretches to the new one.
+ */
+export function Bar({ x, y, length, thick, fill, on = true, full = length, wait = 0 }: {
+  x: number; y: number; length: number; thick: number; fill: string; on?: boolean; full?: number; wait?: number;
+}) {
+  const r = Math.min(4, full / 2);
+  return (
+    <path
+      d={`M0,0h${full - r}a${r},${r} 0 0 1 ${r},${r}v${thick - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${r - full}z`} fill={fill}
+      className={growing(on)} style={moved(x, y, `scale(${on && full > 0 ? length / full : 0}, 1)`, wait)}
+    />
+  );
+}
+
+/** A column that rises from the floor, straight at the bottom and round at the top. */
+export function Column({ x, floor, wide, tall, fill, on = true, wait = 0 }: {
+  x: number; floor: number; wide: number; tall: number; fill: string; on?: boolean; wait?: number;
+}) {
+  const r = Math.min(4, tall / 2);
+  return (
+    <path
+      d={`M0,0v${r - tall}a${r},${r} 0 0 1 ${r},${-r}h${wide - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${tall - r}z`} fill={fill}
+      className={growing(on)} style={moved(x, floor, `scale(1, ${on ? 1 : 0})`, wait)}
+    />
+  );
+}
+
+/** Words that ride on the end of a bar or a column, from where it starts to where it ends. */
+export function Ride({ from, to, on, wait = 0, children }: { from: Point; to: Point; on: boolean; wait?: number; children: React.ReactNode }) {
+  return <g className={`${growing(on)} story-ride`} style={{ ...moved(...(on ? to : from), '', wait), opacity: on ? 1 : 0 }}>{children}</g>;
 }
 
 /** The largest view of part of the map that fits in the picture. */

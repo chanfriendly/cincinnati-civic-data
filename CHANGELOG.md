@@ -7,10 +7,28 @@
 ## Current Status
 
 **Phase:** Live. The 2.0 redesign was merged on 25 December 2026
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 **Active focus:** Site 2.0 (`docs/REDESIGN_2.0.md`). The launch audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 26 December 2026 — The other three stories move like the first
+
+The tax break, houses and evictions stories swapped one drawing for another at each step. In the first story the same dots travel
+from the map into the charts, and that is much of why it holds together. Now the others do it too. `DESIGN_SYSTEM.md`, "How a story
+moves", has the rules. No figure changed.
+
+- **Tax breaks.** The city opens as 50 circles, sized by homes. A new first step sizes the same circles by tax breaks, so four on
+  the east side swell from 14% to 38%. The front page shows both side by side, in place of two bars. `story/breakCircles.ts`
+  places the circles. They cover the same area both times, so a circle that grows got more than its share.
+- **Houses.** The hundred houses sort themselves by price before they become bars. The dots that turn into owners leave the map in
+  proportion to each neighborhood's company houses. They say nothing about where any one owner's houses are.
+- **Evictions.** The 57 dark blocks are the same 57 throughout: on the map, in each neighborhood's bar, and as the complex in
+  Mt. Airy. All of a neighborhood's blocks go to one spot in its middle, so the map still shows no address.
+- **Tried and dropped:** one large circle for each neighborhood's company houses, on the way from the map to the owners. They covered
+  each other and the map.
 
 ---
 
