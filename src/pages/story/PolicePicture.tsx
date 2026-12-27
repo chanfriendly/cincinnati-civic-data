@@ -134,7 +134,6 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
     const place = PLACES[i];
     return { x: stackAt(place.at) + (place.nth % 3) * each, y: ground - (Math.floor(place.nth / 3) + 1) * each * 1.12, s: body, on: is('killed') };
   };
-  const last = PEOPLE[BEFORE - 1];
 
   // ── The court's years, which slide from the long timeline to the columns ──
   const court = COURT.map(is('all', 'before', 'deal') ? atTime : atYear);
@@ -223,7 +222,6 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
       {/* 15 deaths, by year */}
       <g className="story-fade" style={shown('before')}>
         {[...Array(7)].map((_, i) => <text key={i} x={edge} y={(i + 0.5) * line + 5} className="story-tick">{1995 + i}</text>)}
-        <text x={edge + (small ? 48 : 66) + (last.nth + 1) * figure * 1.24 + 4} y={6.5 * line + (small ? 5 : 6)} className={`story-name${is('before') ? ' story-in' : ''}`} style={{ fontSize: small ? 14 : 16 }}>Timothy Thomas, 19</text>
       </g>
       {PEOPLE.map((p, i) => {
         const { x, y, s, on } = personAt(p, i), dark = is('killed') ? p.black : is('deal') || i === BEFORE - 1;

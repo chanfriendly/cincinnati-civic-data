@@ -61,7 +61,7 @@ const latest = FORCE[FORCE.length - 1];
 
 const STEPS: Step<Scene>[] = [
   {
-    scene: 'before', heading: 'Timothy Thomas was the fifteenth',
+    scene: 'before', heading: 'Cincinnati Race Riots',
     says: (
       <>
         <p>On April 7, 2001, a Cincinnati police officer chased Timothy Thomas through Over-the-Rhine and shot him. Thomas was 19 and unarmed. He was wanted on 14 warrants, mostly for traffic violations.</p>
@@ -166,7 +166,7 @@ export default function PoliceStory({ route }: { route?: Route }) {
         question={TOPIC.question}
         opening={(
           <>
-            <p className="lead">Partly. In 2000, the year before an officer killed Timothy Thomas, Cincinnati police used force {count(timesIn(2000))} times. In 2021 it was {timesIn(2021)}. {SO_FAR ? `So far in ${NOW} it’s` : `In ${NOW} it was`} {latest.times}, and most of the people they use it on are still Black.</p>
+            <p className="lead">Partly. In 2000 Cincinnati police used force {count(timesIn(2000))} times. In 2021 it was {timesIn(2021)}. {SO_FAR ? `So far in ${NOW} it’s` : `In ${NOW} it was`} {latest.times}, and most of the people they use it on are still Black.</p>
             <p className="fine">Force here is anything an officer has to report: physical force, chemical spray, a Taser, a gunshot, or someone hurt during an arrest.</p>
           </>
         )}
