@@ -20,7 +20,7 @@ export const COOLING = 'https://www.cincinnati-oh.gov/cityofcincinnati/news/city
 const DEATHS = 'https://www.wvxu.org/local-news/2026-09-03/are-greater-cincinnati-heat-related-deaths-undercounted';
 const VISITS = 'https://www.wvxu.org/local-news/2026-07-08/last-weeks-heat-caused-an-increase-in-hospital-visits-heres-how-to-stay-safe';
 
-const deg = (v: number) => `${v.toFixed(1)}°`;
+const deg = (v: number) => `${v.toFixed(1)}°F`;
 const TREES = ['under 20%', '20% to 40%', '40% to 60%', '60% or more'];
 
 const Shades = ({ names }: { names: string[] }) => (
@@ -68,7 +68,7 @@ function Yours({ nb }: { nb: string }) {
   return (
     <div className="topic-words" style={{ marginTop: 20 }}>
       <p>
-        At 6 in the morning {name} was {deg(p.dawn)}, {same ? 'about the same as the city as a whole' : `${Math.abs(more).toFixed(1)} degrees ${more > 0 ? 'warmer' : 'cooler'} than the city as a whole`}.
+        At 6 in the morning {name} was {deg(p.dawn)}, {same ? 'about the same as the city as a whole' : `${Math.abs(more).toFixed(1)}° ${more > 0 ? 'warmer' : 'cooler'} than the city as a whole`}.
         By 3 in the afternoon it was {deg(p.afternoon)}.
       </p>
       <p>
@@ -94,7 +94,7 @@ export default function Heat({ asked }: { asked?: string }) {
       <div className="topic-words">
         <p>
           On August 10, 2020, volunteers drove thermometers around the city at 6 in the morning, 3 in the afternoon and 7 in the evening.
-          At 3 the hottest neighborhood was about {Math.round(gap('afternoon'))} degrees warmer than the coolest. At 6 in the morning the gap was almost {Math.round(gap('dawn'))}.
+          At 3 the hottest neighborhood was about {Math.round(gap('afternoon'))}°F warmer than the coolest. At 6 in the morning the gap was almost {Math.round(gap('dawn'))}°F.
           Pavement and brick soak up heat all day and give it back all night.
         </p>
       </div>
@@ -113,12 +113,12 @@ export default function Heat({ asked }: { asked?: string }) {
               And the heat map was itself worked out partly from pictures of trees, so some of the match is built in.
             </p>
             <p>
-              The thermometers in the cars agree with it. Around sunrise they read {DAWN.driven.toFixed(1)} degrees warmer in the neighborhoods with the
+              The thermometers in the cars agree with it. Around sunrise they read {DAWN.driven.toFixed(1)}°F warmer in the neighborhoods with the
               fewest trees than in the ones with the most.
             </p>
             <p>
               We checked income too. Poorer neighborhoods were no hotter than richer ones. Westwood has about twice as much tree cover as Oakley,
-              where incomes are twice as high. But the third of neighborhoods with the most renters was {thirds('renterShare').toFixed(1)} degrees warmer at 6 AM than the third
+              where incomes are twice as high. But the third of neighborhoods with the most renters was {thirds('renterShare').toFixed(1)}°F warmer at 6 AM than the third
               with the fewest, and most renters can’t plant a tree without asking.
             </p>
           </div>
@@ -131,7 +131,7 @@ export default function Heat({ asked }: { asked?: string }) {
                 ))}
               </tbody>
             </table>
-            <p className="fine" style={{ marginTop: 10 }}>Average temperature (°F) on the heat map, August 10, 2020.</p>
+            <p className="fine" style={{ marginTop: 10 }}>Average temperature on the heat map, August 10, 2020.</p>
           </div>
         </div>
       </section>

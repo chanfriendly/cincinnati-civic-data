@@ -14,6 +14,23 @@
 
 ---
 
+## 26 December 2026 — The climate story: charts anyone can read, and what to do about it
+
+- **The temperature chart made a reader ask if it was in Celsius.** It said "53.4°" with no unit, and nothing explained that this is an average of
+  every day and night of the year. Every temperature in the story and on the heat page now says °F.
+- **131 scattered dots with two short lines didn't show anything at a glance.** Each year is now a bar above or below the 1971 to 2000 average.
+  You can see that every year since 2015 has been above it. The rain chart works the same way, and the bars stretch or flip from one to the other.
+- **"What to do about it?"** lists seven recommendations, each from a body whose job it is, with how far Cincinnati has gotten and who decides.
+  It's in `src/pages/story/ClimateAdvice.tsx`, and `YEARLY_UPDATES.md` (October) says what to check.
+- **Ohio dropped its rule on storm shelters in new schools.** Section 423.5 of the building code reads "Deleted". Fire and police stations and
+  911 centers still need them. The pause ended in November 2022, so older pages
+  can make it look as if the rule came back. Read the code itself.
+- **NOAA's rainfall figures for Ohio (Atlas 14, volume 2, 2004) say themselves** that they assume no effect of climate change in future years.
+- **Left out, because the sources don't agree or don't say:** how many homes here have no air conditioning (2,000 and 18,000 have both been
+  reported), and how many of the City's 25 rain projects are done.
+
+---
+
 ## 26 December 2026 — Correction: tornadoes in the climate story
 
 For a few hours the story said Oklahoma City's county "gets about three times as many" tornadoes as Hamilton County. It has had eight times

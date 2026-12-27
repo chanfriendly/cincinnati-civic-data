@@ -1070,6 +1070,25 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .story-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .story-key i { width: 18px; height: 12px; border: 1px solid var(--ink); }
 .story-key i.is-none { background: repeating-linear-gradient(135deg, var(--paper) 0 2.5px, #b9ad9d 2.5px 3.7px); }
+/* What experts recommend, and how far the city has gotten: three columns, or one under another on a phone */
+.todo-lead { max-width: 44rem; margin-top: 12px; font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+.source-table.todo { margin-block: 24px 26px; font-size: 16px; line-height: 1.55; }
+.todo tbody th { font: 500 21px/1.25 Newsreader, Georgia, serif; letter-spacing: -.01em; text-wrap: balance; }
+.todo-who { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
+@media print, (min-width: 761px) {
+  .todo { table-layout: fixed; }
+  .source-table.todo :is(th, td) { padding: 18px clamp(20px, 3vw, 44px) 18px 0; }
+  .source-table.todo :is(th, td):last-child { padding-right: 0; }
+  .source-table.todo thead th { padding-block: 0 8px; }
+  .todo thead th:first-child { width: 24%; }
+}
+@media print { .todo + .todo-lead { padding-bottom: 22px; } }
+@media screen and (max-width: 760px) {
+  .source-table.todo tr { padding-block: 20px; }
+  .source-table.todo tbody th { font-size: 21px; }
+  .source-table.todo td { margin-top: 8px; }
+  .source-table.todo td:not([data-label])::before { content: none; }
+}
 .story-next { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 26px clamp(28px, 4vw, 56px); }
 .story-next p { line-height: 1.55; }
 .story-next p + p { margin-top: 8px; }

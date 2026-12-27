@@ -23,9 +23,10 @@ import { count, pct } from '../facts/words';
 import { REPORT_2016, REPORT_2026, SEWER_HELP } from '../tabs/Climate/Basements';
 import { HEAT_FILES, RELEAF, TREE_REPORT } from '../tabs/Climate/Heat';
 import type { Route } from '../utils/route';
+import ClimateAdvice from './story/ClimateAdvice';
 import ClimatePicture, { type Scene } from './story/ClimatePicture';
 import {
-  AHEAD, COUNTIES, HEAT, HEAT_CITY, HERE, IN_ZONE, LATELY, MOVED, NEARBY, RISK, STORM_2016, STORM_2026, SUMMER, THEN, WARMEST, YEARS, backupsIn, gap, over, treesAgainst, worse,
+  ABOVE_SINCE, AHEAD, COUNTIES, HEAT, HEAT_CITY, HERE, IN_ZONE, LATELY, MOVED, NEARBY, RISK, STORM_2016, STORM_2026, SUMMER, THEN, WARMEST, YEARS, backupsIn, gap, over, treesAgainst, worse,
 } from './story/climate';
 import Telling, { type Step } from './story/Telling';
 
@@ -75,8 +76,9 @@ const STEPS: Step<Scene>[] = [
     scene: 'warmer', heading: 'It’s already two degrees warmer',
     says: (
       <>
-        <p>From {THEN.from} to {THEN.to} the county averaged {over('temp', THEN).toFixed(1)} degrees. Over the last nine years it was {over('temp', LATELY).toFixed(1)}. The warmest year in {YEARS.length} years of records was {WARMEST.year}.</p>
-        <p>Summer nights have warmed more than summer days: {lows.toFixed(1)} degrees against {highs.toFixed(1)}. A summer day is no hotter now than it was from 1931 to 1960. A summer night is {(SUMMER.low.lately - SUMMER.low.thirties).toFixed(1)} degrees warmer.</p>
+        <p>From {THEN.from} to {THEN.to} the average temperature in Hamilton County was {over('temp', THEN).toFixed(1)}°F, counting every day and night, winter and summer. Over the last nine years it was {over('temp', LATELY).toFixed(1)}°F.</p>
+        <p>Every year since {ABOVE_SINCE} has been warmer than that old average. The warmest in {YEARS.length} years of records was {WARMEST.year}.</p>
+        <p>Summer nights have warmed more than summer days: {lows.toFixed(1)}°F against {highs.toFixed(1)}°F. A summer day is no hotter now than it was from 1931 to 1960. A summer night is {(SUMMER.low.lately - SUMMER.low.thirties).toFixed(1)}°F warmer.</p>
       </>
     ),
   },
@@ -93,8 +95,8 @@ const STEPS: Step<Scene>[] = [
     scene: 'ahead', heading: 'We won’t get Buffalo’s summers',
     says: (
       <>
-        <p>Buffalo and Duluth are <Out href={HAVENS}>often called climate havens</Out>. As the world warms, each can expect about {ahead('Buffalo')} more days a year at 95 degrees or hotter. Cincinnati can expect about {ahead('Cincinnati')}. That’s closer to Charlotte than to Cleveland.</p>
-        <p>This is a projection from climate models, for when the world is 3.6 degrees warmer than in the late 1800s. How soon that comes depends on how much coal, oil and gas the world burns.</p>
+        <p>Buffalo and Duluth are <Out href={HAVENS}>often called climate havens</Out>. As the world warms, each can expect about {ahead('Buffalo')} more days a year at 95°F or hotter. Cincinnati can expect about {ahead('Cincinnati')}. That’s closer to Charlotte than to Cleveland.</p>
+        <p>This is a projection from climate models, for when the world is 3.6°F warmer than in the late 1800s. How soon that comes depends on how much coal, oil and gas the world burns.</p>
       </>
     ),
   },
@@ -102,8 +104,8 @@ const STEPS: Step<Scene>[] = [
     scene: 'hot', heading: 'The heat isn’t spread evenly',
     says: (
       <>
-        <p>On August 10, 2020, volunteers drove around the city with thermometers on their cars. At 6 in the morning, as the sun came up, Over-the-Rhine was still {Math.round(HEAT.overtherhine.dawn)} degrees. East Westwood was {Math.round(HEAT.eastwestwood.dawn)}.</p>
-        <p>The gap was wider then than in the afternoon, when it was {afternoon.toFixed(1)} degrees. Brick and pavement hold the day’s heat all night.</p>
+        <p>On August 10, 2020, volunteers drove around the city with thermometers on their cars. At 6 in the morning, as the sun came up, Over-the-Rhine was still {Math.round(HEAT.overtherhine.dawn)}°F. East Westwood was {Math.round(HEAT.eastwestwood.dawn)}°F.</p>
+        <p>The gap was wider then than in the afternoon, when it was {afternoon.toFixed(1)}°F. Brick and pavement hold the day’s heat all night.</p>
       </>
     ),
   },
@@ -111,8 +113,8 @@ const STEPS: Step<Scene>[] = [
     scene: 'trees', heading: 'Fewer trees, hotter nights',
     says: (
       <>
-        <p>The {dawn.few === 7 ? 'seven' : dawn.few} neighborhoods with the fewest trees were {dawn.map.toFixed(1)} degrees warmer around sunrise than the {dawn.many} where trees cover half the land or more.</p>
-        <p>Some of that is built in, because the heat map was modeled partly from pictures of trees. But the thermometers on the cars show the same gap, {dawn.driven.toFixed(1)} degrees. Places with few trees also have more pavement and bigger buildings, so trees alone don’t explain it.</p>
+        <p>The {dawn.few === 7 ? 'seven' : dawn.few} neighborhoods with the fewest trees were {dawn.map.toFixed(1)}°F warmer around sunrise than the {dawn.many} where trees cover half the land or more.</p>
+        <p>Some of that is built in, because the heat map was modeled partly from pictures of trees. But the thermometers on the cars show the same gap, {dawn.driven.toFixed(1)}°F. Places with few trees also have more pavement and bigger buildings, so trees alone don’t explain it.</p>
         <p>This is something a city can change. Cincinnati’s tree cover grew from {pct(HEAT_CITY.trees2011)} of its land in 2011 to {pct(HEAT_CITY.trees)} in 2020, and it grew in every neighborhood.</p>
         <p><a className="link" href="#climate/heat">Which neighborhoods are hottest?</a></p>
       </>
@@ -173,7 +175,7 @@ export default function ClimateStory({ route }: { route?: Route }) {
                 Trees cover {pct(here.trees)} of {here.treesWith ? `${name} and ${getNeighborhood(here.treesWith)!.name} together` : name}. In the city it’s {pct(HEAT_CITY.trees)}.
               </p>
               <p className="fact-more">
-                At 6 AM on August 10, 2020, it was {here.dawn.toFixed(1)} degrees, {Math.abs(more) < 0.25 ? 'about the same as the city as a whole' : `${Math.abs(more).toFixed(1)} ${more > 0 ? 'warmer' : 'cooler'} than the city as a whole`}.
+                At 6 AM on August 10, 2020, it was {here.dawn.toFixed(1)}°F, {Math.abs(more) < 0.25 ? 'about the same as the city as a whole' : `${Math.abs(more).toFixed(1)}° ${more > 0 ? 'warmer' : 'cooler'} than the city as a whole`}.
               </p>
               <p className="fact-more">
                 {then + now === 0
@@ -184,6 +186,8 @@ export default function ClimateStory({ route }: { route?: Route }) {
             </div>
           );
         }}
+        after={<ClimateAdvice />}
+        nextHeading="What you can do yourself"
         next={(
           <>
             <li>

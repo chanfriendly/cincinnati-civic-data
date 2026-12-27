@@ -95,13 +95,16 @@ interface Props<S extends string> extends YoursProps {
   picture: (scene: S, yours: string | null) => ReactNode;
   /** A neighborhood named in the link. */
   asked?: string;
-  /** What a reader can do, as list items. */
+  /** A section between the story and what a reader can do. */
+  after?: ReactNode;
+  /** What a reader can do, as list items, and the heading over them. */
   next: ReactNode;
+  nextHeading?: string;
   sources: ReactNode;
 }
 
 export default function Telling<S extends string>({
-  question, opening, steps, first, last, picture, asked, next, sources, ...yours
+  question, opening, steps, first, last, picture, asked, after, next, nextHeading = 'What you can do with this', sources, ...yours
 }: Props<S>) {
   const [nb, setNb] = useState<string | null>(asked && getNeighborhood(asked) ? asked : null);
   const [step, refs] = useStep(steps.length + 1);
@@ -136,9 +139,11 @@ export default function Telling<S extends string>({
         </div>
       </article>
 
+      {after}
+
       <section className="band band-paper" aria-labelledby="story-next">
         <div className="wrap">
-          <h2 id="story-next" className="heading">What you can do with this</h2>
+          <h2 id="story-next" className="heading">{nextHeading}</h2>
           <ul className="story-next">{next}</ul>
           <p className="sources" style={{ marginTop: 34 }}>{sources}</p>
         </div>

@@ -64,6 +64,10 @@ export const THEN = { from: 1971, to: 2000 }, LATELY = { from: LAST_YEAR - 8, to
 export const over = (what: 'temp' | 'rain', { from, to }: { from: number; to: number }) =>
   mean(YEARS.filter((y) => y.year >= from && y.year <= to).map((y) => y[what]));
 export const WARMEST = YEARS.reduce((a, b) => (b.temp > a.temp ? b : a));
+/** How far each year was from the 1971 to 2000 average, in °F and in inches. */
+export const APART = YEARS.map((y) => ({ year: y.year, temp: y.temp - over('temp', THEN), rain: y.rain - over('rain', THEN) }));
+/** Every year from this one on has been warmer than that average. */
+export const ABOVE_SINCE = [...APART].reverse().find((y) => y.temp <= 0)!.year + 1;
 export const SUMMER = climate.summer;
 export const AHEAD = climate.ahead;
 
@@ -91,7 +95,7 @@ export const inOrder = by;
 export const gap = (time: Time) => by(time)[0][time] - by(time)[placed.length - 1][time];
 
 /** Steps of one degree above the coolest neighborhood at that hour, by the figures as we write them: 0 to 3. */
-export const HOTTER = ['less than 1°', '1° to 2°', '2° to 3°', '3° or more'];
+export const HOTTER = ['less than 1°F', '1° to 2°F', '2° to 3°F', '3°F or more'];
 export function hotStep(key: string, time: Time): number {
   const above = Math.round((HEAT[key][time] - by(time)[placed.length - 1][time]) * 10) / 10;
   return Math.max(0, Math.min(3, Math.floor(above)));

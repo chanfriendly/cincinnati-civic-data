@@ -505,6 +505,10 @@ const TYPED = [
     const more = climate.over('temp', climate.LATELY) - climate.over('temp', climate.THEN);
     return [between(more, 1.75, 2.35), `${more.toFixed(2)} degrees`];
   }],
+  [HAVEN, 'has been warmer than that old average.', () => {
+    const since = climate.APART.filter((y) => y.year >= climate.ABOVE_SINCE), least = Math.min(...since.map((y) => y.temp));
+    return [since.length >= 5 && least > 0, `${since.length} years in a row, the coolest ${least.toFixed(1)} degrees above`];
+  }],
   [HAVEN, 'A summer day is no hotter now than it was from 1931 to 1960.', () => {
     const { low, high } = climate.SUMMER;
     return [Math.abs(high.lately - high.thirties) < 0.4 && low.lately - low.thirties > 0.7, `highs of ${high.thirties} then and ${high.lately} now, lows of ${low.thirties} and ${low.lately}`];

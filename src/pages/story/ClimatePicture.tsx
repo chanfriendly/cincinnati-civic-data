@@ -1,8 +1,8 @@
 /**
  * The picture beside "Is Cincinnati a climate haven?". Three sets of marks carry
  * it. A column for each large county puts itself in order twice, by the cost of
- * all bad weather and then of tornadoes. A dot for each year moves from
- * temperature to rain. A dot for each neighborhood leaves the heat map, lines up
+ * all bad weather and then of tornadoes. A bar for each year hangs above or
+ * below the 1971 to 2000 average, first for temperature and then for rain. A dot for each neighborhood leaves the heat map, lines up
  * by its trees, and goes home as the count of its flooded basements.
  *
  * The sets never turn into each other: a county isn't a year, and a year isn't a
@@ -16,7 +16,7 @@ import { count, pct } from '../../facts/words';
 import { dayOf } from '../../utils/soql';
 import { Bar, CityShapes, Frame, Key, SHADES, SHAPES, Tag, WHOLE, fit, moved, useSize, type Point } from './drawing';
 import {
-  AHEAD, BARE, COUNTIES, FIRST_YEAR, HEAT, HOTTER, LAST_YEAR, LATELY, LEAFY, MOVED, RISK, STORM_2026, THEN, YEARS, hotStep, over, type Hazard,
+  ABOVE_SINCE, AHEAD, APART, BARE, COUNTIES, FIRST_YEAR, HEAT, HOTTER, LAST_YEAR, LATELY, LEAFY, MOVED, RISK, STORM_2026, THEN, YEARS, hotStep, over, type Hazard,
 } from './climate';
 import { person } from './shapes';
 
@@ -41,9 +41,12 @@ const NAMED: Array<{ in: 'weather' | 'tornado'; name: string; state: string; say
 ];
 const dollars = (v: number) => `$${v < 1 ? v.toFixed(2) : Math.round(v).toLocaleString('en-US')}`;
 
-const RAIN = { from: 20, to: 66, ticks: [30, 40, 50, 60] }, TEMP = { from: 49, to: 58, ticks: [50, 52, 54, 56] };
-const STAND = { temp: [over('temp', THEN), over('temp', LATELY)], rain: [over('rain', THEN), over('rain', LATELY)] };
-const within = (year: number, { from, to }: { from: number; to: number }) => year >= from && year <= to;
+/** The two charts of years. Each scale runs from the largest shortfall to the largest excess, in °F or in inches. */
+const BY_YEAR = {
+  temp: { least: -4.4, most: 4.4, ticks: [4, 2, -2, -4], tick: (t: number) => `${Math.abs(t)}° ${t > 0 ? 'warmer' : 'cooler'}`, title: 'Average temperature of each year, °F', short: 'Average temperature, °F' },
+  rain: { least: -21, most: 23, ticks: [20, 10, -10, -20], tick: (t: number) => `${Math.abs(t)}″ ${t > 0 ? 'more' : 'less'}`, title: 'Rain and melted snow in each year, inches', short: 'Rain and snow, inches' },
+};
+const USUAL = { temp: over('temp', THEN), rain: over('rain', THEN) }, NOW = { temp: over('temp', LATELY), rain: over('rain', LATELY) };
 
 const TREES = { most: 76, from: 68, to: 73.6 };
 const inTrees = ['overtherhine', 'mtadams', 'oakley', 'eastwestwood'];
@@ -62,9 +65,9 @@ const LABELS: Record<Scene, string> = {
   all: `${COUNTIES.length} columns, one for each large county, from the lowest expected cost of bad weather to the highest. Hamilton County is number ${BY.weather.place.get(HAMILTON)! + 1}, at ${dollars(HAMILTON.cost.weather)} a person each year.`,
   claim: `The same columns. Hamilton County, ${dollars(HAMILTON.cost.weather)}, among them ${NAMED.filter((c) => c.in === 'weather').map((c) => `${c.says}, ${dollars(COUNTIES.find((x) => x.name === c.name && x.state === c.state)!.cost.weather)}`).join('; ')}.`,
   tornado: `The columns in a new order, for tornadoes alone. Hamilton County moves far to the right, to number ${BY.tornado.place.get(HAMILTON)! + 1} of ${COUNTIES.length}, at ${dollars(HAMILTON.cost.tornado)} a person.`,
-  warmer: `A dot for each year from ${FIRST_YEAR} to ${LAST_YEAR}. The average temperature was ${STAND.temp[0].toFixed(1)} degrees from ${THEN.from} to ${THEN.to} and ${STAND.temp[1].toFixed(1)} from ${LATELY.from} to ${LATELY.to}.`,
-  wetter: `The same dots by inches of rain and melted snow. The average was ${STAND.rain[0].toFixed(1)} inches from ${THEN.from} to ${THEN.to} and ${STAND.rain[1].toFixed(1)} from ${LATELY.from} to ${LATELY.to}.`,
-  ahead: `Bars for how many more days at 95 degrees or hotter each city can expect: ${AHEAD.map((c) => `${c.place} ${Math.round(c.days95)}`).join(', ')}.`,
+  warmer: `A bar for each year from ${FIRST_YEAR} to ${LAST_YEAR}, above a line if the year was warmer than the ${THEN.from} to ${THEN.to} average of ${USUAL.temp.toFixed(1)} degrees Fahrenheit, and below it if cooler. Every bar since ${ABOVE_SINCE} is above the line. From ${LATELY.from} to ${LATELY.to} the average was ${NOW.temp.toFixed(1)} degrees.`,
+  wetter: `The same years, above the line if they had more rain and melted snow than the ${THEN.from} to ${THEN.to} average of ${USUAL.rain.toFixed(1)} inches, and below it if they had less. From ${LATELY.from} to ${LATELY.to} the average was ${NOW.rain.toFixed(1)} inches.`,
+  ahead: `Bars for how many more days at 95 degrees Fahrenheit or hotter each city can expect: ${AHEAD.map((c) => `${c.place} ${Math.round(c.days95)}`).join(', ')}.`,
   hot: 'A map of temperatures at 6 in the morning. The neighborhoods around downtown are darkest. The western hills and the far east side are palest.',
   trees: `A dot for each neighborhood. The fewer trees, the hotter: ${average(FEW).toFixed(1)} degrees where trees cover under ${BARE}% of the land, ${average(MANY).toFixed(1)} where they cover half or more.`,
   basements: 'A map with circles for sewer backups after the storm of July 2026. The largest are in Oakley, Pleasant Ridge and Hyde Park, away from the flood zones along the rivers.',
@@ -91,15 +94,15 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
   });
   const us = columnOf(HAMILTON), ourLine = floor * (is('tornado') ? 0.66 : small ? 0.14 : 0.28);
 
-  // ── A dot for each year ──
-  const left = small ? 30 : 44, across = (w - left - edge) / YEARS.length, base = floor - 6, top = small ? 34 : 40;
-  const atYear = (year: number) => left + (year - FIRST_YEAR + 0.5) * across;
-  const what = is('wetter') ? 'rain' : 'temp', scale = what === 'rain' ? RAIN : TEMP;
-  const upTo = (v: number, s = scale) => base - ((v - s.from) / (s.to - s.from)) * (base - top);
-  const stand = STAND[what].map((v, i) => {
-    const span = i === 0 ? THEN : LATELY, peak = Math.max(...YEARS.filter((y) => within(y.year, span)).map((y) => y[what]));
-    return { v, span, y: upTo(v), says: upTo(peak) - (small ? 22 : 32) };
-  });
+  // ── A bar for each year, up or down from the usual ──
+  const years = is('warmer', 'wetter'), what = is('wetter') ? 'rain' : 'temp';
+  const yearsLeft = small ? 73 : 78, across = (w - yearsLeft - edge) / YEARS.length, yearsTop = small ? 58 : 84, yearsBase = floor - (small ? 2 : 8);
+  const atYear = (year: number) => yearsLeft + (year - FIRST_YEAR) * across;
+  const upTo = (v: number, of: 'temp' | 'rain' = what) => yearsBase - ((v - BY_YEAR[of].least) / (BY_YEAR[of].most - BY_YEAR[of].least)) * (yearsBase - yearsTop);
+  const usual = upTo(0);
+
+  // ── Trees across, heat up ──
+  const left = small ? 30 : 44, base = floor - 6, top = small ? 34 : 40;
 
   // ── The map, and a dot for each neighborhood ──
   const view = fit(WHOLE, w, h);
@@ -131,25 +134,28 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
       const c = by.order[Number(near)];
       return c && `${c.name}, ${c.state}: ${dollars(c.cost[hazard])} a person each year${is('tornado') ? ' from tornadoes' : ''}`;
     }
-    if (is('warmer', 'wetter')) {
+    if (years) {
       const y = YEARS.find((v) => String(v.year) === near);
-      return y && `${y.year}: ${y.temp.toFixed(1)}° on average, and ${y.rain.toFixed(1)} inches of rain and snow`;
+      if (!y) return null;
+      const more = y[what] - USUAL[what], far = Math.abs(more).toFixed(1);
+      if (what === 'temp') return `${y.year} averaged ${y.temp.toFixed(1)}°F, ${far === '0.0' ? 'the same as usual' : `${far}° ${more > 0 ? 'warmer' : 'cooler'} than usual`}`;
+      return `${y.year} had ${y.rain.toFixed(1)} inches, ${far === '0.0' ? 'the same as usual' : `${far} ${more > 0 ? 'more' : 'less'} than usual`}`;
     }
     const nb = getNeighborhood(near), here = nb && HEAT[nb.key];
     if (!nb || !here) return null;
     if (is('basements')) return `${nb.name}: ${count(STORM_2026.at[nb.key] ?? 0)} ${STORM_2026.at[nb.key] === 1 ? 'address' : 'addresses'}`;
-    return `${nb.name}: ${here.dawn.toFixed(1)}° at 6 AM, with ${pct(here.trees)} of its land under trees`;
+    return `${nb.name}: ${here.dawn.toFixed(1)}°F at 6 AM, with ${pct(here.trees)} of its land under trees`;
   };
   const eachCounty = `Each column is one of the ${COUNTIES.length} U.S. counties with at least ${count(RISK.least)} people.`;
-  const warmerThan = small ? 'Degrees above the coolest, 6 AM, August 10, 2020. Modeled.' : 'How much warmer than the coolest neighborhood at 6 AM, August 10, 2020. Modeled.';
+  const warmerThan = small ? 'Warmer than the coolest by, 6 AM, August 10, 2020. Modeled.' : 'How much warmer than the coolest neighborhood at 6 AM, August 10, 2020. Modeled.';
   const shades = <Key names={HOTTER} />;
   const captions: Record<Scene, React.ReactNode> = {
     all: `${eachCounty} Height: what FEMA expects bad weather to cost each person in a year.`,
     claim: `${eachCounty} Height: what FEMA expects bad weather to cost each person in a year.`,
     tornado: 'The same counties, for tornadoes alone. The columns are drawn to a larger scale than before.',
-    warmer: `Each dot is a year in Hamilton County, from ${FIRST_YEAR} to ${LAST_YEAR}. Lines: averages.`,
-    wetter: 'The same years, by inches of rain and melted snow.',
-    ahead: 'Modeled, for a world 3.6° warmer than in the late 1800s.',
+    warmer: `Each bar is a year. Dark ones were warmer than the average from ${THEN.from} to ${THEN.to}. Pale ones were cooler.`,
+    wetter: `Each bar is a year. Dark ones were wetter than the average from ${THEN.from} to ${THEN.to}. Pale ones were drier.`,
+    ahead: 'Modeled, for a world 3.6°F warmer than in the late 1800s.',
     hot: <>{warmerThan} {shades}</>,
     trees: 'Each dot is a neighborhood. Trees were measured. Temperatures are from the modeled map.',
     basements: `Circles: addresses where the sewer backed up, ${dayOf(STORM_2026.from)} to ${dayOf(STORM_2026.to)}, 2026. Shaded: FEMA’s flood zones.`,
@@ -161,9 +167,9 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
     const x = e.clientX - e.currentTarget.ownerSVGElement!.getBoundingClientRect().left;
     setNear(String(costs
       ? Math.min(COUNTIES.length - 1, Math.max(0, Math.floor((x - edge) / slot)))
-      : Math.min(LAST_YEAR, Math.max(FIRST_YEAR, FIRST_YEAR + Math.floor((x - left) / across)))));
+      : Math.min(LAST_YEAR, Math.max(FIRST_YEAR, FIRST_YEAR + Math.floor((x - yearsLeft) / across)))));
   };
-  const label = is('yours') && yours ? `${LABELS.yours} ${getNeighborhood(yours)!.name}: ${HEAT[yours].dawn.toFixed(1)} degrees.` : LABELS[scene];
+  const label = is('yours') && yours ? `${LABELS.yours} ${getNeighborhood(yours)!.name}: ${HEAT[yours].dawn.toFixed(1)} degrees Fahrenheit.` : LABELS[scene];
 
   return (
     <Frame box={ref} w={w} h={h} scene={scene} label={label} caption={told() ?? captions[scene]} onLeave={() => setNear(null)}>
@@ -172,8 +178,8 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
         <path d={flood.d} fillRule="evenodd" className="story-fade" style={{ fill: '#8fb0b3', fillOpacity: 0.6, ...shown('basements') }} />
         {yours && <path d={SHAPES[yours].d} className="story-chosen story-fade" style={shown('yours')} />}
       </CityShapes>
-      {tagged('overtherhine', -4, 104, 'end', small ? '' : `${HEAT.overtherhine.dawn.toFixed(1)}°`, is('hot'))}
-      {tagged('eastwestwood', w < 320 ? -28 : small ? -50 : -62, -58, 'end', small ? '' : `${HEAT.eastwestwood.dawn.toFixed(1)}°`, is('hot'))}
+      {tagged('overtherhine', -4, 104, 'end', small ? '' : `${HEAT.overtherhine.dawn.toFixed(1)}°F`, is('hot'))}
+      {tagged('eastwestwood', w < 320 ? -28 : small ? -50 : -62, -58, 'end', small ? '' : `${HEAT.eastwestwood.dawn.toFixed(1)}°F`, is('hot'))}
 
       {/* A column for each county */}
       {COUNTIES.map((c) => {
@@ -205,40 +211,46 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
         );
       })}
 
-      {/* A dot for each year */}
-      {(['warmer', 'wetter'] as const).map((s) => {
-        const mine = s === 'wetter' ? RAIN : TEMP;
+      {/* A bar for each year. It grows out of the line, and from temperature to rain it stretches or flips to the other side. */}
+      {(['temp', 'rain'] as const).map((of) => (
+        <g key={of} className="story-fade" style={shown(of === 'temp' ? 'warmer' : 'wetter')}>
+          {BY_YEAR[of].ticks.map((t) => (
+            <g key={t}>
+              <line x1={yearsLeft} x2={w - edge} y1={upTo(t, of)} y2={upTo(t, of)} className="story-grid" />
+              <text x={yearsLeft - 8} y={upTo(t, of) + 4} textAnchor="end" className="story-tick">{BY_YEAR[of].tick(t)}</text>
+            </g>
+          ))}
+          <text x={yearsLeft - 8} y={upTo(0, of) + 4} textAnchor="end" className="story-tick" style={{ fill: 'var(--ink)', fontWeight: 600 }}>Usual</text>
+          <text x={edge} y={small ? 13 : 24} className={note}>{small ? BY_YEAR[of].short : BY_YEAR[of].title}</text>
+          {!small && <text x={edge} y={44} className="story-tick">Hamilton County{of === 'temp' && ', every day and night of the year'}</text>}
+        </g>
+      ))}
+      <g className="story-fade" style={{ opacity: years ? 1 : 0 }}>
+        {(small ? [1900, 1950, 2000] : [1900, 1925, 1950, 1975, 2000, 2025]).map((y) => <text key={y} x={y === 2025 ? w - edge : atYear(y + 0.5)} y={floor + (small ? 14 : 18)} textAnchor={y === 2025 ? 'end' : 'middle'} className="story-tick">{y}</text>)}
+      </g>
+      {APART.map((y) => (
+        <rect key={y.year} width="1" height="1" fill={near === String(y.year) && years ? 'var(--ink)' : y[what] > 0 ? DARK : LIGHT} className="story-piece"
+          style={{ ...moved(atYear(y.year) + across * 0.1, usual, `scale(${(across * 0.8).toFixed(2)}, ${years ? (upTo(y[what]) - usual).toFixed(2) : 0})`, years ? (y.year - FIRST_YEAR) * 0.004 : 0), opacity: years ? 1 : 0 }} />
+      ))}
+      <line x1={yearsLeft} x2={w - edge} y1={0} y2={0} stroke="var(--ink)" strokeWidth="1.5" className="story-piece" style={{ ...moved(0, usual), opacity: years ? 1 : 0 }} />
+      {(['temp', 'rain'] as const).map((of) => {
+        const on = is(of === 'temp' ? 'warmer' : 'wetter'), x1 = atYear(LATELY.from), x2 = atYear(LATELY.to + 1), y = yearsTop - (small ? 5 : 8), more = (NOW[of] - USUAL[of]).toFixed(1);
+        const under = small ? upTo(BY_YEAR[of].least, of) - 2 : upTo(BY_YEAR[of].least * 0.62, of), mid = atYear(2016);
         return (
-          <g key={s} className="story-fade" style={shown(s)}>
-            {mine.ticks.map((t) => (
-              <g key={t}>
-                <line x1={left} x2={w - edge} y1={upTo(t, mine)} y2={upTo(t, mine)} className="story-grid" />
-                <text x={left - 7} y={upTo(t, mine) + 4} textAnchor="end" className="story-tick">{t}{s === 'warmer' ? '°' : '″'}</text>
-              </g>
-            ))}
+          <g key={of} {...(on ? { className: 'story-fade story-late' } : { className: 'story-fade' })} style={{ opacity: on ? 1 : 0 }}>
+            <path d={`M${x1},${y + 5}V${y}H${x2}V${y + 5}`} fill="none" stroke="var(--ink)" strokeWidth="1.5" />
+            <text x={x2} y={y - (small ? 7 : 27)} textAnchor="end" className={note}>{small && `${LATELY.from}–${String(LATELY.to).slice(2)}: `}{of === 'temp' ? `${more}°F warmer than usual` : `${more} inches more than usual`}</text>
+            {!small && <text x={x2} y={y - 9} textAnchor="end" className="story-tick" style={{ fill: 'var(--ink)' }}>on average, {LATELY.from} to {LATELY.to}</text>}
+            <line x1={mid} x2={mid} y1={usual + 3} y2={under - (small ? 13 : 15)} className="story-lead" />
+            <text x={w - edge} y={under} textAnchor="end" className={note}>Usual: {USUAL[of].toFixed(1)}{of === 'temp' ? '°F' : ' inches'}</text>
+            {!small && <text x={w - edge} y={under + 19} textAnchor="end" className="story-tick" style={{ fill: 'var(--ink)' }}>the average from {THEN.from} to {THEN.to}</text>}
           </g>
         );
       })}
-      <g className="story-fade" style={shown('warmer', 'wetter')}>
-        {(small ? [1900, 1950, 2000] : [1900, 1925, 1950, 1975, 2000, 2025]).map((y) => <text key={y} x={y === 2025 ? w - edge : atYear(y)} y={floor + (small ? 14 : 18)} textAnchor={y === 2025 ? 'end' : 'middle'} className="story-tick">{y}</text>)}
-      </g>
-      {YEARS.map((y) => (
-        <circle key={y.year} r={near === String(y.year) ? (small ? 3.6 : 5.5) : small ? 2.1 : 3.4} fill={within(y.year, LATELY) || near === String(y.year) ? DARK : within(y.year, THEN) ? MIDDLE : LIGHT}
-          className="story-piece" style={{ ...moved(atYear(y.year), upTo(y[what]), '', is('warmer', 'wetter') ? (y.year - FIRST_YEAR) * 0.003 : 0), ...shown('warmer', 'wetter') }} />
-      ))}
-      {stand.map((s, i) => (
-        <g key={s.span.from}>
-          <rect width={atYear(s.span.to) - atYear(s.span.from) + across} height="3" fill="var(--ink)" className="story-piece" style={{ ...moved(atYear(s.span.from) - across / 2, s.y - 1.5), ...shown('warmer', 'wetter') }} />
-          <g className="story-piece" style={{ ...moved(i === 0 ? atYear(1985.5) : w - edge, s.says), ...shown('warmer', 'wetter') }} textAnchor={i === 0 ? 'middle' : 'end'}>
-            <text className="story-tick" style={{ fill: 'var(--ink)' }}>{s.span.from}{small ? '–' : ' to '}{small ? String(s.span.to).slice(2) : s.span.to}</text>
-            <text y={small ? 15 : 19} className={note}>{s.v.toFixed(1)}{what === 'rain' ? (small ? '″' : ' inches') : '°'}</text>
-          </g>
-        </g>
-      ))}
 
       {/* Days to come */}
       <g className="story-fade" style={shown('ahead')}>
-        <text x={edge} y={small ? 13 : 24} className={note}>More days each year at 95° or hotter</text>
+        <text x={edge} y={small ? 13 : 24} className={note}>More days each year at 95°F or hotter</text>
       </g>
       {AHEAD.map((c, i) => {
         const here = c.place === 'Cincinnati', y = first + i * row, long = (c.days95 / days) * longest;
@@ -260,7 +272,7 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
           </g>
         ))}
         {[0, 20, 40, 60].map((t) => <text key={t} x={atTrees(t)} y={floor + (small ? 14 : 18)} textAnchor="middle" className="story-tick">{t}%</text>)}
-        <text x={left} y={small ? 12 : 22} className={note}>Temperature at 6 AM</text>
+        <text x={left} y={small ? 12 : 22} className={note}>Temperature at 6 AM, °F</text>
         <text x={left + 4} y={base - (small ? 8 : 12)} className={note}>Land under trees</text>
         {([[FEW, 0, BARE], [MANY, LEAFY, TREES.most]] as const).map(([list, from, to]) => (
           <line key={from} x1={atTrees(from)} x2={atTrees(to)} y1={atHeat(average(list))} y2={atHeat(average(list))} className="story-gap is-solid" />
@@ -281,8 +293,8 @@ export default function ClimatePicture({ scene, yours }: { scene: Scene; yours: 
           const x = atTrees(HEAT[k].trees), y = atHeat(HEAT[k].dawn), end = HEAT[k].trees > 60;
           return <text key={k} x={x + (end ? 0 : 10)} y={end ? y + (small ? 16 : 23) : y + 4} textAnchor={end ? 'end' : 'start'} className="story-tick" style={{ fill: 'var(--ink)' }}>{getNeighborhood(k)!.name}</text>;
         })}
-        <text x={atTrees(BARE) + (small ? 4 : 8)} y={atHeat(average(FEW)) + (small ? 13 : 5)} className={note}>{average(FEW).toFixed(1)}°{!small && ' on average'}</text>
-        <text x={atTrees(TREES.most)} y={atHeat(average(MANY)) - (small ? 26 : 34)} textAnchor="end" className={note}>{average(MANY).toFixed(1)}°{!small && ' on average'}</text>
+        <text x={atTrees(BARE) + (small ? 4 : 8)} y={atHeat(average(FEW)) + (small ? 13 : 5)} className={note}>{average(FEW).toFixed(1)}°F{!small && ' on average'}</text>
+        <text x={atTrees(TREES.most)} y={atHeat(average(MANY)) - (small ? 26 : 34)} textAnchor="end" className={note}>{average(MANY).toFixed(1)}°F{!small && ' on average'}</text>
       </g>
       <g {...late('basements')}>
         {NEIGHBORHOODS.map(({ key }) => {
