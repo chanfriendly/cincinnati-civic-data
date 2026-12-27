@@ -14,6 +14,25 @@
 
 ---
 
+## 26 December 2026 — Correction: tornadoes in the climate story
+
+For a few hours the story said Oklahoma City's county "gets about three times as many" tornadoes as Hamilton County. It has had eight times
+as many: 104 against 13.
+
+- **The mistake:** `TRND_AFREQ` in FEMA's file reads like tornadoes a year. It isn't a count. FEMA adds 50 miles around every tornado's path,
+  counts what that touches on a grid, and scales the result down (its technical manual, section 19.5). `TRND_EVNTS` is the count: strong
+  tornadoes (EF2 and up) since 1950, weaker ones since 1986. Counting Hamilton County and Oklahoma County directly in the national
+  record gives about the same.
+- **The costs were right.** They're close because FEMA also counts tornadoes that hit nearby, and past ones in this area did more harm each.
+- **FEMA's "Very High" tornado rating is gone from the story.** It goes by total dollars, and 33 of the 142 large counties have it.
+- **Is Tornado Alley moving here?** Tornadoes have shifted toward the Midwest and South (Coleman, Thompson and Forbes, 2024). Within 50 miles
+  of Cincinnati there were 92 above the weakest rating from 1951 to 1985 and 82 from 1986 to 2020, which could be chance. Around
+  Louisville they went from 76 to 145. As a share of the country's tornadoes the answer is the same. `scripts/count_tornadoes.py` counts them.
+- **FEMA's figures hold little of a recent shift.** Every year since 1950 counts the same for strong tornadoes, and its tornado method has no forecast.
+  That may understate the risk around Louisville. There's no sign that it does here.
+
+---
+
 ## 26 December 2026 — A Climate section, and a sixth story: is Cincinnati a climate haven?
 
 Three questions in a new "Climate" group on the City page: `#story/climate-haven` (which leads it), `#climate/heat` and
@@ -23,8 +42,8 @@ Tornadoes cost more than in 117 of them.
 - **FEMA's ratings make every large county look bad,** because they go by total dollars. We divide by residents and compare only counties
   with 500,000 people or more. FEMA's total also includes earthquakes, volcanoes and tsunamis. We take those out: with them in, Los Angeles
   and Seattle looked bad for reasons that have nothing to do with weather. Our total won't match the one on FEMA's site.
-- **Tornadoes are rarer here than on the Plains** (about 0.27 a year in the county against 0.86 in Oklahoma City's). The cost for each person is
-  close because past ones in this area did more harm. Say both, or it reads as if there were as many.
+- **Tornadoes are rarer here than on the Plains.** The cost for each person is close anyway. Say both, or it reads as if there were as many.
+  The number first published here was wrong: see the correction above.
 - **Never use one weather station.** Nights at the airport in Kentucky seem to have warmed twice as much as they did, and nights at Lunken seem
   to have cooled, because instruments and surroundings changed. NOAA's county record corrects for that.
 - **The heat map was modeled partly from trees,** so matching it with trees is partly circular. The thermometers' own readings show the same

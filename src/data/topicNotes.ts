@@ -426,6 +426,8 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
     sources: [
       { name: 'City of Cincinnati on its climate resilience ranking, October 2026', url: 'https://www.cincinnati-oh.gov/oes/news/cincinnati-scores-among-top-cities-for-climate-resilience/' },
       { name: `FEMA, National Risk Index, ${climate.risk.version}`, url: 'https://hazards.fema.gov/nri/' },
+      { name: 'Storm Prediction Center, tornadoes since 1950', url: 'https://www.spc.noaa.gov/wcm/' },
+      { name: 'Coleman, Thompson and Forbes, on where tornadoes have shifted, 2024', url: 'https://repository.library.noaa.gov/view/noaa/69284' },
       { name: 'NOAA, county temperatures and rain since 1895', url: 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/county/time-series/OH-061/tavg/12/12/1895-2025' },
       { name: 'Fifth National Climate Assessment, map data', url: 'https://www.arcgis.com/home/item.html?id=2f7a8715927b4ba083be450c85f7f761' },
       { name: 'Heat Watch Cincinnati, 2020', url: 'https://osf.io/xvmbg/' },
@@ -434,10 +436,10 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
       { name: 'Metropolitan Sewer District, report to the court for July to September 2016', url: `${CONSENT_DECREE}CD_Q3_2016.pdf` },
       { name: 'U.S. Census Bureau, county population estimates', url: 'https://www.census.gov/programs-surveys/popest.html' },
     ],
-    how: `We compare the ${climate.risk.counties.length} counties with at least ${climate.risk.least.toLocaleString('en-US')} people. For each, FEMA estimates what 18 kinds of disaster can be expected to cost in a year, in buildings, crops and lives. We left out earthquakes, volcanoes and tsunamis, and divided the rest by the number of residents. FEMA’s own ratings go by the total, which is high in any large county. “Then” is the average from 1971 to 2000, and “now” is the last nine years.`,
+    how: `We compare the ${climate.risk.counties.length} counties with at least ${climate.risk.least.toLocaleString('en-US')} people. For each, FEMA estimates what 18 kinds of disaster can be expected to cost in a year, in buildings, crops and lives. We left out earthquakes, volcanoes and tsunamis, and divided the rest by the number of residents. FEMA’s own ratings go by the total, which is high in any large county. FEMA’s count of tornadoes in a county has strong ones since 1950 and weaker ones since 1986. For tornadoes near a city, we counted every one above the weakest rating whose path came within 50 miles. “Then” is the average from 1971 to 2000, and “now” is the last nine years.`,
     limits: [
       'What the next storm will do. FEMA’s estimates come from past losses.',
-      'How often tornadoes will hit. They’re rarer here than on the Plains, but past ones in this area did more harm each, and that raises the cost FEMA expects.',
+      'Whether tornadoes will become more common here. FEMA gives strong ones the same weight whether they hit in 1950 or 2023, so a recent change would show up only partly.',
       'Whether climate change caused any one storm.',
       'Why anyone moved here. No agency asks.',
       'How much of the damage falls on people who can’t afford it.',

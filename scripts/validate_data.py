@@ -432,6 +432,7 @@ def main() -> int:
         if not 120 <= len(rows) <= 180 or len(places) != len(rows) or not {'Hamilton County, OH', 'Oklahoma County, OK'} <= set(places):
             problems.append(f'{name}: {len(rows)} counties, two share a name, or one the story needs is missing')
         check_range(f'{name} (counties)', places, ['weather'], 10, 5_000)
+        check_range(f'{name} (tornadoes recorded)', {'count': risk.get('tornadoes') or {}}, ['here', 'oklahomaCity'], 5, 300)
         years = weather.get('years') or []
         if [y['year'] for y in years] != list(range(1895, 1895 + len(years))) or len(years) < 131:
             problems.append(f'{name}: a year of weather is missing')

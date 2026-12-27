@@ -490,13 +490,17 @@ const TYPED = [
     const { worse, COUNTIES } = climate, half = COUNTIES.length / 2;
     return [worse('weather') > half && worse('tornado') < half, `of ${COUNTIES.length} counties, ${worse('weather')} can expect worse weather and ${worse('tornado')} worse tornadoes`];
   }],
-  [HAVEN, 'But past tornadoes in this area did more harm each, so the cost for each person comes out nearly the same:', () => {
-    const { here, oklahomaCity } = climate.RISK.tornadoesAYear, ours = climate.HERE.cost.tornado;
+  [HAVEN, 'in Oklahoma City’s county, where the cost is about the same:', () => {
+    const { here, oklahomaCity } = climate.RISK.tornadoes, ours = climate.HERE.cost.tornado;
     const theirs = climate.COUNTIES.find((c) => c.name === 'Oklahoma County').cost.tornado;
-    return [between(oklahomaCity / here, 2.5, 3.5) && between(ours / theirs, 0.8, 1.05), `${here} a year here and ${oklahomaCity} there; $${ours} and $${theirs} a person`];
+    return [here < 20 && oklahomaCity > 5 * here && between(ours / theirs, 0.85, 1.15), `${here} here and ${oklahomaCity} there; $${ours} and $${theirs} a person`];
   }],
-  [HAVEN, 'its highest rating. Heat waves cost more here than in most large counties too.', () => [
-    climate.RISK.tornadoRating === 'Very High' && climate.worse('heat') < climate.COUNTIES.length / 2, `${climate.RISK.tornadoRating}; ${climate.worse('heat')} of ${climate.COUNTIES.length} can expect worse heat`]],
+  [HAVEN, 'That hasn’t clearly reached Cincinnati.', () => {
+    const { cincinnati, louisville } = climate.NEARBY, byChance = ([a, b]) => Math.abs(b - a) < 1.96 * Math.sqrt(a + b);
+    return [byChance(cincinnati) && !byChance(louisville) && louisville[1] > louisville[0], `near Cincinnati ${cincinnati.join(' to ')}, near Louisville ${louisville.join(' to ')}`];
+  }],
+  [HAVEN, 'Heat waves cost more here than in most of them too.', () => [
+    climate.worse('heat') < climate.COUNTIES.length / 2, `${climate.worse('heat')} of ${climate.COUNTIES.length} can expect worse heat`]],
   [HAVEN, 'It’s already two degrees warmer', () => {
     const more = climate.over('temp', climate.LATELY) - climate.over('temp', climate.THEN);
     return [between(more, 1.75, 2.35), `${more.toFixed(2)} degrees`];

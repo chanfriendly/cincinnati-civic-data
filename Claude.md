@@ -69,7 +69,8 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
 - **Overdose deaths have four counts that don't follow on from each other** (CDC final, CDC early, the county's dashboard, the coroner). The chart is CDC only. The table in `CHANGELOG.md` says what each one counts.
 - **Counts of police force don't all count the same thing.** The court monitor's counts for 2003 and 2006 leave out people hurt in an arrest, and the City's include them, so the police reform story leaves those years blank. Counts before September 2002 are too low. `CHANGELOG.md` lists what each source counts.
-- **FEMA's risk ratings go by total dollars,** so any large county looks bad on them, and the total includes earthquakes. `build_climate.py` takes earthquakes out and divides by residents. Don't quote FEMA's overall rating.
+- **FEMA's risk ratings go by total dollars,** so any large county looks bad on them, and the total includes earthquakes. `build_climate.py` takes earthquakes out and divides by residents. Don't quote any FEMA rating.
+- **FEMA's tornadoes a year (`TRND_AFREQ`) isn't a count.** It spreads each tornado over everything within 50 miles. Use `TRND_EVNTS` for how many a county has had, and `scripts/count_tornadoes.py` for how many came near a city.
 - **The heat map was modeled partly from trees.** When you say heat and trees go together, say that, or use the thermometers' own readings (`driven`). Label the map Modeled.
 - **The sewer district's court reports print people's addresses.** Commit only the totals `build_backups.py` writes.
 - **Murder arrests and murder convictions are two separate counts.** The Attorney General's dashboard doesn't link them, so never divide one by the other and call it a conviction rate.

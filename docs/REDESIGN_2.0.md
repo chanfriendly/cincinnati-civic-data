@@ -112,7 +112,8 @@ block, so it describes the right people even in small neighborhoods. Income, ren
 - **The police reform story answers "partly".** Force fell by three quarters and the racial gap didn't close. The story says both, says
   what the City was doing in the years since, and never says why force fell or rose. Timothy Thomas is the only person it names.
 - **The climate story checks a claim the City made.** In October 2026 the City said it had a low risk of tornadoes. FEMA's figures say otherwise,
-  and they back the City up on the rest. The story gives both. It also says that tornadoes are rarer here than on the Plains.
+  and they back the City up on the rest. The story gives both. It also says that Hamilton County hasn't had many
+  tornadoes itself, and that the shift out of Tornado Alley hasn't clearly reached Cincinnati.
 - **Flooded basements are a page, not a story.** They matter most to a few east side neighborhoods. The finding that they're almost never in a
   flood zone is in the climate story, and the address page links to it.
 - **Five questions, not four.** "Who lives here?" earned its own place: it is the first thing students, reporters and

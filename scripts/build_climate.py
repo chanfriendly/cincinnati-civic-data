@@ -3,7 +3,7 @@
 build_climate.py — The county-wide numbers in the story at #story/climate-haven.
 
 Output: public/data/climate.json
-  { "risk":    { "version", "least", "fields", "counties": [[name, state, ...dollars a person a year]] },
+  { "risk":    { "version", "least", "tornadoes", "fields", "counties": [[name, state, ...dollars a person a year]] },
     "years":   [ { "year", "temp", "rain" } ]        yearly average temperature (°F), rain and snow (inches)
     "summer":  { "low", "high" }                    average summer low and high (June to August)
     "ahead":   [ { "place", "days95", "nights70" } ],
@@ -54,7 +54,7 @@ AHEAD = {'27137': 'Duluth', '36029': 'Buffalo', '39035': 'Cleveland', '42003': '
 
 
 def risk() -> dict:
-    fields = ['STCOFIPS', 'COUNTY', 'COUNTYTYPE', 'STATEABBRV', 'POPULATION', 'NRI_VER', 'TRND_RISKR', 'TRND_AFREQ', 'EAL_VALT', *NOT_WEATHER, *HAZARDS.values()]
+    fields = ['STCOFIPS', 'COUNTY', 'COUNTYTYPE', 'STATEABBRV', 'POPULATION', 'NRI_VER', 'TRND_EVNTS', 'EAL_VALT', *NOT_WEATHER, *HAZARDS.values()]
     d = http_get_json(FEMA, {'where': f'POPULATION >= {LEAST}', 'outFields': ','.join(fields), 'returnGeometry': 'false', 'f': 'json'})
     rows = [f['attributes'] for f in d.get('features', [])]
     if len(rows) < 120 or d.get('exceededTransferLimit') or not any(r['STCOFIPS'] == HERE for r in rows):
@@ -69,8 +69,10 @@ def risk() -> dict:
         return r['COUNTY'] if kind in r['COUNTY'] or kind == 'District' else f"{r['COUNTY']} {'city' if kind == 'City' else kind}"
 
     return {
-        'version': here['NRI_VER'], 'least': LEAST, 'tornadoRating': here['TRND_RISKR'],
-        'tornadoesAYear': {'here': round(here['TRND_AFREQ'], 2), 'oklahomaCity': round(plains['TRND_AFREQ'], 2)},
+        'version': here['NRI_VER'], 'least': LEAST,
+        # Tornadoes recorded in the county itself: strong ones since 1950, weaker ones since 1986. Not
+        # TRND_AFREQ, which reads like tornadoes a year but spreads each one over everything within 50 miles.
+        'tornadoes': {'here': here['TRND_EVNTS'], 'oklahomaCity': plains['TRND_EVNTS']},
         'fields': ['county', 'state', 'weather', *HAZARDS],
         'counties': [[named(r), r['STATEABBRV'], *(round((r[f] or 0) / r['POPULATION'], 2) for f in ('weather', *HAZARDS.values()))]
                      for r in sorted(rows, key=lambda r: r['weather'] / r['POPULATION'])],

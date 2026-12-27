@@ -10,8 +10,11 @@
  *   about weather, so it won't match the total on FEMA's site.
  * - FEMA's own ratings go by total dollars, so any large county looks bad on
  *   them. We compare dollars for each resident, among large counties only.
- * - Tornadoes are rarer here than on the Plains. What each one is expected to
- *   cost is higher, because past ones in this area did more harm. Say both.
+ * - Hamilton County hasn't had many tornadoes. FEMA expects them to cost a lot
+ *   anyway, because it also counts the ones that hit nearby, and past ones in
+ *   this area did more harm each. Say both.
+ * - Tornadoes have shifted toward the Midwest and South. Don't say that they
+ *   have increased here: near Cincinnati they haven't clearly changed (NEARBY).
  * - The heat map was modeled partly from trees. When you say that trees and
  *   heat go together, say so, or use the thermometers' own readings (DRIVEN).
  * - The two storms rained hardest on different parts of the city. Which
@@ -35,8 +38,8 @@ const mean = (list: number[]) => sum(list) / list.length;
 export type Hazard = 'weather' | 'tornado' | 'heat' | 'flood' | 'wildfire' | 'hurricane';
 export interface County { name: string; state: string; here: boolean; cost: Record<Hazard, number> }
 
-const { counties, fields, least, tornadoRating, tornadoesAYear, version } = climate.risk;
-export const RISK = { least, tornadoRating, tornadoesAYear, version };
+const { counties, fields, least, tornadoes, version } = climate.risk;
+export const RISK = { least, tornadoes, version };
 export const COUNTIES: County[] = (counties as Array<Array<string | number>>).map((row) => ({
   name: String(row[0]), state: String(row[1]), here: row[0] === 'Hamilton County' && row[1] === 'OH',
   cost: Object.fromEntries(fields.slice(2).map((f, i) => [f, Number(row[i + 2])])) as Record<Hazard, number>,
@@ -44,6 +47,13 @@ export const COUNTIES: County[] = (counties as Array<Array<string | number>>).ma
 export const HERE = COUNTIES.find((c) => c.here)!;
 /** How many of these counties can expect a higher cost for each resident. */
 export const worse = (hazard: Hazard) => COUNTIES.filter((c) => c.cost[hazard] > HERE.cost[hazard]).length;
+
+/**
+ * Tornadoes above the weakest rating that came within 50 miles, in each stretch
+ * of 35 years. Counted from the Storm Prediction Center's record by
+ * scripts/count_tornadoes.py. The years are fixed, so these don't go out of date.
+ */
+export const NEARBY = { miles: 50, before: { from: 1951, to: 1985 }, since: { from: 1986, to: 2020 }, cincinnati: [92, 82], louisville: [76, 145] };
 
 // ── Warmer and wetter ──
 

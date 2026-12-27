@@ -204,6 +204,7 @@ by hand"); GitHub's runners can reach every source.
 | `build_city_map.py` | `src/data/cityMap.json`, the drawn map | After `build_crosswalk.py` changes the neighborhood boundaries |
 | `build_water_map.py` | `src/data/waterMap.json`, the map on the drinking water page | The Water Works publishes a newer map of its two plants. Trace it into `scripts/water_areas_2005.json` first, and rename that file for the new year |
 | `build_heat.py` | `neighborhood_heat.json` | Someone measures the city's heat again, or the Park Board surveys its trees again. Needs Pillow, numpy and a 76 MB file from [OSF](https://osf.io/xvmbg/) |
+| `count_tornadoes.py` | Nothing. It prints the counts typed in `NEARBY` (`src/pages/story/climate.ts`) | Someone questions them, or you want other years or cities |
 | `build_backups.py` | `sewer_backups.json`, `src/data/floodZones.json` | Another storm is worth adding, and each January for the calls by year (`YEARLY_UPDATES.md`). Needs `pdftotext` and the district's two court reports, which **hold addresses: never commit them** |
 
 ### Updated by hand

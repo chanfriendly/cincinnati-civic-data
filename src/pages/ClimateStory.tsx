@@ -25,13 +25,15 @@ import { HEAT_FILES, RELEAF, TREE_REPORT } from '../tabs/Climate/Heat';
 import type { Route } from '../utils/route';
 import ClimatePicture, { type Scene } from './story/ClimatePicture';
 import {
-  AHEAD, COUNTIES, HEAT, HEAT_CITY, HERE, IN_ZONE, LATELY, MOVED, RISK, STORM_2016, STORM_2026, SUMMER, THEN, WARMEST, YEARS, backupsIn, gap, over, treesAgainst, worse,
+  AHEAD, COUNTIES, HEAT, HEAT_CITY, HERE, IN_ZONE, LATELY, MOVED, NEARBY, RISK, STORM_2016, STORM_2026, SUMMER, THEN, WARMEST, YEARS, backupsIn, gap, over, treesAgainst, worse,
 } from './story/climate';
 import Telling, { type Step } from './story/Telling';
 
 const TOPIC = TOPICS.find((t) => t.id === 'climate-haven')!;
 const CLAIM = 'https://www.cincinnati-oh.gov/oes/news/cincinnati-scores-among-top-cities-for-climate-resilience/';
 const FEMA = 'https://hazards.fema.gov/nri/';
+const SHIFT = 'https://repository.library.noaa.gov/view/noaa/69284';
+const TORNADOES = 'https://www.spc.noaa.gov/wcm/';
 const NOAA = 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/county/time-series/OH-061/tavg/12/12/1895-2025';
 const ATLAS = 'https://www.arcgis.com/home/item.html?id=2f7a8715927b4ba083be450c85f7f761';
 const RAIN = 'https://www.wvxu.org/environment/2026-09-03/thousand-year-storm-explained-cincinnati-flooding-climate-change';
@@ -45,9 +47,8 @@ const ahead = (place: string) => Math.round(AHEAD.find((c) => c.place === place)
 const wetter = over('rain', LATELY) - over('rain', THEN);
 const lows = SUMMER.low.lately - SUMMER.low.before, highs = SUMMER.high.lately - SUMMER.high.before;
 const dawn = treesAgainst('dawn'), afternoon = gap('afternoon');
-const inWords = (n: number) => ['none', 'one', 'two', 'three', 'four', 'five'][n] ?? String(n);
 const grown = MOVED.births + MOVED.abroad + MOVED.elsewhere;
-const { here: ours, oklahomaCity } = RISK.tornadoesAYear, plains = COUNTIES.find((c) => c.name === 'Oklahoma County')!.cost.tornado;
+const plains = COUNTIES.find((c) => c.name === 'Oklahoma County')!.cost.tornado;
 const zone = IN_ZONE === 6 ? 'Six' : String(IN_ZONE);
 
 const STEPS: Step<Scene>[] = [
@@ -64,9 +65,9 @@ const STEPS: Step<Scene>[] = [
     scene: 'tornado', heading: 'But not from tornadoes',
     says: (
       <>
-        <p>FEMA’s figures back the City up on wildfires. They’re expected to cost {Math.round(HERE.cost.wildfire * 100)} cents a person each year here. Tornadoes are expected to cost ${Math.round(HERE.cost.tornado)}, more than in {COUNTIES.length - 1 - worse('tornado')} of the {COUNTIES.length} large counties.</p>
-        <p>They’re rarer here than on the Plains. Oklahoma City’s county gets about {inWords(Math.round(oklahomaCity / ours))} times as many. But past tornadoes in this area did more harm each, so the cost for each person comes out nearly the same: ${Math.round(plains)} there.</p>
-        <p>FEMA rates the county’s tornado risk “{RISK.tornadoRating},” its highest rating. Heat waves cost more here than in most large counties too.</p>
+        <p>FEMA’s figures back the City up on wildfires. They’re expected to cost {Math.round(HERE.cost.wildfire * 100)} cents a person each year here. Tornadoes are expected to cost ${Math.round(HERE.cost.tornado)}, more than in {COUNTIES.length - 1 - worse('tornado')} of the {COUNTIES.length} large counties. Heat waves cost more here than in most of them too.</p>
+        <p>Hamilton County itself hasn’t had many tornadoes. FEMA’s records list {RISK.tornadoes.here}, against {RISK.tornadoes.oklahomaCity} in Oklahoma City’s county, where the cost is about the same: ${Math.round(plains)} a person. That’s because FEMA also counts the ones that hit nearby, and past tornadoes in this area did more harm each.</p>
+        <p>Tornadoes have <Out href={SHIFT}>shifted from the Plains</Out> toward the Midwest and South since the 1950s. That hasn’t clearly reached Cincinnati. From {NEARBY.before.from} to {NEARBY.before.to}, {NEARBY.cincinnati[0]} tornadoes above the weakest rating came within {NEARBY.miles} miles of the city. From {NEARBY.since.from} to {NEARBY.since.to} it was {NEARBY.cincinnati[1]}. Around Louisville it went from {NEARBY.louisville[0]} to {NEARBY.louisville[1]}.</p>
       </>
     ),
   },
@@ -202,7 +203,7 @@ export default function ClimateStory({ route }: { route?: Route }) {
         )}
         sources={(
           <>
-            Sources: <Out href={FEMA}>FEMA’s National Risk Index</Out>, {RISK.version}. <Out href={NOAA}>NOAA</Out> for temperature and rain. <Out href={ATLAS}>Fifth National
+            Sources: <Out href={FEMA}>FEMA’s National Risk Index</Out>, {RISK.version}. <Out href={TORNADOES}>Storm Prediction Center</Out> for tornadoes near each city. <Out href={NOAA}>NOAA</Out> for temperature and rain. <Out href={ATLAS}>Fifth National
             Climate Assessment</Out> for hot days to come. <Out href={HEAT_FILES}>Heat Watch Cincinnati</Out>, 2020, and the <Out href={TREE_REPORT}>Park Board’s tree survey</Out>. Metropolitan
             Sewer District reports for <Out href={REPORT_2016}>2016</Out> and <Out href={REPORT_2026}>2026</Out>. <Out href={CENSUS}>Census Bureau estimates</Out> for who came and left.{' '}
             <button type="button" className="link no-print" onClick={() => setOpen(true)}>How we worked this out</button>
