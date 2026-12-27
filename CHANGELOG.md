@@ -14,6 +14,32 @@
 
 ---
 
+## 26 December 2026 — Pictures that work with the words covered
+
+A reader found the opening charts of the climate and police stories "visually meaningless", and asked what we'd draw if we couldn't use text.
+That's now the test for every scene.
+
+- **Climate opens on a map of the country.** Each of the 142 large counties is a circle, sized by what hurricanes, wildfires or tornadoes are
+  expected to cost a person. The coasts and the West empty out, the middle fills, and Cincinnati is in it. The 142 columns in order are gone.
+  `scripts/us_map.py` draws the states and `build_climate.py` places the counties with its `on_map()`.
+- **Hurricane Ike is in the text.** FEMA puts hurricanes at 3 cents a person here, but in 2008 what was left of Ike cut power to 782,000 of Duke
+  Energy's 900,000 customers. We couldn't find out how FEMA counted it.
+- **"We won't get Buffalo's summers" is now two summer calendars.** A square for each day, on the dates that have most often been 95°F or hotter:
+  18 for Cincinnati, 2 for Buffalo.
+- **Hot days have not increased here.** The main airport averaged 3.9 a year from 1991 to 2020 and 1.7 over the last nine years. Lunken: 5.2 and 2.9.
+  The 14 more are a projection, and the story says "It hasn't started."
+- **Police opens on three crowds of dots,** one for each time police used force, dark for the share that was on Black people. Which dots are dark is a
+  shuffle, not data: only the share is known. The arrests scene uses the same crowds in place of blocks where the reader had to multiply.
+- **Heat and trees are one map** (`src/pages/story/Trees.tsx`). Each tree is 15 acres. How many a neighborhood gets comes from the Park Board, and
+  where they stand from a satellite map (`scripts/build_tree_marks.py`). Tried and dropped: one shade for both at once (nobody can read it), and trees
+  as a second shading.
+- **What the two maps hid when they sat side by side:** Mt. Auburn and CUF have as much tree cover as Pleasant Ridge and West Price Hill, and were
+  1.6°F warmer at 6 AM. The cars' own thermometers say 1.8°F, so it isn't only the model. By 3 PM most of the gap was gone.
+- **Temperature has its own colors now,** cream to brick. In blue-green the hottest places looked cold. It's the one exception to "river for all data".
+- **The front page prints on three sheets.** The new pictures are taller and had split a story from its title. `v2.css` shrinks the six to fit one page.
+
+---
+
 ## 26 December 2026 — The climate story: charts anyone can read, and what to do about it
 
 - **The temperature chart made a reader ask if it was in Celsius.** It said "53.4°" with no unit, and nothing explained that this is an average of

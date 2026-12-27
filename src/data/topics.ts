@@ -68,8 +68,8 @@ const companyShare = (from: number, to: number) => {
 };
 /** Cases at each address in the city on the Eviction Lab's list. */
 const listed = Object.values(filed.neighborhoods).flatMap((n): number[] => n.listed);
-/** Large counties where weather is expected to cost each resident more than it does here. */
-const riskier = climate.risk.counties.filter((c) => c[2] > climate.risk.counties.find((h) => h[0] === 'Hamilton County' && h[1] === 'OH')![2]).length;
+/** Days at 95°F or hotter to add in a year, once the world is 3.6°F warmer. */
+const hotter = Math.round(climate.ahead.find((c) => c.place === 'Cincinnati')!.days95);
 /** Different addresses: one hit in both storms counts once. */
 const backedUp = sum(backups.storms.map((s) => s.city)) - backups.both, inFloodZone = sum(backups.storms.map((s) => s.inFloodZone));
 const nearest = (n: number, step: number) => (Math.round(n / step) * step).toLocaleString('en-US');
@@ -203,8 +203,8 @@ export const TOPICS: Topic[] = [
   {
     id: 'climate-haven', to: 'story/climate-haven', short: 'A climate haven?', group: 'Climate', area: 'City and county',
     question: 'Is Cincinnati a climate haven?',
-    answer: `Partly. Bad weather is expected to cost less here than in ${riskier} of the ${climate.risk.counties.length} large counties in the country. Tornadoes are expected to cost more here than in most of them.`,
-    words: ['story', 'climate', 'climate change', 'haven', 'resilience', 'tornado', 'heat', 'flood', 'disaster', 'weather', 'warming', 'rain', 'migration', 'moving'],
+    answer: `Partly. It’s far from the hurricanes and wildfires. But tornadoes are expected to cost more here than in most large counties, and as the world warms we can expect about ${hotter} more days a year at 95°F or hotter.`,
+    words: ['story', 'climate', 'climate change', 'haven', 'resilience', 'tornado', 'hurricane', 'wildfire', 'heat', 'flood', 'disaster', 'weather', 'warming', 'rain', 'migration', 'moving'],
   },
   {
     id: 'heat', to: 'climate/heat', short: 'Heat and trees', group: 'Climate', area: 'City, by neighborhood',

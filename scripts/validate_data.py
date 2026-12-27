@@ -183,6 +183,14 @@ def main() -> int:
     if not all(s.get('d') and s.get('spot') and s.get('box') for s in (drawn.get('neighborhoods') or {}).values()) or not drawn.get('frame'):
         problems.append('cityMap.json: a neighborhood has no outline, or the frame is missing — run build_city_map.py')
 
+    country = json.loads((ROOT_DIR / 'src' / 'data' / 'usMap.json').read_text(encoding='utf-8'))
+    if country.get('viewBox') != [600, 392] or (country.get('land') or '').count('M') < 49:
+        problems.append('usMap.json: states are missing, or its size changed — run us_map.py')
+    marks = json.loads((ROOT_DIR / 'src' / 'data' / 'treeMarks.json').read_text(encoding='utf-8'))
+    wide, high = drawn.get('viewBox') or [0, 0]
+    if not 1_200 <= len(marks.get('at') or []) <= 1_900 or not all(0 <= x <= wide and 0 <= y <= high for x, y in marks['at']):
+        problems.append('treeMarks.json: too few or too many marks, or some off the map — run build_tree_marks.py')
+
     orgs = load('cincinnati_orgs.json')
     if orgs is not None:
         named = {k for o in orgs.get('organizations') or [] for k in o.get('neighborhoods') or []}
@@ -432,6 +440,8 @@ def main() -> int:
         if not 120 <= len(rows) <= 180 or len(places) != len(rows) or not {'Hamilton County, OH', 'Oklahoma County, OK'} <= set(places):
             problems.append(f'{name}: {len(rows)} counties, two share a name, or one the story needs is missing')
         check_range(f'{name} (counties)', places, ['weather'], 10, 5_000)
+        check_range(f'{name} (where a county goes on the map)', places, ['x'], 0, 600)
+        check_range(f'{name} (where a county goes on the map)', places, ['y'], 0, 392)
         check_range(f'{name} (tornadoes recorded)', {'count': risk.get('tornadoes') or {}}, ['here', 'oklahomaCity'], 5, 300)
         years = weather.get('years') or []
         if [y['year'] for y in years] != list(range(1895, 1895 + len(years))) or len(years) < 131:
@@ -444,6 +454,10 @@ def main() -> int:
         check_range(f'{name} (days to come)', {c['place']: c for c in weather.get('ahead') or []}, ['days95'], 0, 80)
         if len(weather.get('ahead') or []) != 8 or len(weather.get('people') or []) < 5:
             problems.append(f'{name}: a city in the projections or a year of population change is missing')
+        hot = weather.get('hot') or {}
+        check_range(f'{name} (hot days)', hot, ['usual', 'lately'], 0, 25)
+        if set(hot) != {'Cincinnati', 'Buffalo', 'Lunken'} or len(hot['Cincinnati'].get('dates') or []) < 25:
+            problems.append(f'{name}: a city or its hottest dates are missing from the counts of hot days')
 
     heat = load('neighborhood_heat.json')
     if heat is not None:

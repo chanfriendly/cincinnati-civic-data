@@ -69,3 +69,7 @@ export function againstCity(compare: Compare, city: string, mine?: string): stri
   if (compare === 'unclear') return `In the city it is ${city}. This figure is too uncertain to say the two differ.`;
   return `In the city it is ${city}.`;
 }
+
+/** A small number as a word, the way a sentence says it. */
+const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export const inWords = (n: number) => NUMBERS[Math.round(n)] ?? count(Math.round(n));

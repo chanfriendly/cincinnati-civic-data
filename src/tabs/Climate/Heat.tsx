@@ -1,4 +1,4 @@
-/** "Which neighborhoods are hottest?" (#climate/heat): one hot day in 2020, measured from cars, beside the trees. */
+/** "Which neighborhoods are hottest?" (#climate/heat): one hot day in 2020, measured from cars, with the trees drawn over it. */
 
 import { useMemo, useState } from 'react';
 import CityMap, { CITY_CROP } from '../../components/v2/CityMap';
@@ -6,9 +6,10 @@ import { Out } from '../../components/v2/Evidence';
 import TopicPage from '../../components/v2/TopicPage';
 import { NEIGHBORHOODS, getNeighborhood } from '../../data/neighborhoods';
 import { topicAt } from '../../data/topics';
-import { count, pct } from '../../facts/words';
-import { HEAT, HEAT_CITY, HOTTER, READINGS, TIMES, gap, hotStep, inOrder, thirds, treesAgainst, type Time } from '../../pages/story/climate';
-import { SHADES } from '../../pages/story/drawing';
+import { count, inWords, pct } from '../../facts/words';
+import { BARE, BESIDE, HEAT, HEAT_CITY, HOTTER, LEAFY, READINGS, TIMES, besideAgainst, gap, hotStep, inOrder, thirds, treesAgainst, type Time } from '../../pages/story/climate';
+import { HEATS, useSize } from '../../pages/story/drawing';
+import { Trees, treeAcres } from '../../pages/story/Trees';
 import Kind from '../TaxRevenue/Kind';
 import { PickPlace, Switch } from './shared';
 
@@ -23,42 +24,62 @@ const VISITS = 'https://www.wvxu.org/local-news/2026-07-08/last-weeks-heat-cause
 const deg = (v: number) => `${v.toFixed(1)}°F`;
 const TREES = ['under 20%', '20% to 40%', '40% to 60%', '60% or more'];
 
-const Shades = ({ names }: { names: string[] }) => (
-  <p className="map-shades">{names.map((n, i) => <span key={n}><i style={{ background: SHADES[i] }} />{n}</span>)}</p>
-);
+const keysWhere = (is: (trees: number) => boolean) => NEIGHBORHOODS.map((n) => n.key).filter((k) => is(HEAT[k].trees));
+const NIGHT = treesAgainst('dawn'), BY_DOWNTOWN = besideAgainst('dawn');
+/** What the two together show. Choosing one picks its neighborhoods out on the map. */
+const LOOKS = [
+  { id: 'bare', name: 'The hottest places are nearly bare', keys: keysWhere((t) => t < BARE),
+    says: `Trees cover less than ${BARE}% of these ${inWords(NIGHT.few)} neighborhoods. They were the ${inWords(NIGHT.few)} hottest in the city at 6 in the morning.` },
+  { id: 'leafy', name: 'Where trees are thick, mornings are cooler', keys: keysWhere((t) => t >= LEAFY),
+    says: `Trees cover half or more of these ${NIGHT.many} neighborhoods. At 6 in the morning they averaged ${NIGHT.map.toFixed(1)}°F cooler than the bare ones.` },
+  { id: 'beside', name: 'Two have trees and stay hot anyway', keys: BESIDE,
+    says: `Mt. Auburn and CUF, beside downtown, have as much tree cover as Pleasant Ridge and West Price Hill. At 6 in the morning they were ${BY_DOWNTOWN.map.toFixed(1)}°F warmer. By 3 in the afternoon most of that gap was gone.` },
+];
 
-function Maps({ chosen, onPick }: { chosen: string; onPick: (key: string) => void }) {
+/** One map: heat as color, with the trees drawn over it. */
+function HeatMap({ chosen, onPick }: { chosen: string; onPick: (key: string) => void }) {
   const [time, setTime] = useState<Time>('dawn');
+  const [trees, setTrees] = useState<'on' | 'off'>('on');
+  const [look, setLook] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
-  const hot = useMemo(() => Object.fromEntries(NEIGHBORHOODS.map(({ key }) => [key, SHADES[hotStep(key, time)]])), [time]);
-  const shade = useMemo(() => Object.fromEntries(NEIGHBORHOODS.map(({ key }) => [key, SHADES[Math.min(3, Math.floor(HEAT[key].trees / 20))]])), []);
-  const at = TIMES.find((t) => t.id === time)!, order = inOrder(time), told = pointed ?? (chosen || null);
-  const outlined = chosen ? [chosen] : undefined;
+  const [ref, { w }] = useSize();
+  const few = w > 0 && w < 520, looking = LOOKS.find((l) => l.id === look);
+  const fills = useMemo(() => Object.fromEntries(NEIGHBORHOODS.map(({ key }) => {
+    const color = HEATS[hotStep(key, time)];
+    return [key, looking && !looking.keys.includes(key) ? `color-mix(in srgb, ${color} 34%, #fbf8f3)` : color];
+  })), [time, looking]);
+  const at = TIMES.find((t) => t.id === time)!, order = inOrder(time), told = pointed ?? (chosen || null), wooded = inOrder('trees');
+  const over = useMemo(() => <Trees on={trees === 'on'} few={few} />, [trees, few]);
   return (
-    <>
-      <Switch name="heat-time" legend="Time of day" options={TIMES} value={time} onChange={setTime} />
-      <div className="map-pair">
-        <figure>
-          <h3>How much hotter than the coolest neighborhood</h3>
-          <Kind is="Modeled">from {count(Math.round(READINGS / 1000) * 1000)} readings and satellite pictures, August 10, 2020</Kind>
-          <CityMap label={`Map of temperatures ${at.says}. Hottest: ${order.slice(0, 4).map((p) => `${p.name}, ${deg(p[time])}`).join('; ')}. Coolest: ${order.slice(-3).map((p) => p.name).join(', ')}.`}
-            crop={CITY_CROP} fills={hot} pointed={pointed} outlined={outlined} onPoint={setPointed} onPick={onPick} />
-          <Shades names={HOTTER} />
-        </figure>
-        <figure>
-          <h3>How much of the land is under trees</h3>
-          <Kind is="Measured">from the air, 2020</Kind>
-          <CityMap label={`Map of tree cover. Most: ${inOrder('trees').slice(0, 3).map((p) => `${p.name}, ${pct(p.trees)}`).join('; ')}. Least: ${inOrder('trees').slice(-4).reverse().map((p) => `${p.name}, ${pct(p.trees)}`).join('; ')}.`}
-            crop={CITY_CROP} fills={shade} pointed={pointed} outlined={outlined} onPoint={setPointed} onPick={onPick} />
-          <Shades names={TREES} />
-        </figure>
-      </div>
-      <p className="map-told no-print">
-        {told
-          ? <><strong>{getNeighborhood(told)!.name}:</strong> {deg(HEAT[told][time])} {at.says}, with {pct(HEAT[told].trees)} of its land under trees.</>
-          : 'Point at or tap a neighborhood on either map.'}
-      </p>
-    </>
+    <div className="heat-look">
+      <figure className="map-one">
+        <Kind is="Modeled">temperatures, from {count(Math.round(READINGS / 1000) * 1000)} readings and satellite pictures, August 10, 2020</Kind>
+        <Kind is="Measured">trees, from the air, 2020. Each one drawn is about {treeAcres(few)} acres of them</Kind>
+        <div className="map-switches no-print">
+          <Switch name="heat-time" legend="Time" options={TIMES} value={time} onChange={setTime} />
+          <Switch name="heat-trees" legend="Trees" options={[{ id: 'on', name: 'Show' }, { id: 'off', name: 'Hide' }]} value={trees} onChange={setTrees} />
+        </div>
+        <div ref={ref}>
+          <CityMap
+            label={`Map of temperatures ${at.says}, with trees drawn over it. Hottest: ${order.slice(0, 4).map((p) => `${p.name}, ${deg(p[time])}`).join('; ')}. Coolest: ${order.slice(-3).map((p) => p.name).join(', ')}. Most trees: ${wooded.slice(0, 3).map((p) => `${p.name}, ${pct(p.trees)}`).join('; ')}. Fewest: ${wooded.slice(-4).reverse().map((p) => `${p.name}, ${pct(p.trees)}`).join('; ')}.`}
+            crop={CITY_CROP} fills={fills} over={over} pointed={pointed} outlined={[...(looking?.keys ?? []), ...(chosen ? [chosen] : [])]} onPoint={setPointed} onPick={onPick} />
+        </div>
+        <p className="map-shades"><span>Hotter than the coolest neighborhood by:</span>{HOTTER.map((n, i) => <span key={n}><i style={{ background: HEATS[i] }} />{n}</span>)}</p>
+        <p className="map-told no-print">
+          {told
+            ? <><strong>{getNeighborhood(told)!.name}:</strong> {deg(HEAT[told][time])} {at.says}, with {pct(HEAT[told].trees)} of its land under trees.</>
+            : 'Point at or tap a neighborhood.'}
+        </p>
+      </figure>
+      <ul className="looks">
+        {LOOKS.map((l) => (
+          <li key={l.id}>
+            <button type="button" aria-pressed={l.id === look} onClick={() => { setLook(l.id === look ? null : l.id); setTime('dawn'); ref.current?.scrollIntoView({ block: 'nearest' }); }}>{l.name}</button>
+            <p>{l.says}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -85,7 +106,7 @@ const GROUPS = [[0, 20], [20, 40], [40, 60], [60, 100]].map(([from, to], i) => {
   const mean = (t: Time) => list.reduce((n, p) => n + p[t], 0) / list.length;
   return { name: TREES[i], n: list.length, dawn: mean('dawn'), afternoon: mean('afternoon') };
 });
-const DAWN = treesAgainst('dawn'), under40 = NEIGHBORHOODS.filter((n) => HEAT[n.key].trees < 40).length;
+const under40 = NEIGHBORHOODS.filter((n) => HEAT[n.key].trees < 40).length;
 
 export default function Heat({ asked }: { asked?: string }) {
   const [key, setKey] = useState(getNeighborhood(asked ?? '')?.key ?? '');
@@ -101,7 +122,7 @@ export default function Heat({ asked }: { asked?: string }) {
 
       <section className="topic-part">
         <h2 className="heading">Heat and trees are nearly opposites</h2>
-        <Maps chosen={key} onPick={setKey} />
+        <HeatMap chosen={key} onPick={setKey} />
       </section>
 
       <section className="topic-part">
@@ -113,7 +134,7 @@ export default function Heat({ asked }: { asked?: string }) {
               And the heat map was itself worked out partly from pictures of trees, so some of the match is built in.
             </p>
             <p>
-              The thermometers in the cars agree with it. Around sunrise they read {DAWN.driven.toFixed(1)}°F warmer in the neighborhoods with the
+              The thermometers in the cars agree with it. Around sunrise they read {NIGHT.driven.toFixed(1)}°F warmer in the neighborhoods with the
               fewest trees than in the ones with the most.
             </p>
             <p>

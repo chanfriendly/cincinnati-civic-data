@@ -19,7 +19,7 @@ import { TopicEvidence } from '../components/v2/TopicOpening';
 import { correctionLink } from '../config/correction';
 import { TOPICS } from '../data/topics';
 import { decider } from '../facts/deciders';
-import { count, exactRate, pct, whole } from '../facts/words';
+import { count, exactRate, inWords, pct, whole } from '../facts/words';
 import type { Route } from '../utils/route';
 import EvictionPicture, { type Scene } from './story/EvictionPicture';
 import {
@@ -44,8 +44,6 @@ const [then, now] = MT_AIRY;
 const fell = then.all - now.all, fellThere = then.one - now.one;
 const airy = rateOf('mtairy')!, avondale = rateOf('avondale')!, rollHill = rateOf('rollhill')!;
 const winton = placeOf('wintonhills'), lowest = [...WINTON_HILLS.years].sort((a, b) => a.cases - b.cases)[0], last = WINTON_HILLS.years[WINTON_HILLS.years.length - 1];
-const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-const inWords = (n: number) => words[n] ?? String(n);
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 const STEPS: Step<Scene>[] = [

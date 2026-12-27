@@ -486,9 +486,14 @@ const TYPED = [
       `${[first, then, middle, lately].map((n) => n.toFixed(1)).join(', ')} a year, through ${last(reform.STRETCHES).to}`];
   }],
   // The climate story and its two pages. Their numbers are worked out in pages/story/climate.ts.
-  [TOPICS, 'Tornadoes are expected to cost more here than in most of them.', () => {
-    const { worse, COUNTIES } = climate, half = COUNTIES.length / 2;
-    return [worse('weather') > half && worse('tornado') < half, `of ${COUNTIES.length} counties, ${worse('weather')} can expect worse weather and ${worse('tornado')} worse tornadoes`];
+  [TOPICS, 'It’s far from the hurricanes and wildfires. But tornadoes are expected to cost more here than in most large counties,', () => {
+    const { worse, COUNTIES, HERE, farOff } = climate, half = COUNTIES.length / 2;
+    return [farOff(HERE) < 1 && worse('hurricane') > half && worse('wildfire') > half && worse('tornado') < half,
+      `$${farOff(HERE)} a person; of ${COUNTIES.length} counties, ${worse('hurricane')} can expect worse hurricanes, ${worse('wildfire')} worse fires and ${worse('tornado')} worse tornadoes`];
+  }],
+  [HAVEN, 'about half of it from floods', () => {
+    const share = climate.HERE.cost.flood / climate.HERE.cost.weather;
+    return [between(share, 0.44, 0.56) && climate.worse('weather') > climate.COUNTIES.length / 2, `${(share * 100).toFixed(0)}%; ${climate.worse('weather')} counties can expect worse weather`];
   }],
   [HAVEN, 'in Oklahoma City’s county, where the cost is about the same:', () => {
     const { here, oklahomaCity } = climate.RISK.tornadoes, ours = climate.HERE.cost.tornado;
@@ -513,7 +518,11 @@ const TYPED = [
     const { low, high } = climate.SUMMER;
     return [Math.abs(high.lately - high.thirties) < 0.4 && low.lately - low.thirties > 0.7, `highs of ${high.thirties} then and ${high.lately} now, lows of ${low.thirties} and ${low.lately}`];
   }],
-  [HAVEN, 'That’s closer to Charlotte than to Cleveland.', () => {
+  [HAVEN, 'Two more weeks of 95-degree days', () => {
+    const more = climate.ahead('Cincinnati'), { usual, lately, most } = climate.HOT.Cincinnati;
+    return [between(more, 12, 16) && lately < usual && climate.HOT.Lunken.lately < climate.HOT.Lunken.usual && Math.abs(usual + more - most.days) < 4, `${more} more on top of ${usual}; ${most.days} in ${most.year}; ${lately} lately`];
+  }],
+  [HAVEN, 'Cincinnati’s number is closer to Charlotte’s than to Cleveland’s.', () => {
     const [us, south, north, buffalo, duluth] = ['Cincinnati', 'Charlotte', 'Cleveland', 'Buffalo', 'Duluth'].map((p) => climate.AHEAD.find((c) => c.place === p).days95);
     return [south - us < us - north && Math.round(buffalo) === Math.round(duluth), `${us} more days, against ${south} and ${north}; ${buffalo} in Buffalo and ${duluth} in Duluth`];
   }],
@@ -534,6 +543,14 @@ const TYPED = [
     const apart = climate.HEAT.overtherhine.dawn - climate.HEAT.eastwestwood.dawn;
     return [same(order.slice(0, bare.length).map((p) => p.key), bare) && apart === climate.gap('dawn') && between(apart, 4.6, 5),
       `the ${bare.length} with the fewest trees are the ${bare.length} hottest; ${apart.toFixed(1)} degrees`];
+  }],
+  [HEAT, 'have as much tree cover as Pleasant Ridge and West Price Hill.', () => {
+    const { BESIDE, ALIKE, HEAT: h, besideAgainst } = climate, trees = [...BESIDE, ...ALIKE].map((k) => h[k].trees), night = besideAgainst('dawn');
+    return [Math.max(...trees) - Math.min(...trees) < 2 && night.map > 1.2 && night.driven > 1.2, `${trees.join(', ')}% trees; ${night.map.toFixed(2)} degrees apart on the map, ${night.driven.toFixed(2)} on the cars`];
+  }],
+  [HEAT, 'By 3 in the afternoon most of that gap was gone.', () => {
+    const night = climate.besideAgainst('dawn').map, day = climate.besideAgainst('afternoon').map;
+    return [day < night / 2, `${night.toFixed(2)} at 6 AM and ${day.toFixed(2)} at 3 PM`];
   }],
   [HEAT, 'Poorer neighborhoods were no hotter than richer ones.', () => {
     const more = climate.thirds('medianHouseholdIncome');

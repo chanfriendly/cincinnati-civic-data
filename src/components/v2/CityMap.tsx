@@ -118,6 +118,8 @@ export interface CityMapProps {
   dots?: Array<[lat: number, lng: number]>;
   /** A circle on each neighborhood, sized by a count; `most` is the count that gets the largest circle. */
   bubbles?: { of: Bubble[]; most: number };
+  /** Anything else drawn over the fills, in this drawing's units. */
+  over?: React.ReactNode;
   /** An area to tint under the neighborhoods' lines, as a path in this drawing's units. */
   wash?: string;
   /** Names that fit inside their neighborhoods; 'big' fits fewer, for a map drawn smaller. */
@@ -129,7 +131,7 @@ export interface CityMapProps {
   style?: React.CSSProperties;
 }
 
-function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 9, dots, bubbles, wash, names = false, crop, onPick, onPoint, className = '', style }: CityMapProps) {
+function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 9, dots, bubbles, over, wash, names = false, crop, onPick, onPoint, className = '', style }: CityMapProps) {
   const live = !!onPick || !!onPoint;
   const size = names === 'big' ? cityMap.bigFontSize : cityMap.fontSize;
   return (
@@ -150,6 +152,7 @@ function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 
         />
       ))}
       {wash && <path d={wash} className="citymap-wash" fillRule="evenodd" />}
+      {over}
       {/* Under the names, which have a pale edge to stay readable. */}
       {dots && <Dots at={dots} r={dots.length > 1000 ? 1.6 : dots.length > 200 ? 2.4 : 3.4} />}
       {names && NEIGHBORHOODS.map(({ key }) => {

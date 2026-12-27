@@ -44,11 +44,13 @@ does it.
 | `river-deep` | `#1f3f43` | Links |
 | `river-light` | `#e6efef` | The row that is yours in a table |
 | `brick` | `#b34728` | The one claim on a page that hurts, and messages when something is wrong |
+| heat | `#f3e6d3` `#ebc49a` `#d98d5f` `#b34728` | Temperature, and only temperature: coolest to hottest (`HEATS`) |
+| trees | `#3d5a2c` | The little trees on the heat map, always with a pale edge |
 | `hill`, `ochre` | `#5a7a3e`, `#c8861a` | Not used for data. The logo's hills are `hill` |
 | `road` | `#f0b43c` | A highway on a map, always with an ink edge, so it shows on pale and dark neighborhoods. Never data |
 
 - **Nothing is colored good or bad.** No red and green on crime, disability, income or anything else about people.
-- **Brick is rare.** If two things on a page are brick, one of them shouldn't be.
+- **Brick is rare.** If two things on a page are brick, one of them shouldn't be. Heat is the exception.
 - **A year the records don't finish** is drawn in pale river, `#9fb7b9`, and labeled with the last date they reach: "to Dec 8".
   Take that date from the data, not the calendar (`unfinished` in `Columns`).
 - **Color is never the only signal.** There is always a word, a position or a line as well.
@@ -243,6 +245,7 @@ before they turn into bars. An address is the same dark block in every scene.
 - **Every trip has to be true.** The dots that become owners leave the map in proportion to the company houses in each
   neighborhood. If a trip would suggest something the data doesn't say, fade instead. Eviction addresses only ever go to
   the middle of their neighborhood.
+- **Cover the words.** Each scene should still say its piece. A crowd of dots, a map or a calendar does. Columns in order don't.
 - **What can't travel grows.** `Bar` and `Column` start at zero, `Ride` carries the number on their end, and `story-draw`
   draws a line from left to right. Words that would be flown over come last, with `story-late`.
 - **Arrivals build, exits fade.** About a second for each scene. A longer one, like the houses, waits only when the reader comes

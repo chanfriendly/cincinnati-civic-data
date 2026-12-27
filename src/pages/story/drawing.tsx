@@ -14,6 +14,8 @@ export const WHOLE: Box = [236, 44, 592, 400];
 
 /** Four steps of one color: the darker, the more. */
 export const SHADES = ['#e2ebea', '#a9c5c7', '#6c9699', '#2f5d62'];
+/** Temperature is the one thing with colors of its own. In blue-green, the hottest places look cold. */
+export const HEATS = ['#f3e6d3', '#ebc49a', '#d98d5f', '#b34728'];
 export const TINT = '#cfe0e0';
 /** Stripes, for a neighborhood without a figure. */
 export const NO_FIGURE = 'url(#no-figure)';

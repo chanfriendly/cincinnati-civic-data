@@ -1,13 +1,17 @@
 /**
- * The picture beside the story of Cincinnati's police reform. Two sets of marks
- * carry it. One is a column for each year police used force: the first and one
- * later column widen into arrests, all of them stretch to show who it was used
- * on, and the newest six move over to stand beside stops. The other is a figure
- * for each person police killed. The first 15 line up by year, take their places
- * on the timeline, and the rest join them near the end.
+ * The picture beside the story of Cincinnati's police reform. Each scene should
+ * say its piece with the words covered up.
  *
- * The columns and the figures never turn into each other. A death is not a unit
- * of anything else here.
+ * It opens on three crowds, a dot for each time police used force, dark for the
+ * share that was on Black people: a big one, a small one, and one that has grown
+ * back. The same crowds later stand for arrests, with force as the few dark dots
+ * among them. In between, a column for each year stretches to show who force was
+ * used on, and the newest six move over to stand beside stops. The people police
+ * killed are figures. The first 15 line up by year, take their places on the
+ * timeline, and the rest join them near the end.
+ *
+ * The figures never turn into anything else. A death is not a unit of anything
+ * else here.
  */
 
 import React, { useState } from 'react';
@@ -19,7 +23,8 @@ import { Frame, SHADES, STONE, moved, useSize } from './drawing';
 import {
   ARRESTS, BEFORE, FIRST, FORCE, KILLED, NOW, SO_FAR, STOPS, STOPS_THROUGH, STRETCHES, timesIn, type ForceInYear,
 } from './policeReform';
-import { person } from './shapes';
+import { CROWDS } from './crowds';
+import { crowd, person } from './shapes';
 
 export type Scene = 'all' | 'before' | 'deal' | 'fell' | 'why' | 'share' | 'kept' | 'rise' | 'killed' | 'check' | 'yours';
 /** Stops where the reader lives, or in the whole city until they choose. */
@@ -40,17 +45,20 @@ const BLANK = FORCE.filter((y) => y.times === null).map((y) => y.year);
 /** The court's oversight, from April 2002 to August 2008, in years and parts of years. */
 const COURT = [2002 + 3 / 12, 2008 + 8 / 12];
 const RULES = 2002 + 8 / 12;
+/** Arrests, a dot for every 50, with a dark one for every 50 times police used force. */
+const PER = 50;
+const ARRESTED = ARRESTS.map((a) => ({ ...a, ...crowd(Math.round(a.people / PER), Math.round(timesIn(a.year) / PER)) }));
 
 /** Years whose number is written on the column, and years named under the floor. */
-const LIT: Partial<Record<Scene, number[]>> = { all: [2000, 2021, NOW], fell: [2000, 2008, 2021], check: [2000, NOW] };
-const NAMED: Partial<Record<Scene, number[]>> = { all: [2000, 2010, 2021, NOW], fell: [2000, 2008, 2021], kept: [2000, 2008, 2015, 2018, NOW], check: [2000, ...BLANK, NOW], rise: RECENT };
+const LIT: Partial<Record<Scene, number[]>> = { fell: [2000, 2008, 2021], check: [2000, NOW] };
+const NAMED: Partial<Record<Scene, number[]>> = { fell: [2000, 2008, 2021], kept: [2000, 2008, 2015, 2018, NOW], check: [2000, ...BLANK, NOW], rise: RECENT };
 
 const LABELS: Record<Scene, string> = {
-  all: `A column for each year: police used force ${count(timesIn(2000))} times in 2000, ${timesIn(2021)} in 2021 and ${timesIn(NOW)} in ${NOW}.`,
+  all: `Three crowds of dots, one dot for each time police used force: ${CROWDS.map((c) => `${count(c.times)} in ${c.year}`).join(', ')}. In all three, most of the dots are dark, for force on Black people.`,
   before: `${BEFORE} figures in rows by year, from 1995 to 2001, for the Black men and boys who died in arrests by Cincinnati police. The last is Timothy Thomas, 19.`,
   deal: 'A timeline. Timothy Thomas is killed in April 2001. The agreement is signed in April 2002, and a court oversees it until August 2008.',
   fell: `Columns falling from ${count(timesIn(2000))} times in 2000 to ${timesIn(2008)} in 2008, when the court’s oversight ended, and ${timesIn(2021)} in 2021.`,
-  why: `Three blocks. ${ARRESTS.map((a) => `In ${a.year}, ${count(a.people)} arrests, and force ${whole(a.rate)} times for every 1,000`).join('. ')}.`,
+  why: `Three crowds of dots for arrests, a few of them dark for force. ${ARRESTS.map((a) => `In ${a.year}, ${count(a.people)} arrests, and force ${whole(a.rate)} times for every 1,000`).join('. ')}.`,
   share: `Columns for the share of force that was on Black people: ${SHARED.map((y) => `${pct(y.share!)} in ${y.year}`).join(', ')}. A line marks their share of residents, ${pct(RESIDENT_SHARE)}.`,
   kept: `The yearly columns with four dates: court oversight ends in 2008, the agreement is called a national model in 2015, a review finds it abandoned in 2018, and the City recommits in 2026.`,
   rise: `Two sets of columns from 2021 to ${NOW}. Force: ${RECENT.map((y) => timesIn(y)).join(', ')}. Stops: ${STOPS.map((y) => count(y.stops)).join(', ')}.`,
@@ -62,7 +70,7 @@ const LABELS: Record<Scene, string> = {
 export default function PolicePicture({ scene, stopped }: { scene: Scene; stopped: Stopped }) {
   const [ref, { w, h }] = useSize();
   const [near, setNear] = useState<number | null>(null);
-  const small = w < 520, low = h < 270;
+  const small = w < 520;
   const is = (...scenes: Scene[]) => scenes.includes(scene);
   const shown = (...scenes: Scene[]) => ({ opacity: is(...scenes) ? 1 : 0 });
   const edge = small ? 2 : 8, floor = h - (small ? 26 : 44), roof = small ? 52 : 78;
@@ -78,28 +86,28 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
   const between = small ? 20 : 56, half = (w - 2 * edge - between) / 2, halfSlot = half / RECENT.length;
   const most = Math.max(...STOPS.map((y) => y.stops / STOPS[0].stops), ...RECENT.map((y) => timesIn(y) / timesIn(RECENT[0])));
   const against = (v: number, first: number) => (v / first / most) * (floor - roof - (small ? 14 : 22));
-  /** Arrests across, and force for every 1,000 of them up. */
-  const gap = small ? 14 : 30, across = (w - 2 * edge - gap * (ARRESTS.length - 1)) / ARRESTS.reduce((n, a) => n + a.people, 0);
-  const up = (floor - roof - (low ? 6 : small ? 12 : 26)) / ARRESTS[0].rate;
-  const blocks = ARRESTS.map((a, i) => ({
-    ...a, x: edge + i * gap + ARRESTS.slice(0, i).reduce((n, b) => n + b.people, 0) * across, wide: a.people * across, tall: a.rate * up,
-  }));
+  /** Crowds side by side, each as wide as its dots need, on a line through the middle. */
+  const spread = (list: Array<{ r: number }>, gap: number) => {
+    const dot = Math.min((w - 2 * edge - gap * (list.length - 1)) / (2 * list.reduce((n, c) => n + c.r, 0)), (h - (small ? 78 : 130)) / (2 * list[0].r));
+    const all = 2 * dot * list.reduce((n, c) => n + c.r, 0) + gap * (list.length - 1);
+    return list.map((c, i) => ({ dot, r: c.r * dot, x: (w - all) / 2 + i * gap + dot * (2 * list.slice(0, i).reduce((n, b) => n + b.r, 0) + c.r) }));
+  };
+  const middle = h / 2 + (small ? 2 : 6);
 
   /** Where a year's column is now. One with nothing to show in this scene waits on the floor. */
   const columnOf = ({ year, times, share: part }: ForceInYear) => {
     const home = { x: atYear(year) + (slot - wide) / 2, wide, tall: 0 };
-    const block = blocks.find((b) => b.year === year), nth = SHARED.findIndex((y) => y.year === year), recent = RECENT.indexOf(year);
-    if (is('why')) return block ? { x: block.x, wide: block.wide, tall: block.tall } : home;
+    const nth = SHARED.findIndex((y) => y.year === year), recent = RECENT.indexOf(year);
     if (is('share')) return part !== null ? { x: shareAt(nth) + shareSlot * 0.12, wide: shareSlot * 0.76, tall: full } : home;
     if (is('rise')) return recent >= 0 ? { x: edge + (recent + 0.13) * halfSlot, wide: halfSlot * 0.74, tall: against(times!, timesIn(RECENT[0])) } : home;
-    if (times === null || !is('all', 'fell', 'kept', 'check') || (is('fell') && year > 2021)) return home;
+    if (times === null || !is('fell', 'kept', 'check') || (is('fell') && year > 2021)) return home;
     return { ...home, tall: tall(times) };
   };
   /** On their own the columns rise one after another, and their numbers with them. */
-  const waitFor = (year: number) => (is('all', 'fell', 'check') ? (year - FIRST) * 0.012 : 0);
+  const waitFor = (year: number) => (is('fell', 'check') ? (year - FIRST) * 0.012 : 0);
   const colorOf = (year: number) => {
     if (is('share')) return LIGHT;
-    if (is('why', 'rise')) return DARK;
+    if (is('rise')) return DARK;
     if (is('kept')) return LIGHT;
     return LIT[scene]?.includes(year) || near === year ? DARK : MIDDLE;
   };
@@ -141,17 +149,17 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
   const told = () => {
     const year = FORCE.find((y) => y.year === near);
     if (!year) return null;
-    if (is('all', 'fell', 'kept', 'check')) return `${year.year}: ${year.times === null ? 'no count made the same way' : `${count(year.times)} times`}`;
+    if (is('fell', 'kept', 'check')) return `${year.year}: ${year.times === null ? 'no count made the same way' : `${count(year.times)} times`}`;
     return null;
   };
   const soFar = SO_FAR ? ` ${NOW} runs to ${dayOf(FORCE_DASHBOARD_COPIED)}.` : '';
   const yearly = 'Times police used force each year.', blank = 'A blank year has no count made the same way.';
   const captions: Record<Scene, string> = {
-    all: `${yearly}${soFar} ${blank}`,
+    all: `Each dot is a time police used force. Dark: on a Black person, going by that year’s share.${soFar}`,
     before: 'Each figure is a Black man or boy who died in an arrest by Cincinnati police, from the Associated Press’s list.',
     deal: 'The same 15 people, by year. Shaded: the years a court oversaw the agreement.',
     fell: `${yearly} ${blank}`,
-    why: 'Width: arrests. Height: how often police used force in them. So the area is the number of times they used force.',
+    why: `Each dot is ${PER} arrests. Dark: one for every ${PER} times police used force.`,
     share: 'Dark: Black people. Reports without a race are left out, except in 2000, so that year’s share could be higher.',
     kept: `${yearly}${soFar}`,
     rise: `Both start at the same height.${SO_FAR ? ` In ${NOW}, force runs to ${dayOf(FORCE_DASHBOARD_COPIED)} and stops to ${dayOf(STOPS_THROUGH)}.` : ''}`,
@@ -191,7 +199,7 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
           </g>
         );
       })}
-      <line x1={edge} x2={w - edge} y1={floor} y2={floor} className="story-grid story-fade" style={{ opacity: is('before', 'why', 'killed') ? 0 : 1 }} />
+      <line x1={edge} x2={w - edge} y1={floor} y2={floor} className="story-grid story-fade" style={{ opacity: is('all', 'before', 'why', 'killed') ? 0 : 1 }} />
 
       {/* The years under the floor, and the numbers on top */}
       {FORCE.map(({ year, times }) => {
@@ -246,20 +254,23 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
         })}
       </g>
 
-      {/* Arrests across, force up */}
-      <g className={`story-fade${is('why') ? ' story-late' : ''}`} style={shown('why')}>
-        {blocks.map((b, i) => (
-          <g key={b.year}>
-            <text x={b.x} y={floor - b.tall - (small ? 24 : 32)} className={small ? 'story-note' : 'story-name'}>{b.year}</text>
-            <text x={b.x} y={floor - b.tall - (small ? 8 : 11)} className="story-tick" style={{ fill: 'var(--ink)' }}>
-              {i > 0 ? `${whole(b.rate)} times` : small ? `${whole(b.rate)} times per 1,000` : `Force ${whole(b.rate)} times per 1,000 arrests`}
-            </text>
-            <text x={b.x + b.wide / 2} y={floor - b.tall / 2 + (small ? 2 : 4)} textAnchor="middle" className="story-big" style={{ fill: '#fff', stroke: 'none', fontSize: w < 340 ? 22 : undefined }}>{count(timesIn(b.year))}</text>
-            <text x={b.x + b.wide / 2} y={floor - b.tall / 2 + (small ? 20 : 26)} textAnchor="middle" className="story-note" style={{ fill: '#fff', stroke: 'none' }}>{i === 0 && !small ? 'times police used force' : 'times'}</text>
-            <text x={b.x} y={floor + (small ? 17 : 21)} className={small ? 'story-note' : 'story-name'}>{count(b.people)}{(i === 0 || !small) && ' arrests'}</text>
-          </g>
-        ))}
-      </g>
+      {/* Three crowds of force, and later three of arrests */}
+      {([['all', CROWDS, LIGHT, small ? 12 : 30], ['why', ARRESTED, '#c9bfb2', small ? 16 : 44]] as const).map(([when, list, pale, space]) => (
+        <g key={when}>
+          {spread(list, space).map(({ x, r, dot }, i) => (
+            <g key={list[i].year} className="story-piece" style={{ ...moved(x, middle, `scale(${is(when) ? 1 : 0.7})`, is(when) ? i * 0.18 : 0), ...shown(when) }}>
+              <g className="story-crowd" transform={`scale(${dot.toFixed(3)})`} strokeWidth={when === 'why' ? 0.66 : 0.74}>
+                <path d={list[i].rest} stroke={pale} />
+                <path d={list[i].dark} stroke={DARK} />
+              </g>
+              <text y={-r - (small ? 28 : 42)} textAnchor="middle" className={small ? 'story-note' : 'story-name'}>{list[i].year}</text>
+              <text y={-r - (small ? 8 : 13)} textAnchor="middle" className="story-big" style={small ? { fontSize: 22 } : { fontSize: 28 }}>{count(when === 'all' ? timesIn(list[i].year) : ARRESTS[i].people)}</text>
+              {when === 'why' && <text y={r + (small ? 18 : 26)} textAnchor="middle" className="story-tick" style={{ fill: 'var(--ink)' }}>{small ? `Force: ${whole(ARRESTS[i].rate)}` : `Force ${whole(ARRESTS[i].rate)} times`}</text>}
+              {when === 'why' && <text y={r + (small ? 34 : 45)} textAnchor="middle" className="story-tick" style={{ fill: 'var(--ink)' }}>{small ? 'per 1,000' : 'per 1,000 arrests'}</text>}
+            </g>
+          ))}
+        </g>
+      ))}
 
       {/* Who it was used on */}
       <g className={`story-fade${is('share') ? ' story-late' : ''}`} style={shown('share')}>
@@ -342,7 +353,7 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
         <text x={atYear(RULES) + 7} y={small ? 30 : 48} className="story-tick" style={{ fill: 'var(--ink)' }}>New rules on reporting force</text>
       </g>
 
-      {is('all', 'fell', 'kept', 'check') && <rect x="0" y="0" width={w} height={h} fill="transparent" onPointerMove={point} onPointerDown={point} />}
+      {is('fell', 'kept', 'check') && <rect x="0" y="0" width={w} height={h} fill="transparent" onPointerMove={point} onPointerDown={point} />}
     </Frame>
   );
 }

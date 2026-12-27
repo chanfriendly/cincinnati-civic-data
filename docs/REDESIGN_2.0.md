@@ -116,6 +116,10 @@ block, so it describes the right people even in small neighborhoods. Income, ren
 - **The climate story checks a claim the City made.** In October 2026 the City said it had a low risk of tornadoes. FEMA's figures say otherwise,
   and they back the City up on the rest. The story gives both. It also says that Hamilton County hasn't had many
   tornadoes itself, and that the shift out of Tornado Alley hasn't clearly reached Cincinnati.
+- **The climate story opens on a map, and the police story on three crowds of dots.** Both opened on columns in order, which said nothing without
+  their captions. The map shows where hurricanes, wildfires and tornadoes cost people most, and which of them reaches Cincinnati.
+- **Heat and trees share one map.** Apart, they looked like the same map twice. Together they show that the hottest places are nearly bare, and that
+  Mt. Auburn and CUF stay hot at night even with trees. Blending two shadings into one color was harder to read, so the trees are drawn as trees.
 - **Flooded basements are a page, not a story.** They matter most to a few east side neighborhoods. The finding that they're almost never in a
   flood zone is in the climate story, and the address page links to it.
 - **Five questions, not four.** "Who lives here?" earned its own place: it is the first thing students, reporters and

@@ -140,6 +140,11 @@ The palette has **a meaning grammar**, not just a list of colors:
 - **`ochre`** was the page's editorial voice in color form: it numbered the
   sections. The numerals are gone, so nothing uses it now. If it comes
   back, it is still never a data color.
+- **Temperature is the exception.** It runs from cream to brick (`HEATS` in
+  `src/pages/story/drawing.tsx`), because in blue-green the hottest
+  neighborhoods looked like the coldest. Nothing else gets this scale.
+  Trees drawn on it are dark green, with a pale edge so they show on the
+  red for people who can't tell the two apart.
 - **`muted`** is the *city baseline* on the line of fifty. On bars, the
   city is a thin `ink` line across each one.
 
@@ -385,8 +390,12 @@ this in order:
 4. **Plan two or three sections, not seven.** Density per section is
    good; section count is bad.
 5. **Color budget per page**: river everywhere, brick for *the* claim. If
-   you used a third data color, you used one too many.
+   you used a third data color, you used one too many. (A map of heat is the exception, in 2.1.)
 6. **End with a sources footnote.** Always.
+
+7. **Cover the words.** If the picture says nothing without them, draw
+   something else. The climate story opened on 142 columns in order, and a
+   reader called them "visually meaningless". It's a map now.
 
 ### Specific upcoming candidates to keep in mind
 

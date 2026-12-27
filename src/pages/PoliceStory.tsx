@@ -21,7 +21,7 @@ import { FORCE_DASHBOARD_COPIED, FORCE_DASHBOARD_URL } from '../data/forceDashbo
 import { getNeighborhood } from '../data/neighborhoods';
 import { TOPICS } from '../data/topics';
 import { decider } from '../facts/deciders';
-import { count, list, pct, whole } from '../facts/words';
+import { count, inWords, list, pct, whole } from '../facts/words';
 import { COMPLAINT_FORM, COMPLAINT_PHONE } from '../tabs/PoliceAccountability/ComplainHere';
 import { RESIDENTS, share } from '../tabs/PoliceAccountability/shared';
 import { loadPlaces } from '../tabs/PoliceAccountability/stops';
@@ -54,8 +54,6 @@ const STOPS_FILE = 'https://data.cincinnati-oh.gov/d/unm9-wj3w';
 
 const [before, reform, middle, lately] = STRETCHES;
 const since = STRETCHES.slice(1).reduce((n, s) => ({ people: n.people + s.people, black: n.black + s.black }), { people: 0, black: 0 });
-const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const inWords = (n: number) => words[n] ?? String(n);
 const years = (s: { from: number; to: number }) => inWords(s.to - s.from + 1);
 const rise = (now: number, then: number) => pct((now / then - 1) * 100);
 const lastFull = SO_FAR ? NOW - 1 : NOW;

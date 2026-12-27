@@ -8,10 +8,13 @@ import { count, pct } from '../facts/words';
 import { dayOf } from '../utils/soql';
 import { BY_HOMES, BY_VALUE, EXTENT, type Circle } from './story/breakCircles';
 import { EAST } from './story/breaks';
-import { COUNTIES, HERE, worse, type Hazard } from './story/climate';
+import usMap from '../data/usMap.json';
+import { COUNTIES, HERE, circle, farOff } from './story/climate';
 import { BANDS, CHEAPEST } from './story/companyHouses';
 import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
-import { FIRST, FORCE, LOWEST, NOW, SO_FAR, timesIn } from './story/policeReform';
+import { SHADES } from './story/drawing';
+import { NOW, SO_FAR } from './story/policeReform';
+import { CROWDS } from './story/crowds';
 import { blocksIn, houses } from './story/shapes';
 
 const story = (id: string) => TOPICS.find((t) => t.id === id)!;
@@ -89,48 +92,48 @@ function Cases() {
   );
 }
 
-/** A column for each year police used force. The dark ones are the years the story starts with. */
+const SPACE = 5, ACROSS = CROWDS.reduce((n, c) => n + 2 * c.r, SPACE * (CROWDS.length - 1)), TALLEST = 2 * CROWDS[0].r;
+
+/** A dot for each time police used force, in the three years the story starts with. The dark ones were on Black people. */
 function Force() {
-  const slot = WIDE / FORCE.length, high = 130;
   return (
     <>
-      <div className="home-cases">
-        <svg viewBox={`0 0 ${WIDE} ${high}`} aria-hidden="true">
-          {FORCE.map(({ year, times }, i) => times !== null && (
-            <rect key={year} x={i * slot + slot * 0.13} y={high - (times / timesIn(FIRST)) * high} width={slot * 0.74} height={(times / timesIn(FIRST)) * high}
-              className={[FIRST, LOWEST.year, NOW].includes(year) ? undefined : 'is-rest'} />
+      <div className="home-crowds" style={{ gridTemplateColumns: CROWDS.map((c) => `${(2 * c.r).toFixed(1)}fr`).join(' '), columnGap: `${(SPACE / ACROSS) * 100}%` }}>
+        <svg viewBox={`0 0 ${ACROSS.toFixed(1)} ${TALLEST.toFixed(1)}`} aria-hidden="true">
+          {CROWDS.map((c, i) => (
+            <g key={c.year} className="story-crowd" strokeWidth="0.74" transform={`translate(${(c.r + CROWDS.slice(0, i).reduce((n, b) => n + 2 * b.r + SPACE, 0)).toFixed(1)} ${(TALLEST / 2).toFixed(1)})`}>
+              <path d={c.rest} stroke={SHADES[1]} /><path d={c.dark} stroke={SHADES[3]} />
+            </g>
           ))}
         </svg>
-        <p><strong>{count(timesIn(FIRST))}</strong> in {FIRST}, <strong>{LOWEST.times}</strong> in {LOWEST.year}, <strong>{timesIn(NOW)}</strong> {SO_FAR ? `in ${NOW} by ${dayOf(SO_FAR)}` : `in ${NOW}`}</p>
+        {CROWDS.map((c) => <p key={c.year}><strong>{count(c.times)}</strong> {c.year}</p>)}
       </div>
-      <p className="strip-caption">A blank year has no count made the same way.</p>
+      <p className="strip-caption">Dark: on a Black person.{SO_FAR && ` ${NOW} runs to ${dayOf(SO_FAR)}.`}</p>
     </>
   );
 }
 
-/** The large counties in order, twice: by what bad weather is expected to cost, then tornadoes alone. The dark one is ours. */
-function Counties() {
-  const slot = 2, high = 150;
-  const inOrder = (hazard: Hazard) => [...COUNTIES].sort((a, b) => a.cost[hazard] - b.cost[hazard]);
+const [LAND_WIDE, LAND_HIGH] = usMap.viewBox;
+const WHERE = [
+  { says: 'Wildfires', left: 14, top: 42 }, { says: 'Tornadoes', left: 41, top: 21 }, { says: 'Hurricanes', left: 57, top: 91 }, { says: 'Cincinnati', left: 71.5, top: 17 },
+];
+
+/** The large counties on a map, each sized by the costliest of three disasters. Dark: tornadoes. The ring is ours. */
+function Dangers() {
+  const each = COUNTIES.map((c) => ({ ...c, most: Math.max(farOff(c), c.cost.tornado) })).sort((a, b) => b.most - a.most);
+  const ring = circle(HERE.cost.tornado) + 5;
   return (
     <>
-      <ul className="home-pair">
-        {([['weather', 'in all'], ['tornado', 'from tornadoes']] as const).map(([hazard, from]) => {
-          const list = inOrder(hazard), most = list[list.length - 1].cost[hazard];
-          return (
-            <li key={hazard}>
-              <svg viewBox={`0 0 ${COUNTIES.length * slot} ${high}`} aria-hidden="true">
-                {list.map((c, i) => {
-                  const tall = (c.cost[hazard] / most) * high;
-                  return <rect key={c.name + c.state} x={i * slot} y={high - tall} width={c.here ? 3 : 1.4} height={tall} className={c.here ? undefined : 'is-rest'} />;
-                })}
-              </svg>
-              <strong>${Math.round(HERE.cost[hazard])}</strong> {from}. {worse(hazard)} of the {COUNTIES.length} are higher.
-            </li>
-          );
-        })}
-      </ul>
-      <p className="strip-caption">Dark: Hamilton County. Each group has its own scale.</p>
+      <div className="home-map">
+        <svg viewBox={`0 0 ${LAND_WIDE} ${LAND_HIGH}`} aria-hidden="true">
+          <path d={usMap.land} className="story-land" />
+          {each.map((c) => <circle key={c.name + c.state} cx={c.x} cy={c.y} r={circle(c.most)} style={{ fill: c.cost.tornado > farOff(c) ? SHADES[3] : SHADES[2] }} />)}
+          <circle cx={HERE.x} cy={HERE.y} r={ring} className="home-ring" />
+          <line x1={HERE.x} x2={HERE.x} y1={LAND_HIGH * 0.21} y2={HERE.y - ring} />
+        </svg>
+        {WHERE.map((w) => <span key={w.says} style={{ left: `${w.left}%`, top: `${w.top}%` }}>{w.says}</span>)}
+      </div>
+      <p className="strip-caption">Each circle is a large county, sized by the cost to each person.</p>
     </>
   );
 }
@@ -161,11 +164,11 @@ export default function HomeFacts() {
         <Teaser story={story('eviction-addresses')} title={`Eviction cases in the city, ${PERIOD.from} to ${PERIOD.to}`}>
           <Cases />
         </Teaser>
-        <Teaser story={story('police-reform')} title={`Times police used force each year, ${FIRST} to ${NOW}`}>
+        <Teaser story={story('police-reform')} title="Each dot is a time police used force">
           <Force />
         </Teaser>
-        <Teaser story={story('climate-haven')} title="What a year of bad weather is expected to cost each person, in large counties">
-          <Counties />
+        <Teaser story={story('climate-haven')} title="Where hurricanes, wildfires and tornadoes are expected to cost people most">
+          <Dangers />
         </Teaser>
       </div>
     </section>

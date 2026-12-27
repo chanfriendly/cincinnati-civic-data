@@ -19,19 +19,20 @@ import { correctionLink } from '../config/correction';
 import { getNeighborhood } from '../data/neighborhoods';
 import { TOPICS } from '../data/topics';
 import { decider } from '../facts/deciders';
-import { count, pct } from '../facts/words';
+import { count, inWords, pct } from '../facts/words';
 import { REPORT_2016, REPORT_2026, SEWER_HELP } from '../tabs/Climate/Basements';
 import { HEAT_FILES, RELEAF, TREE_REPORT } from '../tabs/Climate/Heat';
 import type { Route } from '../utils/route';
 import ClimateAdvice from './story/ClimateAdvice';
 import ClimatePicture, { type Scene } from './story/ClimatePicture';
 import {
-  ABOVE_SINCE, AHEAD, COUNTIES, HEAT, HEAT_CITY, HERE, IN_ZONE, LATELY, MOVED, NEARBY, RISK, STORM_2016, STORM_2026, SUMMER, THEN, WARMEST, YEARS, backupsIn, gap, over, treesAgainst, worse,
+  ABOVE_SINCE, COUNTIES, HEAT, HEAT_CITY, HERE, HOT, IN_ZONE, LATELY, MOVED, NEARBY, RISK, STORM_2016, STORM_2026, SUMMER, THEN, WARMEST, YEARS, ahead, backupsIn, gap, over, treesAgainst, worse, type Hazard,
 } from './story/climate';
 import Telling, { type Step } from './story/Telling';
 
 const TOPIC = TOPICS.find((t) => t.id === 'climate-haven')!;
 const CLAIM = 'https://www.cincinnati-oh.gov/oes/news/cincinnati-scores-among-top-cities-for-climate-resilience/';
+const IKE = 'https://www.wcpo.com/news/our-community/from-the-vault/from-the-vault-wind-storm-from-hurricane-ike-hit-cincinnati-with-knockout-punch';
 const FEMA = 'https://hazards.fema.gov/nri/';
 const SHIFT = 'https://repository.library.noaa.gov/view/noaa/69284';
 const TORNADOES = 'https://www.spc.noaa.gov/wcm/';
@@ -43,30 +44,34 @@ const OUTLOOK = 'https://www.wlwt.com/article/climate-migration-cincinnati-popul
 const CENSUS = 'https://www.census.gov/programs-surveys/popest.html';
 const ALERTS = 'https://www.hamiltoncountyohio.gov/government/departments/emergency_management/alert_hc.php';
 
-const cost = (city: string, state: string) => `$${Math.round(COUNTIES.find((c) => c.name === city && c.state === state)!.cost.weather)}`;
-const ahead = (place: string) => Math.round(AHEAD.find((c) => c.place === place)!.days95);
+const cost = (county: string, state: string, hazard: Hazard) => `$${Math.round(COUNTIES.find((c) => c.name === county && c.state === state)!.cost[hazard])}`;
+const cents = (hazard: Hazard) => `${Math.round(HERE.cost[hazard] * 100)} cents`;
 const wetter = over('rain', LATELY) - over('rain', THEN);
 const lows = SUMMER.low.lately - SUMMER.low.before, highs = SUMMER.high.lately - SUMMER.high.before;
 const dawn = treesAgainst('dawn'), afternoon = gap('afternoon');
+/** Hot days a year at the two airports: "four or five". */
+const atEither = (when: 'usual' | 'lately') => [...new Set([HOT.Cincinnati, HOT.Lunken].map((a) => inWords(a[when])))].join(' or ');
 const grown = MOVED.births + MOVED.abroad + MOVED.elsewhere;
 const plains = COUNTIES.find((c) => c.name === 'Oklahoma County')!.cost.tornado;
 const zone = IN_ZONE === 6 ? 'Six' : String(IN_ZONE);
 
 const STEPS: Step<Scene>[] = [
   {
-    scene: 'claim', heading: 'The City says it’s safer here. Overall, it is',
+    scene: 'claim', heading: 'Far from the hurricanes and the fires',
     says: (
       <>
         <p>In October 2026 the City <Out href={CLAIM}>announced</Out> that it ranks in the top 20% of large U.S. cities for climate resilience. One reason it gave was “comparatively low risk to disasters like wildfires or tornadoes.”</p>
-        <p>FEMA estimates what bad weather will cost every county in a year, in damage and in lives. For Hamilton County it comes to ${Math.round(HERE.cost.weather)} a person. Of the {COUNTIES.length} counties with at least half a million people, {worse('weather')} can expect worse, among them Miami’s at {cost('Miami-Dade County', 'FL')} and Houston’s at {cost('Harris County', 'TX')}.</p>
+        <p>It’s right about wildfires. FEMA estimates what bad weather will cost every county in a year, in damage and in lives. In San Diego’s county, wildfires come to {cost('San Diego County', 'CA', 'wildfire')} a person. Here it’s {cents('wildfire')}.</p>
+        <p>Hurricanes come to {cents('hurricane')}. One did reach us: in 2008 what was left of Ike <Out href={IKE}>cut power to almost nine in ten</Out> Duke Energy customers here.</p>
+        <p>All bad weather together comes to ${Math.round(HERE.cost.weather)} a person here, about half of it from floods. Of the {COUNTIES.length} counties with at least half a million people, {worse('weather')} can expect worse, among them Houston’s at {cost('Harris County', 'TX', 'weather')}.</p>
       </>
     ),
   },
   {
-    scene: 'tornado', heading: 'But not from tornadoes',
+    scene: 'tornado', heading: 'But not from the tornadoes',
     says: (
       <>
-        <p>FEMA’s figures back the City up on wildfires. They’re expected to cost {Math.round(HERE.cost.wildfire * 100)} cents a person each year here. Tornadoes are expected to cost ${Math.round(HERE.cost.tornado)}, more than in {COUNTIES.length - 1 - worse('tornado')} of the {COUNTIES.length} large counties. Heat waves cost more here than in most of them too.</p>
+        <p>Tornadoes are expected to cost ${Math.round(HERE.cost.tornado)} a person each year in Hamilton County, more than in {COUNTIES.length - 1 - worse('tornado')} of the {COUNTIES.length} large counties. Heat waves cost more here than in most of them too.</p>
         <p>Hamilton County itself hasn’t had many tornadoes. FEMA’s records list {RISK.tornadoes.here}, against {RISK.tornadoes.oklahomaCity} in Oklahoma City’s county, where the cost is about the same: ${Math.round(plains)} a person. That’s because FEMA also counts the ones that hit nearby, and past tornadoes in this area did more harm each.</p>
         <p>Tornadoes have <Out href={SHIFT}>shifted from the Plains</Out> toward the Midwest and South since the 1950s. That hasn’t clearly reached Cincinnati. From {NEARBY.before.from} to {NEARBY.before.to}, {NEARBY.cincinnati[0]} tornadoes above the weakest rating came within {NEARBY.miles} miles of the city. From {NEARBY.since.from} to {NEARBY.since.to} it was {NEARBY.cincinnati[1]}. Around Louisville it went from {NEARBY.louisville[0]} to {NEARBY.louisville[1]}.</p>
       </>
@@ -92,11 +97,12 @@ const STEPS: Step<Scene>[] = [
     ),
   },
   {
-    scene: 'ahead', heading: 'We won’t get Buffalo’s summers',
+    scene: 'ahead', heading: 'Two more weeks of 95-degree days',
     says: (
       <>
-        <p>Buffalo and Duluth are <Out href={HAVENS}>often called climate havens</Out>. As the world warms, each can expect about {ahead('Buffalo')} more days a year at 95°F or hotter. Cincinnati can expect about {ahead('Cincinnati')}. That’s closer to Charlotte than to Cleveland.</p>
-        <p>This is a projection from climate models, for when the world is 3.6°F warmer than in the late 1800s. How soon that comes depends on how much coal, oil and gas the world burns.</p>
+        <p>From 1991 to 2020 we averaged {atEither('usual')} days a year at 95°F or hotter, depending on the airport. Once the world is 3.6°F warmer than in the late 1800s, climate models expect about {Math.round(ahead('Cincinnati'))} more. An ordinary summer would be close to the one in {HOT.Cincinnati.most.year}, which had {HOT.Cincinnati.most.days}.</p>
+        <p>Buffalo and Duluth, <Out href={HAVENS}>often called climate havens</Out>, can expect about {inWords(ahead('Buffalo'))} more. Cincinnati’s number is closer to Charlotte’s than to Cleveland’s.</p>
+        <p>It hasn’t started. Over the last nine years we averaged {atEither('lately')}. How soon it does depends on how much coal, oil and gas the world burns.</p>
       </>
     ),
   },
@@ -113,8 +119,8 @@ const STEPS: Step<Scene>[] = [
     scene: 'trees', heading: 'Fewer trees, hotter nights',
     says: (
       <>
-        <p>The {dawn.few === 7 ? 'seven' : dawn.few} neighborhoods with the fewest trees were {dawn.map.toFixed(1)}°F warmer around sunrise than the {dawn.many} where trees cover half the land or more.</p>
-        <p>Some of that is built in, because the heat map was modeled partly from pictures of trees. But the thermometers on the cars show the same gap, {dawn.driven.toFixed(1)}°F. Places with few trees also have more pavement and bigger buildings, so trees alone don’t explain it.</p>
+        <p>The {inWords(dawn.few)} neighborhoods with the fewest trees were {dawn.map.toFixed(1)}°F warmer around sunrise than the {dawn.many} where trees cover half the land or more.</p>
+        <p>Some of that is built in, because the heat map was modeled partly from pictures of trees. But the thermometers on the cars show the same gap, {dawn.driven.toFixed(1)}°F. Places with few trees also have more pavement and bigger buildings, so trees alone don’t explain it. Mt. Auburn, beside downtown, has as much tree cover as Pleasant Ridge and was {(HEAT.mtauburn.dawn - HEAT.pleasantridge.dawn).toFixed(1)}°F warmer.</p>
         <p>This is something a city can change. Cincinnati’s tree cover grew from {pct(HEAT_CITY.trees2011)} of its land in 2011 to {pct(HEAT_CITY.trees)} in 2020, and it grew in every neighborhood.</p>
         <p><a className="link" href="#climate/heat">Which neighborhoods are hottest?</a></p>
       </>
@@ -160,7 +166,7 @@ export default function ClimateStory({ route }: { route?: Route }) {
         question={TOPIC.question}
         opening={(
           <p className="lead">
-            Partly. Bad weather is expected to cost people here less than in most large counties. But tornadoes are expected to cost them more, the
+            Partly. We’re far from the hurricanes and wildfires. But tornadoes are expected to cost people more here than in most large counties, the
             nights are getting hotter, and when sewers back up into basements, it’s almost never in a flood zone.
           </p>
         )}

@@ -36,17 +36,21 @@ const mean = (list: number[]) => sum(list) / list.length;
 
 /** `weather` is every disaster FEMA counts except earthquakes, volcanoes and tsunamis. */
 export type Hazard = 'weather' | 'tornado' | 'heat' | 'flood' | 'wildfire' | 'hurricane';
-export interface County { name: string; state: string; here: boolean; cost: Record<Hazard, number> }
+export interface County { name: string; state: string; here: boolean; /** On the map in data/usMap.json. */ x: number; y: number; cost: Record<Hazard, number> }
 
 const { counties, fields, least, tornadoes, version } = climate.risk;
 export const RISK = { least, tornadoes, version };
 export const COUNTIES: County[] = (counties as Array<Array<string | number>>).map((row) => ({
-  name: String(row[0]), state: String(row[1]), here: row[0] === 'Hamilton County' && row[1] === 'OH',
-  cost: Object.fromEntries(fields.slice(2).map((f, i) => [f, Number(row[i + 2])])) as Record<Hazard, number>,
+  name: String(row[0]), state: String(row[1]), here: row[0] === 'Hamilton County' && row[1] === 'OH', x: Number(row[2]), y: Number(row[3]),
+  cost: Object.fromEntries(fields.slice(4).map((f, i) => [f, Number(row[i + 4])])) as Record<Hazard, number>,
 }));
 export const HERE = COUNTIES.find((c) => c.here)!;
 /** How many of these counties can expect a higher cost for each resident. */
 export const worse = (hazard: Hazard) => COUNTIES.filter((c) => c.cost[hazard] > HERE.cost[hazard]).length;
+/** The two dangers that stay away from here, whichever costs a county more. */
+export const farOff = (c: County) => Math.max(c.cost.hurricane, c.cost.wildfire);
+/** A circle's size on the map of the country, in its units, for dollars a person a year. */
+export const circle = (dollars: number) => 1.6 * Math.sqrt(dollars);
 
 /**
  * Tornadoes above the weakest rating that came within 50 miles, in each stretch
@@ -70,6 +74,17 @@ export const APART = YEARS.map((y) => ({ year: y.year, temp: y.temp - over('temp
 export const ABOVE_SINCE = [...APART].reverse().find((y) => y.temp <= 0)!.year + 1;
 export const SUMMER = climate.summer;
 export const AHEAD = climate.ahead;
+export const ahead = (place: string) => AHEAD.find((c) => c.place === place)!.days95;
+/**
+ * Days at 95°F or hotter, at each city's airport and at Lunken. The 14 more to come haven't started:
+ * the last nine years had fewer than usual. Don't say that hot days have increased.
+ */
+export const HOT = climate.hot;
+/** A summer to come: the days that are that hot now, and then the ones to add, each on a date that has often been that hot. */
+export const summerOf = (place: 'Cincinnati' | 'Buffalo') => {
+  const now = Math.round(HOT[place].usual), more = Math.round(ahead(place));
+  return { now, more, days: new Map(HOT[place].dates.slice(0, now + more).map((day, i) => [day, i])) };
+};
 
 // ── Heat and trees ──
 
@@ -112,6 +127,13 @@ export function treesAgainst(time: Time) {
     driven: mean(driven(few)) - mean(driven(many)), drivenIn: [driven(few).length, driven(many).length],
   };
 }
+
+/** Two neighborhoods beside downtown, and two farther out with the same tree cover. The first two stay hot overnight anyway. */
+export const BESIDE = ['mtauburn', 'cuf'], ALIKE = ['pleasantridge', 'westpricehill'];
+export const besideAgainst = (time: Time) => {
+  const of = (keys: string[]) => mean(keys.map((k) => HEAT[k][time])), driven = (keys: string[]) => mean(keys.map((k) => HEAT[k].driven[time]![0]));
+  return { map: of(BESIDE) - of(ALIKE), driven: driven(BESIDE) - driven(ALIKE) };
+};
 
 /**
  * How much hotter it was at 6 AM in the third of neighborhoods with the most
