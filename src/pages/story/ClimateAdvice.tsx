@@ -16,12 +16,11 @@
 import type { ReactNode } from 'react';
 import { Out } from '../../components/v2/Evidence';
 import { NEIGHBORHOODS } from '../../data/neighborhoods';
-import { TREE_REPORT } from '../../tabs/Climate/Heat';
+import { PLAN, TREE_REPORT } from '../../tabs/Climate/Heat';
 import { HEAT } from './climate';
 
 const CHECKED = 'December 2026';
 
-export const PLAN = 'https://www.cincinnati-oh.gov/oes/green-cincinnati-plan/individual-gcp-chapters-printable-versions/faresilienceandclimateadaptation/';
 const PROGRESS = 'https://www.cincinnati-oh.gov/oes/green-cincinnati-plan/green-cincinnati-plan-2025-progress-report/';
 const ON_TRACK = 'https://www.wvxu.org/environment/2026-02-17/ollie-kroner-progress-cincinnati-climate-plan';
 export const ASSESSMENT = 'https://toolkit.climate.gov/NCA5_Ch24_Midwest';

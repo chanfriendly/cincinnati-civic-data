@@ -21,6 +21,11 @@
   the circles.
 - **The search box is off the front page.** The menu had hidden its Search button there, because of the box. It now shows on every page.
 - **The City page marks the six stories with the word "Story".** A star needs a key, and it reads as a rating.
+- **The heat page has three new parts** (`src/tabs/Climate/HeatHomes.tsx`): the 2020 map with 3.2°F added, incomes in the seven hottest neighborhoods, and
+  homes that got too hot, by how they're cooled. The 3.2°F is the rise in the average summer low from 1991 to 2020 (`summerLow` in `climate.json`). It
+  covers the whole county, so every neighborhood gets the same. The county's yearly average against 1976 to 2005 was the wrong thing to compare: part of
+  that rise had already happened by 2020.
+- `Heat.tsx` and `ClimateAdvice.tsx` can't import from each other. The advice reads its links while loading, and the page goes blank. Links both need live in `Heat.tsx`.
 - **Looked into, not built: sleep, heat and air conditioning on one map.**
   - *Future heat can't be mapped by neighborhood.* The government's tract file (CMRA) gives all 222 tracts in the county the same number.
   - *Sleep* (CDC PLACES) is modeled from who lives in a tract. Poverty and college degrees explain 86% of it, and it doesn't know the temperature. So it

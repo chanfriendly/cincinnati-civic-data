@@ -6,7 +6,7 @@ Output: public/data/climate.json
   { "risk":    { "version", "least", "tornadoes", "fields", "counties": [[name, state, x, y, ...dollars a person a year]] },
     "years":   [ { "year", "temp", "rain" } ]        yearly average temperature (°F), rain and snow (inches)
     "summer":  { "low", "high" }                    average summer low and high (June to August)
-    "ahead":   [ { "place", "days95", "nights70" } ],
+    "ahead":   [ { "place", "days95", "nights70", "summerLow" } ],   summerLow: °F added to the average summer low
     "hot":     { place: { "usual", "lately", "most", "dates" } }     days at 95 °F or hotter: a year's average
                 from 1991 to 2020 and over the last nine years, the most since 1991, and the summer
                 dates that have most often been that hot since 1948, most often first
@@ -104,13 +104,14 @@ def average(of: dict[int, float], a: int, b: int) -> float:
 
 
 def ahead() -> list[dict]:
-    fields = 'FIPS,tmax_days_ge_95f_GWL2,tmin_days_ge_70f_GWL2'
+    fields = 'FIPS,tmax_days_ge_95f_GWL2,tmin_days_ge_70f_GWL2,tmin_jja_GWL2'
     where = 'FIPS IN ({})'.format(','.join(f"'{f}'" for f in AHEAD))
     rows = {f['attributes']['FIPS']: f['attributes'] for f in
             http_get_json(ATLAS, {'where': where, 'outFields': fields, 'returnGeometry': 'false', 'f': 'json'})['features']}
     if set(rows) != set(AHEAD):
         raise RuntimeError(f'the Atlas left out {set(AHEAD) - set(rows)}')
-    return [{'place': name, 'days95': round(rows[f]['tmax_days_ge_95f_GWL2'], 1), 'nights70': round(rows[f]['tmin_days_ge_70f_GWL2'], 1)}
+    return [{'place': name, 'days95': round(rows[f]['tmax_days_ge_95f_GWL2'], 1), 'nights70': round(rows[f]['tmin_days_ge_70f_GWL2'], 1),
+             'summerLow': round(rows[f]['tmin_jja_GWL2'], 1)}
             for f, name in AHEAD.items()]
 
 

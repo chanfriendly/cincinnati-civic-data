@@ -452,6 +452,7 @@ def main() -> int:
         check_range(f'{name} (summer lows)', {'low': summer.get('low') or {}}, ['before', 'lately', 'thirties'], 58, 72)
         check_range(f'{name} (summer highs)', {'high': summer.get('high') or {}}, ['before', 'lately', 'thirties'], 78, 95)
         check_range(f'{name} (days to come)', {c['place']: c for c in weather.get('ahead') or []}, ['days95'], 0, 80)
+        check_range(f'{name} (warmer nights to come)', {c['place']: c for c in weather.get('ahead') or []}, ['summerLow'], 1, 7)
         if len(weather.get('ahead') or []) != 8 or len(weather.get('people') or []) < 5:
             problems.append(f'{name}: a city in the projections or a year of population change is missing')
         hot = weather.get('hot') or {}
@@ -465,6 +466,17 @@ def main() -> int:
         check_keys('neighborhood_heat.json', nb, 50)
         check_range('neighborhood_heat.json (6 AM)', nb, ['dawn'], 65, 76)
         check_range('neighborhood_heat.json (trees)', nb, ['trees', 'trees2011'], 3, 85)
+
+    cooling = load('home_cooling.json')
+    if cooling is not None:
+        name = 'home_cooling.json'
+        check_range(f'{name} (how homes are cooled)', cooling.get('kinds') or {}, ['share'], 0.5, 95)
+        check_range(f'{name} (central air)', cooling.get('central') or {}, ['share'], 50, 99)
+        for group, kinds in (cooling.get('hot') or {}).items():
+            check_range(f'{name} (too hot, {group})', kinds, ['share'], 3, 45)
+            check_range(f'{name} (homes asked, {group})', kinds, ['asked'], 100, 5_000)
+        if set(cooling.get('hot') or {}) != {'all', 'renters', 'under50k'} or abs(sum(k['share'] for k in cooling['kinds'].values()) - 100) > 0.3:
+            problems.append(f'{name}: a group is missing, or the kinds of cooling do not add up to 100')
 
     backups = load('sewer_backups.json')
     if backups is not None:

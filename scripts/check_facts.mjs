@@ -148,7 +148,7 @@ const HOUSES = 'src/pages/CompanyStory.tsx';
 const CASES = 'src/pages/EvictionStory.tsx';
 const REFORM = 'src/pages/PoliceStory.tsx';
 const HAVEN = 'src/pages/ClimateStory.tsx';
-const HEAT = 'src/tabs/Climate/Heat.tsx';
+const HEAT = 'src/tabs/Climate/Heat.tsx', HOMES = 'src/tabs/Climate/HeatHomes.tsx';
 const BASEMENTS = 'src/tabs/Climate/Basements.tsx';
 const RECORDS = 'src/tabs/AddressLookup/Records.tsx';
 const { cities } = data('company_cities');
@@ -552,14 +552,31 @@ const TYPED = [
     const night = climate.besideAgainst('dawn').map, day = climate.besideAgainst('afternoon').map;
     return [day < night / 2, `${night.toFixed(2)} at 6 AM and ${day.toFixed(2)} at 3 PM`];
   }],
-  [HEAT, 'Poorer neighborhoods were no hotter than richer ones.', () => {
+  [HOMES, 'poorer neighborhoods were no hotter than richer ones.', () => {
     const more = climate.thirds('medianHouseholdIncome');
     return [between(more, -0.3, 0.8), `the richest third was ${more.toFixed(1)} degrees warmer than the poorest`];
   }],
-  [HEAT, 'Westwood has about twice as much tree cover as Oakley,', () => {
+  [HOMES, 'Westwood has about twice as much tree cover as Oakley, where incomes are twice as high.', () => {
     const { neighborhoods: n } = data('neighborhood_acs'), trees = climate.HEAT.westwood.trees / climate.HEAT.oakley.trees;
     const income = n.oakley.medianHouseholdIncome / n.westwood.medianHouseholdIncome;
     return [between(trees, 1.75, 2.25) && between(income, 1.75, 2.35), `${trees.toFixed(2)} times the trees; incomes in Oakley are ${income.toFixed(2)} times as high`];
+  }],
+  [HOMES, 'about half of the neighborhoods would be as hot as', () => {
+    const { asHot, high, low, like } = climate.LATER;
+    return [between(asHot, 22, 28) && like.key === 'mtauburn', `${asHot} would be as hot as ${high.name}; ${low.name} would be as hot as ${like.name}`];
+  }],
+  [HOMES, 'That is less than the gap between our neighborhoods that morning,', () => [climate.WARMER < climate.gap('dawn') - 0.5, `${climate.WARMER} degrees against ${climate.gap('dawn').toFixed(1)}`]],
+  [HOMES, 'that morning they were equally hot.', () => {
+    const apart = Math.abs(climate.HEAT.westend.dawn - climate.HEAT.overtherhine.dawn);
+    return [apart < 0.25, `${apart.toFixed(1)} degrees apart`];
+  }],
+  [HOMES, 'hottest neighborhoods</figcaption>', () => {
+    const hot = climate.HOT_INCOMES.map((p) => p.key).sort(), order = climate.inOrder('dawn').slice(0, hot.length).map((p) => p.key).sort();
+    return [same(hot, order), `the ${hot.length} with the fewest trees are the ${hot.length} hottest`];
+  }],
+  [HOMES, 'The gap is still there when you compare renters only', () => {
+    const apart = Object.entries(climate.COOLING.hot).map(([g, k]) => [g, k.room.share - k.room.give - k.central.share - k.central.give]);
+    return [apart.every(([, v]) => v > 0), `smallest gap allowed by the survey: ${apart.map(([g, v]) => `${g} ${v.toFixed(1)}`).join(', ')}`];
   }],
   [TOPICS, 'Rarely the ones in a flood zone.', () => [climate.IN_ZONE / climate.HIT < 0.01, `${climate.IN_ZONE} of ${climate.HIT} addresses`]],
   [BASEMENTS, 'Not steadily. The number of calls follows the big storms.', () => {

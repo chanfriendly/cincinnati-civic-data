@@ -1,8 +1,9 @@
 /**
  * The figures in the story at #story/climate-haven and on the two pages at
- * #climate, worked out from three saved files:
+ * #climate, worked out from four saved files:
  *   climate.json             scripts/build_climate.py, every month
  *   neighborhood_heat.json   scripts/build_heat.py, by hand: one day in 2020, and the trees that year
+ *   home_cooling.json        scripts/build_cooling.py, by hand: how homes are cooled, from a survey of the metro area
  *   sewer_backups.json       scripts/build_backups.py, by hand: two storms, and calls by year
  *
  * Easy to get wrong here:
@@ -17,6 +18,9 @@
  *   have increased here: near Cincinnati they haven't clearly changed (NEARBY).
  * - The heat map was modeled partly from trees. When you say that trees and
  *   heat go together, say so, or use the thermometers' own readings (DRIVEN).
+ * - Every neighborhood gets the same warming from the forecasts, because they cover the whole
+ *   county. Never say that one is warming faster than another.
+ * - The survey of how homes are cooled covers the metro area. It can't say anything about a neighborhood.
  * - The two storms rained hardest on different parts of the city. Which
  *   neighborhoods had more backups says as much about the rain as the pipes.
  * - Never say that climate change caused a storm.
@@ -25,6 +29,7 @@
 import acs from '../../../public/data/neighborhood_acs.json';
 import backups from '../../../public/data/sewer_backups.json';
 import climate from '../../../public/data/climate.json';
+import cooling from '../../../public/data/home_cooling.json';
 import heat from '../../../public/data/neighborhood_heat.json';
 import proximity from '../../../public/data/neighborhood_proximity.json';
 import { NEIGHBORHOODS, tractFiguresFit } from '../../data/neighborhoods';
@@ -147,6 +152,29 @@ export function thirds(of: 'renterShare' | 'medianHouseholdIncome'): number {
   const n = Math.floor(known.length / 3), dawn = (list: typeof placed) => mean(list.map((p) => p.dawn));
   return dawn(known.slice(-n)) - dawn(known.slice(0, n));
 }
+
+/** °F that climate models add to an average summer low once the world is 3.6°F warmer than in the late 1800s, from 1991 to 2020. */
+export const WARMER = AHEAD.find((c) => c.place === 'Cincinnati')!.summerLow;
+const tenth = (v: number) => Math.round(v * 10) / 10;
+const HOTTEST = by('dawn')[0], COOLEST = by('dawn')[placed.length - 1];
+/** With that added to one morning: who is as hot as the hottest was, and which neighborhood was already as hot as the coolest would be. */
+export const LATER = {
+  low: COOLEST, high: HOTTEST,
+  asHot: placed.filter((p) => tenth(p.dawn + WARMER) >= HOTTEST.dawn).length,
+  like: by('dawn').filter((p) => tenth(p.dawn) >= tenth(COOLEST.dawn + WARMER)).pop()!,
+};
+/** Steps of one degree above the coolest neighborhood that morning, with some added: 0 to 6. */
+export const stepAbove = (key: string, added: number) => Math.max(0, Math.min(6, Math.floor(tenth(HEAT[key].dawn + added - COOLEST.dawn))));
+
+const survey = acs.neighborhoods as unknown as Record<string, { medianHouseholdIncome: number; renterShare: number; range90: { medianHouseholdIncome: [number, number] } }>;
+/** The hottest neighborhoods at 6 AM, which are also the ones with the fewest trees, by what the household in the middle makes. */
+export const HOT_INCOMES = placed.filter((p) => p.trees < BARE)
+  .map((p) => ({ key: p.key, name: p.name, dawn: p.dawn, income: survey[p.key].medianHouseholdIncome, range: survey[p.key].range90.medianHouseholdIncome, renters: survey[p.key].renterShare }))
+  .sort((a, b) => b.income - a.income);
+export const CITY_INCOME = acs.city.medianHouseholdIncome;
+
+/** How homes in the metro area are cooled, and how many got too hot inside. */
+export const COOLING = cooling;
 
 // ── Sewers that backed up ──
 

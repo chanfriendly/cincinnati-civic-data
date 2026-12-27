@@ -629,6 +629,29 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .looks button:hover { text-decoration-thickness: 2px; }
 .looks button[aria-pressed='true'] { color: var(--ink); text-decoration-thickness: 3px; }
 .looks p { margin-top: 5px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.mornings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px clamp(16px, 3vw, 48px); max-width: 1000px; margin-top: 14px; }
+.mornings figure { margin: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.mornings svg { display: block; width: 100%; margin-top: 6px; }
+.mornings path { stroke: #fbf8f3; stroke-width: 1px; }
+.mornings figcaption, .hot-incomes figcaption, .hot-homes figcaption { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.mornings + .map-shades { margin-top: 12px; }
+.hot-incomes, .hot-homes { margin: 0; }
+.hot-incomes ul, .hot-homes ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.hot-incomes li { display: grid; grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr) 4.2rem; gap: 0 14px; align-items: center; min-height: 38px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.25; }
+.hot-incomes small { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.hot-line { position: relative; align-self: stretch; }
+.hot-line i { position: absolute; top: 50%; }
+.hot-line .hot-city { top: 0; bottom: 0; border-left: 1.5px solid var(--muted); }
+.hot-line .hot-range { height: 8px; margin-top: -4px; border-radius: 4px; background: var(--river); opacity: .25; }
+.hot-line .hot-dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--river); }
+.hot-income { text-align: right; font-weight: 600; }
+.hot-incomes .fine { margin-top: 10px; }
+.hot-homes { margin-top: 14px; max-width: 860px; }
+.hot-homes ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(20px, 4vw, 56px); font-size: 16px; line-height: 1.4; }
+.hot-homes svg { display: block; width: 100%; margin-bottom: 8px; }
+.hot-homes path { fill: #b34728; }
+.hot-homes path.is-rest { fill: #d9cfc0; }
+@media screen and (max-width: 560px) { .hot-incomes li { grid-template-columns: minmax(0, 1fr) 4.2rem; padding-block: 6px 4px; } .hot-line { grid-column: 1 / -1; grid-row: 2; height: 20px; } }
 @media print { .looks button { color: var(--ink); text-decoration: none; } }
 .map-one .citymap { max-width: 820px; }
 .map-switch { display: inline-flex; flex-wrap: wrap; border: 0; padding: 0; margin: 10px 0 0; }
@@ -643,6 +666,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .map-switch label:has(:focus-visible) { outline: 3px solid var(--river); outline-offset: 3px; }
 .map-shades { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 14px; }
 .map-shades span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.map-shades span:first-child { white-space: normal; }
 .map-shades i { width: 22px; height: 13px; border: 1px solid var(--ink); }
 .map-shades i.is-round { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--river); }
 .map-shades i.is-wash { border-color: transparent; background: #bcd0d2; }

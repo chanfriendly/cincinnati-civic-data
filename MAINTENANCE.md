@@ -204,6 +204,7 @@ by hand"); GitHub's runners can reach every source.
 | `build_city_map.py` | `src/data/cityMap.json`, the drawn map | After `build_crosswalk.py` changes the neighborhood boundaries |
 | `build_water_map.py` | `src/data/waterMap.json`, the map on the drinking water page | The Water Works publishes a newer map of its two plants. Trace it into `scripts/water_areas_2005.json` first, and rename that file for the new year |
 | `build_heat.py` | `neighborhood_heat.json` | Someone measures the city's heat again, or the Park Board surveys its trees again. Needs Pillow, numpy and a 76 MB file from [OSF](https://osf.io/xvmbg/) |
+| `build_cooling.py` | `home_cooling.json`, how homes in the metro area are cooled | The American Housing Survey includes Cincinnati again, likely in 2027 and published in late 2028. It was in the survey in 2019 and 2023. Downloads a 23 MB file from the Census Bureau; change `YEAR` and `URL` |
 | `build_tree_marks.py` | `src/data/treeMarks.json`, where the little trees go on the heat map | After `build_heat.py`, if the tree survey changes, or after `build_city_map.py`. Needs Pillow and numpy |
 | `us_map.py` | `src/data/usMap.json`, the states behind the climate story's first pictures | Never. `build_climate.py` uses its `on_map()` to place each county |
 | `count_tornadoes.py` | Nothing. It prints the counts typed in `NEARBY` (`src/pages/story/climate.ts`) | Someone questions them, or you want other years or cities |
