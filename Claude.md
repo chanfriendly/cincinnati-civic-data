@@ -8,7 +8,7 @@ A React/TypeScript web application that puts public records about Cincinnati's 5
 **Stack:** Vite 5 + React 18 + TypeScript (strict) + Tailwind CSS + Leaflet. Charts are plain HTML and SVG; there is no chart library
 **Backend:** none. A static build on Vercel; every data request goes from the browser straight to a public API, or reads a file in `public/data/`.
 **Deploy:** Vercel builds production from the `main` branch.
-**Optional, not deployed:** `worker/` is a Cloudflare Worker that only counts presses of the "Email the Clerk" button.
+**Optional, not deployed:** `worker/` is a Cloudflare Worker that counted presses of an "Email the Clerk" button. The button is gone, so nothing uses it.
 
 ## Quick Reference
 
@@ -40,8 +40,8 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Distill, don't display** — every data point should answer "what does this mean and what should I do?" not just "here's another chart." Fewer surfaces, more synthesis.
 - **Data to action** — surface who made the decision, what civic opening exists, and which organization is already working on it. Awareness without a path to action is a dead end.
 - **Cincinnati first, then portable** — deep local specificity (council members by name, Cincinnati orgs by mission, Cincinnati history) before any generic abstraction. Don't dilute with common denominators prematurely.
-- **Permanent over band-aid** — before building a workaround, ask: will this be made obsolete when the real data source opens? If yes, skip it and invest in something that has permanent value. Example: a static ordinance scrape becomes useless the moment the Legistar API is enabled. A civic org directory never becomes useless.
-- **Build the data model first** — for features blocked by a future API (Legistar voting records), design the TypeScript interface and UI shell now so wiring it in later is fast.
+- **Permanent over band-aid** — before building a workaround, ask: will this be made obsolete when the real data source opens? If yes, skip it and invest in something that has permanent value. Example: copying ordinances off a web page is wasted work once a feed has them. A civic org directory never becomes useless.
+- **Build the data model first** — for features waiting on data that isn't public yet, design the TypeScript interface first so wiring it in later is fast.
 - **Measured vs modeled — disclose load-bearingly** — when a visualization combines primary-source data (e.g. ACS percentiles) with a model applied from outside the local geography (e.g. ITEP Ohio incidence), tag each with a visible badge. "Modeled" content needs its caveats and sourcing directly adjacent to the chart, not in a footnote. The tax page (`src/tabs/TaxRevenue/`) is the canonical implementation of this pattern.
 
 ## Known Failures (Quick Reference)
@@ -67,6 +67,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Never compute public meeting dates from a pattern.** The old calendar listed meetings on holidays and Council at the wrong hour. `CivicCalendar.tsx` gives usual times and links to official schedules.
 - **EJScreen is offline** (since February 2025). Air toxics come from AirToxScreen via `scripts/build_ejscreen.py`. Do not query EJScreen live.
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
+- **Council's feed is open, under the client name `cincinnatioh`,** not `cincinnati`. Browsers can't read it from another site and it refused a plain script. See "Council's records" in `CHANGELOG.md`.
 - **Overdose deaths have four counts that don't follow on from each other** (CDC final, CDC early, the county's dashboard, the coroner). The chart is CDC only. The table in `CHANGELOG.md` says what each one counts.
 - **Counts of police force don't all count the same thing.** The court monitor's counts for 2003 and 2006 leave out people hurt in an arrest, and the City's include them, so the police reform story leaves those years blank. Counts before September 2002 are too low. `CHANGELOG.md` lists what each source counts.
 - **FEMA's risk ratings go by total dollars,** so any large county looks bad on them, and the total includes earthquakes. `build_climate.py` takes earthquakes out and divides by residents. Don't quote any FEMA rating.
@@ -129,7 +130,7 @@ src/components/ui/                Groups that can help, council, meeting times, 
 src/v2.css                        Styles for every page, and for print
 src/utils/api.ts                  Socrata, CAGIS, FEMA and OHGO helpers
 src/utils/route.ts                Links, Back and page titles
-src/config/site.ts                Site name and address (VITE_SITE_URL), and the Clerk of Council email
+src/config/site.ts                Site name and address (VITE_SITE_URL)
 src/config/correction.ts          "Tell us if we're wrong": the form, already filled in
 src/tabs/Limitations/sourceList.ts  The public list of every source
 src/tabs/Displacement/costs.ts, scoring.ts   The rising-costs scores
@@ -241,7 +242,7 @@ Every page prints. `src/v2.css` ends with the print rules. Give buttons, searche
 | `VITE_CARTO_BASEMAPS_KEY` | Free key for the light street map. Without it the maps use OpenStreetMap's tiles |
 | `VITE_OHGO_API_KEY` | Optional; enables traffic on the address page |
 | `VITE_SOCRATA_APP_TOKEN` | Optional; raises rate limits only |
-| `VITE_WORKER_URL` | Optional; the click counter in `worker/` (not deployed) |
+| `VITE_WORKER_URL` | Unused since 27 December 2026; the click counter in `worker/` |
 | `CENSUS_API_KEY` | Data scripts only (GitHub Actions secret). Not a site setting; never `VITE_`-prefix it |
 
 ## Vercel

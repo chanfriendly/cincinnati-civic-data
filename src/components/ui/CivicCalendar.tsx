@@ -3,8 +3,9 @@
  *
  * It gives each body's usual day and time and links to its official schedule.
  * It deliberately does not compute dates: an earlier version did, and listed
- * meetings on holidays and Council sessions at the wrong hour. The City
- * publishes no meeting feed a browser can read.
+ * meetings on holidays and Council sessions at the wrong hour. The City's
+ * feed of Council meetings can't be read from a visitor's browser, and leaves
+ * the other bodies out (CHANGELOG.md, "Council's records").
  *
  * Checked 22 December 2026 against the City's Council List, the Legistar
  * calendar, the City Planning Commission's 2027 schedule and the Zoning Board
@@ -12,7 +13,6 @@
  */
 
 import React from 'react'
-import { LEGISTAR_REQUEST_MAILTO } from '../../config/site'
 import { Out } from '../v2/Evidence'
 
 const MEETINGS = [
@@ -59,9 +59,7 @@ const CivicCalendar: React.FC = () => (
       ))}
     </div>
     <p className="source-line">
-      These are the usual times. Meetings move around holidays, so check the official date before you go. Council’s agendas
-      aren’t published as data that a site like this one can read;{' '}
-      <a href={LEGISTAR_REQUEST_MAILTO} className="link">ask the Clerk of Council to change that</a>.
+      These are the usual times. Meetings move around holidays, so check the official date before you go.
     </p>
   </>
 )

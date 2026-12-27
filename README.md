@@ -60,10 +60,10 @@ All settings are build-time variables. Every `VITE_` value is compiled into the 
 |----------|---------|--------------|
 | `VITE_GEOCODING_API_KEY` | Recommended | Mapbox public token (`pk.…`) for the address searches. Add a URL restriction for the site's domain at [account.mapbox.com](https://account.mapbox.com/access-tokens). |
 | `VITE_CARTO_BASEMAPS_KEY` | Recommended | Free CARTO key for the light background map ([carto.com/basemaps](https://carto.com/basemaps)). Without it the maps fall back to OpenStreetMap's standard tiles. |
-| `VITE_SITE_URL` | Only if the address changes | The site's public address, used in the citation, share links and the Clerk of Council email. Defaults to `https://www.cincycivicdata.org`. |
+| `VITE_SITE_URL` | Only if the address changes | The site's public address, used in the citation and share links. Defaults to `https://www.cincycivicdata.org`. |
 | `VITE_OHGO_API_KEY` | Optional | OHGO key for live traffic incidents and work zones near an address. OHGO covers interstates and state routes only. |
 | `VITE_SOCRATA_APP_TOKEN` | Optional | Raises rate limits on data.cincinnati-oh.gov. Every dataset the site uses is public and works without one. |
-| `VITE_WORKER_URL` | Optional, unused | Address of the click counter in `worker/` (not deployed). See [worker/README.md](worker/README.md). |
+| `VITE_WORKER_URL` | Unused | Address of the click counter in `worker/`, for a button the site no longer has. See [worker/README.md](worker/README.md). |
 | `CENSUS_API_KEY` | For the data scripts only | Used by the monthly data rebuild, not by the website. Store it as a **GitHub Actions secret**, not in Vercel. Free key: [api.census.gov/data/key_signup.html](https://api.census.gov/data/key_signup.html). |
 
 ---

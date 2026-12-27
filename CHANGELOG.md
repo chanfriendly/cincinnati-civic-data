@@ -7,10 +7,27 @@
 ## Current Status
 
 **Phase:** Live. The 2.0 redesign was merged on 25 December 2026
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-27
 **Active focus:** Site 2.0 (`docs/REDESIGN_2.0.md`). The launch audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 27 December 2026 — A last read of "Ideas for later" before posting
+
+- **Two ideas were waiting on data that's public.** Council's votes: see "Council's records" near the end of this file. Contaminated land: the City has a
+  map and tracker of brownfields. It covers land that won cleanup money or asked for it, and most of what it knows is in paragraphs, not columns.
+- **The site no longer asks people to write to the Clerk about the feed,** on the Council list and the meeting times. The email, `LEGISTAR_REQUEST_MAILTO`,
+  is gone. That leaves `worker/`, which only counted presses of that button, with nothing to count.
+- **Street safety is only half ready.** The crash file is current. The City's project list (`qwp2-sism`) has no requests after 2023.
+- **Six new ideas:** how long help takes to arrive, streets that flood, hillsides that slip, whether hot places are cooling, homes with no way to stay cool,
+  and the wait for a snow plow. Only the first has data today.
+- **Arrival times work** (`vnsz-a3wp`, December 2025 to November 2026). Across 53,588 medical calls, half had a crew there within 4.8 minutes of the call being
+  logged. By neighborhood that ran from 3 to 4 minutes near downtown to almost 7 in Mt. Airy and Winton Hills. California's 9 rests on 59 calls. It's the
+  first crew, not always an ambulance.
+- **Looked into, left out.** How fast the City answers 311 requests is already on the neighborhood pages. Tree planting by neighborhood has no record: the
+  Park Board's 2026 layer is a target, not what was planted. 311 logged 42 flooding requests in July 2026, too few to map.
 
 ---
 
@@ -826,21 +843,18 @@ All AI features were removed at Christian's direction: no funding for OpenRouter
 | CAGIS Parks | layer 46 | Layer 34 was removed; use 46. Area field is in square feet |
 ---
 
-## Legistar Integration (Phase 2) — Blocked
+## Council's records (the Legistar feed) — open, not used yet
 
-**Discovered:** 2026-04-10  
-**Status:** Cincinnati's Legistar instance is NOT configured for API access.
+**Corrected 27 December 2026.** From April to December 2026 this file said that the City had never opened the feed. We had asked for the wrong client.
+`cincinnati` answers "LegistarConnectionString setting is not set up". **The City's client is `cincinnatioh`,** the same word as in its website's address,
+and it needs no key.
 
-Attempting `https://webapi.legistar.com/v1/cincinnati/bodies` returns:
-```
-LegistarConnectionString setting is not set up in InSite for client: cincinnati
-```
-
-The API infrastructure exists but the city has not enabled it. **Do not attempt live Legistar API calls** — they will return an error for all endpoints.
-
-**Workarounds for Phase 2 (voting records / legislation):**
-1. Cincinnati's Legistar *web interface* is public at `https://cincinnatioh.legistar.com/`. Deep links work for surfacing relevant legislation — consider linking directly into Legistar search results.
-2. A one-time static scrape of recent ordinances (housing, police, infrastructure budgets) could power a pre-built JSON — lower fidelity than a live API but doesn't require the API to work.
-3. Cincinnati Open Data portal (`data.cincinnati-oh.gov`) — check if any legislative/ordinance datasets exist there.
+- `https://webapi.legistar.com/v1/cincinnatioh/events` lists meetings of Council and its committees. `/events/<id>/eventitems` lists what each took up, and
+  `/eventitems/<id>/votes` has each member's vote, with "Excused" and "Recused" among them. In four recent meetings, all 58 items we opened
+  had votes, and 4 of them had a "No".
+- **A visitor's browser can't read it from this site.** It sends no CORS header. A script would have to collect it on a schedule and save a file.
+- **It turned away a plain script** (`curl`, HTTP 403) and answered a browser. Before building on it, find out whether the GitHub job gets in. If it doesn't,
+  ask the Clerk of Council. Don't dress the script up as a browser.
+- The Planning Commission, the Zoning Board of Appeals and the sewer district aren't in it.
 
 **At-large structure note:** Cincinnati City Council has no geographic districts. All 9 members are elected citywide. "Who represents me" cannot be address→district mapping — all 9 members represent every address. The feature should surface all 9 council members with contact info, framed as "these are your 9 representatives."

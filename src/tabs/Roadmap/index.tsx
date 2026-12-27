@@ -31,15 +31,49 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
     says: 'The data for these is public today.',
     ideas: [
       {
+        title: 'Show how each member of City Council voted.',
+        body: (
+          <p>
+            The City’s legislation feed has every member’s vote on each item, and reading it takes no key. A page on another site can’t ask for
+            it directly, so a script would have to collect the votes on a schedule. It turned one of our tests away, so check with the City first. Most of
+            the votes we looked at were unanimous. The useful part is finding the ones that weren’t, and saying in plain words what each was
+            about.
+          </p>
+        ),
+        data: <><Out href="https://cincinnatioh.legistar.com/Legislation.aspx">City Council legislation</Out>, and <Out href="https://webapi.legistar.com/Help">how its feed works</Out>. Cincinnati’s name in the feed is “cincinnatioh”.</>,
+      },
+      {
+        title: 'List real meeting dates and agendas for the topic you’re reading about.',
+        body: (
+          <p>
+            This site gives the usual day and time of public meetings and links to the calendars. People often hear about a hearing after it
+            happens. Someone reading about lead lines on their block should be one click from the next meeting where they can bring it up. The
+            same feed lists meetings of City Council and its committees. The other boards post theirs separately.
+          </p>
+        ),
+        data: <><Out href="https://cincinnatioh.legistar.com/Calendar.aspx">City Council’s calendar</Out>, and notices from the City Planning Commission, zoning hearings and the sewer district.</>,
+      },
+      {
+        title: 'Show how long help takes to arrive after a medical 911 call.',
+        body: (
+          <p>
+            The City’s record of fire and ambulance calls gives the time each call came in and the time the first crew arrived. That could show
+            which neighborhoods wait longest. The first crew may come on a fire engine, so it isn’t always the wait for an ambulance. A few
+            neighborhoods have too few calls to compare.
+          </p>
+        ),
+        data: <><Out href="https://data.cincinnati-oh.gov/d/vnsz-a3wp">Fire incidents, including medical calls</Out>.</>,
+      },
+      {
         title: 'Show where people walking and biking get hit, next to the City’s street-safety work.',
         body: (
           <p>
-            The City publishes every crash police have reported since 2012, with the block, how badly people were hurt and whether they were
-            walking or on a bike. Next to its list of street-safety projects, that could show whether the work reaches the streets where people
-            get hurt.
+            The City publishes the crashes police have reported since late 2012, with the block, how badly people were hurt and whether they were
+            walking or on a bike. It also maps the streets with the most deaths and serious injuries. Showing whether the work reaches those
+            streets has to wait: the City’s list of projects has no requests after 2023, and it says to check back for a new map in early 2027.
           </p>
         ),
-        data: <><Out href="https://data.cincinnati-oh.gov/d/7iz8-ecuw">Reported traffic crashes</Out>, the City’s Vision Zero projects and the county’s map of bike lanes.</>,
+        data: <><Out href="https://data.cincinnati-oh.gov/d/7iz8-ecuw">Reported traffic crashes</Out>, the City’s <Out href="https://www.cincinnati-oh.gov/visionzero/high-injury-network-crash-map/">map of the most dangerous streets</Out>, its <Out href="https://www.cincinnati-oh.gov/visionzero/vision-zero-project-map">project map</Out> and the county’s map of bike lanes.</>,
       },
       {
         title: 'Put each school’s results next to the neighborhoods it serves.',
@@ -51,16 +85,6 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         ),
         data: <><Out href="https://reportcard.education.ohio.gov/">Ohio School Report Cards</Out>.</>,
         groups: 'Cincinnati Public Schools, StrivePartnership and United Way of Greater Cincinnati',
-      },
-      {
-        title: 'List real meeting dates and agendas for the topic you’re reading about.',
-        body: (
-          <p>
-            This site gives the usual day and time of public meetings and links to the calendars. People often hear about a hearing after it
-            happens. Someone reading about lead lines on their block should be one click from the next meeting where they can bring it up.
-          </p>
-        ),
-        data: <><Out href="https://cincinnatioh.legistar.com/Calendar.aspx">City Council’s calendar</Out>, and notices from the City Planning Commission, zoning hearings and the sewer district.</>,
       },
       {
         title: 'Find the rentals that aren’t registered.',
@@ -87,28 +111,44 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         body: (
           <p>
             California does this with <Out href="https://oehha.ca.gov/calenviroscreen">CalEnviroScreen</Out>. The EPA’s own version, EJScreen,
-            went offline in February 2025. This site has air toxics, <a className="link" href="#climate/heat">heat</a>, flood zones and lead lines,
-            but on separate pages, and nothing on factories or old industrial sites.
+            went offline in February 2025. This site has air toxics, <a className="link" href="#climate/heat">heat</a>,{' '}
+            <a className="link" href="#climate/basements">sewer backups</a>, flood zones and lead lines, but on separate pages, and nothing on
+            factories or old industrial sites.
           </p>
         ),
         data: <>The EPA’s <Out href="https://www.epa.gov/toxics-release-inventory-tri-program">Toxics Release Inventory</Out> and <Out href="https://www.epa.gov/cleanups/cleanups-my-community">map of cleanups</Out>, and FEMA’s flood maps.</>,
         groups: 'Groundwork Ohio River Valley',
       },
       {
+        title: 'Follow the cleanup of contaminated land.',
+        body: (
+          <p>
+            The City now maps land that won cleanup money or asked for it, with who paid and how much. It isn’t a list of every contaminated
+            site, and most entries don’t say how far along the work is. Someone would have to fill that in from other records.
+          </p>
+        ),
+        data: <>The City’s <Out href="https://www.cincinnati-oh.gov/oes/resilience-and-climate-adaptation/resilient-results/cincinnati-brownfields-published-map-and-project-tracker/">brownfields map and project tracker</Out>, and the EPA’s <Out href="https://www.epa.gov/cleanups/cleanups-my-community">map of cleanups</Out>.</>,
+        groups: 'Groundwork Ohio River Valley and Ohio EPA',
+      },
+      {
         title: 'Show what shape the flood defenses are in.',
         body: (
           <p>
             FEMA’s maps show where water could reach. They don’t show the condition of the walls, gates and pumps that hold it back, and people
-            behind them have no easy way to find out.
+            behind them have no easy way to find out. In July 2026 a floodgate on Duck Creek{' '}
+            <Out href="https://www.fox19.com/2026/07/23/duck-creek-floodgate-did-not-close-due-mechanical-malfunction-city-says/">didn’t close</Out>.
+            The City said the cause was mechanical.
           </p>
         ),
-        data: <>The City’s <Out href="https://www.cincinnati-oh.gov/stormwater/flood-management/">flood management page</Out> and the Army Corps of Engineers’ National Levee Database.</>,
+        data: <>The Army Corps of Engineers’ <Out href="https://levees.sec.usace.army.mil/">National Levee Database</Out>, which says which levees FEMA accredits, and the City’s <Out href="https://www.cincinnati-oh.gov/stormwater/flood-management/">flood management page</Out>.</>,
       },
       {
         title: 'Follow the bus rapid transit projects from construction to service.',
         body: (
           <p>
-            People along the routes live with construction first and get new service later. One place to see both would help them plan.
+            Work on the first route, along Reading Road, is{' '}
+            <Out href="https://www.wvxu.org/local-news/2026-10-27/cincinnati-metro-update-first-bus-rapid-transit-route-design-brt">expected to start in spring 2027</Out>.
+            People along the way will live with construction first and get new service later. One place to see both would help them plan.
           </p>
         ),
         data: <>Metro’s <Out href="https://www.go-metro.com/reinventing-metro">project updates</Out> and its public schedule files.</>,
@@ -118,27 +158,73 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
   {
     status: 'needs-data',
     heading: 'Waiting on data',
-    says: 'The records aren’t public, or they’re in a form a website can’t use.',
+    says: 'The records don’t exist yet, aren’t public, or are in a form a website can’t use.',
     ideas: [
-      {
-        title: 'Show how each member of City Council voted.',
-        body: (
-          <p>
-            The City’s legislation website has the votes, one item at a time. The feed that would let another site read them needs a key the City
-            hasn’t made public.
-          </p>
-        ),
-        data: <><Out href="https://cincinnatioh.legistar.com/Legislation.aspx">City Council legislation</Out>.</>,
-      },
       {
         title: 'Show what the City spends in each neighborhood.',
         body: (
           <p>
             The City publishes its budget and <a className="link" href="#tax">what it spends</a>, but not where. Spending by place could show
-            whether a neighborhood gets less, or gets as much and still struggles.
+            whether a neighborhood gets less, or gets as much and still struggles. A list of City projects came out in June 2026, but it gives
+            no places or amounts.
           </p>
         ),
-        data: <><Out href="https://www.cincinnati-oh.gov/budget/">City budget documents</Out>.</>,
+        data: <><Out href="https://www.cincinnati-oh.gov/budget/">City budget documents</Out> and the <Out href="https://data.cincinnati-oh.gov/d/yqpp-j9yf">project list, Cincy On Track</Out>.</>,
+      },
+      {
+        title: 'Map the streets that flood in a hard rain.',
+        body: (
+          <p>
+            When a sewer backs up into a basement, the sewer district keeps a record, and{' '}
+            <a className="link" href="#climate/basements">this site maps two storms</a>. Water standing in the street mostly goes unrecorded. Few
+            people report it to 311. City Council asked for a report on flooding in August 2026, and we couldn’t find one in December.
+          </p>
+        ),
+        data: <><Out href="https://data.cincinnati-oh.gov/d/gcej-gmiw">Requests to 311</Out>, and <Out href="https://cincinnatioh.legistar.com/Legislation.aspx">Council’s records</Out> once the report is out.</>,
+      },
+      {
+        title: 'Map the hillsides that are slipping.',
+        body: (
+          <p>
+            The Kentucky Geological Survey is making{' '}
+            <Out href="https://kygs.uky.edu/labs/projects/landslide-inventory-and-susceptibility-mapping-for-cincinnati-and-northern-kentucky">a full list of landslides</Out>{' '}
+            in Cincinnati and Northern Kentucky. It isn’t out yet. Next to the walls the City looks after, it could show where homes and streets
+            are most at risk.
+          </p>
+        ),
+        data: <>The survey’s map when it’s done, and the City’s <Out href="https://www.cincinnati-oh.gov/sites/dote/assets/Retaining%20Walls/2025-Retaining-Wall-and-Landslide-Report.pdf">2025 report on retaining walls and landslides</Out>.</>,
+        groups: 'Kentucky Geological Survey and the Hillside Trust',
+      },
+      {
+        title: 'Find out whether the hottest places are getting cooler.',
+        body: (
+          <p>
+            <a className="link" href="#climate/heat">Our heat map</a> comes from one day in August 2020, and the City’s trees were last measured
+            closely that same year. Trees have been planted since, but we found no list of where. Measuring another hot day would show whether
+            it’s working.
+          </p>
+        ),
+        groups: 'Groundwork Ohio River Valley and Cincinnati Parks',
+      },
+      {
+        title: 'Show where homes have no way to stay cool.',
+        body: (
+          <p>
+            A federal survey counts air conditioning across the metro area, but it’s too small to describe one neighborhood. The county’s
+            property records don’t say which homes have it.
+          </p>
+        ),
+        data: <><Out href="https://www.census.gov/programs-surveys/ahs.html">American Housing Survey</Out>.</>,
+      },
+      {
+        title: 'Show how long each neighborhood waits for a snow plow.',
+        body: (
+          <p>
+            During a storm, the City’s tracker shows when each street was last treated. We found no saved record, so there’s nothing to compare
+            once the snow melts. Someone could try saving it as a storm goes on.
+          </p>
+        ),
+        data: <>The City’s <Out href="https://insights.cincinnati-oh.gov/stories/s/usdr-2hia">snow plow tracker</Out>.</>,
       },
       {
         title: 'Give neighbors early notice when someone asks to change or get around the zoning rules.',
@@ -149,16 +235,6 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
           </p>
         ),
         groups: 'Cincinnati Preservation Association',
-      },
-      {
-        title: 'Follow the cleanup of contaminated land.',
-        body: (
-          <p>
-            Cleanups are announced one grant at a time. We found no public list with every site and how far along it is.
-          </p>
-        ),
-        data: 'EPA brownfields records cover some sites. The City’s and the Port’s project records aren’t published as data.',
-        groups: 'Groundwork Ohio River Valley and Ohio EPA',
       },
     ],
   },

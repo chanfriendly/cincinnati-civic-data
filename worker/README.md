@@ -1,6 +1,7 @@
 # Optional click counter (Cloudflare Worker)
 
-**Not deployed. The site does not need it.**
+**Not deployed, and nothing uses it.** The button it counted came off the site on 27 December 2026, because the City's
+data feed turned out to be open already (CHANGELOG.md, "Council's records"). The rest of this page describes how it worked.
 
 This Worker counts how many times visitors press the "Email the Clerk of Council"
 button on the Council panel (Methodology & Limits page). The button opens an email

@@ -29,7 +29,7 @@ maintainer could restore AI responsibly.
 home — the adopting institution should decide where this lives. Migration is easy by design:
 the site is a static Vite build (`npm run build` → `dist/`), so any static host works. The
 host must send every unknown path to `index.html` and should send the security headers in
-`vercel.json`. (`worker/` holds an optional, undeployed click counter; see `worker/README.md`.)
+`vercel.json`. (`worker/` holds a click counter that was never deployed and that nothing uses; see `worker/README.md`.)
 
 ---
 
@@ -107,9 +107,8 @@ pull-request setting above.
    replaced every Police Department dataset the site used; the site was updated in December
    2026 (`MAINTENANCE.md` §4.3). The current dataset IDs are in `README.md` and `Claude.md`.
 3. **Upstream gaps the site already discloses:** EPA's EJScreen tool (offline since February
-   2025; the site uses AirToxScreen 2019, and EPA has since published 2020); the Legistar
-   API (the City never opened it); the use-of-force dataset (cut to 7 undated records on
-   8 December 2026).
+   2025; the site uses AirToxScreen 2019, and EPA has since published 2020); the
+   use-of-force dataset (cut to 7 undated records on 8 December 2026).
 
 ---
 
