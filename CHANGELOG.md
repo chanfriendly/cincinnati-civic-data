@@ -14,6 +14,25 @@
 
 ---
 
+## 27 December 2026 — Coins on the map, and no search box up front
+
+- **The front page's tax break picture is 100 coins on the city map,** one for each 1% of the value, piled where the breaks went
+  (`src/pages/story/coins.ts`). The two sets of circles needed their captions. Coins are rounded so they add up to 100. The story itself still opens on
+  the circles.
+- **The search box is off the front page.** The menu had hidden its Search button there, because of the box. It now shows on every page.
+- **The City page marks the six stories with the word "Story".** A star needs a key, and it reads as a rating.
+- **Looked into, not built: sleep, heat and air conditioning on one map.**
+  - *Future heat can't be mapped by neighborhood.* The government's tract file (CMRA) gives all 222 tracts in the county the same number.
+  - *Sleep* (CDC PLACES) is modeled from who lives in a tract. Poverty and college degrees explain 86% of it, and it doesn't know the temperature. So it
+    can't show that heat costs sleep here. It doesn't line up with heat at 6 AM (correlation -0.11).
+  - *Air conditioning* has no neighborhood count. The Auditor's building file doesn't list it. In the American Housing Survey about 98% of homes in the
+    metro area have some. What differs is the kind: in 2023, 21% of homes cooled by window units were too hot for a day or more, and 8% of homes with
+    central air. Harvard Dataverse has modeled tract estimates (doi:10.7910/DVN/HWFVP6), but it blocks automated downloads.
+  - *Ambulance calls* rise about 6% for each 10°F on summer days, most around downtown and Over-the-Rhine. That could be crowds, not homes. The West End is as hot, and its calls rise
+    no more than the city's.
+
+---
+
 ## 26 December 2026 — Pictures that work with the words covered
 
 A reader found the opening charts of the climate and police stories "visually meaningless", and asked what we'd draw if we couldn't use text.

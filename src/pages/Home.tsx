@@ -1,6 +1,6 @@
 /**
- * The front door. One question, one box to answer it in, and three ways on for
- * people who would rather choose than type: an address, a neighborhood, the city.
+ * The front door. One question, a map to answer it on, and three ways on: an
+ * address, a neighborhood, the city. Search is in the menu, on every page.
  *
  * It asks instead of guessing. The old site opened on Avondale's page for
  * everyone, which said nothing to people from the other 49 neighborhoods.
@@ -9,7 +9,6 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import CityMap, { CITY_CROP } from '../components/v2/CityMap';
 import LoadGuard from '../components/ui/LoadGuard';
-import SearchBox from '../components/v2/SearchBox';
 import { NEIGHBORHOODS, getNeighborhood } from '../data/neighborhoods';
 import { TOPICS } from '../data/topics';
 import { go } from '../utils/route';
@@ -66,7 +65,6 @@ export default function Home() {
       <section className="hero" aria-labelledby="ask" onPointerDownCapture={(e) => { touch.current = e.pointerType !== 'mouse'; }}>
         <div className="hero-ask">
           <h1 id="ask" className="hero-title">What do you want to know about Cincinnati?</h1>
-          <SearchBox />
         </div>
         <div className="hero-map">
           <CityMap

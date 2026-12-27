@@ -88,7 +88,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 
 | Menu | Link | Code | What it shows |
 |------|------|------|---------------|
-| (front door) | none | `src/pages/Home.tsx`, `HomeFacts.tsx` | One question, one search box, the map, the six stories, and findings from around the city |
+| (front door) | none | `src/pages/Home.tsx`, `HomeFacts.tsx` | One question, the map, the six stories, and findings from around the city |
 | Address | `#address` | `src/tabs/AddressLookup/` | Seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote. Traffic too, with an OHGO key |
 | Neighborhoods | `#neighborhoods` | `src/pages/Neighborhoods.tsx` | Choose one of the 50 |
 | | `#neighborhoods/<key>` | `src/pages/neighborhood/` | What stands out, five questions (`src/facts/questions.ts`), who to talk to |

@@ -45,7 +45,6 @@ export default function Header({ page }: { page: PageId }) {
   const [searching, setSearching] = useState(false);
   const picked = useSheet().items.length;
   const sheet = picked > 0 && page !== 'sheet';
-  const search = page !== 'home'; // the front page has its own box
 
   return (
     <header className={`site-header no-print${sheet ? ' has-sheet' : ''}`}>
@@ -61,7 +60,7 @@ export default function Header({ page }: { page: PageId }) {
           ))}
         </nav>
 
-        {(SPANISH_ENABLED || sheet || search) && <div className="site-tools">
+        <div className="site-tools">
           {SPANISH_ENABLED && (
             <button type="button" className="btn" lang={language === 'en' ? 'es' : 'en'} onClick={() => setLanguage(language === 'en' ? 'es' : 'en')}>
               {language === 'en' ? 'Español' : 'English'}
@@ -70,10 +69,8 @@ export default function Header({ page }: { page: PageId }) {
           {sheet && (
             <a className="btn" href="#sheet">Meeting sheet<span className="tool-count tnum">{picked}</span></a>
           )}
-          {search && (
-            <button type="button" className="btn" onClick={() => setSearching(true)}>Search</button>
-          )}
-        </div>}
+          <button type="button" className="btn" onClick={() => setSearching(true)}>Search</button>
+        </div>
       </div>
       {searching && <SearchDialog onClose={() => setSearching(false)} />}
     </header>

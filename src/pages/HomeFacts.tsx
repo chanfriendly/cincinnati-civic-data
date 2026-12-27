@@ -4,15 +4,15 @@ import React from 'react';
 import Strip from '../components/v2/Strip';
 import { STORY, TOPICS, type Topic } from '../data/topics';
 import { fact } from '../facts/facts';
-import { count, pct } from '../facts/words';
+import { count } from '../facts/words';
 import { dayOf } from '../utils/soql';
-import { BY_HOMES, BY_VALUE, EXTENT, type Circle } from './story/breakCircles';
 import { EAST } from './story/breaks';
 import usMap from '../data/usMap.json';
 import { COUNTIES, HERE, circle, farOff } from './story/climate';
 import { BANDS, CHEAPEST } from './story/companyHouses';
 import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
-import { SHADES } from './story/drawing';
+import { COIN, EDGE, FACE, PILES } from './story/coins';
+import { SHADES, SHAPES } from './story/drawing';
 import { NOW, SO_FAR } from './story/policeReform';
 import { CROWDS } from './story/crowds';
 import { blocksIn, houses } from './story/shapes';
@@ -33,21 +33,25 @@ function Teaser({ story: { id, question, answer, to }, title, children }: { stor
   );
 }
 
-/** Every neighborhood as a circle, sized by its homes and then by its tax breaks. The dark ones are the four the story starts with. */
-function Circles({ rows, note }: { rows: Array<[circles: Circle[], share: number, of: string]>; note: string }) {
+const LAND = Object.entries(SHAPES);
+
+/** A hundred coins on the city map, piled where the tax breaks went. The dark ones are in the four neighborhoods the story starts with. */
+function Coins() {
   return (
     <>
-      <ul className="home-pair">
-        {rows.map(([circles, share, of]) => (
-          <li key={of}>
-            <svg viewBox={EXTENT.join(' ')} aria-hidden="true">
-              {circles.map((c) => <circle key={c.key} cx={c.x} cy={c.y} r={c.r} className={EAST.keys.includes(c.key) ? undefined : 'is-rest'} />)}
-            </svg>
-            <strong>{pct(share)}</strong> {of}
-          </li>
-        ))}
-      </ul>
-      <p className="strip-caption">{note}</p>
+      <div className="home-map home-coins">
+        <svg viewBox="240 48 584 372" aria-hidden="true">
+          {LAND.map(([key, { d }]) => <path key={key} d={d} className={`story-land${EAST.keys.includes(key) ? ' is-ours' : ''}`} />)}
+          {PILES.map(({ key, x, y, coins }) => (
+            <g key={key} className={EAST.keys.includes(key) ? 'is-ours' : undefined}>
+              {[...Array(coins)].map((_, i) => (
+                <g key={i} transform={`translate(${x.toFixed(1)} ${(y - i * COIN.thick).toFixed(1)})`}><path d={EDGE} /><path d={FACE} className="is-face" /></g>
+              ))}
+            </g>
+          ))}
+        </svg>
+      </div>
+      <p className="strip-caption">Each coin is 1% of the value. Dark: {EAST.names.join(' ')}. 2012 to October 2023.</p>
     </>
   );
 }
@@ -149,11 +153,8 @@ export default function HomeFacts() {
         <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
           <Strip fact={fact('life', 'avondale')!} also={fact('life', 'hydepark')!} />
         </Teaser>
-        <Teaser story={story('breaks')} title="Houses and their tax breaks, by neighborhood">
-          <Circles
-            rows={[[BY_HOMES, EAST.homes, 'of the city’s houses and condos'], [BY_VALUE, EAST.value, 'of the value of its tax breaks']]}
-            note={`Dark: ${EAST.names.join(' ')}. 2012 to October 2023.`}
-          />
+        <Teaser story={story('breaks')} title="Where the tax breaks on houses and condos went">
+          <Coins />
         </Teaser>
         <Teaser story={story('company-houses')} title="Houses that belong to a company or an organization">
           <Hundreds

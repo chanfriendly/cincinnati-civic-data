@@ -30,7 +30,7 @@ not the other way around.
 
 The site (as of December 2026):
 
-1. **Front door** — one question, "What do you want to know about Cincinnati?", one search box and the drawn map.
+1. **Front door** — one question, "What do you want to know about Cincinnati?", the drawn map, and three ways on.
 2. **Address** — seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote.
 3. **Neighborhoods** — what stands out in each of the 50, then five questions with their answers showing. Behind that, every number we have. **Compare** puts all 50 in order by what you care about.
 4. **City** — 24 questions about the whole city, each with its answer in a line. Eight of them exist only for the city, county or region. To add one of those, take one out.

@@ -21,7 +21,7 @@ speak at a meeting. Students, reporters and researchers come third: nothing they
 | Before | After |
 |---|---|
 | Lands on Avondale | A front door that asks what you want to know: an address, a neighborhood, or the whole city |
-| Nine tabs | Four menu items (Address, Neighborhoods, City, About) and one search box |
+| Nine tabs | Four menu items (Address, Neighborhoods, City, About) and one search button |
 | Nine numbered sections per neighborhood | What stands out, then five questions with the answer showing on each; one opens at a time |
 | The same six facts for everyone | Up to three ways this neighborhood differs most from the city, good and bad |
 | Method notes at the page foot | "Where this comes from" on every number: source, dates, how sure, what it can't tell you |
@@ -35,7 +35,7 @@ The full record is still there, behind "See every number we have". Old links sti
 
 ## The pages
 
-- **Front door** (no hash): the map, one search box, three doors, the six stories, and findings from around the city.
+- **Front door** (no hash): the map, three doors, the six stories, and findings from around the city.
 - **Address** (`#address`): City records, lead pipe, flood zone, what can be built, what's nearby, crime reports and where
   you vote. Traffic too, when a key is set.
 - **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
@@ -118,6 +118,8 @@ block, so it describes the right people even in small neighborhoods. Income, ren
   tornadoes itself, and that the shift out of Tornado Alley hasn't clearly reached Cincinnati.
 - **The climate story opens on a map, and the police story on three crowds of dots.** Both opened on columns in order, which said nothing without
   their captions. The map shows where hurricanes, wildfires and tornadoes cost people most, and which of them reaches Cincinnati.
+- **The front page has no search box.** Search is a button in the menu, on every page. The map and the three doors do the asking.
+- **Stories are marked with the word “Story” on the City page.** A star needs a key, and it reads as a rating or a favorite.
 - **Heat and trees share one map.** Apart, they looked like the same map twice. Together they show that the hottest places are nearly bare, and that
   Mt. Auburn and CUF stay hot at night even with trees. Blending two shadings into one color was harder to read, so the trees are drawn as trees.
 - **Flooded basements are a page, not a story.** They matter most to a few east side neighborhoods. The finding that they're almost never in a

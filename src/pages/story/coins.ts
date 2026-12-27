@@ -1,0 +1,42 @@
+/**
+ * The tax breaks as 100 coins on the city map, one for each 1% of the value left
+ * untaxed, piled on the neighborhoods that got them. For the front page.
+ */
+
+import { valueShare } from './breakCircles';
+import { PLACES } from './breaks';
+import { SHAPES } from './drawing';
+
+export interface Pile { key: string; x: number; y: number; coins: number }
+
+export const COIN = { wide: 12, deep: 4.6, thick: 5.2 };
+
+/** Whole coins that add up to 100: everyone's share rounded down, and the rest to those who lost most by it. */
+function dealt(): Array<[key: string, coins: number]> {
+  const shares = Object.keys(PLACES).map((key) => ({ key, share: valueShare(key), coins: Math.floor(valueShare(key)) }));
+  const left = 100 - shares.reduce((n, s) => n + s.coins, 0);
+  [...shares].sort((a, b) => (b.share - b.coins) - (a.share - a.coins)).slice(0, left).forEach((s) => { s.coins += 1; });
+  return shares.filter((s) => s.coins > 0).map((s) => [s.key, s.coins]);
+}
+
+/** Each pile stands in its neighborhood, or just beside it where they'd cover each other. The nearest is drawn last. */
+function placed(): Pile[] {
+  const all = dealt().map(([key, coins]) => ({ key, coins, x: SHAPES[key].mid[0], y: SHAPES[key].mid[1] }));
+  for (let round = 0; round < 80; round += 1) {
+    for (let i = 0; i < all.length; i += 1) {
+      for (let j = i + 1; j < all.length; j += 1) {
+        const a = all[i], b = all[j], dx = b.x - a.x, dy = (b.y - a.y) * 1.3, far = Math.hypot(dx, dy) || 0.01, over = 2 * COIN.wide + 1.5 - far;
+        if (over <= 0) continue;
+        const ux = (dx / far) * over * 0.5, uy = (dy / far) * over * 0.38;
+        a.x -= ux; a.y -= uy; b.x += ux; b.y += uy;
+      }
+    }
+  }
+  return all.sort((a, b) => a.y - b.y);
+}
+export const PILES = placed();
+
+/** One coin seen from a little above: its edge, and its face. */
+const { wide: W, deep: D, thick: T } = COIN;
+export const EDGE = `M${-W} ${-T}v${T}a${W} ${D} 0 0 0 ${2 * W} 0v${-T}z`;
+export const FACE = `M${-W} ${-T}a${W} ${D} 0 0 1 ${2 * W} 0a${W} ${D} 0 0 1 ${-2 * W} 0z`;

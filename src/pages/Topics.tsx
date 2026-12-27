@@ -12,7 +12,7 @@ export default function Topics() {
       <div className="wrap topics-top">
         <h1 className="title">Questions about the whole city</h1>
         <p className="lead read" style={{ marginTop: 16 }}>
-          Each answer opens to the figures behind it, what they can’t tell you, and what you can do.
+          Each answer opens to the figures behind it, what they can’t tell you, and what you can do. The ones marked <span className="topics-story">Story</span> are told in pictures as you scroll.
         </p>
       </div>
 
@@ -24,6 +24,8 @@ export default function Topics() {
               {[...(g === STORY.group ? [STORY] : []), ...TOPICS.filter((t) => t.group === g)].map((t) => (
                 <li key={t.id}>
                   <a href={`#${t.to}`}>{t.question}</a>
+                  {t.to.startsWith('story') && ' '}
+                  {t.to.startsWith('story') && <span className="topics-story">Story</span>}
                   <p>
                     {t.answer}
                     {elsewhere(t) && <span className="topics-area"> Covers {elsewhere(t)}.</span>}
