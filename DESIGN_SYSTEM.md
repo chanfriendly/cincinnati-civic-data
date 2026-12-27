@@ -48,6 +48,7 @@ does it.
 | trees | `#3d5a2c` | The little trees on the heat map, always with a pale edge |
 | `hill`, `ochre` | `#5a7a3e`, `#c8861a` | Not used for data. The logo's hills are `hill` |
 | `road` | `#f0b43c` | A highway on a map, always with an ink edge, so it shows on pale and dark neighborhoods. Never data |
+| `gold`, `gold-light` | `#f2c263`, `#f9e6bd` | The neighborhood you point at or choose, on a plain map, in the chooser and in search. Light goes behind small text. Never data, text or a thin line |
 
 - **Nothing is colored good or bad.** No red and green on crime, disability, income or anything else about people.
 - **Brick is rare.** If two things on a page are brick, one of them shouldn't be. Heat is the exception.

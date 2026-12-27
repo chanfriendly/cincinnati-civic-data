@@ -25,6 +25,8 @@
   homes that got too hot, by how they're cooled. The 3.2°F is the rise in the average summer low from 1991 to 2020 (`summerLow` in `climate.json`). It
   covers the whole county, so every neighborhood gets the same. The county's yearly average against 1976 to 2005 was the wrong thing to compare: part of
   that rise had already happened by 2020.
+- **The neighborhood you point at or choose is gold.** It was pale blue when you pointed and solid river when you chose. Orange was the first idea, but a muted
+  orange is almost the same as the second-hottest shade on the heat maps, and the City's flag is red and navy. Maps colored by data keep the dark outline.
 - **Does income help people escape the heat?** Yes, by paying for central air. In the metro area 29% of households under $25,000 don't have it, and 4% of those at
   $100,000 or more. Among homes with central air, about as many got too hot at any income. Our line "People with more money have more ways to get out of the heat"
   was too broad, so it's gone.

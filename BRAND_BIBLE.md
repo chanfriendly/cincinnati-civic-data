@@ -103,7 +103,7 @@ Three voices to copy from when stuck:
 ### 2.1 Color tokens (canonical hex values)
 
 The colors in use are CSS variables (`--river`, `--brick`, etc.) at the top
-of `src/v2.css`. All of them are in `tailwind.config.ts` and in `C`
+of `src/v2.css`. All but `road` and `gold` are also in `tailwind.config.ts` and in `C`
 (`src/components/ui/DesignAtoms.tsx`). Always reach for one of these;
 never introduce a new hex.
 
@@ -122,6 +122,7 @@ never introduce a new hex.
 | `hill`           | `#5a7a3e` | **Positive / supply-side.** Less common.          |
 | `hill-light`     | `#ecefdf` | Good-news callout background.                     |
 | `ochre`          | `#c8861a` | Editorial accent. Unused since section numerals went. |
+| `gold`           | `#f2c263` | **Yours.** The neighborhood you point at or choose. |
 
 #### Color semantics — the rule we hold to
 
@@ -140,6 +141,10 @@ The palette has **a meaning grammar**, not just a list of colors:
 - **`ochre`** was the page's editorial voice in color form: it numbered the
   sections. The numerals are gone, so nothing uses it now. If it comes
   back, it is still never a data color.
+- **`gold`** answers the reader: it's the neighborhood you point at or
+  choose. It is never data. A map colored by data draws a dark line
+  around the place instead, because gold is close to the paler heat
+  shades.
 - **Temperature is the exception.** It runs from cream to brick (`HEATS` in
   `src/pages/story/drawing.tsx`), because in blue-green the hottest
   neighborhoods looked like the coldest. Nothing else gets this scale.

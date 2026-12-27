@@ -103,9 +103,9 @@ function Bubbles({ of, most, size }: { of: Bubble[]; most: number; size: number 
 export interface CityMapProps {
   /** What the picture shows, for people who can't see it. */
   label: string;
-  /** Drawn in solid river. */
+  /** The neighborhood the page is about, in gold. */
   selected?: string | null;
-  /** Pointed at right now. */
+  /** Pointed at right now: gold, or a dark outline when the map shows a figure. */
   pointed?: string | null;
   /** A fill for each neighborhood, when the map shows a figure. The river goes quiet, so only the figure is in color. */
   fills?: Record<string, string | undefined>;
