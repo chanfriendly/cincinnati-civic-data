@@ -108,7 +108,7 @@ All in `src/components/v2/` unless the path says otherwise.
 | `Point` | A sentence you can open for the rest of it. Prints open |
 | `Panel` | A dialog. It is the browser's own, so Escape and focus work |
 | `SearchBox` | The one search: neighborhoods, topics and addresses |
-| `CityMap` | The drawn map |
+| `CityMap` | The drawn map. `bubbles` puts a circle in the middle of each neighborhood, sized by a count. `wash` draws one pale shape under the lines, such as flood zones |
 | `Out` (in `Evidence.tsx`) | Every link to another site |
 | `CivicOrgsPanel`, `CouncilPanel`, `CivicCalendar` (`src/components/ui/`) | Groups that can help, who represents you, when they meet |
 | `ErrorState`, `LoadingSkeleton` (`src/components/ui/`) | Something didn't load; something is on its way |

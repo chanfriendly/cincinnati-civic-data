@@ -104,6 +104,13 @@ export const DECIDERS = {
     url: 'https://www.cincinnati-oh.gov/stormwater/',
     urlLabel: 'Stormwater Management',
   },
+  sewers: {
+    name: 'Hamilton County Commissioners, for the sewer district',
+    role: 'Three elected members who approve the sewer district’s budget and set sewer rates. The people who run it work for the City. To report a backup, call 513-352-4900.',
+    when: 'Public comment is usually on Thursdays, 10:00 AM.',
+    url: 'https://www.hamiltoncountyohio.gov/government/county_commissioners/commissioners_meetings.php',
+    urlLabel: 'Commissioners’ meetings',
+  },
   stateRent: {
     name: 'Ohio General Assembly',
     role: 'State law bars Ohio cities from capping rents, so City Council can’t set a limit. It can shape what gets built and which buildings get help.',

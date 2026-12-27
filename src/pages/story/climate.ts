@@ -1,0 +1,137 @@
+/**
+ * The figures in the story at #story/climate-haven and on the two pages at
+ * #climate, worked out from three saved files:
+ *   climate.json             scripts/build_climate.py, every month
+ *   neighborhood_heat.json   scripts/build_heat.py, by hand: one day in 2020, and the trees that year
+ *   sewer_backups.json       scripts/build_backups.py, by hand: two storms, and calls by year
+ *
+ * Easy to get wrong here:
+ * - FEMA's total includes earthquakes. Ours leaves them out, because this is
+ *   about weather, so it won't match the total on FEMA's site.
+ * - FEMA's own ratings go by total dollars, so any large county looks bad on
+ *   them. We compare dollars for each resident, among large counties only.
+ * - Tornadoes are rarer here than on the Plains. What each one is expected to
+ *   cost is higher, because past ones in this area did more harm. Say both.
+ * - The heat map was modeled partly from trees. When you say that trees and
+ *   heat go together, say so, or use the thermometers' own readings (DRIVEN).
+ * - The two storms rained hardest on different parts of the city. Which
+ *   neighborhoods had more backups says as much about the rain as the pipes.
+ * - Never say that climate change caused a storm.
+ */
+
+import acs from '../../../public/data/neighborhood_acs.json';
+import backups from '../../../public/data/sewer_backups.json';
+import climate from '../../../public/data/climate.json';
+import heat from '../../../public/data/neighborhood_heat.json';
+import proximity from '../../../public/data/neighborhood_proximity.json';
+import { NEIGHBORHOODS, tractFiguresFit } from '../../data/neighborhoods';
+
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+const mean = (list: number[]) => sum(list) / list.length;
+
+// ── What weather costs, by county ──
+
+/** `weather` is every disaster FEMA counts except earthquakes, volcanoes and tsunamis. */
+export type Hazard = 'weather' | 'tornado' | 'heat' | 'flood' | 'wildfire' | 'hurricane';
+export interface County { name: string; state: string; here: boolean; cost: Record<Hazard, number> }
+
+const { counties, fields, least, tornadoRating, tornadoesAYear, version } = climate.risk;
+export const RISK = { least, tornadoRating, tornadoesAYear, version };
+export const COUNTIES: County[] = (counties as Array<Array<string | number>>).map((row) => ({
+  name: String(row[0]), state: String(row[1]), here: row[0] === 'Hamilton County' && row[1] === 'OH',
+  cost: Object.fromEntries(fields.slice(2).map((f, i) => [f, Number(row[i + 2])])) as Record<Hazard, number>,
+}));
+export const HERE = COUNTIES.find((c) => c.here)!;
+/** How many of these counties can expect a higher cost for each resident. */
+export const worse = (hazard: Hazard) => COUNTIES.filter((c) => c.cost[hazard] > HERE.cost[hazard]).length;
+
+// ── Warmer and wetter ──
+
+export const YEARS = climate.years;
+export const FIRST_YEAR = YEARS[0].year, LAST_YEAR = YEARS[YEARS.length - 1].year;
+/** The thirty years we compare with, and the last nine. */
+export const THEN = { from: 1971, to: 2000 }, LATELY = { from: LAST_YEAR - 8, to: LAST_YEAR };
+export const over = (what: 'temp' | 'rain', { from, to }: { from: number; to: number }) =>
+  mean(YEARS.filter((y) => y.year >= from && y.year <= to).map((y) => y[what]));
+export const WARMEST = YEARS.reduce((a, b) => (b.temp > a.temp ? b : a));
+export const SUMMER = climate.summer;
+export const AHEAD = climate.ahead;
+
+// ── Heat and trees ──
+
+export type Time = 'dawn' | 'afternoon' | 'evening';
+export const TIMES: Array<{ id: Time; name: string; says: string }> = [
+  { id: 'dawn', name: '6 AM', says: 'at 6 in the morning' },
+  { id: 'afternoon', name: '3 PM', says: 'at 3 in the afternoon' },
+  { id: 'evening', name: '7 PM', says: 'at 7 in the evening' },
+];
+interface Place {
+  dawn: number; afternoon: number; evening: number; trees: number; trees2011: number;
+  /** The Park Board counts these two neighborhoods' trees together. */
+  treesWith: string | null;
+  driven: Partial<Record<Time, number[]>>;
+}
+export const HEAT = heat.neighborhoods as unknown as Record<string, Place>;
+export const HEAT_CITY = heat.city;
+export const READINGS = heat.readings;
+const placed = NEIGHBORHOODS.map(({ key, name }) => ({ key, name, ...HEAT[key] }));
+const by = (what: Time | 'trees') => [...placed].sort((a, b) => b[what] - a[what]);
+/** Hottest first, or the most trees first. */
+export const inOrder = by;
+export const gap = (time: Time) => by(time)[0][time] - by(time)[placed.length - 1][time];
+
+/** Steps of one degree above the coolest neighborhood at that hour, by the figures as we write them: 0 to 3. */
+export const HOTTER = ['less than 1°', '1° to 2°', '2° to 3°', '3° or more'];
+export function hotStep(key: string, time: Time): number {
+  const above = Math.round((HEAT[key][time] - by(time)[placed.length - 1][time]) * 10) / 10;
+  return Math.max(0, Math.min(3, Math.floor(above)));
+}
+
+export const BARE = 20, LEAFY = 50;
+/** Neighborhoods with few trees against those with many: on the map, and by the thermometers alone. */
+export function treesAgainst(time: Time) {
+  const few = placed.filter((p) => p.trees < BARE), many = placed.filter((p) => p.trees >= LEAFY);
+  const driven = (list: typeof placed) => list.flatMap((p) => p.driven[time]?.[0] ?? []);
+  return {
+    few: few.length, many: many.length,
+    map: mean(few.map((p) => p[time])) - mean(many.map((p) => p[time])),
+    driven: mean(driven(few)) - mean(driven(many)), drivenIn: [driven(few).length, driven(many).length],
+  };
+}
+
+/**
+ * How much hotter it was at 6 AM in the third of neighborhoods with the most
+ * of something (renters, or income) than in the third with the least. Leaves
+ * out neighborhoods whose census figures mostly describe other people.
+ */
+export function thirds(of: 'renterShare' | 'medianHouseholdIncome'): number {
+  const survey = acs.neighborhoods as unknown as Record<string, Record<string, number | null> | undefined>;
+  const known = placed.filter((p) => tractFiguresFit(NEIGHBORHOODS.find((n) => n.key === p.key)!, '2020') && survey[p.key]?.[of] != null)
+    .sort((a, b) => survey[a.key]![of]! - survey[b.key]![of]!);
+  const n = Math.floor(known.length / 3), dawn = (list: typeof placed) => mean(list.map((p) => p.dawn));
+  return dawn(known.slice(-n)) - dawn(known.slice(0, n));
+}
+
+// ── Sewers that backed up ──
+
+export interface Storm { year: number; from: string; to: string; county: number; unplaced: number; city: number; inFloodZone: number; at: Record<string, number> }
+export const STORMS: Storm[] = backups.storms.map(({ neighborhoods, ...s }) => ({ ...s, at: neighborhoods as unknown as Record<string, number> }));
+export const [STORM_2016, STORM_2026] = STORMS;
+export const BOTH = backups.both;
+/** Different addresses, so one hit in both storms counts once. */
+export const HIT = sum(STORMS.map((s) => s.city)) - BOTH;
+export const IN_ZONE = sum(STORMS.map((s) => s.inFloodZone));
+/** How many of the city's residents live in one of FEMA's flood zones, in percent. */
+export const IN_FLOOD_ZONES = (sum(Object.values(proximity.neighborhoods).map((n) => n.residentsInFloodplain)) / sum(NEIGHBORHOODS.map((n) => n.population2020))) * 100;
+export const backupsIn = (key: string) => STORMS.map((s) => s.at[key] ?? 0);
+export const CALLS = backups.years, CALLS_THROUGH = backups.yearsThrough;
+export const protectedIn = (year: number) => CALLS.find((y) => y.year === year)!.protected!;
+
+// ── Who has moved ──
+
+const people = climate.people;
+export const MOVED = {
+  from: people[0].year - 1, to: people[people.length - 1].year,
+  elsewhere: sum(people.map((y) => y.elsewhere)), abroad: sum(people.map((y) => y.abroad)), births: sum(people.map((y) => y.births)),
+  yearly: people,
+};

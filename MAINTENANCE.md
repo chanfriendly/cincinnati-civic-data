@@ -192,6 +192,7 @@ by hand"); GitHub's runners can reach every source.
 | `build_transit.py` | `sorta_stops.json`, `neighborhood_transit_equity.json` | Metro (SORTA) GTFS feed | With each service change, a few times a year |
 | `build_healthcare_facilities.py` | `healthcare_facilities.json` | HRSA health center sites, OpenStreetMap | Continuously |
 | `build_recreation_centers.py` | `recreation_centers.json` | Cincinnati Recreation Commission website | Rarely |
+| `build_climate.py` | `climate.json` | FEMA National Risk Index, NOAA, Fifth National Climate Assessment, Census population estimates | A year of weather each winter, a year of population each March, and FEMA's costs whenever it puts out a new edition. A new year is held for review, because the climate story is written for the current values |
 | `build_citywide.py` | `citywide_trends.json` | Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders) | Each adds a year once a year. The CDC's early overdose counts also move every quarter; the page says which columns are early. A new year is always held for review, because the Citywide headlines are written for the current values. If the FBI refuses the request, the saved murder figures are kept and the run shows a warning; an optional `FBI_API_KEY` secret (free, api.data.gov/signup) prevents that |
 
 ### Run only when something changes
@@ -202,6 +203,8 @@ by hand"); GitHub's runners can reach every source.
 | `build_income_2015.py` | `neighborhood_income_2015.json` | Never, unless the method in `build_acs.py` changes. Needs `CENSUS_API_KEY` |
 | `build_city_map.py` | `src/data/cityMap.json`, the drawn map | After `build_crosswalk.py` changes the neighborhood boundaries |
 | `build_water_map.py` | `src/data/waterMap.json`, the map on the drinking water page | The Water Works publishes a newer map of its two plants. Trace it into `scripts/water_areas_2005.json` first, and rename that file for the new year |
+| `build_heat.py` | `neighborhood_heat.json` | Someone measures the city's heat again, or the Park Board surveys its trees again. Needs Pillow, numpy and a 76 MB file from [OSF](https://osf.io/xvmbg/) |
+| `build_backups.py` | `sewer_backups.json`, `src/data/floodZones.json` | Another storm is worth adding, and each January for the calls by year (`YEARLY_UPDATES.md`). Needs `pdftotext` and the district's two court reports, which **hold addresses: never commit them** |
 
 ### Updated by hand
 

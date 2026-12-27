@@ -172,7 +172,11 @@ export default function Limitations() {
             </p>
           </Point>
           <Point title="We can’t show the odds that one property floods.">
-            <p>Companies sell those estimates. We use FEMA’s flood zones, which are public.</p>
+            <p>
+              Companies sell those estimates. We use FEMA’s flood zones, which are public. They leave out sewers that back up in a storm, and{' '}
+              <a className="link" href="#climate/basements">almost all of the backups we counted</a> were outside them. The sewer district’s
+              reports print the addresses. We only show totals for each neighborhood.
+            </p>
           </Point>
           <Point title="Live traffic leaves out City streets.">
             <p>It comes from the Ohio Department of Transportation, which reports on interstates and state routes.</p>

@@ -70,7 +70,7 @@ function Details({ zone, shaded, high, fromCounty }: Flood) {
           <div>
             <h4 className="topic-sub">You may still want flood insurance</h4>
             <ul>
-              <li>The map is about rivers and creeks. Many flood insurance claims come from outside the high-risk areas, after heavy rain or a backed-up drain.</li>
+              <li>The map is about rivers and creeks. Many flood insurance claims come from outside the high-risk areas, after heavy rain or a backed-up drain. See <a className="link" href="#climate/basements">whose basement floods</a>.</li>
               <li>Homeowners and renters insurance don’t cover floods. You can buy flood insurance here through the <Insurance />.</li>
             </ul>
           </div>

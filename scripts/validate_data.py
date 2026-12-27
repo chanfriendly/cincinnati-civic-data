@@ -423,6 +423,47 @@ def main() -> int:
                     {'last 12 months': early.get('last12Months') or {}, **{str(r.get('year')): r for r in early.get('years') or []}},
                     ['deaths'], 50, 1_000)
 
+    # ── Climate ──────────────────────────────────────────────────────────────
+    weather = load('climate.json')
+    if weather is not None:
+        name, risk, summer = 'climate.json', weather.get('risk') or {}, weather.get('summer') or {}
+        rows = [dict(zip(risk.get('fields') or [], c)) for c in risk.get('counties') or []]
+        places = {f"{r['county']}, {r['state']}": r for r in rows}
+        if not 120 <= len(rows) <= 180 or len(places) != len(rows) or not {'Hamilton County, OH', 'Oklahoma County, OK'} <= set(places):
+            problems.append(f'{name}: {len(rows)} counties, two share a name, or one the story needs is missing')
+        check_range(f'{name} (counties)', places, ['weather'], 10, 5_000)
+        years = weather.get('years') or []
+        if [y['year'] for y in years] != list(range(1895, 1895 + len(years))) or len(years) < 131:
+            problems.append(f'{name}: a year of weather is missing')
+        by_year = {str(y['year']): y for y in years}
+        check_range(f'{name} (temperature)', by_year, ['temp'], 47, 61)
+        check_range(f'{name} (rain and snow)', by_year, ['rain'], 20, 75)
+        check_range(f'{name} (summer lows)', {'low': summer.get('low') or {}}, ['before', 'lately', 'thirties'], 58, 72)
+        check_range(f'{name} (summer highs)', {'high': summer.get('high') or {}}, ['before', 'lately', 'thirties'], 78, 95)
+        check_range(f'{name} (days to come)', {c['place']: c for c in weather.get('ahead') or []}, ['days95'], 0, 80)
+        if len(weather.get('ahead') or []) != 8 or len(weather.get('people') or []) < 5:
+            problems.append(f'{name}: a city in the projections or a year of population change is missing')
+
+    heat = load('neighborhood_heat.json')
+    if heat is not None:
+        nb = heat.get('neighborhoods') or {}
+        check_keys('neighborhood_heat.json', nb, 50)
+        check_range('neighborhood_heat.json (6 AM)', nb, ['dawn'], 65, 76)
+        check_range('neighborhood_heat.json (trees)', nb, ['trees', 'trees2011'], 3, 85)
+
+    backups = load('sewer_backups.json')
+    if backups is not None:
+        name, keep = 'sewer_backups.json', {'year', 'from', 'to', 'county', 'unplaced', 'city', 'inFloodZone', 'neighborhoods'}
+        storms = backups.get('storms') or []
+        # The district's reports print people's addresses. None of that belongs on the site.
+        if set(backups) != {'generatedAt', 'days', 'storms', 'both', 'years', 'yearsThrough'} or any(
+                set(s) != keep or not all(isinstance(n, int) for n in s['neighborhoods'].values()) for s in storms):
+            problems.append(f'{name}: something other than a count is in it. It must not hold an address')
+        elif len(storms) != 2 or any(sum(s['neighborhoods'].values()) != s['city'] or s['city'] > s['county'] for s in storms):
+            problems.append(f'{name}: the neighborhoods do not add up to the city')
+        for s in storms:
+            check_keys(name, s['neighborhoods'], 0)
+
     evict = load('neighborhood_evictions.json')
     if evict is not None:
         nb = evict.get('neighborhoods') or {}

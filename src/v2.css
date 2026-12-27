@@ -142,6 +142,10 @@ a[href^="tel:"] { white-space: nowrap; }
 .citymap-filled .citymap-river { fill: var(--rule); stroke: var(--rule); }
 .citymap-filled .citymap-place { stroke-width: .7px; }
 .citymap-outline { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+.citymap-wash { fill: #8fb0b3; fill-opacity: .6; pointer-events: none; }
+.citymap-bubbles { pointer-events: none; }
+.citymap-bubbles circle { fill: var(--river); fill-opacity: .88; stroke: var(--paper); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.citymap-bubbles text { fill: #fff; font: 600 10px 'Public Sans', sans-serif; text-anchor: middle; }
 .citymap-marks { pointer-events: none; }
 .citymap-marks circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .citymap-marks text { fill: var(--ink); font-family: 'Public Sans', sans-serif; font-weight: 600; }
@@ -260,6 +264,8 @@ details > summary { cursor: pointer; }
 
 @media (prefers-reduced-motion: no-preference) {
   .citymap-place { transition: fill .12s linear; }
+  .map-pair .citymap-place { transition: fill .45s; }
+  .citymap-bubbles circle { transition: transform .7s cubic-bezier(.3, 0, .15, 1); }
 }
 
 /* ── Front door ── */
@@ -594,6 +600,29 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .fit-cautions { padding-top: 8px; }
 .fit-cautions :is(li, p) { font-size: 15px; line-height: 1.55; margin-top: 7px; }
 .fit-map .citymap { width: 100%; height: auto; }
+/* Two maps to compare, or one with a switch above it (#climate). */
+.map-pair { display: grid; gap: 30px clamp(28px, 4vw, 60px); margin-top: 18px; }
+@media print, (min-width: 820px) { .map-pair { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; } .map-pair > figure { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; } }
+.map-pair figure, .map-one { margin: 0; }
+.map-pair h3 { font-weight: 600; font-size: 17px; }
+.map-pair .citymap, .map-one .citymap { width: 100%; height: auto; margin-top: 12px; }
+.map-one .citymap { max-width: 820px; }
+.map-switch { display: inline-flex; flex-wrap: wrap; border: 0; padding: 0; margin: 10px 0 0; }
+.map-switch legend { float: left; padding: 0 14px 0 0; font-weight: 600; font-size: 15px; line-height: 40px; }
+.map-switch label { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--ink); font-size: 15px; font-weight: 600; cursor: pointer; }
+.map-switch label + label { border-left: 0; }
+.map-switch label:first-of-type { border-radius: 4px 0 0 4px; }
+.map-switch label:last-of-type { border-radius: 0 4px 4px 0; }
+.map-switch label:hover { background: var(--river-light); }
+.map-switch label:has(:checked) { background: var(--ink); color: var(--paper); }
+.map-switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.map-switch label:has(:focus-visible) { outline: 3px solid var(--river); outline-offset: 3px; }
+.map-shades { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 14px; }
+.map-shades span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.map-shades i { width: 22px; height: 13px; border: 1px solid var(--ink); }
+.map-shades i.is-round { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--river); }
+.map-shades i.is-wash { border-color: transparent; background: #bcd0d2; }
+.map-told { min-height: 46px; margin-top: 12px; font-size: 16px; line-height: 1.45; }
 .fit-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; margin-top: 10px; }
 .fit-shades { display: inline-flex; }
 .fit-key i { display: block; width: 26px; height: 14px; }

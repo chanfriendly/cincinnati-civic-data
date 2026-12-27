@@ -1,0 +1,190 @@
+{
+ "generatedAt": "2026-12-26",
+ "days": 34,
+ "storms": [
+  {
+   "year": 2016,
+   "from": "2016-08-28",
+   "to": "2016-09-30",
+   "county": 1802,
+   "unplaced": 13,
+   "city": 1237,
+   "inFloodZone": 0,
+   "neighborhoods": {
+    "bondhill": 342,
+    "hydepark": 229,
+    "oakley": 179,
+    "avondale": 116,
+    "northavondale": 87,
+    "pleasantridge": 53,
+    "paddockhills": 51,
+    "roselawn": 49,
+    "evanston": 41,
+    "clifton": 30,
+    "corryville": 23,
+    "columbiatusculum": 12,
+    "walnuthills": 7,
+    "mtlookout": 4,
+    "madisonville": 4,
+    "mtauburn": 3,
+    "eastwalnuthills": 2,
+    "mtairy": 1,
+    "eastend": 1,
+    "cuf": 1,
+    "springgrovevillage": 1,
+    "westpricehill": 1
+   }
+  },
+  {
+   "year": 2026,
+   "from": "2026-07-17",
+   "to": "2026-08-19",
+   "county": 1226,
+   "unplaced": 5,
+   "city": 941,
+   "inFloodZone": 6,
+   "neighborhoods": {
+    "oakley": 302,
+    "pleasantridge": 195,
+    "hydepark": 182,
+    "madisonville": 84,
+    "kennedyheights": 77,
+    "mtlookout": 31,
+    "bondhill": 19,
+    "evanston": 15,
+    "columbiatusculum": 8,
+    "roselawn": 5,
+    "eastend": 4,
+    "clifton": 3,
+    "walnuthills": 3,
+    "avondale": 3,
+    "linwood": 3,
+    "corryville": 2,
+    "cuf": 1,
+    "riverside": 1,
+    "mtauburn": 1,
+    "northavondale": 1,
+    "westwood": 1
+   }
+  }
+ ],
+ "both": 174,
+ "years": [
+  {
+   "year": 2004,
+   "calls": 3803,
+   "protected": 108
+  },
+  {
+   "year": 2005,
+   "calls": 3081,
+   "protected": 236
+  },
+  {
+   "year": 2006,
+   "calls": 3109,
+   "protected": 169
+  },
+  {
+   "year": 2007,
+   "calls": 3158,
+   "protected": 50
+  },
+  {
+   "year": 2008,
+   "calls": 3776,
+   "protected": 33
+  },
+  {
+   "year": 2009,
+   "calls": 4806,
+   "protected": 22
+  },
+  {
+   "year": 2010,
+   "calls": 5020,
+   "protected": 12
+  },
+  {
+   "year": 2011,
+   "calls": 6547,
+   "protected": 36
+  },
+  {
+   "year": 2012,
+   "calls": 4250,
+   "protected": 53
+  },
+  {
+   "year": 2013,
+   "calls": 4351,
+   "protected": 60
+  },
+  {
+   "year": 2014,
+   "calls": 3363,
+   "protected": 31
+  },
+  {
+   "year": 2015,
+   "calls": 3419,
+   "protected": 15
+  },
+  {
+   "year": 2016,
+   "calls": 5850,
+   "protected": 12
+  },
+  {
+   "year": 2017,
+   "calls": 5135,
+   "protected": 61
+  },
+  {
+   "year": 2018,
+   "calls": 3857,
+   "protected": 100
+  },
+  {
+   "year": 2019,
+   "calls": 3610,
+   "protected": 102
+  },
+  {
+   "year": 2020,
+   "calls": 3773,
+   "protected": 87
+  },
+  {
+   "year": 2021,
+   "calls": 3345,
+   "protected": 68
+  },
+  {
+   "year": 2022,
+   "calls": 3160,
+   "protected": 79
+  },
+  {
+   "year": 2023,
+   "calls": 2336,
+   "protected": 62
+  },
+  {
+   "year": 2024,
+   "calls": 2879,
+   "protected": 35
+  },
+  {
+   "year": 2025,
+   "calls": 2327,
+   "protected": null
+  },
+  {
+   "year": 2026,
+   "calls": 4386,
+   "protected": 9
+  }
+ ],
+ "yearsThrough": "2026-11-30"
+}

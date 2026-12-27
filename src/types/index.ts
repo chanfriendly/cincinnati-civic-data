@@ -1,6 +1,6 @@
 // ─── App-level ───────────────────────────────────────────────────────────────
 
-export type TabId = 'address' | 'neighborhoods' | 'displacement' | 'lead' | 'police' | 'accessibility' | 'tax' | 'citywide' | 'about';
+export type TabId = 'address' | 'neighborhoods' | 'displacement' | 'lead' | 'police' | 'accessibility' | 'tax' | 'climate' | 'citywide' | 'about';
 export type Language = 'en' | 'es';
 
 // ─── SODA API ────────────────────────────────────────────────────────────────

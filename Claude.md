@@ -69,6 +69,9 @@ These guide every feature decision. When evaluating new work, run it through the
 - **Community Perceptions Survey** (`gdf4-fqik`) has no neighborhood field, only six numbered districts the City doesn't define. City-wide only.
 - **Overdose deaths have four counts that don't follow on from each other** (CDC final, CDC early, the county's dashboard, the coroner). The chart is CDC only. The table in `CHANGELOG.md` says what each one counts.
 - **Counts of police force don't all count the same thing.** The court monitor's counts for 2003 and 2006 leave out people hurt in an arrest, and the City's include them, so the police reform story leaves those years blank. Counts before September 2002 are too low. `CHANGELOG.md` lists what each source counts.
+- **FEMA's risk ratings go by total dollars,** so any large county looks bad on them, and the total includes earthquakes. `build_climate.py` takes earthquakes out and divides by residents. Don't quote FEMA's overall rating.
+- **The heat map was modeled partly from trees.** When you say heat and trees go together, say that, or use the thermometers' own readings (`driven`). Label the map Modeled.
+- **The sewer district's court reports print people's addresses.** Commit only the totals `build_backups.py` writes.
 - **Murder arrests and murder convictions are two separate counts.** The Attorney General's dashboard doesn't link them, so never divide one by the other and call it a conviction rate.
 - **The one-night homeless count hides the change.** It has been about 1,000 since 2015 while the number of people found outside over a year more than doubled from 2022 to 2024. Lead with the yearly count.
 - **A bare `#id` link changes the page,** because the hash is the address. Scroll with a button.
@@ -83,7 +86,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 
 | Menu | Link | Code | What it shows |
 |------|------|------|---------------|
-| (front door) | none | `src/pages/Home.tsx`, `HomeFacts.tsx` | One question, one search box, the map, the five stories, and findings from around the city |
+| (front door) | none | `src/pages/Home.tsx`, `HomeFacts.tsx` | One question, one search box, the map, the six stories, and findings from around the city |
 | Address | `#address` | `src/tabs/AddressLookup/` | Seven questions about one address: City records, lead pipe, flood zone, zoning, what's nearby, crime reports, where to vote. Traffic too, with an OHGO key |
 | Neighborhoods | `#neighborhoods` | `src/pages/Neighborhoods.tsx` | Choose one of the 50 |
 | | `#neighborhoods/<key>` | `src/pages/neighborhood/` | What stands out, five questions (`src/facts/questions.ts`), who to talk to |
@@ -100,6 +103,8 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 | | `#story/company-houses` | `src/pages/CompanyStory.tsx` | Who owns the city's houses, what companies own, and how that compares with eight other cities and the country (`src/data/housesElsewhere.ts`) |
 | | `#story/evictions` | `src/pages/EvictionStory.tsx` | Where eviction cases come from. **Never name a private landlord, an address or a tenant there** |
 | | `#story/police-reform` | `src/pages/PoliceStory.tsx` | Whether the 2002 police reform lasted: force, arrests, race, stops and deaths since 1995. Figures and their sources are in `story/policeReform.ts`. **Name nobody but Timothy Thomas, and never say why force fell or rose** |
+| | `#climate/heat`, `/basements` | `src/tabs/Climate/` | The hottest neighborhoods beside their trees, and where sewers backed up in two storms. **Totals for a neighborhood only, never an address** |
+| | `#story/climate-haven` | `src/pages/ClimateStory.tsx` | Whether the City is right that disasters are less of a risk here: weather costs by county, a warmer and wetter record, heat, sewers, and who has moved. Figures for all three climate pages are in `story/climate.ts`. **Never say climate change caused a storm, or why anyone moved** |
 | (button) | `#sheet` | `src/pages/MeetingSheet.tsx`, `src/sheet/` | Up to four findings on one page to print. Kept in the visitor's browser |
 | About | `#about`, `#about/future` | `src/tabs/About/`, `Limitations/`, `Roadmap/` | How the site works, every source, ideas for later |
 
@@ -169,11 +174,11 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | OHGO | Traffic incidents and work zones (optional) | `VITE_OHGO_API_KEY` |
 | CARTO basemap | Map tiles (OpenStreetMap's own, drained of color, when there is no key) | `VITE_CARTO_BASEMAPS_KEY` |
 
-Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts, tax breaks on houses, who owns the city's houses, eviction cases) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
+Static sources (Census ACS, CDC PLACES and USALEEP, HMDA, HUD, EPA AirToxScreen, USDA, Metro GTFS, HRSA, CRC, the county's owner list, the City's accounts, tax breaks on houses, who owns the city's houses, eviction cases, weather costs and records, heat and trees, sewer backups) are rebuilt into `public/data/` by `scripts/`. `README.md` lists every file with its source and script.
 
 ## Data Maintenance & Automated Refresh
 
-`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads. `build_company_cities.py` runs by hand each October, because it depends on eight other cities' servers. `build_water_map.py` runs by hand, only if the Water Works publishes a newer map of its two plants.
+`MAINTENANCE.md` is the operator runbook; keep it in sync with any script change. In short: `.github/workflows/refresh-data.yml` runs on the 2nd of each month, runs `scripts/refresh_all.py` (every build script, continuing past failures), checks the output with `scripts/validate_data.py`, recalculates the numbers behind typed sentences with `scripts/check_facts.mjs`, and then publishes a routine refresh to `main` or holds an unusual one in a pull request, "data: monthly refresh". It needs the `CENSUS_API_KEY` Actions secret and the repository setting "Allow GitHub Actions to create and approve pull requests" (both in place on 25 December 2026). `build_crosswalk.py` runs only with `--crosswalk`. `build_evictions.py` and `build_eviction_addresses.py` run by hand, because the Eviction Lab blocks automated downloads. `build_company_cities.py` runs by hand each October, because it depends on eight other cities' servers. `build_water_map.py` runs by hand, only if the Water Works publishes a newer map of its two plants. `build_heat.py` and `build_backups.py` run by hand on files you download, only if the city is measured again or another storm is worth adding.
 
 ## Critical Patterns — Do Not Break
 

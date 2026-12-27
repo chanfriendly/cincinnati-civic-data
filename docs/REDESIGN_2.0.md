@@ -35,17 +35,18 @@ The full record is still there, behind "See every number we have". Old links sti
 
 ## The pages
 
-- **Front door** (no hash): the map, one search box, three doors, the five stories, and findings from around the city.
+- **Front door** (no hash): the map, one search box, three doors, the six stories, and findings from around the city.
 - **Address** (`#address`): City records, lead pipe, flood zone, what can be built, what's nearby, crime reports and where
   you vote. Traffic too, when a key is set.
 - **Neighborhood** (`#neighborhoods/avondale`): what stands out, five questions, who to talk to, the places next door.
   `/all` has every number, the City's records for dates you choose, and a spreadsheet to download.
 - **Compare** (`#neighborhoods/compare`): the choices are in the link, so an answer can be shared.
-- **City** (`#topics`): 25 questions about the whole city, in five groups. Each topic page opens with the answer, the one
+- **City** (`#topics`): 28 questions about the whole city, in six groups. Each topic page opens with the answer, the one
   thing to know first, how sure we are and where it comes from.
 - **Stories**, told as you scroll: how long people live in Avondale and in Hyde Park (`#story`), who gets a tax break for
   fixing up a house or building one (`#story/tax-breaks`), who owns the city's houses (`#story/company-houses`), where
-  eviction cases come from (`#story/evictions`), and whether police reform lasted (`#story/police-reform`).
+  eviction cases come from (`#story/evictions`), whether police reform lasted (`#story/police-reform`), and whether Cincinnati
+  is a climate haven (`#story/climate-haven`).
 - **Meeting sheet** (`#sheet`): kept in the visitor's own browser. A shared link carries the findings, never what they wrote.
 - **About** (`#about`, `#about/future`): how the site works, every source, and ideas nobody has built.
 
@@ -110,6 +111,10 @@ block, so it describes the right people even in small neighborhoods. Income, ren
   some places got so few breaks, because the records don't.
 - **The police reform story answers "partly".** Force fell by three quarters and the racial gap didn't close. The story says both, says
   what the City was doing in the years since, and never says why force fell or rose. Timothy Thomas is the only person it names.
+- **The climate story checks a claim the City made.** In October 2026 the City said it had a low risk of tornadoes. FEMA's figures say otherwise,
+  and they back the City up on the rest. The story gives both. It also says that tornadoes are rarer here than on the Plains.
+- **Flooded basements are a page, not a story.** They matter most to a few east side neighborhoods. The finding that they're almost never in a
+  flood zone is in the climate story, and the address page links to it.
 - **Five questions, not four.** "Who lives here?" earned its own place: it is the first thing students, reporters and
   new neighbors ask, and it is not a problem to be solved.
 - **Compare leaves things out.** You can't rank neighborhoods by who lives in them (income, race, age), or by lot

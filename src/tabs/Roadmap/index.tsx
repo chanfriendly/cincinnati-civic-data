@@ -83,12 +83,12 @@ const GROUPS: Array<{ status: Status; heading: string; says: string; ideas: Idea
         data: 'Hamilton County’s map service (CAGIS).',
       },
       {
-        title: 'Put pollution, flooding and lead side by side for each neighborhood.',
+        title: 'Put pollution, heat, flooding and lead side by side for each neighborhood.',
         body: (
           <p>
             California does this with <Out href="https://oehha.ca.gov/calenviroscreen">CalEnviroScreen</Out>. The EPA’s own version, EJScreen,
-            went offline in February 2025. This site has air toxics, lead lines and flood zones, but on separate pages, and nothing on
-            factories or old industrial sites.
+            went offline in February 2025. This site has air toxics, <a className="link" href="#climate/heat">heat</a>, flood zones and lead lines,
+            but on separate pages, and nothing on factories or old industrial sites.
           </p>
         ),
         data: <>The EPA’s <Out href="https://www.epa.gov/toxics-release-inventory-tri-program">Toxics Release Inventory</Out> and <Out href="https://www.epa.gov/cleanups/cleanups-my-community">map of cleanups</Out>, and FEMA’s flood maps.</>,

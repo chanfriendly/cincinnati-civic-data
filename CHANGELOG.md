@@ -14,6 +14,38 @@
 
 ---
 
+## 26 December 2026 — A Climate section, and a sixth story: is Cincinnati a climate haven?
+
+Three questions in a new "Climate" group on the City page: `#story/climate-haven` (which leads it), `#climate/heat` and
+`#climate/basements`. The story's answer is "partly". Bad weather is expected to cost less here than in 89 of the 142 largest counties.
+Tornadoes cost more than in 117 of them.
+
+- **FEMA's ratings make every large county look bad,** because they go by total dollars. We divide by residents and compare only counties
+  with 500,000 people or more. FEMA's total also includes earthquakes, volcanoes and tsunamis. We take those out: with them in, Los Angeles
+  and Seattle looked bad for reasons that have nothing to do with weather. Our total won't match the one on FEMA's site.
+- **Tornadoes are rarer here than on the Plains** (about 0.27 a year in the county against 0.86 in Oklahoma City's). The cost for each person is
+  close because past ones in this area did more harm. Say both, or it reads as if there were as many.
+- **Never use one weather station.** Nights at the airport in Kentucky seem to have warmed twice as much as they did, and nights at Lunken seem
+  to have cooled, because instruments and surroundings changed. NOAA's county record corrects for that.
+- **The heat map was modeled partly from trees,** so matching it with trees is partly circular. The thermometers' own readings show the same
+  gap at 6 AM (3.7 degrees on the cars, 3.6 on the map). The pages give both. Use the original files from OSF. NOAA's copies gave
+  different values.
+- **Income doesn't explain the heat.** The richest third of neighborhoods was 0.3 degrees warmer than the poorest. Renters do live in hotter
+  places, by 1.6 degrees.
+- **Sewer backups: "0.3% were in a flood zone" needs its base rate.** Only about 1 in 100 residents lives in a zone at all. The page says so.
+- **174 addresses were hit in both storms.** Adding the two storms counts them twice. Use `HIT`.
+- **The two storms rained hardest on different places.** Don't say that a neighborhood's pipes got better or worse between them.
+- **How many buildings get a device against backups goes up and down** (236 in 2005, 12 in 2010, 102 in 2019, 9 so far in 2026). A draft that began
+  in 2019 made it look like a steady fall.
+- **The district's yearly table repeats 2026's calls in the column for 2025.** We use the sum of the four quarterly reports, 2,327.
+- **Addresses.** The court reports print every one. `build_backups.py` writes only totals for each neighborhood, and `validate_data.py` fails if
+  anything else is in the file. The circles sit in the middle of each neighborhood. Never commit the reports.
+- **"People are moving here for the climate" has no evidence either way.** Nobody counts why people move. From 2020 to 2025 more people left the
+  county for the rest of the country than came from it. The story doesn't map where people from other countries live.
+- `atlas.globalchange.gov` and `nca2023.globalchange.gov` were offline in December 2026. The same projections are on ArcGIS, and we link there.
+
+---
+
 ## 26 December 2026 — A fifth story: did Cincinnati's police reform last?
 
 `#story/police-reform`. The answer is "partly". Police used force 1,266 times in 2000, 319 in 2021 and 564 in 2026 by 22 December. Black

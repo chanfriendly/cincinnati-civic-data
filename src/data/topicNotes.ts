@@ -13,7 +13,9 @@
 import { CCA_ANNUAL_URL, CCA_REPORTS_URL, INTAKE } from './complaintIntake';
 import evictions from '../../public/data/neighborhood_evictions.json';
 import filed from '../../public/data/eviction_addresses.json';
+import backups from '../../public/data/sewer_backups.json';
 import breaks from '../../public/data/tax_breaks.json';
+import climate from '../../public/data/climate.json';
 import houses from '../../public/data/company_houses.json';
 import trends from '../../public/data/citywide_trends.json';
 import manual from '../../public/data/citywide_manual.json';
@@ -42,6 +44,7 @@ export interface TopicNotes {
 
 const city = (uid: string) => `https://data.cincinnati-oh.gov/d/${uid}`;
 const ACS = 'https://www.census.gov/programs-surveys/acs';
+const CONSENT_DECREE = 'https://msdgc.org/sites/default/assets/downloads/programs/Progress/Consent_Decree_Quarterly_Reports/';
 const PARCELS = 'https://www.arcgis.com/home/item.html?id=b9c115e7b74a44fd95b951905101cdb2';
 const acsYears = `${acs.meta.year - 4} to ${acs.meta.year}`;
 const first = <T>(list: T[]) => list[0];
@@ -411,6 +414,77 @@ export const TOPIC_NOTES: Record<string, TopicNotes> = {
       'How often someone wrongly convicted is still in prison.',
     ],
     deciders: ['councilSafety'],
+  },
+
+  // ── Climate ──
+  'climate-haven': {
+    know: 'What weather will cost is an estimate, worked out mostly from past disasters. It doesn’t count how the weather is changing.',
+    certainty: 'estimated',
+    label: 'Counted and estimated',
+    sure: 'Temperatures, rain, trees, backups and population changes were measured or counted. The cost of disasters, the heat map and the days to come are from models.',
+    years: `Weather from ${first(climate.years).year} to ${last(climate.years).year}. Disaster costs as FEMA figured them in ${climate.risk.version}. Heat and trees in 2020. Backups in 2016 and 2026`,
+    sources: [
+      { name: 'City of Cincinnati on its climate resilience ranking, October 2026', url: 'https://www.cincinnati-oh.gov/oes/news/cincinnati-scores-among-top-cities-for-climate-resilience/' },
+      { name: `FEMA, National Risk Index, ${climate.risk.version}`, url: 'https://hazards.fema.gov/nri/' },
+      { name: 'NOAA, county temperatures and rain since 1895', url: 'https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/county/time-series/OH-061/tavg/12/12/1895-2025' },
+      { name: 'Fifth National Climate Assessment, map data', url: 'https://www.arcgis.com/home/item.html?id=2f7a8715927b4ba083be450c85f7f761' },
+      { name: 'Heat Watch Cincinnati, 2020', url: 'https://osf.io/xvmbg/' },
+      { name: 'Cincinnati Park Board, tree survey, 2020', url: 'https://www.cincinnati-oh.gov/oes/climate/green-infrastructure/tree-canopy-assessment-2011-2020/' },
+      { name: 'Metropolitan Sewer District, report to the court for July to September 2026', url: `${CONSENT_DECREE}CD_Q3_2026.pdf` },
+      { name: 'Metropolitan Sewer District, report to the court for July to September 2016', url: `${CONSENT_DECREE}CD_Q3_2016.pdf` },
+      { name: 'U.S. Census Bureau, county population estimates', url: 'https://www.census.gov/programs-surveys/popest.html' },
+    ],
+    how: `We compare the ${climate.risk.counties.length} counties with at least ${climate.risk.least.toLocaleString('en-US')} people. For each, FEMA estimates what 18 kinds of disaster can be expected to cost in a year, in buildings, crops and lives. We left out earthquakes, volcanoes and tsunamis, and divided the rest by the number of residents. FEMA’s own ratings go by the total, which is high in any large county. “Then” is the average from 1971 to 2000, and “now” is the last nine years.`,
+    limits: [
+      'What the next storm will do. FEMA’s estimates come from past losses.',
+      'How often tornadoes will hit. They’re rarer here than on the Plains, but past ones in this area did more harm each, and that raises the cost FEMA expects.',
+      'Whether climate change caused any one storm.',
+      'Why anyone moved here. No agency asks.',
+      'How much of the damage falls on people who can’t afford it.',
+    ],
+    deciders: ['councilServices', 'sewers', 'parks'],
+  },
+  heat: {
+    certainty: 'estimated',
+    label: 'Measured and estimated',
+    sure: 'Trees were measured from the air. Temperatures were measured from cars, and a model filled in the streets between.',
+    years: 'August 10, 2020, for temperatures. 2011 and 2020 for trees',
+    sources: [
+      { name: 'Heat Watch Cincinnati, map files and readings', url: 'https://osf.io/xvmbg/' },
+      { name: 'Heat Watch Cincinnati, summary report', url: 'https://www.cincinnati-oh.gov/sites/oes/assets/File/Summary_Report_Heat_Watch_Cincinnati.pdf' },
+      { name: 'Cincinnati Park Board, tree survey, 2011 and 2020', url: 'https://www.cincinnati-oh.gov/oes/climate/green-infrastructure/tree-canopy-assessment-2011-2020/' },
+      { name: 'WVXU on heat deaths, September 2026', url: 'https://www.wvxu.org/local-news/2026-09-03/are-greater-cincinnati-heat-related-deaths-undercounted' },
+      { name: 'WVXU on heat illness, July 2026', url: 'https://www.wvxu.org/local-news/2026-07-08/last-weeks-heat-caused-an-increase-in-hospital-visits-heres-how-to-stay-safe' },
+    ],
+    how: 'Volunteers drove set routes with thermometers on their cars at three times of day. Researchers used those readings and satellite pictures of the land to estimate the temperature everywhere. We took the average for each neighborhood. We also averaged the cars’ own readings, to check that the link with trees doesn’t come only from the model.',
+    limits: [
+      'What it’s like on another day. The city has been measured this way once.',
+      'How hot it feels. That depends on humidity, sun and wind too.',
+      'How hot it is inside a home, which matters most at night.',
+      'How much cooler a street would be with more trees.',
+    ],
+    deciders: ['parks', 'councilServices', 'health'],
+  },
+  basements: {
+    know: 'This counts backups people reported. Rain that came in through a window or a wall isn’t in it.',
+    certainty: 'counted',
+    sure: 'The sewer district looks into each call. These are the addresses where it found that its own sewer was the likely cause.',
+    years: 'August 28 to September 30, 2016, and July 17 to August 19, 2026. Calls by year since 2004',
+    sources: [
+      { name: 'Metropolitan Sewer District, report to the court for July to September 2026', url: `${CONSENT_DECREE}CD_Q3_2026.pdf` },
+      { name: 'Metropolitan Sewer District, report to the court for July to September 2016', url: `${CONSENT_DECREE}CD_Q3_2016.pdf` },
+      { name: 'Metropolitan Sewer District, backups by year', url: 'https://msdgc.org/sites/default/assets/downloads/programs/Sewer_Backup_Program/SBU_Group_Report.pdf' },
+      { name: 'FEMA flood zones, from Hamilton County’s copy', url: 'https://msc.fema.gov/portal/home' },
+      { name: 'WVXU on the July 2026 storm', url: 'https://www.wvxu.org/environment/2026-09-03/thousand-year-storm-explained-cincinnati-flooding-climate-change' },
+    ],
+    how: `A federal court makes the district list every backup. For each storm we took the first ${backups.days} days, counted each address once, and found its neighborhood and whether it sits in one of FEMA’s high-risk flood zones. The total for both storms counts each address once.`,
+    limits: [
+      'How many basements flooded in all. Many people don’t call.',
+      'Which pipes are worst. The two storms rained hardest in different places.',
+      'How deep the water was, or what it cost.',
+      'What will happen at your address in the next storm.',
+    ],
+    deciders: ['sewers', 'storm', 'councilServices'],
   },
 
   // ── Public services ──

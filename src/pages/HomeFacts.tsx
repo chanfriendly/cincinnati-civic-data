@@ -1,4 +1,4 @@
-/** The part of the front door that needs the data: the five stories, each with a picture of what it found. */
+/** The part of the front door that needs the data: the six stories, each with a picture of what it found. */
 
 import React from 'react';
 import Strip from '../components/v2/Strip';
@@ -8,6 +8,7 @@ import { count, pct } from '../facts/words';
 import { dayOf } from '../utils/soql';
 import { BY_HOMES, BY_VALUE, EXTENT, type Circle } from './story/breakCircles';
 import { EAST } from './story/breaks';
+import { COUNTIES, HERE, worse, type Hazard } from './story/climate';
 import { BANDS, CHEAPEST } from './story/companyHouses';
 import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
 import { FIRST, FORCE, LOWEST, NOW, SO_FAR, timesIn } from './story/policeReform';
@@ -107,12 +108,39 @@ function Force() {
   );
 }
 
+/** The large counties in order, twice: by what bad weather is expected to cost, then tornadoes alone. The dark one is ours. */
+function Counties() {
+  const slot = 2, high = 150;
+  const inOrder = (hazard: Hazard) => [...COUNTIES].sort((a, b) => a.cost[hazard] - b.cost[hazard]);
+  return (
+    <>
+      <ul className="home-pair">
+        {([['weather', 'in all'], ['tornado', 'from tornadoes']] as const).map(([hazard, from]) => {
+          const list = inOrder(hazard), most = list[list.length - 1].cost[hazard];
+          return (
+            <li key={hazard}>
+              <svg viewBox={`0 0 ${COUNTIES.length * slot} ${high}`} aria-hidden="true">
+                {list.map((c, i) => {
+                  const tall = (c.cost[hazard] / most) * high;
+                  return <rect key={c.name + c.state} x={i * slot} y={high - tall} width={c.here ? 3 : 1.4} height={tall} className={c.here ? undefined : 'is-rest'} />;
+                })}
+              </svg>
+              <strong>${Math.round(HERE.cost[hazard])}</strong> {from}. {worse(hazard)} of the {COUNTIES.length} are higher.
+            </li>
+          );
+        })}
+      </ul>
+      <p className="strip-caption">Dark: Hamilton County. Each group has its own scale.</p>
+    </>
+  );
+}
+
 export default function HomeFacts() {
   return (
     <section className="band band-paper" aria-labelledby="home-stories">
       <div className="wrap home-start">
         <h2 id="home-stories" className="heading">Not sure where to start?</h2>
-        <p className="lead">Here are five stories from the records to get you going.</p>
+        <p className="lead">Here are six stories from the records to get you going.</p>
       </div>
       <div className="wrap home-stories">
         <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
@@ -135,6 +163,9 @@ export default function HomeFacts() {
         </Teaser>
         <Teaser story={story('police-reform')} title={`Times police used force each year, ${FIRST} to ${NOW}`}>
           <Force />
+        </Teaser>
+        <Teaser story={story('climate-haven')} title="What a year of bad weather is expected to cost each person, in large counties">
+          <Counties />
         </Teaser>
       </div>
     </section>

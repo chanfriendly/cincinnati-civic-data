@@ -81,6 +81,25 @@ function Dots({ at, r }: { at: Array<[lat: number, lng: number]>; r: number }) {
   return <path d={d} className="citymap-dots" strokeWidth={2 * r} />;
 }
 
+export interface Bubble { key: string; value: number }
+
+/** A circle for each neighborhood, its area in proportion, with the number inside where it fits. */
+function Bubbles({ of, most, size }: { of: Bubble[]; most: number; size: number }) {
+  return (
+    <g className="citymap-bubbles" aria-hidden="true">
+      {NEIGHBORHOODS.map(({ key }) => {
+        const value = of.find((b) => b.key === key)?.value ?? 0, r = Math.sqrt(value / most) * size, [x, y] = SHAPES[key].spot;
+        return (
+          <g key={key} style={{ transform: `translate(${x}px, ${y}px)` }}>
+            <circle r={size} style={{ transform: `scale(${(r / size).toFixed(3)})` }} />
+            {r > 9.5 && <text y="3.6">{value}</text>}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 export interface CityMapProps {
   /** What the picture shows, for people who can't see it. */
   label: string;
@@ -97,6 +116,10 @@ export interface CityMapProps {
   markSize?: number;
   /** Places to mark with a dot. Like `fills`, they turn the river quiet. */
   dots?: Array<[lat: number, lng: number]>;
+  /** A circle on each neighborhood, sized by a count; `most` is the count that gets the largest circle. */
+  bubbles?: { of: Bubble[]; most: number };
+  /** An area to tint under the neighborhoods' lines, as a path in this drawing's units. */
+  wash?: string;
   /** Names that fit inside their neighborhoods; 'big' fits fewer, for a map drawn smaller. */
   names?: boolean | 'big';
   crop?: Crop;
@@ -106,14 +129,14 @@ export interface CityMapProps {
   style?: React.CSSProperties;
 }
 
-function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 9, dots, names = false, crop, onPick, onPoint, className = '', style }: CityMapProps) {
+function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 9, dots, bubbles, wash, names = false, crop, onPick, onPoint, className = '', style }: CityMapProps) {
   const live = !!onPick || !!onPoint;
   const size = names === 'big' ? cityMap.bigFontSize : cityMap.fontSize;
   return (
     <svg
       viewBox={(crop ?? [0, 0, WIDTH, HEIGHT]).join(' ')}
       role="img" aria-label={label}
-      className={`citymap ${live ? 'citymap-live' : ''} ${fills || dots ? 'citymap-filled' : ''} ${dots ? 'citymap-dotted' : ''} ${className}`} style={style}
+      className={`citymap ${live ? 'citymap-live' : ''} ${fills || dots || bubbles ? 'citymap-filled' : ''} ${dots ? 'citymap-dotted' : ''} ${className}`} style={style}
       onPointerLeave={onPoint ? () => onPoint(null) : undefined}
     >
       <path d={cityMap.river} className="citymap-river" />
@@ -126,6 +149,7 @@ function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 
           onClick={onPick ? () => onPick(key) : undefined}
         />
       ))}
+      {wash && <path d={wash} className="citymap-wash" fillRule="evenodd" />}
       {/* Under the names, which have a pale edge to stay readable. */}
       {dots && <Dots at={dots} r={dots.length > 1000 ? 1.6 : dots.length > 200 ? 2.4 : 3.4} />}
       {names && NEIGHBORHOODS.map(({ key }) => {
@@ -134,7 +158,8 @@ function CityMap({ label, selected, pointed, fills, outlined, marks, markSize = 
       })}
       {names && PLACES.map((p) => <MapText key={p.lines.join(' ')} at={p} size={size} className="citymap-elsewhere" />)}
       {/* On top, or the neighborhoods next door would cover half of the line. */}
-      {[...new Set([...(outlined ?? []), ...(fills && pointed ? [pointed] : [])])].map((key) => <path key={key} d={SHAPES[key].d} className="citymap-outline" />)}
+      {[...new Set([...(outlined ?? []), ...((fills || bubbles) && pointed ? [pointed] : [])])].map((key) => <path key={key} d={SHAPES[key].d} className="citymap-outline" />)}
+      {bubbles && <Bubbles {...bubbles} size={26} />}
       {marks && <Marks marks={marks} r={markSize} />}
     </svg>
   );

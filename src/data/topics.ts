@@ -18,10 +18,12 @@ import manual from '../../public/data/citywide_manual.json';
 import stroke from '../../public/data/regional_young_stroke.json';
 import breaks from '../../public/data/tax_breaks.json';
 import houses from '../../public/data/company_houses.json';
+import backups from '../../public/data/sewer_backups.json';
+import climate from '../../public/data/climate.json';
 import { dayOf, monthOf } from '../utils/soql';
 import { FORCE_DASHBOARD, FORCE_DASHBOARD_COPIED } from './forceDashboard';
 
-export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Public services' | 'Look it up yourself';
+export type TopicGroup = 'Health' | 'Housing and money' | 'Police and justice' | 'Climate' | 'Public services' | 'Look it up yourself';
 
 export interface Topic {
   id: string;
@@ -66,9 +68,13 @@ const companyShare = (from: number, to: number) => {
 };
 /** Cases at each address in the city on the Eviction Lab's list. */
 const listed = Object.values(filed.neighborhoods).flatMap((n): number[] => n.listed);
+/** Large counties where weather is expected to cost each resident more than it does here. */
+const riskier = climate.risk.counties.filter((c) => c[2] > climate.risk.counties.find((h) => h[0] === 'Hamilton County' && h[1] === 'OH')![2]).length;
+/** Different addresses: one hit in both storms counts once. */
+const backedUp = sum(backups.storms.map((s) => s.city)) - backups.both, inFloodZone = sum(backups.storms.map((s) => s.inFloodZone));
 const nearest = (n: number, step: number) => (Math.round(n / step) * step).toLocaleString('en-US');
 
-export const TOPIC_GROUPS: TopicGroup[] = ['Health', 'Housing and money', 'Police and justice', 'Public services', 'Look it up yourself'];
+export const TOPIC_GROUPS: TopicGroup[] = ['Health', 'Housing and money', 'Police and justice', 'Climate', 'Public services', 'Look it up yourself'];
 
 export const TOPICS: Topic[] = [
   // ── Health ── (infant deaths third, by the owner's choice)
@@ -193,6 +199,26 @@ export const TOPICS: Topic[] = [
     answer: `Police close about six in ten cases. Since ${murderCases.from}, ${murderCases.murder.arrested.toLocaleString('en-US')} people in the county have been arrested for murder, and ${murderCases.murder.convicted} convicted of it.`,
     words: ['murder', 'homicide', 'solved', 'clearance', 'killing', 'gun', 'conviction', 'sentence', 'parole', 'manslaughter', 'domestic violence', 'gang', 'prison'],
   },
+  // ── Climate ── (the story leads)
+  {
+    id: 'climate-haven', to: 'story/climate-haven', short: 'A climate haven?', group: 'Climate', area: 'City and county',
+    question: 'Is Cincinnati a climate haven?',
+    answer: `Partly. Bad weather is expected to cost less here than in ${riskier} of the ${climate.risk.counties.length} large counties in the country. Tornadoes are expected to cost more here than in most of them.`,
+    words: ['story', 'climate', 'climate change', 'haven', 'resilience', 'tornado', 'heat', 'flood', 'disaster', 'weather', 'warming', 'rain', 'migration', 'moving'],
+  },
+  {
+    id: 'heat', to: 'climate/heat', short: 'Heat and trees', group: 'Climate', area: 'City, by neighborhood',
+    question: 'Which neighborhoods are hottest?',
+    answer: 'The ones with the fewest trees. Around sunrise on a hot day in 2020, Over-the-Rhine was almost 5 degrees warmer than East Westwood.',
+    words: ['heat', 'hot', 'temperature', 'trees', 'tree canopy', 'shade', 'heat island', 'cooling center', 'summer', 'releaf'],
+  },
+  {
+    id: 'basements', to: 'climate/basements', short: 'Flooded basements', group: 'Climate', area: 'City, by neighborhood',
+    question: 'Whose basement floods?',
+    answer: `Rarely the ones in a flood zone. After two big storms, sewers backed up at about ${nearest(backedUp, 100)} addresses in the city. ${inFloodZone === 6 ? 'Six' : inFloodZone} of them were in a flood zone.`,
+    words: ['basement', 'flood', 'flooding', 'sewer', 'sewer backup', 'sewage', 'MSD', 'metropolitan sewer district', 'storm', 'rain', 'flood insurance', 'SBU'],
+  },
+
   // ── Public services ──
   {
     id: 'lead', to: 'lead', short: 'Lead pipes', group: 'Public services', area: 'City, by neighborhood',

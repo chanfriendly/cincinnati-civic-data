@@ -12,6 +12,7 @@
  *   #topics                         everything that covers the whole city
  *   #police/force                   one topic; police and housing have several each
  *   #displacement/owners/VB%20ONE%20LLC   everything the county lists under one company's name
+ *   #climate/heat                   heat and trees; #climate/basements is flooded basements
  *   #citywide/overdoses             a topic that exists only for the whole city or county
  *   #about/future                   ideas nobody has built yet
  *   #story                          the life expectancy story; #story/avondale starts with Avondale chosen
@@ -19,6 +20,7 @@
  *   #story/company-houses           the story about who owns the city's houses
  *   #story/evictions                the story about where eviction cases come from
  *   #story/police-reform            the story about whether the police reform lasted
+ *   #story/climate-haven            the story about how safe the city is as the weather changes
  *   #sheet                          your meeting sheet
  *
  * A hash is used rather than a path because the site is one static page: a
@@ -39,7 +41,7 @@ export type PageId = 'home' | 'topics' | 'story' | 'sheet' | TabId;
 
 const PAGES: PageId[] = [
   'home', 'address', 'neighborhoods', 'topics', 'story', 'sheet',
-  'displacement', 'lead', 'police', 'accessibility', 'tax', 'citywide', 'about',
+  'displacement', 'lead', 'police', 'accessibility', 'tax', 'climate', 'citywide', 'about',
 ];
 
 export interface Route {
@@ -156,7 +158,7 @@ export function startRouter(): void {
 const TITLES: Record<PageId, string> = {
   home: '', address: 'Look up an address', neighborhoods: 'Neighborhoods', topics: 'Questions about the whole city', story: 'How long people live',
   sheet: 'Your meeting sheet', displacement: 'Housing', lead: 'Lead pipes', police: 'Police', accessibility: 'Disability',
-  tax: 'Taxes', citywide: 'The whole city', about: 'About',
+  tax: 'Taxes', climate: 'Heat and flooding', citywide: 'The whole city', about: 'About',
 };
 const SITE_NAME = 'Cincinnati Civic Data';
 

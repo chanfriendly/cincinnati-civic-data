@@ -1,0 +1,980 @@
+{
+ "generatedAt": "2026-12-26",
+ "day": "2020-08-10",
+ "readings": 75167,
+ "neighborhoods": {
+  "avondale": {
+   "dawn": 70.5,
+   "afternoon": 83.5,
+   "evening": 83.8,
+   "trees": 37.1,
+   "trees2011": 33.6,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.8,
+     1045
+    ],
+    "afternoon": [
+     83.2,
+     768
+    ],
+    "evening": [
+     83.9,
+     741
+    ]
+   }
+  },
+  "bondhill": {
+   "dawn": 70.5,
+   "afternoon": 84.0,
+   "evening": 84.7,
+   "trees": 25.2,
+   "trees2011": 21.7,
+   "treesWith": null,
+   "driven": {}
+  },
+  "california": {
+   "dawn": 69.1,
+   "afternoon": 81.6,
+   "evening": 80.8,
+   "trees": 62.1,
+   "trees2011": 57.4,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.2,
+     269
+    ],
+    "afternoon": [
+     82.0,
+     481
+    ],
+    "evening": [
+     81.1,
+     423
+    ]
+   }
+  },
+  "campwashington": {
+   "dawn": 72.0,
+   "afternoon": 84.2,
+   "evening": 84.9,
+   "trees": 8.9,
+   "trees2011": 8.2,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     71.8,
+     365
+    ],
+    "afternoon": [
+     84.4,
+     312
+    ],
+    "evening": [
+     85.9,
+     306
+    ]
+   }
+  },
+  "carthage": {
+   "dawn": 69.9,
+   "afternoon": 84.6,
+   "evening": 84.4,
+   "trees": 34.1,
+   "trees2011": 28.4,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.5,
+     529
+    ],
+    "afternoon": [
+     86.0,
+     412
+    ],
+    "evening": [
+     86.5,
+     411
+    ]
+   }
+  },
+  "clifton": {
+   "dawn": 69.6,
+   "afternoon": 82.9,
+   "evening": 83.0,
+   "trees": 51.5,
+   "trees2011": 49.2,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.2,
+     870
+    ],
+    "afternoon": [
+     82.2,
+     596
+    ],
+    "evening": [
+     82.5,
+     567
+    ]
+   }
+  },
+  "collegehill": {
+   "dawn": 69.2,
+   "afternoon": 82.8,
+   "evening": 82.3,
+   "trees": 52.2,
+   "trees2011": 46.5,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.5,
+     1102
+    ],
+    "afternoon": [
+     83.2,
+     1318
+    ],
+    "evening": [
+     82.4,
+     1160
+    ]
+   }
+  },
+  "columbiatusculum": {
+   "dawn": 69.2,
+   "afternoon": 82.0,
+   "evening": 82.7,
+   "trees": 60.1,
+   "trees2011": 57.0,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.2,
+     374
+    ],
+    "afternoon": [
+     81.6,
+     303
+    ],
+    "evening": [
+     82.5,
+     317
+    ]
+   }
+  },
+  "corryville": {
+   "dawn": 72.4,
+   "afternoon": 83.9,
+   "evening": 84.6,
+   "trees": 14.6,
+   "trees2011": 13.1,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     72.5,
+     619
+    ],
+    "afternoon": [
+     83.7,
+     570
+    ],
+    "evening": [
+     84.2,
+     416
+    ]
+   }
+  },
+  "cuf": {
+   "dawn": 71.3,
+   "afternoon": 83.5,
+   "evening": 84.2,
+   "trees": 39.8,
+   "trees2011": 34.9,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     72.0,
+     960
+    ],
+    "afternoon": [
+     83.2,
+     875
+    ],
+    "evening": [
+     84.2,
+     748
+    ]
+   }
+  },
+  "downtown": {
+   "dawn": 72.8,
+   "afternoon": 84.7,
+   "evening": 83.8,
+   "trees": 8.2,
+   "trees2011": 5.3,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     73.0,
+     438
+    ],
+    "afternoon": [
+     84.4,
+     413
+    ],
+    "evening": [
+     83.7,
+     358
+    ]
+   }
+  },
+  "eastend": {
+   "dawn": 69.7,
+   "afternoon": 83.1,
+   "evening": 83.5,
+   "trees": 35.5,
+   "trees2011": 30.7,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.3,
+     290
+    ],
+    "afternoon": [
+     83.4,
+     249
+    ],
+    "evening": [
+     84.5,
+     201
+    ]
+   }
+  },
+  "eastpricehill": {
+   "dawn": 69.3,
+   "afternoon": 82.6,
+   "evening": 82.5,
+   "trees": 54.4,
+   "trees2011": 49.5,
+   "treesWith": null,
+   "driven": {
+    "evening": [
+     81.8,
+     1086
+    ]
+   }
+  },
+  "eastwalnuthills": {
+   "dawn": 70.0,
+   "afternoon": 83.0,
+   "evening": 82.9,
+   "trees": 44.8,
+   "trees2011": 41.4,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.5,
+     267
+    ],
+    "afternoon": [
+     83.5,
+     431
+    ],
+    "evening": [
+     82.8,
+     426
+    ]
+   }
+  },
+  "eastwestwood": {
+   "dawn": 68.3,
+   "afternoon": 82.3,
+   "evening": 81.9,
+   "trees": 71.0,
+   "trees2011": 65.3,
+   "treesWith": null,
+   "driven": {}
+  },
+  "englishwoodsnorthfairmount": {
+   "dawn": 68.3,
+   "afternoon": 82.8,
+   "evening": 82.2,
+   "trees": 59.6,
+   "trees2011": 52.7,
+   "treesWith": null,
+   "driven": {}
+  },
+  "evanston": {
+   "dawn": 70.7,
+   "afternoon": 83.7,
+   "evening": 84.2,
+   "trees": 31.6,
+   "trees2011": 27.6,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.9,
+     910
+    ],
+    "afternoon": [
+     83.6,
+     846
+    ],
+    "evening": [
+     84.2,
+     840
+    ]
+   }
+  },
+  "hartwell": {
+   "dawn": 69.8,
+   "afternoon": 84.0,
+   "evening": 84.1,
+   "trees": 37.8,
+   "trees2011": 30.7,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.6,
+     800
+    ],
+    "afternoon": [
+     85.5,
+     468
+    ],
+    "evening": [
+     85.7,
+     438
+    ]
+   }
+  },
+  "hydepark": {
+   "dawn": 70.0,
+   "afternoon": 82.7,
+   "evening": 83.6,
+   "trees": 44.5,
+   "trees2011": 41.0,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.4,
+     846
+    ],
+    "afternoon": [
+     82.8,
+     648
+    ],
+    "evening": [
+     84.7,
+     633
+    ]
+   }
+  },
+  "kennedyheights": {
+   "dawn": 69.2,
+   "afternoon": 82.5,
+   "evening": 82.3,
+   "trees": 49.1,
+   "trees2011": 42.6,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.6,
+     295
+    ],
+    "afternoon": [
+     83.0,
+     502
+    ],
+    "evening": [
+     82.6,
+     464
+    ]
+   }
+  },
+  "linwood": {
+   "dawn": 69.5,
+   "afternoon": 82.6,
+   "evening": 83.1,
+   "trees": 30.7,
+   "trees2011": 24.4,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     68.8,
+     738
+    ],
+    "afternoon": [
+     82.6,
+     600
+    ],
+    "evening": [
+     83.6,
+     537
+    ]
+   }
+  },
+  "lowerpricehillqueensgate": {
+   "dawn": 72.4,
+   "afternoon": 84.2,
+   "evening": 84.3,
+   "trees": 13.3,
+   "trees2011": 11.3,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     73.1,
+     832
+    ],
+    "afternoon": [
+     84.0,
+     479
+    ],
+    "evening": [
+     83.6,
+     537
+    ]
+   }
+  },
+  "madisonville": {
+   "dawn": 70.0,
+   "afternoon": 83.3,
+   "evening": 83.7,
+   "trees": 35.9,
+   "trees2011": 31.1,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.2,
+     755
+    ],
+    "afternoon": [
+     83.2,
+     517
+    ],
+    "evening": [
+     84.2,
+     483
+    ]
+   }
+  },
+  "millvale": {
+   "dawn": 68.8,
+   "afternoon": 83.3,
+   "evening": 82.5,
+   "trees": 55.4,
+   "trees2011": 53.3,
+   "treesWith": null,
+   "driven": {}
+  },
+  "mtadams": {
+   "dawn": 71.9,
+   "afternoon": 83.8,
+   "evening": 83.7,
+   "trees": 31.2,
+   "trees2011": 28.0,
+   "treesWith": null,
+   "driven": {}
+  },
+  "mtairy": {
+   "dawn": 68.8,
+   "afternoon": 82.1,
+   "evening": 81.7,
+   "trees": 69.1,
+   "trees2011": 63.6,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.8,
+     1227
+    ],
+    "afternoon": [
+     82.8,
+     672
+    ],
+    "evening": [
+     82.9,
+     633
+    ]
+   }
+  },
+  "mtauburn": {
+   "dawn": 71.5,
+   "afternoon": 83.3,
+   "evening": 83.7,
+   "trees": 39.5,
+   "trees2011": 36.8,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     71.8,
+     620
+    ],
+    "afternoon": [
+     83.2,
+     548
+    ],
+    "evening": [
+     83.6,
+     737
+    ]
+   }
+  },
+  "mtlookout": {
+   "dawn": 69.1,
+   "afternoon": 81.9,
+   "evening": 82.8,
+   "trees": 58.5,
+   "trees2011": 54.8,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.1,
+     826
+    ],
+    "afternoon": [
+     81.8,
+     586
+    ],
+    "evening": [
+     83.1,
+     609
+    ]
+   }
+  },
+  "mtwashington": {
+   "dawn": 69.2,
+   "afternoon": 82.0,
+   "evening": 81.3,
+   "trees": 57.6,
+   "trees2011": 50.1,
+   "treesWith": null,
+   "driven": {
+    "afternoon": [
+     81.3,
+     234
+    ],
+    "evening": [
+     80.7,
+     457
+    ]
+   }
+  },
+  "northavondale": {
+   "dawn": 70.3,
+   "afternoon": 83.1,
+   "evening": 84.0,
+   "trees": 43.1,
+   "trees2011": 37.7,
+   "treesWith": "paddockhills",
+   "driven": {
+    "dawn": [
+     71.0,
+     410
+    ],
+    "afternoon": [
+     83.3,
+     360
+    ],
+    "evening": [
+     84.5,
+     384
+    ]
+   }
+  },
+  "northfairmount": {
+   "dawn": 68.8,
+   "afternoon": 82.0,
+   "evening": 82.0,
+   "trees": 70.4,
+   "trees2011": 65.5,
+   "treesWith": null,
+   "driven": {
+    "evening": [
+     82.8,
+     153
+    ]
+   }
+  },
+  "northside": {
+   "dawn": 69.3,
+   "afternoon": 83.2,
+   "evening": 82.8,
+   "trees": 45.5,
+   "trees2011": 41.6,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     68.2,
+     655
+    ],
+    "afternoon": [
+     83.7,
+     519
+    ],
+    "evening": [
+     82.9,
+     538
+    ]
+   }
+  },
+  "oakley": {
+   "dawn": 70.5,
+   "afternoon": 83.7,
+   "evening": 84.8,
+   "trees": 25.9,
+   "trees2011": 24.0,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.2,
+     842
+    ],
+    "afternoon": [
+     83.2,
+     549
+    ],
+    "evening": [
+     85.8,
+     395
+    ]
+   }
+  },
+  "overtherhine": {
+   "dawn": 73.0,
+   "afternoon": 84.4,
+   "evening": 84.6,
+   "trees": 12.9,
+   "trees2011": 9.8,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     73.4,
+     246
+    ],
+    "afternoon": [
+     83.7,
+     187
+    ],
+    "evening": [
+     84.9,
+     261
+    ]
+   }
+  },
+  "paddockhills": {
+   "dawn": 70.9,
+   "afternoon": 84.1,
+   "evening": 84.9,
+   "trees": 43.1,
+   "trees2011": 37.7,
+   "treesWith": "northavondale",
+   "driven": {
+    "dawn": [
+     71.2,
+     158
+    ],
+    "afternoon": [
+     84.4,
+     212
+    ],
+    "evening": [
+     85.1,
+     172
+    ]
+   }
+  },
+  "pendleton": {
+   "dawn": 73.0,
+   "afternoon": 84.3,
+   "evening": 84.8,
+   "trees": 12.2,
+   "trees2011": 9.2,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     73.7,
+     153
+    ],
+    "afternoon": [
+     84.8,
+     144
+    ],
+    "evening": [
+     85.2,
+     166
+    ]
+   }
+  },
+  "pleasantridge": {
+   "dawn": 69.8,
+   "afternoon": 83.1,
+   "evening": 83.4,
+   "trees": 39.0,
+   "trees2011": 33.0,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.9,
+     399
+    ],
+    "afternoon": [
+     83.5,
+     661
+    ],
+    "evening": [
+     83.2,
+     844
+    ]
+   }
+  },
+  "riverside": {
+   "dawn": 69.0,
+   "afternoon": 82.7,
+   "evening": 82.9,
+   "trees": 52.1,
+   "trees2011": 47.6,
+   "treesWith": null,
+   "driven": {
+    "evening": [
+     81.5,
+     450
+    ]
+   }
+  },
+  "riversidesedamsville": {
+   "dawn": 69.2,
+   "afternoon": 82.4,
+   "evening": 82.4,
+   "trees": 68.7,
+   "trees2011": 63.3,
+   "treesWith": null,
+   "driven": {
+    "evening": [
+     80.4,
+     247
+    ]
+   }
+  },
+  "rollhill": {
+   "dawn": 69.1,
+   "afternoon": 83.1,
+   "evening": 82.7,
+   "trees": 51.4,
+   "trees2011": 50.5,
+   "treesWith": null,
+   "driven": {}
+  },
+  "roselawn": {
+   "dawn": 70.6,
+   "afternoon": 84.2,
+   "evening": 84.7,
+   "trees": 26.1,
+   "trees2011": 20.2,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     71.3,
+     358
+    ],
+    "afternoon": [
+     84.4,
+     328
+    ],
+    "evening": [
+     85.0,
+     321
+    ]
+   }
+  },
+  "saylerpark": {
+   "dawn": 69.0,
+   "afternoon": 82.6,
+   "evening": 82.4,
+   "trees": 53.7,
+   "trees2011": 45.6,
+   "treesWith": null,
+   "driven": {
+    "evening": [
+     78.3,
+     101
+    ]
+   }
+  },
+  "southcumminsville": {
+   "dawn": 70.0,
+   "afternoon": 84.2,
+   "evening": 83.9,
+   "trees": 30.3,
+   "trees2011": 23.3,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     68.5,
+     211
+    ],
+    "afternoon": [
+     83.6,
+     183
+    ],
+    "evening": [
+     82.9,
+     181
+    ]
+   }
+  },
+  "southfairmount": {
+   "dawn": 69.0,
+   "afternoon": 83.0,
+   "evening": 82.9,
+   "trees": 49.8,
+   "trees2011": 47.0,
+   "treesWith": null,
+   "driven": {
+    "evening": [
+     84.2,
+     230
+    ]
+   }
+  },
+  "springgrovevillage": {
+   "dawn": 70.1,
+   "afternoon": 83.3,
+   "evening": 83.3,
+   "trees": 46.9,
+   "trees2011": 39.8,
+   "treesWith": null,
+   "driven": {
+    "afternoon": [
+     86.6,
+     226
+    ],
+    "evening": [
+     83.0,
+     664
+    ]
+   }
+  },
+  "walnuthills": {
+   "dawn": 70.6,
+   "afternoon": 83.8,
+   "evening": 83.6,
+   "trees": 32.9,
+   "trees2011": 31.0,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.9,
+     417
+    ],
+    "afternoon": [
+     83.5,
+     631
+    ],
+    "evening": [
+     82.9,
+     521
+    ]
+   }
+  },
+  "westend": {
+   "dawn": 72.9,
+   "afternoon": 84.2,
+   "evening": 84.5,
+   "trees": 14.1,
+   "trees2011": 10.4,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     73.6,
+     368
+    ],
+    "afternoon": [
+     84.3,
+     348
+    ],
+    "evening": [
+     84.7,
+     420
+    ]
+   }
+  },
+  "westpricehill": {
+   "dawn": 69.9,
+   "afternoon": 82.8,
+   "evening": 83.0,
+   "trees": 39.3,
+   "trees2011": 32.7,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.3,
+     529
+    ],
+    "afternoon": [
+     81.8,
+     388
+    ],
+    "evening": [
+     83.1,
+     895
+    ]
+   }
+  },
+  "westwood": {
+   "dawn": 69.5,
+   "afternoon": 82.4,
+   "evening": 82.1,
+   "trees": 49.4,
+   "trees2011": 44.6,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     70.5,
+     1669
+    ],
+    "afternoon": [
+     82.5,
+     1648
+    ],
+    "evening": [
+     82.5,
+     1655
+    ]
+   }
+  },
+  "wintonhills": {
+   "dawn": 69.6,
+   "afternoon": 83.7,
+   "evening": 83.1,
+   "trees": 44.8,
+   "trees2011": 39.0,
+   "treesWith": null,
+   "driven": {
+    "dawn": [
+     69.0,
+     231
+    ],
+    "afternoon": [
+     85.0,
+     296
+    ],
+    "evening": [
+     82.1,
+     283
+    ]
+   }
+  }
+ },
+ "city": {
+  "dawn": 69.9,
+  "afternoon": 83.0,
+  "evening": 83.1,
+  "trees": 43.1,
+  "trees2011": 38.4
+ }
+}

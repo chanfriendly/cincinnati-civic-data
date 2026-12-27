@@ -15,12 +15,14 @@ const TaxBreakStory = React.lazy(() => import('./pages/TaxBreakStory'));
 const CompanyStory = React.lazy(() => import('./pages/CompanyStory'));
 const EvictionStory = React.lazy(() => import('./pages/EvictionStory'));
 const PoliceStory = React.lazy(() => import('./pages/PoliceStory'));
+const ClimateStory = React.lazy(() => import('./pages/ClimateStory'));
 const MeetingSheet = React.lazy(() => import('./pages/MeetingSheet'));
 const PoliceAccountability = React.lazy(() => import('./tabs/PoliceAccountability'));
 const Housing = React.lazy(() => import('./pages/Housing'));
 const Accessibility = React.lazy(() => import('./tabs/Accessibility'));
 const LeadSafety = React.lazy(() => import('./tabs/LeadSafety'));
 const TaxRevenue = React.lazy(() => import('./tabs/TaxRevenue'));
+const Climate = React.lazy(() => import('./tabs/Climate'));
 const Citywide = React.lazy(() => import('./tabs/Citywide'));
 const About = React.lazy(() => import('./tabs/About'));
 
@@ -37,6 +39,7 @@ function Page({ route }: { route: Route }) {
       if (route.parts[0] === 'company-houses') return <CompanyStory route={route} />;
       if (route.parts[0] === 'evictions') return <EvictionStory route={route} />;
       if (route.parts[0] === 'police-reform') return <PoliceStory route={route} />;
+      if (route.parts[0] === 'climate-haven') return <ClimateStory route={route} />;
       return <Story route={route} />;
     },
     sheet: () => <MeetingSheet route={route} />,
@@ -45,6 +48,7 @@ function Page({ route }: { route: Route }) {
     police: () => <PoliceAccountability route={route} />,
     accessibility: () => <Accessibility route={route} />,
     tax: () => <TaxRevenue />,
+    climate: () => <Climate route={route} />,
     citywide: () => <Citywide route={route} />,
     about: () => <About route={route} />,
   };

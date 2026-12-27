@@ -49,10 +49,11 @@ async function site(modules) {
   }
 }
 
-const { facts, measures, answers, places, questions, lives, breaks, houses, cases, reform, dashboard, live } = await site({
+const { facts, measures, answers, places, questions, lives, breaks, houses, cases, reform, dashboard, climate, live } = await site({
   facts: 'facts/facts.ts', measures: 'facts/measures.ts', answers: 'facts/answers.ts', places: 'data/neighborhoods.ts',
   questions: 'facts/questions.ts', lives: 'pages/story/lives.ts', breaks: 'pages/story/breaks.ts', live: 'facts/live.ts',
   houses: 'pages/story/companyHouses.ts', cases: 'pages/story/evictionCases.ts', reform: 'pages/story/policeReform.ts', dashboard: 'data/forceDashboard.ts',
+  climate: 'pages/story/climate.ts',
 });
 
 // ── Every sentence about one neighborhood ────────────────────────────────────
@@ -146,6 +147,9 @@ const BREAKS = 'src/pages/TaxBreakStory.tsx';
 const HOUSES = 'src/pages/CompanyStory.tsx';
 const CASES = 'src/pages/EvictionStory.tsx';
 const REFORM = 'src/pages/PoliceStory.tsx';
+const HAVEN = 'src/pages/ClimateStory.tsx';
+const HEAT = 'src/tabs/Climate/Heat.tsx';
+const BASEMENTS = 'src/tabs/Climate/Basements.tsx';
 const RECORDS = 'src/tabs/AddressLookup/Records.tsx';
 const { cities } = data('company_cities');
 const same = (keys, others) => [...keys].sort().join() === [...others].sort().join();
@@ -480,6 +484,62 @@ const TYPED = [
     const each = reform.STRETCHES.map((s) => s.people / (s.to - s.from + 1)), [first, then, middle, lately] = each;
     return [between(then, 0.8, 1.3) && lately < 1.3 && middle > 2 && reform.STRETCHES[0].people === reform.STRETCHES[2].people && last(reform.STRETCHES).to === reform.NOW,
       `${[first, then, middle, lately].map((n) => n.toFixed(1)).join(', ')} a year, through ${last(reform.STRETCHES).to}`];
+  }],
+  // The climate story and its two pages. Their numbers are worked out in pages/story/climate.ts.
+  [TOPICS, 'Tornadoes are expected to cost more here than in most of them.', () => {
+    const { worse, COUNTIES } = climate, half = COUNTIES.length / 2;
+    return [worse('weather') > half && worse('tornado') < half, `of ${COUNTIES.length} counties, ${worse('weather')} can expect worse weather and ${worse('tornado')} worse tornadoes`];
+  }],
+  [HAVEN, 'But past tornadoes in this area did more harm each, so the cost for each person comes out nearly the same:', () => {
+    const { here, oklahomaCity } = climate.RISK.tornadoesAYear, ours = climate.HERE.cost.tornado;
+    const theirs = climate.COUNTIES.find((c) => c.name === 'Oklahoma County').cost.tornado;
+    return [between(oklahomaCity / here, 2.5, 3.5) && between(ours / theirs, 0.8, 1.05), `${here} a year here and ${oklahomaCity} there; $${ours} and $${theirs} a person`];
+  }],
+  [HAVEN, 'its highest rating. Heat waves cost more here than in most large counties too.', () => [
+    climate.RISK.tornadoRating === 'Very High' && climate.worse('heat') < climate.COUNTIES.length / 2, `${climate.RISK.tornadoRating}; ${climate.worse('heat')} of ${climate.COUNTIES.length} can expect worse heat`]],
+  [HAVEN, 'It’s already two degrees warmer', () => {
+    const more = climate.over('temp', climate.LATELY) - climate.over('temp', climate.THEN);
+    return [between(more, 1.75, 2.35), `${more.toFixed(2)} degrees`];
+  }],
+  [HAVEN, 'A summer day is no hotter now than it was from 1931 to 1960.', () => {
+    const { low, high } = climate.SUMMER;
+    return [Math.abs(high.lately - high.thirties) < 0.4 && low.lately - low.thirties > 0.7, `highs of ${high.thirties} then and ${high.lately} now, lows of ${low.thirties} and ${low.lately}`];
+  }],
+  [HAVEN, 'That’s closer to Charlotte than to Cleveland.', () => {
+    const [us, south, north, buffalo, duluth] = ['Cincinnati', 'Charlotte', 'Cleveland', 'Buffalo', 'Duluth'].map((p) => climate.AHEAD.find((c) => c.place === p).days95);
+    return [south - us < us - north && Math.round(buffalo) === Math.round(duluth), `${us} more days, against ${south} and ${north}; ${buffalo} in Buffalo and ${duluth} in Duluth`];
+  }],
+  [HAVEN, 'But the thermometers on the cars show the same gap,', () => {
+    const { map, driven, drivenIn } = climate.treesAgainst('dawn');
+    return [Math.abs(map - driven) < 0.5, `${map.toFixed(1)} on the map, ${driven.toFixed(1)} on the cars, which drove through ${drivenIn.join(' and ')} of them`];
+  }],
+  [HAVEN, 'and it grew in every neighborhood.', () => {
+    const less = climate.inOrder('trees').filter((p) => p.trees <= p.trees2011);
+    return [less.length === 0, `${less.length} have fewer than in 2011`];
+  }],
+  [HAVEN, 'About as many arrived from other countries.', () => {
+    const { elsewhere, abroad, births, from, to } = climate.MOVED;
+    return [elsewhere < 0 && between(abroad / -elsewhere, 0.85, 1.15) && births > 0.8 * (births + abroad + elsewhere), `${elsewhere} and ${abroad} from ${from} to ${to}, and ${births} more births than deaths`];
+  }],
+  [TOPICS, 'The ones with the fewest trees. Around sunrise on a hot day in 2020, Over-the-Rhine was almost 5 degrees warmer than East Westwood.', () => {
+    const order = climate.inOrder('dawn'), bare = climate.inOrder('trees').filter((p) => p.trees < climate.BARE).map((p) => p.key);
+    const apart = climate.HEAT.overtherhine.dawn - climate.HEAT.eastwestwood.dawn;
+    return [same(order.slice(0, bare.length).map((p) => p.key), bare) && apart === climate.gap('dawn') && between(apart, 4.6, 5),
+      `the ${bare.length} with the fewest trees are the ${bare.length} hottest; ${apart.toFixed(1)} degrees`];
+  }],
+  [HEAT, 'Poorer neighborhoods were no hotter than richer ones.', () => {
+    const more = climate.thirds('medianHouseholdIncome');
+    return [between(more, -0.3, 0.8), `the richest third was ${more.toFixed(1)} degrees warmer than the poorest`];
+  }],
+  [HEAT, 'Westwood has about twice as much tree cover as Oakley,', () => {
+    const { neighborhoods: n } = data('neighborhood_acs'), trees = climate.HEAT.westwood.trees / climate.HEAT.oakley.trees;
+    const income = n.oakley.medianHouseholdIncome / n.westwood.medianHouseholdIncome;
+    return [between(trees, 1.75, 2.25) && between(income, 1.75, 2.35), `${trees.toFixed(2)} times the trees; incomes in Oakley are ${income.toFixed(2)} times as high`];
+  }],
+  [TOPICS, 'Rarely the ones in a flood zone.', () => [climate.IN_ZONE / climate.HIT < 0.01, `${climate.IN_ZONE} of ${climate.HIT} addresses`]],
+  [BASEMENTS, 'Not steadily. The number of calls follows the big storms.', () => {
+    const top = [...climate.CALLS].sort((a, b) => b.calls - a.calls).slice(0, 2).map((y) => y.year);
+    return [top.join() === '2011,2016', `the most calls were in ${top.join(' and ')}`];
   }],
   ['src/pages/compare/Behind.tsx', 'about 30 to 36 in a million', () => {
     const v = Object.values(data('neighborhood_ejscreen')).map((n) => n.ejIndex).filter(Boolean), low = Math.min(...v), high = Math.max(...v);

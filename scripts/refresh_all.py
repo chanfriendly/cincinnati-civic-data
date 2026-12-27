@@ -17,6 +17,8 @@ build_crosswalk.py is run only with --crosswalk, because neighborhood
 boundaries and census blocks change once a decade and the run is slow.
 build_evictions.py and build_eviction_addresses.py are not here: their source
 blocks automated downloads.
+build_heat.py and build_backups.py read files you download, about one day in
+2020 and two storms, so there is nothing to refresh.
 Everything updated by hand is in YEARLY_UPDATES.md.
 """
 
@@ -54,6 +56,7 @@ PIPELINE = [
     ('build_company_houses', 'Hamilton County Auditor property records (CAGIS) + City code enforcement cases'),
     ('build_tax_breaks', 'City of Cincinnati tax breaks and permits + Hamilton County condominiums'),
     ('build_city_money', 'City of Cincinnati expenses and revenue (finished fiscal years)'),
+    ('build_climate', 'FEMA risk index, NOAA temperatures and rain, climate projections, Census population estimates'),
     ('build_citywide', 'Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders)'),
 ]
 TIMEOUT_SECONDS = 20 * 60
