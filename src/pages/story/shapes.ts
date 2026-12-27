@@ -50,12 +50,18 @@ function shuffled(n: number): number[] {
 }
 
 export interface Crowd { /** Its radius, when dots are one unit apart. */ r: number; dark: string; rest: string }
-/** A round crowd of `n` dots, `dark` of them mixed in among the rest. Draw each path as a line with round ends, as wide as a dot. */
-export function crowd(n: number, dark: number): Crowd {
-  const turn = Math.PI * (3 - Math.sqrt(5)), apart = 1 / Math.sqrt(Math.PI), order = shuffled(n), paths = ['', ''];
-  for (let i = 0; i < n; i += 1) {
-    const far = apart * Math.sqrt(i + 0.5) * 1.06, x = far * Math.cos(i * turn), y = far * Math.sin(i * turn);
-    paths[order[i] < dark ? 0 : 1] += `M${x.toFixed(2)} ${y.toFixed(2)}h.01`;
-  }
+/**
+ * A round crowd of `n` dots. A few `dark` ones are mixed in among the rest. When there are many, mixing makes the
+ * whole crowd shimmer, so `settled` puts them together at the bottom. Draw each path as a line with round ends, as wide as a dot.
+ */
+export function crowd(n: number, dark: number, settled = false): Crowd {
+  const turn = Math.PI * (3 - Math.sqrt(5)), apart = 1 / Math.sqrt(Math.PI);
+  const dots = Array.from({ length: n }, (_, i) => {
+    const far = apart * Math.sqrt(i + 0.5) * 1.06;
+    return [far * Math.cos(i * turn), far * Math.sin(i * turn)];
+  });
+  /** The dots in the order they turn dark. */
+  const order = settled ? dots.sort((a, b) => b[1] - a[1]) : shuffled(n).map((i) => dots[i]), paths = ['', ''];
+  order.forEach(([x, y], i) => { paths[i < dark ? 0 : 1] += `M${x.toFixed(2)} ${y.toFixed(2)}h.01`; });
   return { r: apart * Math.sqrt(n) * 1.06 + 0.4, dark: paths[0], rest: paths[1] };
 }

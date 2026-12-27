@@ -327,8 +327,11 @@ details > summary { cursor: pointer; }
 .home-story-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; text-wrap: balance; }
 .home-pair { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(20px, 2.4vw, 36px); font-size: 14px; line-height: 1.35; }
 .home-pair svg { display: block; width: 100%; margin-bottom: 8px; }
-.home-cases { margin-top: 10px; display: grid; column-gap: 12px; font-size: 14px; line-height: 1.35; }
-.home-cases svg { display: block; width: 100%; grid-column: 1 / -1; margin-bottom: 8px; }
+.home-cases { margin-top: 10px; font-size: 14px; line-height: 1.35; }
+.home-blocks { position: relative; margin-bottom: 8px; }
+.home-blocks svg { display: block; width: 100%; }
+/* On the pale bar, in its middle. */
+.home-blocks p { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding-inline: 8px; }
 .home-crowds { margin-top: 10px; display: grid; font-size: 14px; line-height: 1.3; text-align: center; }
 .home-crowds svg { display: block; width: 100%; grid-column: 1 / -1; margin-bottom: 8px; }
 .home-crowds strong { display: block; font-size: 17px; }

@@ -82,17 +82,16 @@ const BLOCKS = blocksIn(ADDRESSES.map((a) => a.cases), 0, 0, LISTED_WIDE, TALL);
 /** Every eviction case in a year: a dark block for each listed address, and one pale one for everywhere else. */
 function Cases() {
   return (
-    <>
-      <div className="home-cases" style={{ gridTemplateColumns: `minmax(${(LISTED_WIDE / WIDE) * 100}%, max-content) 1fr` }}>
+    <div className="home-cases">
+      <div className="home-blocks">
         <svg viewBox={`0 0 ${WIDE} ${TALL}`} aria-hidden="true">
           {BLOCKS.map((b, i) => <rect key={i} x={b.x + 0.6} y={b.y + 0.6} width={b.w - 1.2} height={b.h - 1.2} rx="1" />)}
           <rect x={LISTED_WIDE + GAP} y="0.6" width={WIDE - LISTED_WIDE - GAP} height={TALL - 1.2} rx="2" className="is-rest" />
         </svg>
-        <p><strong>{count(LISTED_CASES)}</strong> at {ADDRESSES.length} addresses</p>
-        <p><strong>{count(OTHER_CASES)}</strong> at all the others</p>
+        <p style={{ left: `${((LISTED_WIDE + GAP) / WIDE) * 100}%` }}><span><strong>{count(OTHER_CASES)}</strong> at all the others</span></p>
       </div>
-      <p className="strip-caption">Each dark block is an address, sized by its cases.</p>
-    </>
+      <p><strong>{count(LISTED_CASES)}</strong> at {ADDRESSES.length} addresses</p>
+    </div>
   );
 }
 

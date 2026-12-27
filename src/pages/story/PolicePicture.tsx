@@ -2,8 +2,8 @@
  * The picture beside the story of Cincinnati's police reform. Each scene should
  * say its piece with the words covered up.
  *
- * It opens on three crowds, a dot for each time police used force, dark for the
- * share that was on Black people: a big one, a small one, and one that has grown
+ * It opens on three crowds, a dot for each time police used force, filled from the
+ * bottom with dark ones for the share that was on Black people: a big one, a small one, and one that has grown
  * back. The same crowds later stand for arrests, with force as the few dark dots
  * among them. In between, a column for each year stretches to show who force was
  * used on, and the newest six move over to stand beside stops. The people police

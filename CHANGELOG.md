@@ -44,6 +44,8 @@
   that rise had already happened by 2020.
 - **The neighborhood you point at or choose is gold.** It was pale blue when you pointed and solid river when you chose. Orange was the first idea, but a muted
   orange is almost the same as the second-hottest shade on the heat maps, and the City's flag is red and navy. Maps colored by data keep the dark outline.
+- **The police story's opening dots are filled from the bottom.** Light and dark were mixed at random and were hard to look at. New colors didn't fix it: gold
+  and tan flickered as much. Grouping did, and it shows the share too. The arrests keep theirs mixed, because only a few are dark.
 - **Does income help people escape the heat?** Yes, by paying for central air. In the metro area 29% of households under $25,000 don't have it, and 4% of those at
   $100,000 or more. Among homes with central air, about as many got too hot at any income. Our line "People with more money have more ways to get out of the heat"
   was too broad, so it's gone.
