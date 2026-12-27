@@ -474,9 +474,20 @@ def main() -> int:
         check_range(f'{name} (central air)', cooling.get('central') or {}, ['share'], 50, 99)
         for group, kinds in (cooling.get('hot') or {}).items():
             check_range(f'{name} (too hot, {group})', kinds, ['share'], 3, 45)
-            check_range(f'{name} (homes asked, {group})', kinds, ['asked'], 100, 5_000)
-        if set(cooling.get('hot') or {}) != {'all', 'renters', 'under50k'} or abs(sum(k['share'] for k in cooling['kinds'].values()) - 100) > 0.3:
+            check_range(f'{name} (homes asked, {group})', kinds, ['asked'], 70, 5_000)
+        if set(cooling.get('hot') or {}) != {'all', 'renters', 'under50k', 'over50k'} or len(cooling.get('incomes') or []) != 4 or abs(sum(k['share'] for k in cooling['kinds'].values()) - 100) > 0.3:
             problems.append(f'{name}: a group is missing, or the kinds of cooling do not add up to 100')
+
+    calls = load('heat_calls.json')
+    if calls is not None:
+        name, at = 'heat_calls.json', calls.get('neighborhoods') or {}
+        check_keys(name, at, 50)
+        # Counts only, and never one small enough to point at a person.
+        if set(calls) != {'generatedAt', 'from', 'through', 'hot', 'total', 'unplaced', 'neighborhoods'} or any(
+                v is not None and (not isinstance(v, int) or 0 < v < 5) for v in at.values()):
+            problems.append(f'{name}: something other than a count of five or more is in it')
+        elif not 500 <= calls['total'] <= 5_000 or sum(v or 0 for v in at.values()) + calls['unplaced'] > calls['total']:
+            problems.append(f'{name}: the neighborhoods do not add up to the city')
 
     backups = load('sewer_backups.json')
     if backups is not None:

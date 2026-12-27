@@ -134,7 +134,8 @@ Census and CDC figures are published for census tracts, which don't line up with
 | `neighborhood_evictions.json` | Eviction Lab, Eviction Tracking System | `build_evictions.py` (by hand, yearly) | Eviction cases filed per year and per 100 renter households |
 | `eviction_addresses.json` | Eviction Lab, the 100 buildings in the county with the most cases | `build_eviction_addresses.py` (by hand, once or twice a year) | How many of each neighborhood's cases came from those addresses. No address, landlord or tenant is in it |
 | `climate.json` | FEMA National Risk Index; NOAA; Regional Climate Centers; Fifth National Climate Assessment; Census population estimates | `build_climate.py` | What weather is expected to cost for each person in 142 large counties, the county's temperature and rain since 1895, hot days so far at three airports and to come in eight cities, and who moved in and out |
-| `home_cooling.json` | Census American Housing Survey, Cincinnati metro area, 2023 | `build_cooling.py` (by hand, about every four years) | How homes are cooled, and how many got too hot for a day or more |
+| `heat_calls.json` | City of Cincinnati Fire Incidents; Regional Climate Centers | `build_heat_calls.py` | Ambulance calls for heat illness on days of 80°F or hotter, by neighborhood. One to four is left blank |
+| `home_cooling.json` | Census American Housing Survey, Cincinnati metro area, 2023 | `build_cooling.py` (by hand, about every four years) | How homes are cooled, by income and by renting or owning, and how many got too hot for a day or more |
 | `neighborhood_heat.json` | Heat Watch Cincinnati, 2020; Cincinnati Park Board tree surveys | `build_heat.py` (by hand, if the city is measured again) | Temperature at three times on August 10, 2020, and the share of land under trees in 2011 and 2020 |
 | `sewer_backups.json` | Metropolitan Sewer District reports to a federal court | `build_backups.py` (by hand) | How many addresses had a sewer backup after storms in 2016 and 2026, by neighborhood, and calls by year. No address is in it |
 | `citywide_trends.json` | Vera Institute, FTA, CDC, FBI | `build_citywide.py` | Jail population, bus ridership, overdose deaths (with early counts for the latest months), murder cases closed |
@@ -164,7 +165,7 @@ The drawn map of the city is `src/data/cityMap.json`, built by `scripts/build_ci
 | Cincinnati 311 (Non-Emergency) Service Requests | `gcej-gmiw` | Neighborhood pages |
 | Community Perceptions Survey 2025 | `gdf4-fqik` | Every number for a neighborhood (citywide only; the survey has no neighborhood field) |
 | Community Council Information | `h68y-9f7w` | Neighborhood pages |
-| Cincinnati Fire Incidents (including EMS) | `vnsz-a3wp` | Neighborhood pages |
+| Cincinnati Fire Incidents (including EMS) | `vnsz-a3wp` | Neighborhood pages, Heat and trees |
 | Cincinnati Food Safety Program | `rg6p-b3h3` | Every number for a neighborhood |
 | GCWW Private-Side Lead Service Line Replacement | `b4xq-u3su` | Lead pipes, Address |
 

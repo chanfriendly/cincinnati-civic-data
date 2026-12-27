@@ -574,8 +574,24 @@ const TYPED = [
     const hot = climate.HOT_INCOMES.map((p) => p.key).sort(), order = climate.inOrder('dawn').slice(0, hot.length).map((p) => p.key).sort();
     return [same(hot, order), `the ${hot.length} with the fewest trees are the ${hot.length} hottest`];
   }],
+  [HOMES, 'live in poverty, about the same as in the whole city.', () => {
+    const otr = climate.povertyIn('overtherhine'), city = data('neighborhood_acs').city.povertyRate;
+    return [Math.abs(otr - city) < 3 && climate.povertyIn('westend') > city + 10, `${otr}% in Over-the-Rhine, ${city}% in the city`];
+  }],
+  [HOMES, 'What money buys is central air', () => {
+    const v = climate.COOLING.incomes.map((b) => b.central.share);
+    return [v.every((x, i) => !i || x > v[i - 1]) && v[3] - v[0] > 15, v.join('%, ') + '%'];
+  }],
+  [HOMES, 'Among homes with central air, income made little difference.', () => {
+    const { under50k: a, over50k: b } = climate.COOLING.hot, apart = Math.abs(a.central.share - b.central.share);
+    return [apart < 3 && Math.abs(a.room.share - b.room.share) < Math.hypot(a.room.give, b.room.give), `${a.central.share}% and ${b.central.share}%; with room units ${a.room.share}% and ${b.room.share}%`];
+  }],
+  [HEAT, 'Downtown had the most, and it also has the', () => {
+    const [[first, most]] = Object.entries(climate.CALLED.neighborhoods).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
+    return [first === 'downtown' && climate.HOT_CALLS.calls > climate.HOT_CALLS.residents * 1.5, `${first}, ${most}; the others: ${climate.HOT_CALLS.residents.toFixed(1)}% of residents, ${climate.HOT_CALLS.calls.toFixed(1)}% of calls`];
+  }],
   [HOMES, 'The gap is still there when you compare renters only', () => {
-    const apart = Object.entries(climate.COOLING.hot).map(([g, k]) => [g, k.room.share - k.room.give - k.central.share - k.central.give]);
+    const apart = Object.entries(climate.COOLING.hot).filter(([g]) => g !== 'over50k').map(([g, k]) => [g, k.room.share - k.room.give - k.central.share - k.central.give]);
     return [apart.every(([, v]) => v > 0), `smallest gap allowed by the survey: ${apart.map(([g, v]) => `${g} ${v.toFixed(1)}`).join(', ')}`];
   }],
   [TOPICS, 'Rarely the ones in a flood zone.', () => [climate.IN_ZONE / climate.HIT < 0.01, `${climate.IN_ZONE} of ${climate.HIT} addresses`]],

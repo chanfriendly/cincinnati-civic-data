@@ -67,6 +67,56 @@
         "give": 6.8,
         "asked": 104
       }
+    },
+    "over50k": {
+      "central": {
+        "share": 8.0,
+        "give": 1.3,
+        "asked": 1088
+      },
+      "room": {
+        "share": 17.4,
+        "give": 7.4,
+        "asked": 74
+      }
     }
-  }
+  },
+  "incomes": [
+    {
+      "from": null,
+      "to": 25000,
+      "central": {
+        "share": 71.5,
+        "give": 4.9,
+        "asked": 253
+      }
+    },
+    {
+      "from": 25000,
+      "to": 50000,
+      "central": {
+        "share": 79.9,
+        "give": 4.0,
+        "asked": 309
+      }
+    },
+    {
+      "from": 50000,
+      "to": 100000,
+      "central": {
+        "share": 88.3,
+        "give": 2.6,
+        "asked": 529
+      }
+    },
+    {
+      "from": 100000,
+      "to": null,
+      "central": {
+        "share": 96.1,
+        "give": 1.3,
+        "asked": 653
+      }
+    }
+  ]
 }

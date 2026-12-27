@@ -1,14 +1,19 @@
 /** On #climate/heat: how much warmer mornings are expected to get, who lives in the hottest places, and what cools their homes. */
 
 import { Out } from '../../components/v2/Evidence';
-import { inWords, incomeMoney } from '../../facts/words';
-import { CITY_INCOME, COOLING, HOT_INCOMES, LATER, WARMER, gap, stepAbove, thirds } from '../../pages/story/climate';
+import { inWords, incomeMoney, pct } from '../../facts/words';
+import { CITY_INCOME, COOLING, HOT_INCOMES, LATER, WARMER, gap, povertyIn, stepAbove, thirds } from '../../pages/story/climate';
 import { HEATS, SHAPES } from '../../pages/story/drawing';
 import { houses } from '../../pages/story/shapes';
 import Kind from '../TaxRevenue/Kind';
 
 export const ATLAS = 'https://www.arcgis.com/home/item.html?id=2f7a8715927b4ba083be450c85f7f761';
 export const SURVEY = 'https://www.census.gov/programs-surveys/ahs.html';
+/**
+ * The 10% and 2% in Money() are NOACBROKE by MONEYPY in this survey's 2024 file: 9.6% (give or take 1.1) for codes 1 to 5,
+ * and 2.2% (0.4) for 13 to 15. The income codes change with each survey, so read the codebook first.
+ */
+export const ENERGY = 'https://www.eia.gov/consumption/residential/data/2024/';
 
 /** The same four shades as the map above, then darker ones it never needed. */
 const SHADES = [...HEATS, '#8a2f1b', '#5f1c10', '#360d07'];
@@ -64,7 +69,10 @@ export function Households() {
         <div className="topic-words">
           <p>
             The West End and Over-the-Rhine are next to each other, and that morning they were equally hot. A typical household makes about {incomeMoney(income('westend'))} a year
-            in the West End and {incomeMoney(income('overtherhine'))} in Over-the-Rhine. People with more money have more ways to get out of the heat.
+            in the West End and {incomeMoney(income('overtherhine'))} in Over-the-Rhine.
+          </p>
+          <p>
+            That typical figure hides people. {pct(povertyIn('overtherhine'))} of Over-the-Rhine’s residents live in poverty, about the same as in the whole city. In the West End it’s {pct(povertyIn('westend'))}.
           </p>
           <p>
             Across the city, poorer neighborhoods were no hotter than richer ones. Westwood has about twice as much tree cover as Oakley, where incomes are twice as high.
@@ -94,7 +102,7 @@ export function Households() {
   );
 }
 
-const { all, renters, under50k } = COOLING.hot, whole = (v: number) => Math.round(v);
+const { all, renters, under50k, over50k } = COOLING.hot, whole = (v: number) => Math.round(v);
 
 export function Homes() {
   const { central, kinds, year } = COOLING;
@@ -119,12 +127,47 @@ export function Homes() {
           their home it’s {whole(100 - central.owners.share)}%.
         </p>
         <p>
-          The gap is still there when you compare renters only ({whole(renters.room.share)}% and {whole(renters.central.share)}%), or only households that make under
-          $50,000 ({whole(under50k.room.share)}% and {whole(under50k.central.share)}%).
+          The gap is still there when you compare renters only. {whole(renters.room.share)}% of their homes with room units got too hot, and {whole(renters.central.share)}% with central air.
         </p>
         <p className="fine">
           The survey asked {all.room.asked} homes with room units, so {whole(all.room.share)} could be anywhere from {whole(all.room.share - all.room.give)} to {whole(all.room.share + all.room.give)}.
           It’s too small to say anything about one neighborhood. It also can’t say that the units are the reason. <Out href={SURVEY}>American Housing Survey</Out>.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const money = (v: number) => `$${v.toLocaleString('en-US')}`;
+const earns = ({ from, to }: { from: number | null; to: number | null }) => (from === null ? `under ${money(to!)}` : to === null ? `${money(from)} or more` : `${money(from)} to ${money(to)}`);
+
+export function Money() {
+  return (
+    <section className="topic-part">
+      <h2 className="heading">What money buys is central air</h2>
+      <Kind is="Measured">by the same survey</Kind>
+      <figure className="hot-homes is-incomes">
+        <figcaption>Homes without central air, by what the household makes in a year</figcaption>
+        <ul>
+          {COOLING.incomes.map((band) => {
+            const without = whole(100 - band.central.share);
+            return (
+              <li key={earns(band)}>
+                <svg viewBox="0 0 78.1 78" aria-hidden="true"><path d={houses(without, 100, 8)} className="is-rest" /><path d={houses(0, without, 8)} /></svg>
+                <strong>{without} of 100</strong> {earns(band)}
+              </li>
+            );
+          })}
+        </ul>
+      </figure>
+      <div className="topic-words" style={{ marginTop: 18 }}>
+        <p>
+          Among homes with central air, income made little difference. {whole(under50k.central.share)}% got too hot when the household made under $50,000, and{' '}
+          {whole(over50k.central.share)}% when it made more. With room units it was {whole(under50k.room.share)}% and {whole(over50k.room.share)}%, too close for a survey this size to tell apart.
+        </p>
+        <p>
+          Money also keeps it running. <Out href={ENERGY}>Across the country in 2024</Out>, about 10% of households that made under $25,000 went without air conditioning at some point because it broke and they
+          couldn’t afford to fix it. Among those that made $100,000 or more, it was about 2%.
         </p>
       </div>
     </section>

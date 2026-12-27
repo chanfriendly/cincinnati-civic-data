@@ -1,9 +1,10 @@
 /**
  * The figures in the story at #story/climate-haven and on the two pages at
- * #climate, worked out from four saved files:
+ * #climate, worked out from five saved files:
  *   climate.json             scripts/build_climate.py, every month
  *   neighborhood_heat.json   scripts/build_heat.py, by hand: one day in 2020, and the trees that year
  *   home_cooling.json        scripts/build_cooling.py, by hand: how homes are cooled, from a survey of the metro area
+ *   heat_calls.json          scripts/build_heat_calls.py, every month: ambulance calls for heat illness
  *   sewer_backups.json       scripts/build_backups.py, by hand: two storms, and calls by year
  *
  * Easy to get wrong here:
@@ -21,6 +22,9 @@
  * - Every neighborhood gets the same warming from the forecasts, because they cover the whole
  *   county. Never say that one is warming faster than another.
  * - The survey of how homes are cooled covers the metro area. It can't say anything about a neighborhood.
+ * - An ambulance call for heat is placed where someone got sick, not where they live. It can't say
+ *   whose home is too hot, and downtown's crowds have many. Don't compare two neighborhoods on it.
+ * - Income goes with having central air. It doesn't go with a cooler home once a home has central air.
  * - The two storms rained hardest on different parts of the city. Which
  *   neighborhoods had more backups says as much about the rain as the pipes.
  * - Never say that climate change caused a storm.
@@ -30,6 +34,7 @@ import acs from '../../../public/data/neighborhood_acs.json';
 import backups from '../../../public/data/sewer_backups.json';
 import climate from '../../../public/data/climate.json';
 import cooling from '../../../public/data/home_cooling.json';
+import heatCalls from '../../../public/data/heat_calls.json';
 import heat from '../../../public/data/neighborhood_heat.json';
 import proximity from '../../../public/data/neighborhood_proximity.json';
 import { NEIGHBORHOODS, tractFiguresFit } from '../../data/neighborhoods';
@@ -166,7 +171,8 @@ export const LATER = {
 /** Steps of one degree above the coolest neighborhood that morning, with some added: 0 to 6. */
 export const stepAbove = (key: string, added: number) => Math.max(0, Math.min(6, Math.floor(tenth(HEAT[key].dawn + added - COOLEST.dawn))));
 
-const survey = acs.neighborhoods as unknown as Record<string, { medianHouseholdIncome: number; renterShare: number; range90: { medianHouseholdIncome: [number, number] } }>;
+const survey = acs.neighborhoods as unknown as Record<string, { medianHouseholdIncome: number; renterShare: number; povertyRate: number; range90: { medianHouseholdIncome: [number, number] } }>;
+export const povertyIn = (key: string) => survey[key].povertyRate;
 /** The hottest neighborhoods at 6 AM, which are also the ones with the fewest trees, by what the household in the middle makes. */
 export const HOT_INCOMES = placed.filter((p) => p.trees < BARE)
   .map((p) => ({ key: p.key, name: p.name, dawn: p.dawn, income: survey[p.key].medianHouseholdIncome, range: survey[p.key].range90.medianHouseholdIncome, renters: survey[p.key].renterShare }))
@@ -175,6 +181,17 @@ export const CITY_INCOME = acs.city.medianHouseholdIncome;
 
 /** How homes in the metro area are cooled, and how many got too hot inside. */
 export const COOLING = cooling;
+
+/** Ambulance calls for heat illness. A neighborhood with one to four has null. */
+export const CALLED = heatCalls as unknown as { from: number; through: number; hot: number; total: number; neighborhoods: Record<string, number | null> };
+/** The hottest neighborhoods apart from downtown: their share of the city's residents, and at least this share of its heat calls. */
+export const HOT_CALLS = (() => {
+  const keys = HOT_INCOMES.map((p) => p.key).filter((k) => k !== 'downtown'), there = NEIGHBORHOODS.filter((n) => keys.includes(n.key));
+  return {
+    places: keys.length, calls: (sum(keys.map((k) => CALLED.neighborhoods[k] ?? 0)) / CALLED.total) * 100,
+    residents: (sum(there.map((n) => n.population2020)) / sum(NEIGHBORHOODS.map((n) => n.population2020))) * 100,
+  };
+})();
 
 // ── Sewers that backed up ──
 

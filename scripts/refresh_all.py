@@ -57,6 +57,7 @@ PIPELINE = [
     ('build_tax_breaks', 'City of Cincinnati tax breaks and permits + Hamilton County condominiums'),
     ('build_city_money', 'City of Cincinnati expenses and revenue (finished fiscal years)'),
     ('build_climate', 'FEMA risk index, NOAA temperatures and rain, climate projections, Census population estimates'),
+    ('build_heat_calls', 'City of Cincinnati ambulance calls + Regional Climate Centers daily highs'),
     ('build_citywide', 'Vera Institute (jail), FTA (buses), CDC (overdoses), FBI (murders)'),
 ]
 TIMEOUT_SECONDS = 20 * 60

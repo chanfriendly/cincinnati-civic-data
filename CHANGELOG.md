@@ -25,6 +25,12 @@
   homes that got too hot, by how they're cooled. The 3.2°F is the rise in the average summer low from 1991 to 2020 (`summerLow` in `climate.json`). It
   covers the whole county, so every neighborhood gets the same. The county's yearly average against 1976 to 2005 was the wrong thing to compare: part of
   that rise had already happened by 2020.
+- **Does income help people escape the heat?** Yes, by paying for central air. In the metro area 29% of households under $25,000 don't have it, and 4% of those at
+  $100,000 or more. Among homes with central air, about as many got too hot at any income. Our line "People with more money have more ways to get out of the heat"
+  was too broad, so it's gone.
+- **Heat illness can be counted by neighborhood after all,** from ambulance calls. We'd said nobody published it. The calls can't show whose homes are hot: the
+  West End had 19 and Over-the-Rhine 29, but a call is placed where someone fell ill, and that gap could be chance. Deaths can't be compared at all. The county has 3.6 a
+  year, so the West End would expect one in about 30 years.
 - `Heat.tsx` and `ClimateAdvice.tsx` can't import from each other. The advice reads its links while loading, and the page goes blank. Links both need live in `Heat.tsx`.
 - **Looked into, not built: sleep, heat and air conditioning on one map.**
   - *Future heat can't be mapped by neighborhood.* The government's tract file (CMRA) gives all 222 tracts in the county the same number.

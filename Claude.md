@@ -74,6 +74,8 @@ These guide every feature decision. When evaluating new work, run it through the
 - **One airport isn't Cincinnati.** Days at 95°F or hotter average four a year at the main airport, in Kentucky, and five at Lunken. Give both. They've been fewer lately, not more: the 14 to come are a projection.
 - **The heat map was modeled partly from trees.** When you say heat and trees go together, say that, or use the thermometers' own readings (`driven`). Label the map Modeled.
 - **Nobody forecasts heat by neighborhood.** The projections give the whole county one number. The survey of air conditioning covers the metro area, and CDC's sleep figures are modeled from who lives in a place. Don't map any of the three by neighborhood.
+- **Heat calls are coded three ways** in `vnsz-a3wp`: "20A1H", "20A1" and, since August 2023, "HEAT/COLD - 20A1". Searching for one makes them seem to start or stop. A call shows where someone got sick, not where they live, so never use it to compare two neighborhoods' homes, and never say that the calls have gone up.
+- **Income goes with central air, not with a cooler home.** Among homes with central air, about as many got too hot at any income. Don't write that money keeps people cool without saying how.
 - **The sewer district's court reports print people's addresses.** Commit only the totals `build_backups.py` writes.
 - **Murder arrests and murder convictions are two separate counts.** The Attorney General's dashboard doesn't link them, so never divide one by the other and call it a conviction rate.
 - **The one-night homeless count hides the change.** It has been about 1,000 since 2015 while the number of people found outside over a year more than doubled from 2022 to 2024. Lead with the yearly count.
@@ -160,7 +162,7 @@ For field names, read the code that queries a dataset (`grep -rn '<id>' src`) an
 | 311 Service Requests | `gcej-gmiw` | Neighborhood pages |
 | Community Perceptions Survey 2025 | `gdf4-fqik` | Every number for a neighborhood (city-wide only) |
 | Community Council Information | `h68y-9f7w` | Neighborhood pages (officers' personal contacts are deliberately not shown) |
-| Fire Incidents (including EMS) | `vnsz-a3wp` | Neighborhood pages |
+| Fire Incidents (including EMS) | `vnsz-a3wp` | Neighborhood pages, and heat calls through `scripts/build_heat_calls.py` |
 | Food Safety Program | `rg6p-b3h3` | Every number for a neighborhood |
 | GCWW Lead Service Line Replacement | `b4xq-u3su` | Lead pipes, Address |
 | City Revenue | `a9hy-bv25` | Taxes, through `scripts/build_city_money.py`. Revenue is recorded as **negative** amounts: sum and negate, never filter `amount > 0` |

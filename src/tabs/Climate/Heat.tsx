@@ -7,11 +7,11 @@ import TopicPage from '../../components/v2/TopicPage';
 import { NEIGHBORHOODS, getNeighborhood } from '../../data/neighborhoods';
 import { topicAt } from '../../data/topics';
 import { count, inWords, pct } from '../../facts/words';
-import { BARE, BESIDE, HEAT, HEAT_CITY, HOTTER, LEAFY, READINGS, TIMES, besideAgainst, gap, hotStep, inOrder, treesAgainst, type Time } from '../../pages/story/climate';
+import { BARE, BESIDE, CALLED, HEAT, HEAT_CITY, HOT_CALLS, HOTTER, LEAFY, READINGS, TIMES, besideAgainst, gap, hotStep, inOrder, treesAgainst, type Time } from '../../pages/story/climate';
 import { HEATS, useSize } from '../../pages/story/drawing';
 import { Trees, treeAcres } from '../../pages/story/Trees';
 import Kind from '../TaxRevenue/Kind';
-import { ATLAS, Homes, Households, Later, SURVEY } from './HeatHomes';
+import { ATLAS, ENERGY, Homes, Households, Later, Money, SURVEY } from './HeatHomes';
 import { PickPlace, Switch } from './shared';
 
 export const HEAT_REPORT = 'https://www.cincinnati-oh.gov/sites/oes/assets/File/Summary_Report_Heat_Watch_Cincinnati.pdf';
@@ -20,6 +20,7 @@ export const TREE_REPORT = 'https://www.cincinnati-oh.gov/oes/climate/green-infr
 export const PLAN = 'https://www.cincinnati-oh.gov/oes/green-cincinnati-plan/individual-gcp-chapters-printable-versions/faresilienceandclimateadaptation/';
 export const RELEAF = 'https://www.cincinnati-oh.gov/cincyparks/news/releaf-2025/';
 export const COOL_PLACES = 'https://www.cincinnati-oh.gov/cityofcincinnati/news/city-of-cincinnati-resources-to-beat-the-heat/';
+const CALLS = 'https://data.cincinnati-oh.gov/d/vnsz-a3wp';
 const DEATHS = 'https://www.wvxu.org/local-news/2026-09-03/are-greater-cincinnati-heat-related-deaths-undercounted';
 const VISITS = 'https://www.wvxu.org/local-news/2026-07-08/last-weeks-heat-caused-an-increase-in-hospital-visits-heres-how-to-stay-safe';
 
@@ -157,6 +158,7 @@ export default function Heat({ asked }: { asked?: string }) {
       <Later />
       <Households />
       <Homes />
+      <Money />
 
       <section className="topic-part picks-one">
         <h2 className="heading">What about your neighborhood?</h2>
@@ -169,10 +171,17 @@ export default function Heat({ asked }: { asked?: string }) {
         <div className="topic-words" style={{ marginTop: 14 }}>
           <p>
             Hamilton County reports <Out href={DEATHS}>3.6 heat deaths a year</Out> on average. A model by NPR and Boston University puts it at six or seven,
-            because heat is often left off a death certificate.
+            because heat is often left off a death certificate. Either way, it’s too few to compare neighborhoods.
           </p>
           <p>
             In the week around July 4, 2026, <Out href={VISITS}>171 people</Out> in Southwest Ohio went to an emergency room with a heat illness. The week before, it was 13.
+          </p>
+          <p>
+            Ambulances in the city went to {count(CALLED.total)} calls for heat illness on days of {CALLED.hot}°F or hotter from {CALLED.from} to {CALLED.through}. Downtown had the most, and it also has the
+            crowds. The {inWords(HOT_CALLS.places)} other hottest neighborhoods have {pct(HOT_CALLS.residents)} of the city’s residents and had at least {pct(HOT_CALLS.calls)} of the calls.
+          </p>
+          <p className="fine">
+            A call counts where someone got sick, which may not be where they live. So these can’t show whose homes are too hot. <Out href={CALLS}>City fire and ambulance calls</Out>.
           </p>
         </div>
       </section>
@@ -205,7 +214,8 @@ export default function Heat({ asked }: { asked?: string }) {
 
       <section className="topic-aside">
         <h2 className="heading">What nobody publishes</h2>
-        <p><strong>Heat illness by neighborhood.</strong> The Health Department counts it for the whole region, so we can’t say whether the hottest places have the most sick people.</p>
+        <p><strong>Who gets sick from heat at home.</strong> The City records where an ambulance went, but not whether it was someone’s home. The Health Department counts heat illness for the whole region.</p>
+        <p><strong>Whether people who died had air conditioning.</strong> The coroner’s staff <Out href={DEATHS}>check for it</Out> when they investigate a death. We found no public count.</p>
         <p><strong>Which homes have no air conditioning.</strong> The survey we used is too small to say for one neighborhood, and the county’s building records don’t list it.</p>
         <p><strong>A second hot day.</strong> The city has been measured this closely once, in 2020.</p>
         <details className="nb-how">
@@ -213,13 +223,14 @@ export default function Heat({ asked }: { asked?: string }) {
           <div className="table-scroll">
             <table className="source-table record-plain count-table" style={{ marginTop: 12, maxWidth: 760 }}>
               <thead>
-                <tr><th scope="col">Neighborhood</th>{TIMES.map((t) => <th key={t.id} scope="col" className="num">{t.name}</th>)}<th scope="col" className="num">Trees, 2011</th><th scope="col" className="num">Trees, 2020</th></tr>
+                <tr><th scope="col">Neighborhood</th>{TIMES.map((t) => <th key={t.id} scope="col" className="num">{t.name}</th>)}<th scope="col" className="num">Trees, 2011</th><th scope="col" className="num">Trees, 2020</th><th scope="col" className="num">Heat calls, {CALLED.from} to {CALLED.through}</th></tr>
               </thead>
               <tbody>
                 {inOrder('dawn').map((p) => (
                   <tr key={p.key} className={p.key === key ? 'is-here' : undefined}>
                     <th scope="row">{p.name}</th>{TIMES.map((t) => <td key={t.id} className="num tnum">{deg(p[t.id])}</td>)}
                     <td className="num tnum">{pct(p.trees2011)}</td><td className="num tnum">{pct(p.trees)}</td>
+                    <td className="num tnum">{CALLED.neighborhoods[p.key] ?? '1 to 4'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -231,7 +242,7 @@ export default function Heat({ asked }: { asked?: string }) {
 
       <p className="sources topic-sources">
         Sources: <Out href={HEAT_REPORT}>Heat Watch Cincinnati</Out>, 2020, by CAPA Strategies for NOAA, the City and Groundwork Ohio River Valley (<Out href={HEAT_FILES}>its files</Out>).{' '}
-        <Out href={TREE_REPORT}>Cincinnati Park Board tree survey</Out>, 2011 and 2020. Heat deaths and emergency visits as reported by WVXU. Warming: <Out href={ATLAS}>Fifth National Climate Assessment</Out>. Cooling: <Out href={SURVEY}>American Housing Survey</Out>, 2023. Incomes: Census, 2020 to 2024.{' '}
+        <Out href={TREE_REPORT}>Cincinnati Park Board tree survey</Out>, 2011 and 2020. Heat deaths and emergency visits as reported by WVXU. Warming: <Out href={ATLAS}>Fifth National Climate Assessment</Out>. Cooling: <Out href={SURVEY}>American Housing Survey</Out>, 2023, and <Out href={ENERGY}>Residential Energy Consumption Survey</Out>, 2024. Incomes: Census, 2020 to 2024.{' '}
         <a className="link" href="#story/climate-haven">Is Cincinnati a climate haven?</a>
       </p>
     </TopicPage>

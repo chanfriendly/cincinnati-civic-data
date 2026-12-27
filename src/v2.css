@@ -651,6 +651,11 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .hot-homes svg { display: block; width: 100%; margin-bottom: 8px; }
 .hot-homes path { fill: #b34728; }
 .hot-homes path.is-rest { fill: #d9cfc0; }
+.hot-homes.is-incomes ul { grid-template-columns: repeat(4, 1fr); gap: 20px clamp(18px, 3vw, 44px); }
+.hot-homes.is-incomes strong { display: block; }
+.hot-homes.is-incomes path { fill: var(--river); }
+.hot-homes.is-incomes path.is-rest { fill: #c9d8d8; }
+@media screen and (max-width: 560px) { .hot-homes.is-incomes ul { grid-template-columns: 1fr 1fr; gap: 20px 32px; } }
 @media screen and (max-width: 560px) { .hot-incomes li { grid-template-columns: minmax(0, 1fr) 4.2rem; padding-block: 6px 4px; } .hot-line { grid-column: 1 / -1; grid-row: 2; height: 20px; } }
 @media print { .looks button { color: var(--ink); text-decoration: none; } }
 .map-one .citymap { max-width: 820px; }

@@ -7,7 +7,8 @@ Output: public/data/home_cooling.json
   { "year", "homes": how many answered,
     "kinds":   { "central", "room", "none" },          % of homes
     "central": { "renters", "owners" },                % of each with central air
-    "hot":     { "all" | "renters" | "under50k": { "central", "room" } } }
+    "hot":     { "all" | "renters" | "under50k" | "over50k": { "central", "room" } },
+    "incomes": [ { "from", "to": household income in $, "central" } ] }
   Each figure is { "share": %, "give": half the 90% range, "asked": homes it rests on }.
   "hot" is the share that were uncomfortably hot inside for a day or more in the year before they were asked.
 
@@ -37,6 +38,7 @@ YEAR = 2023
 URL = f'https://www2.census.gov/programs-surveys/ahs/{YEAR}/AHS%20{YEAR}%20Metropolitan%20PUF%20v1.1%20Flat%20CSV.zip'
 OUT_FILE = DATA_DIR / 'home_cooling.json'
 CINCINNATI = '17140'
+BANDS = [(None, 25_000), (25_000, 50_000), (50_000, 100_000), (100_000, None)]
 KINDS = {'central': range(1, 5), 'room': range(5, 12), 'none': range(12, 13)}
 
 
@@ -76,7 +78,9 @@ def main() -> None:
         raise RuntimeError(f'{len(every)} homes in the Cincinnati area, with {len(every[0]["w"]) if every else 0} weights each')
     kind = lambda k: lambda h: int(h['ACPRIMARY']) in KINDS[k]
     asked = [h for h in every if h['HOT'] in (1, 2)]
-    groups = {'all': lambda h: True, 'renters': lambda h: h['TENURE'] == 2, 'under50k': lambda h: h['HINCP'] < 50_000}
+    groups = {'all': lambda h: True, 'renters': lambda h: h['TENURE'] == 2, 'under50k': lambda h: h['HINCP'] < 50_000,
+              'over50k': lambda h: h['HINCP'] >= 50_000}
+    earns = lambda a, b: [h for h in every if (a is None or h['HINCP'] >= a) and (b is None or h['HINCP'] < b)]
     out = {
         'generatedAt': today(), 'year': YEAR, 'homes': len(every),
         'kinds': {k: share(every, kind(k)) for k in KINDS},
@@ -84,6 +88,7 @@ def main() -> None:
                     'owners': share([h for h in every if h['TENURE'] == 1], kind('central'))},
         'hot': {g: {k: share([h for h in asked if within(h) and kind(k)(h)], lambda h: h['HOT'] == 1) for k in ('central', 'room')}
                 for g, within in groups.items()},
+        'incomes': [{'from': a, 'to': b, 'central': share(earns(a, b), kind('central'))} for a, b in BANDS],
     }
     write_json(OUT_FILE, out)
     log(f'{len(every):,} homes. Too hot for a day or more: {out["hot"]["all"]}')

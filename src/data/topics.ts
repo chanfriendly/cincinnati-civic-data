@@ -210,7 +210,7 @@ export const TOPICS: Topic[] = [
     id: 'heat', to: 'climate/heat', short: 'Heat and trees', group: 'Climate', area: 'City, by neighborhood',
     question: 'Which neighborhoods are hottest?',
     answer: 'The ones with the fewest trees. Around sunrise on a hot day in 2020, Over-the-Rhine was almost 5 degrees warmer than East Westwood.',
-    words: ['heat', 'hot', 'temperature', 'trees', 'tree canopy', 'shade', 'heat island', 'cooling center', 'summer', 'releaf', 'air conditioning', 'ac', 'window unit'],
+    words: ['heat', 'hot', 'temperature', 'trees', 'tree canopy', 'shade', 'heat island', 'cooling center', 'summer', 'releaf', 'air conditioning', 'ac', 'window unit', 'heat stroke', 'heat illness', 'ambulance'],
   },
   {
     id: 'basements', to: 'climate/basements', short: 'Flooded basements', group: 'Climate', area: 'City, by neighborhood',
