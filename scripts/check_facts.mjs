@@ -49,10 +49,10 @@ async function site(modules) {
   }
 }
 
-const { facts, measures, answers, places, questions, lives, breaks, houses, cases, reform, dashboard, climate, live } = await site({
+const { facts, measures, answers, places, questions, lives, breaks, houses, cases, reform, early, dashboard, climate, live } = await site({
   facts: 'facts/facts.ts', measures: 'facts/measures.ts', answers: 'facts/answers.ts', places: 'data/neighborhoods.ts',
   questions: 'facts/questions.ts', lives: 'pages/story/lives.ts', breaks: 'pages/story/breaks.ts', live: 'facts/live.ts',
-  houses: 'pages/story/companyHouses.ts', cases: 'pages/story/evictionCases.ts', reform: 'pages/story/policeReform.ts', dashboard: 'data/forceDashboard.ts',
+  houses: 'pages/story/companyHouses.ts', cases: 'pages/story/evictionCases.ts', reform: 'pages/story/policeReform.ts', early: 'pages/story/early.ts', dashboard: 'data/forceDashboard.ts',
   climate: 'pages/story/climate.ts',
 });
 
@@ -148,6 +148,7 @@ const HOUSES = 'src/pages/CompanyStory.tsx';
 const CASES = 'src/pages/EvictionStory.tsx';
 const REFORM = 'src/pages/PoliceStory.tsx';
 const HAVEN = 'src/pages/ClimateStory.tsx';
+const LIFE = 'src/pages/Story.tsx';
 const HEAT = 'src/tabs/Climate/Heat.tsx', HOMES = 'src/tabs/Climate/HeatHomes.tsx';
 const BASEMENTS = 'src/tabs/Climate/Basements.tsx';
 const RECORDS = 'src/tabs/AddressLookup/Records.tsx';
@@ -159,6 +160,16 @@ const named = (keys, valueOf) => keys.map((k) => `${places.getNeighborhood(k).na
 
 /** file, words that must be in it, and a test giving [still true?, what the data says now] */
 const TYPED = [
+  [LIFE, 'About the same number of people under 75 live in each.', () => {
+    const { avondale, hydepark } = early.UNDER_75;
+    return [Math.abs(avondale / hydepark - 1) < 0.08, `${avondale} and ${hydepark}`];
+  }],
+  [LIFE, 'It had four times as many.', () => {
+    const times = early.EARLY.avondale / early.EARLY.hydepark;
+    return [between(times, 3.75, 4.35), `${times.toFixed(2)} times`];
+  }],
+  [LIFE, "heading: 'Mostly illness'", () => [early.ILLNESS_SHARE >= 48 && early.HOMICIDE / early.EARLY.avondale < 0.1 && falls(early.CAUSES.map((c) => c.avondale)),
+    `cancer, heart disease and stroke are ${early.ILLNESS_SHARE.toFixed(1)}% of the difference`]],
   [TOPICS, 'They fell by more than half in four years. In 2026 they stopped falling.', () => {
     const { years, early } = trends.overdose, all = [...years, ...early.years], now = last(all);
     const before = all.find((y) => y.year === now.year - 4), year = early.last12Months;

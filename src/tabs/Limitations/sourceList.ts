@@ -21,6 +21,7 @@ export const SOURCE_ROWS: SourceRow[] = [
   { source: 'Census, 2020 count', usedIn: 'Neighborhoods, How long people live', years: 'April 2020', updated: 'Fixed until 2030', notes: 'Population and race.' },
   { source: 'Census survey, income ten years ago', usedIn: 'How long people live', years: '2011 to 2015', updated: 'Fixed', notes: 'Used so that incomes and life expectancy cover the same years.' },
   { source: 'CDC, life expectancy by census tract', usedIn: 'Neighborhoods, How long people live', years: '2010 to 2015', updated: 'Fixed', notes: 'The only years the CDC has published. Five neighborhoods have no figure.' },
+  { source: 'Cincinnati Health Department, early deaths', usedIn: 'How long people live', years: '2010 to 2025', updated: BY_HAND, notes: 'Deaths before the mid-70s, from Ohio death records. The last three years aren’t final. Counts under 10 are hidden.' },
   { source: 'CDC PLACES', usedIn: 'Neighborhoods', years: 'Survey answers from 2022 and 2023', updated: MONTHLY, notes: 'Estimates from a model, based on a phone survey.' },
   { source: 'CDC, overdose deaths by county', usedIn: 'Overdose deaths', years: '2019 to March 2026', updated: MONTHLY, notes: 'People who lived in Hamilton County. Figures after 2024 are early counts.' },
   { source: 'Hamilton County Public Health, overdose dashboard', usedIn: 'Overdose deaths', years: 'January to September, 2025 and 2026', updated: BY_HAND, notes: 'Deaths in the county, wherever the person lived.' },

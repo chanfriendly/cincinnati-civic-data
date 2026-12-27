@@ -80,6 +80,7 @@ These guide every feature decision. When evaluating new work, run it through the
 - **The sewer district's court reports print people's addresses.** Commit only the totals `build_backups.py` writes.
 - **Murder arrests and murder convictions are two separate counts.** The Attorney General's dashboard doesn't link them, so never divide one by the other and call it a conviction rate.
 - **The one-night homeless count hides the change.** It has been about 1,000 since 2015 while the number of people found outside over a year more than doubled from 2022 to 2024. Lead with the yearly count.
+- **Don't use the Health Department's "excess years of life lost".** It adds up only the places and years that did worse than the city, so much of it is chance. Use counts of deaths over many years, from the same dashboard.
 - **A bare `#id` link changes the page,** because the hash is the address. Scroll with a button.
 - **Stroke by age is regional only.** `Citywide/StrokeTopic.tsx` covers five counties. Don't add neighborhood breakdowns: no public source supports them (`CHANGELOG.md` lists what was tried).
 - **CDC PLACES rejects `$where`** (HTTP 400). Filter with plain parameters.
@@ -104,7 +105,7 @@ A link is a hash: `#neighborhoods/avondale/home`. `src/utils/route.ts` lists eve
 | | `#tax` | `src/tabs/TaxRevenue/` | Who pays (modeled), the City's income tax, the City's money. Uses **Measured** and **Modeled** labels |
 | | `#lead`, `#accessibility` | `src/tabs/LeadSafety/`, `src/tabs/Accessibility/` | Lead pipes; disability |
 | | `#citywide/<topic>` | `src/tabs/Citywide/` | Eight topics that exist only for the whole city, county or region. The rules for what belongs are at the top of `index.tsx`; keep it to eight |
-| | `#story` | `src/pages/Story.tsx` | How long people live, told as you scroll |
+| | `#story` | `src/pages/Story.tsx` | How long people live, told as you scroll. It ends with what people die of early in Avondale and Hyde Park (`story/early.ts`) and what research says may be behind it (`story/LifeResearch.tsx`). **Never say what causes the gap, or how much of it one thing explains** |
 | | `#story/tax-breaks` | `src/pages/TaxBreakStory.tsx` | Who gets a tax break for fixing up a house or building one, told the same way |
 | | `#story/company-houses` | `src/pages/CompanyStory.tsx` | Who owns the city's houses, what companies own, and how that compares with eight other cities and the country (`src/data/housesElsewhere.ts`) |
 | | `#story/evictions` | `src/pages/EvictionStory.tsx` | Where eviction cases come from. **Never name a private landlord, an address or a tenant there** |

@@ -62,7 +62,7 @@ function Terms() {
       <svg viewBox={`0 0 ${width} ${height}`} className="block w-full h-auto" role="img"
         aria-label={`Years in prison before release is possible. ${rows.map((r) => `${r.name}: ${r.note}`).join('. ')}.`}>
         <defs>
-          <linearGradient id="to-life"><stop offset="0" stopColor="#9fb7b9" /><stop offset="1" stopColor="#9fb7b9" stopOpacity="0" /></linearGradient>
+          <linearGradient id="to-life"><stop offset="0" stopColor="#a9c5c7" /><stop offset="1" stopColor="#9fb7b9" stopOpacity="0" /></linearGradient>
         </defs>
         {[0, 5, 10, 15, 20, 25].map((year) => (
           <g key={year}>
@@ -77,7 +77,7 @@ function Terms() {
             </text>
             <text x={0} y={i * rowHeight + 32} fontSize={13} fill={C.muted} stroke={C.limestone} strokeWidth={5} paintOrder="stroke">{r.note}</text>
             <rect x={0} y={i * rowHeight + 40} width={x(r.from)} height={13} fill={C.river} />
-            <rect x={x(r.from)} y={i * rowHeight + 40} width={x(r.to ?? 26) - x(r.from)} height={13} fill={r.to ? '#9fb7b9' : 'url(#to-life)'} />
+            <rect x={x(r.from)} y={i * rowHeight + 40} width={x(r.to ?? 26) - x(r.from)} height={13} fill={r.to ? '#a9c5c7' : 'url(#to-life)'} />
           </g>
         ))}
       </svg>

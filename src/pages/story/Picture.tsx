@@ -1,8 +1,9 @@
 /**
  * The picture beside the story. It is one drawing that changes as the words go
  * by: the map colors in, its neighborhoods become dots, and the dots line up by
- * income and then in order. A dot is the same neighborhood all the way through,
- * and on both charts its height is its life expectancy.
+ * income and then in order. A dot is the same neighborhood on both charts, and
+ * its height is its life expectancy. At the end, small dots are people who died
+ * early in Avondale and Hyde Park, first together and then by cause.
  *
  * The words say everything the picture does. It moves only when the reader
  * scrolls, and it changes without moving for people who ask for less motion.
@@ -12,9 +13,12 @@ import React, { useMemo, useState } from 'react';
 import cityMap from '../../data/cityMap.json';
 import { getNeighborhood } from '../../data/neighborhoods';
 import { CityShapes, Frame, Key, NO_FIGURE, SHADES, TINT, Tag, WHOLE, fit, useSize, type Box, type Point } from './drawing';
+import { count } from '../../facts/words';
+import { CAUSES, EARLY, FROM, TO } from './early';
 import { CITY, LIVES, lifeOf, type Life } from './lives';
+import { crowd } from './shapes';
 
-export type Scene = 'two' | 'city' | 'all' | 'care' | 'income' | 'sure' | 'yours';
+export type Scene = 'two' | 'city' | 'all' | 'care' | 'income' | 'sure' | 'early' | 'causes' | 'yours';
 
 const NEAR_AVONDALE: Box = [540, 170, 118, 112];
 
@@ -24,6 +28,13 @@ const shade = (years: number) => SHADES[years < 70 ? 0 : years < 75 ? 1 : years 
 
 const CHARTS: Scene[] = ['income', 'sure', 'yours'];
 const TWO = ['avondale', 'hydepark'];
+/** Early deaths, a dot for each. */
+const PAIR = [
+  { name: 'Avondale', n: EARLY.avondale, color: SHADES[3], ...crowd(EARLY.avondale, EARLY.avondale) },
+  { name: 'Hyde Park', n: EARLY.hydepark, color: SHADES[1], ...crowd(EARLY.hydepark, EARLY.hydepark) },
+];
+/** `n` dots in columns of `tall`, one unit apart. */
+const strip = (n: number, tall: number) => Array.from({ length: n }, (_, i) => `M${Math.floor(i / tall) + 0.5} ${(i % tall) + 0.5}h.01`).join('');
 
 const YEARS: [number, number] = [57, 94];
 const MOST_INCOME = 108000;
@@ -44,13 +55,15 @@ const LABELS: Record<Scene, string> = {
   care: 'A close map of Avondale with five hospitals marked just outside it.',
   income: 'A chart with a dot for each neighborhood. Where incomes are higher, life expectancy is longer.',
   sure: 'A chart of every neighborhood from lowest to highest, each with a bar for the range its true figure likely falls in.',
-  yours: 'The same chart, with the neighborhood you chose picked out.',
+  early: `Two crowds of dots, one for each person who died before their mid-70s from ${FROM} through ${TO}: ${count(EARLY.avondale)} in Avondale and ${count(EARLY.hydepark)} in Hyde Park.`,
+  causes: `The same deaths by cause, Avondale and then Hyde Park. ${CAUSES.map((c) => `${c.name}: ${c.avondale} and ${c.hydepark ?? 'fewer than 10'}`).join('. ')}.`,
+  yours: 'A chart of every neighborhood in order, with the neighborhood you chose picked out.',
 };
 
 export default function Picture({ scene, yours }: { scene: Scene; yours: string | null }) {
   const [ref, { w, h }] = useSize();
   const [near, setNear] = useState<string | null>(null);
-  const chart = CHARTS.includes(scene);
+  const chart = CHARTS.includes(scene), deaths = scene === 'early' || scene === 'causes';
   const small = w < 520;
 
   // Where the map sits: the whole city, or close in on Avondale.
@@ -63,8 +76,15 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
   const atIncome = (v: number) => left + 12 + (v / MOST_INCOME) * (right - left - 12);
   const atPlace = (i: number) => left + 16 + (i / (LIVES.length - 1)) * (right - left - 32);
   const dotAt = (l: Life, i: number): Point =>
-    !chart ? [whole.x + l.mid[0] * whole.s, whole.y + l.mid[1] * whole.s]
-      : [scene === 'income' ? atIncome(l.income) : atPlace(i), atYears(l.years)];
+    !chart && !deaths ? [whole.x + l.mid[0] * whole.s, whole.y + l.mid[1] * whole.s]
+      : [scene === 'income' || deaths ? atIncome(l.income) : atPlace(i), atYears(l.years)];
+
+  // Where the early deaths are.
+  const room = small ? 56 : 84, between = small ? 24 : 56, bothWide = 2 * (PAIR[0].r + PAIR[1].r);
+  const dot = Math.max(0.1, Math.min((w - between - 8) / bothWide, (h - room - 12) / (2 * PAIR[0].r)));
+  const start = (w - bothWide * dot - between) / 2, middle = (h + room) / 2 - 4;
+  const tall = small ? 3 : 4, causeRow = Math.min(86, h / CAUSES.length), causesTop = Math.max(0, (h - causeRow * CAUSES.length) / 2);
+  const pitch = Math.max(0.1, Math.min((w - 40) / Math.ceil(CAUSES[0].avondale / tall), (causeRow - (small ? 20 : 30)) / (2 * tall)));
 
   const fills = useMemo(() => {
     if (scene === 'all') return (key: string) => { const l = lifeOf(key); return l ? shade(l.years) : NO_FIGURE; };
@@ -98,6 +118,7 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
     : `${getNeighborhood(near)?.name}: no figure`);
 
   const caption = told ?? (
+    deaths ? `${scene === 'early' ? 'Each dot is a person who died before their mid-70s' : 'Dark: Avondale. Pale: Hyde Park. Not every cause is here'}, ${FROM} through ${TO}.` :
     scene === 'all' ? <Key names={SHADE_NAMES} none="No figure" />
       : scene === 'care' ? 'Two smaller specialty hospitals nearby aren’t marked.'
         : scene === 'sure' || scene === 'yours' ? 'Each bar is the range the true figure likely falls in.'
@@ -107,7 +128,7 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
 
   return (
     <Frame box={ref} w={w} h={h} scene={scene} label={LABELS[scene]} caption={caption} onLeave={() => setNear(null)}>
-      <CityShapes view={view} on={!chart} fill={fills} onPoint={setNear}>
+      <CityShapes view={view} on={!chart && !deaths} fill={fills} onPoint={setNear}>
         <g className="story-road" style={{ opacity: scene === 'all' ? 1 : 0 }}><path d={cityMap.i75} /><path d={cityMap.i75} /></g>
       </CityShapes>
 
@@ -177,6 +198,33 @@ export default function Picture({ scene, yours }: { scene: Scene; yours: string 
           </g>
         );
       })}
+
+      {/* Early deaths: one crowd for each neighborhood, and then a pair of strips for each cause. */}
+      <g className={`story-fade${scene === 'early' ? ' story-late' : ''}`} style={{ opacity: scene === 'early' ? 1 : 0 }}>
+        {PAIR.map((p, i) => (
+          <g key={p.name} transform={`translate(${(i === 0 ? start + p.r * dot : start + (2 * PAIR[0].r + p.r) * dot + between).toFixed(1)} ${middle.toFixed(1)})`}>
+            <g className="story-crowd" transform={`scale(${dot.toFixed(3)})`} strokeWidth="0.74"><path d={p.dark} stroke={p.color} /></g>
+            <text y={-p.r * dot - (small ? 32 : 46)} textAnchor="middle" className="story-name">{p.name}</text>
+            <text y={-p.r * dot - (small ? 9 : 14)} textAnchor="middle" className="story-big" style={small ? { fontSize: 24 } : undefined}>{count(p.n)}</text>
+          </g>
+        ))}
+      </g>
+      <g className={`story-fade${scene === 'causes' ? ' story-late' : ''}`} style={{ opacity: scene === 'causes' ? 1 : 0 }}>
+        {CAUSES.map((c, i) => (
+          <g key={c.name} transform={`translate(1 ${(causesTop + i * causeRow).toFixed(1)})`}>
+            <text y={small ? 10 : 13} className={small ? 'story-note' : 'story-name'}>{c.name}</text>
+            {([[c.avondale, SHADES[3]], [c.hydepark, SHADES[1]]] as const).map(([n, color], j) => {
+              const y = (small ? 14 : 20) + j * (tall * pitch + 2);
+              return (
+                <g key={color} transform={`translate(0 ${y.toFixed(1)})`}>
+                  {n !== null && <g className="story-crowd" transform={`scale(${pitch.toFixed(3)})`} strokeWidth="0.78"><path d={strip(n, tall)} stroke={color} /></g>}
+                  <text x={n === null ? 0 : Math.ceil(n / tall) * pitch + 6} y={(tall * pitch) / 2 + 4} className="story-tick" style={{ fill: 'var(--ink)', fontSize: small ? 11.5 : 13 }}>{n ?? 'Hyde Park: fewer than 10'}</text>
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </g>
 
       <Tag on={scene === 'income'} from={tag('avondale').at} at={[atIncome(small ? 40000 : 33000), atYears(65)]} name="Avondale" value="70.6" />
       <Tag on={scene === 'income'} from={tag('hydepark').at} at={[atIncome(62000), atYears(88.5)]} end="end" name="Hyde Park" value="83.4" />

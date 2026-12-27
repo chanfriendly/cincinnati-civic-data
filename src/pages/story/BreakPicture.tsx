@@ -1,9 +1,10 @@
 /**
- * The picture beside the tax break story. It opens on the city as circles, one
- * for each neighborhood, sized by homes. They swell and shrink when the same
- * city goes by tax breaks, and then gather into the bars that sum them up. The
- * 300 squares come from the neighborhoods they count, and go back to them.
- * Whatever moves is on its way to what it stands for next.
+ * The picture beside the tax break story. It opens the way the front page shows
+ * it: 100 coins on the city map, piled where the tax breaks went. The same coins
+ * then move to where they'd be if every home had gotten an equal share, and into
+ * the bars that say what a break is worth. The 300 squares come from the
+ * neighborhoods they count, and go back to them. Whatever moves is on its way to
+ * what it stands for next.
  *
  * The four neighborhoods on the east side are the darkest color wherever they
  * are compared with others. The words say everything the picture does. Numbers
@@ -17,13 +18,12 @@ import { exactRate, pct } from '../../facts/words';
 import {
   BIGGEST, CITY_RATE, EAST, LIFT, PLACES, REST, TERMS, TYPICAL, YEARS, CITY, inTier, rateOf, tierOf, type Tier,
 } from './breaks';
-import { BY_HOMES, BY_VALUE, EXTENT, ringOf } from './breakCircles';
+import { COIN, EDGE, EVEN, FACE, WENT } from './coins';
 import { Bar, CityShapes, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, TINT, Tag, WHOLE, fit, moved, useSize, type Point } from './drawing';
 
-export type Scene = 'groups' | 'value' | 'typical' | 'rate' | 'remodeled' | 'tiers' | 'since' | 'years' | 'yours';
+export type Scene = 'coins' | 'even' | 'typical' | 'rate' | 'remodeled' | 'tiers' | 'since' | 'years' | 'yours';
 
 const [FAINT, , MIDDLE, DARK] = SHADES;
-const TOLD = [...EAST.keys, ...BIGGEST.keys];
 
 /** Breaks for every 100 homes, darker where there were more. */
 const RATE_NAMES = ['Under 2 for every 100 homes', '2 to 6', '6 to 12', '12 or more'];
@@ -46,8 +46,8 @@ const SINCE = [['before', 'To October 2023'], ['olderRules', 'Since, old rules']
 const LIFT_HOMES = inTier('Lift').homes;
 
 const LABELS: Record<Scene, string> = {
-  groups: `A circle for each neighborhood, sized by its share of the city’s homes. Four side by side on the east side have ${pct(EAST.homes)} together. The four largest others, farther west, have ${pct(BIGGEST.homes)}.`,
-  value: `The same circles, sized by the value left untaxed. The four on the east side have swollen to ${pct(EAST.value)}. The four largest others have shrunk to ${pct(BIGGEST.value)}.`,
+  coins: `A map of Cincinnati with 100 coins piled on its neighborhoods, one for each 1% of the value left untaxed. ${Math.round(EAST.value)} of them are on four neighborhoods side by side on the east side, which have ${pct(EAST.homes)} of the homes. The four with the most homes, farther west, have ${Math.round(BIGGEST.value)}.`,
+  even: `The same 100 coins, spread as if every home had gotten an equal share. Now ${Math.round(EAST.homes)} are on the four neighborhoods on the east side, and ${Math.round(BIGGEST.homes)} on the four with the most homes.`,
   typical: `Four bars. A new house typically had ${thousands(TYPICAL.east.newHouse)} left untaxed in the four neighborhoods on the east side and ${thousands(TYPICAL.elsewhere.newHouse)} everywhere else. For fixing up a house it was ${thousands(TYPICAL.east.fixedUp)} and ${thousands(TYPICAL.elsewhere.fixedUp)}.`,
   rate: 'A map of Cincinnati’s neighborhoods, darker where there were more tax breaks for every 100 homes. The darkest are downtown, along the river to the east, and in Northside. Most of the west side is the lightest.',
   remodeled: `Three grids of 100 squares, one for every 100 remodeled homes. ${Math.round(EAST.helped)} are filled in for the four neighborhoods on the east side, ${Math.round(REST.helped)} for the other ${REST.keys.length}, and ${Math.round(BIGGEST.helped)} for Westwood, College Hill and both Price Hills.`,
@@ -62,29 +62,22 @@ const GRIDS = [EAST, REST, BIGGEST];
 const SQUARES = GRIDS.flatMap((g, grid) => Array.from({ length: 100 }, (_, i) => ({ grid, i, from: g.keys[i % g.keys.length], dark: i < Math.round(g.helped) })));
 const LIFTED = inTier('Lift').keys;
 
-/** A circle's name on one line, or two, or not at all if it doesn't fit. */
-function nameIn(key: string, r: number): string[] {
-  const { name } = getNeighborhood(key)!, wide = (line: string) => line.length * 6.8, parts = name.split(' ');
-  if (wide(name) <= 2 * r - 10) return [name];
-  if (parts.length < 2) return [];
-  const splits = parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(' '), parts.slice(i + 1).join(' ')]);
-  const best = splits.sort((p, q) => Math.max(...p.map(wide)) - Math.max(...q.map(wide)))[0];
-  return Math.max(...best.map(wide)) <= 1.8 * r - 8 ? best : [];
-}
-
 export default function BreakPicture({ scene, yours }: { scene: Scene; yours: string | null }) {
   const [ref, { w, h }] = useSize();
   const [near, setNear] = useState<string | null>(null);
   const [nearYear, setNearYear] = useState<number | null>(null);
   const small = w < 520, low = h < 270;
-  const map = scene === 'rate' || scene === 'tiers' || scene === 'yours', circles = scene === 'groups' || scene === 'value';
+  const map = scene === 'rate' || scene === 'tiers' || scene === 'yours', coins = scene === 'coins' || scene === 'even';
   const shown = (...scenes: Scene[]) => ({ opacity: scenes.includes(scene) ? 1 : 0 });
-  const view = fit(WHOLE, w, h);
+  // With coins on it, the map leaves room for the numbers above.
+  const under = coins ? (low ? 40 : small ? 44 : 56) : 0, whole = fit(WHOLE, w, h - under);
+  const view = { ...whole, y: whole.y + under };
   const at = (x: number, y: number): Point => [view.x + x * view.s, view.y + y * view.s];
   const mid = (key: string) => at(...SHAPES[key].mid);
 
   // A map on its way out keeps its colors until it is gone.
   const fill = useMemo(() => {
+    if (scene === 'coins' || scene === 'even') return (key: string) => (EAST.keys.includes(key) ? TINT : BIGGEST.keys.includes(key) ? '#ddd3c4' : '#ece5da');
     if (scene === 'tiers' || scene === 'since') return (key: string) => TIER_SHADES[TIERS.indexOf(tierOf(key))];
     return rateShade;
   }, [scene]);
@@ -95,16 +88,15 @@ export default function BreakPicture({ scene, yours }: { scene: Scene; yours: st
       const y = YEARS[nearYear];
       return `${y.year}: ${pct(y.east)} in the four on the east side, ${pct(y.biggest)} in the four larger ones`;
     }
-    if (!near || !(map || circles)) return null;
+    if (!near || !(map || coins)) return null;
     const { name } = getNeighborhood(near)!, p = PLACES[near], r = rateOf(near);
     if (scene === 'tiers') return `${name}: ${yearsIn(tierOf(near))}`;
-    if (circles) return `${name}: ${pct((p.homes / CITY.homes) * 100)} of the homes, ${pct((p.value / CITY.value) * 100)} of the value`;
+    if (coins) return `${name}: ${pct((p.homes / CITY.homes) * 100)} of the homes, ${pct((p.value / CITY.value) * 100)} of the value`;
     return r === null ? `${name}: too few homes to say` : `${name}: ${exactRate(r)} for every 100 homes`;
   };
-  const press = small ? 'Tap' : 'Point at';
   const captions: Record<Scene, React.ReactNode> = {
-    groups: <>Each circle is a neighborhood, sized by its houses and condos. <span className="no-print">{press} one to see its share.</span></>,
-    value: 'The same circles, sized by the value left untaxed. A ring is how large a circle was by homes.',
+    coins: <>Each coin is 1% of the value left untaxed. Dark: {EAST.names.join(' ')}.</>,
+    even: 'The same 100 coins, if every house and condo had gotten an equal share.',
     typical: 'What a typical break left untaxed, 2012 to 2023.',
     rate: <Key names={RATE_NAMES} none="Too few homes" />,
     remodeled: 'Homes with a City permit to remodel or add on, 2017 to 2021.',
@@ -116,17 +108,8 @@ export default function BreakPicture({ scene, yours }: { scene: Scene; yours: st
 
   // ── Where things go ──
   const edge = small ? 2 : 8;
-  // The city as circles, with the numbers above it. Together they sit in the middle of the picture.
-  const under = low ? 62 : small ? 74 : 104, room = fit(EXTENT, w - 4, h - under - 6);
-  const lift = Math.max(0, (h - under - EXTENT[3] * room.s) / 2 - (small ? 0 : 20)), line1 = lift + (small ? 28 : 34), line2 = line1 + (small ? 18 : 23), line3 = line2 + (small ? 16 : 20);
-  const round = { s: room.s, x: room.x + 2, y: lift + under - EXTENT[1] * room.s };
-  const sized = scene === 'groups' ? BY_HOMES : BY_VALUE;
-  /** Where a number's line ends: on the edge of a circle, toward the number. */
-  const touch = (all: typeof BY_HOMES, key: string, [fx, fy]: Point, ring = false): Point => {
-    const c = all.find((o) => o.key === key)!, x = round.x + c.x * round.s, y = round.y + c.y * round.s;
-    const r = (ring ? Math.max(c.r, ringOf(key)) : c.r) * round.s, far = Math.hypot(fx - x, fy - y);
-    return [x + ((fx - x) / far) * r, y + ((fy - y) / far) * r];
-  };
+  // The numbers above the coins.
+  const line1 = small ? 26 : 34;
 
   // Two kinds of work, two bars each.
   const thick = low ? 13 : small ? 17 : 24, name = low ? 16 : small ? 17 : 21, gap = low ? 7 : small ? 8 : 14;
@@ -144,18 +127,12 @@ export default function BreakPicture({ scene, yours }: { scene: Scene; yours: st
   const share = (v: number) => bars0 + (v / 100) * (w - bars0 - edge);
   const sinceBar = (kind: number, when: number): Point => [bars0, sinceTop + kind * (half + (low ? 14 : 34)) + 24 + when * row];
 
-  // Where each neighborhood's circle is: in the city, or on its way into a bar that counts it.
-  const ball = (key: string, i: number): { at: Point; r: number } => {
-    if (scene === 'typical') { const [x, y] = typicalBar(i % 2, EAST.keys.includes(key) ? 0 : 1); return { at: [x + 3, y + thick / 2], r: 3 }; }
-    if (scene === 'since' && LIFTED.includes(key)) { const [x, y] = sinceBar(i % 2, i % 3); return { at: [x + 4, y + bars / 2], r: 4 }; }
-    if (!circles) return { at: mid(key), r: scene === 'tiers' ? 6 : 3 };
-    const c = sized[i];
-    return { at: [round.x + c.x * round.s, round.y + c.y * round.s], r: c.r * round.s };
-  };
-  const paint = (key: string) => {
-    if (scene === 'typical') return EAST.keys.includes(key) ? DARK : STONE;
-    if (scene === 'since' || scene === 'tiers') return DARK;
-    return EAST.keys.includes(key) ? DARK : BIGGEST.keys.includes(key) ? MIDDLE : TINT;
+  /** Where a coin is: on the map, or on its way into the bar for its neighborhood. */
+  const coinAt = (i: number): { key: string; at: Point } => {
+    const { key, x, y } = (scene === 'even' ? EVEN : WENT)[i];
+    if (scene !== 'typical') return { key, at: at(x, y) };
+    const [bx, by] = typicalBar(i % 2, EAST.keys.includes(key) ? 0 : 1);
+    return { key, at: [bx + COIN.wide * view.s, by + thick / 2] };
   };
 
   // One line for each group, by year.
@@ -178,50 +155,33 @@ export default function BreakPicture({ scene, yours }: { scene: Scene; yours: st
 
   return (
     <Frame box={ref} w={w} h={h} scene={scene} label={LABELS[scene]} caption={told() ?? captions[scene]} onLeave={() => { setNear(null); setNearYear(null); }}>
-      <CityShapes view={view} on={map} fill={fill} onPoint={setNear}>
+      <CityShapes view={view} on={map || coins} fill={fill} onPoint={setNear}>
         {mine && <path d={SHAPES[yours!].d} className="story-chosen" />}
       </CityShapes>
 
-      {BY_HOMES.map(({ key }, i) => {
-        const { at: [x, y], r } = ball(key, i), lines = circles && (!small || TOLD.includes(key)) ? nameIn(key, r) : [];
+      {WENT.map((_, i) => {
+        const { key, at: [x, y] } = coinAt(i);
         return (
-          <g
-            key={key} className={`story-piece${circles ? '' : ' is-gone'}${scene === 'since' && LIFTED.includes(key) ? ' story-pass' : ''}`}
-            style={{ ...moved(x, y), opacity: circles ? 1 : 0, pointerEvents: circles ? 'auto' : 'none' }}
-            onPointerEnter={() => setNear(key)} onPointerDown={() => setNear(key)}
-          >
-            <circle r="1" className="story-size" style={{ transform: `scale(${Math.max(r, 0.4).toFixed(2)})`, fill: near === key && circles ? 'var(--ink)' : paint(key) }} />
-            {lines.map((line, l) => (
-              <text key={line} y={5 + (l - (lines.length - 1) / 2) * 15} textAnchor="middle" className="story-in" style={{ fill: EAST.keys.includes(key) || near === key ? '#fff' : undefined }}>{line}</text>
-            ))}
+          <g key={i} className={`story-piece story-coin${EAST.keys.includes(key) ? ' is-ours' : ''}${coins ? '' : ' is-gone'}`} style={{ ...moved(x, y, `scale(${view.s.toFixed(3)})`, coins ? i * 0.004 : 0), opacity: coins ? 1 : 0 }}>
+            <path d={EDGE} /><path d={FACE} className="is-face" />
           </g>
         );
       })}
-      {TOLD.map((key) => {
-        const c = BY_VALUE.find((o) => o.key === key)!;
-        return (
-          <circle
-            key={key} cx={round.x + c.x * round.s} cy={round.y + c.y * round.s} r={ringOf(key) * round.s}
-            className={`story-fade story-ring${scene === 'value' ? ' story-late' : ''}`} style={{ ...shown('value'), stroke: EAST.keys.includes(key) ? '#fff' : undefined }}
-          />
-        );
+      {/* The neighborhoods where a break now lasts longest go from the map into the bars that count them. */}
+      {LIFTED.map((key, i) => {
+        const [bx, by] = sinceBar(i % 2, i % 3), [x, y] = scene === 'since' ? [bx + 4, by + bars / 2] : mid(key);
+        return <circle key={key} r={scene === 'since' ? 4 : 6} fill={DARK} className={`story-piece is-gone${scene === 'since' ? ' story-pass' : ''}`} style={{ ...moved(x, y), opacity: 0 }} />;
       })}
-      {([['groups', BY_HOMES, 'homes', 'of the homes'], ['value', BY_VALUE, 'value', 'of the value']] as const).map(([when, all, of, words]) => {
-        const west: Point = [edge + 34, line3 + 8], east: Point = [w - edge - 34, line3 + 8];
-        const [wx, wy] = touch(all, small ? 'collegehill' : 'westwood', west, when === 'value'), [ex, ey] = touch(all, 'oakley', east);
-        return (
-          <g key={when} className="story-fade" style={shown(when)}>
-            <line x1={west[0]} y1={west[1]} x2={wx} y2={wy} className="story-lead" />
-            <text x={edge} y={line1} className="story-big">{pct(BIGGEST[of])}</text>
-            <text x={edge} y={line2} className="story-name">{words}</text>
-            <line x1={east[0]} y1={east[1]} x2={ex} y2={ey} className="story-lead" />
-            <text x={w - edge} y={line1} textAnchor="end" className="story-big">{pct(EAST[of])}</text>
-            <text x={w - edge} y={line2} textAnchor="end" className="story-name">{words}</text>
-            {when === 'value' && <text x={edge} y={line3} className="story-note">{pct(BIGGEST.homes)} of the homes</text>}
-            {when === 'value' && <text x={w - edge} y={line3} textAnchor="end" className="story-note">{pct(EAST.homes)} of the homes</text>}
-          </g>
-        );
-      })}
+      {([['coins', 'value', 'of the value'], ['even', 'homes', 'of the homes']] as const).map(([when, of, words]) => (
+        <g key={when} className="story-fade" style={shown(when)}>
+          {([[edge, 'start', BIGGEST[of], ['Westwood, College Hill', 'and both Price Hills']], [w - edge, 'end', EAST[of], ['The four on', 'the east side']]] as const).map(([x, anchor, v, who]) => (
+            <g key={anchor} textAnchor={anchor}>
+              <text x={x} y={line1}><tspan className="story-big">{pct(v)}</tspan><tspan className="story-name" dx="6">{words}</tspan></text>
+              {who.map((line, i) => <text key={line} x={x} y={line1 + (small ? 18 : 23) + i * 17} className="story-note">{line}</text>)}
+            </g>
+          ))}
+        </g>
+      ))}
 
       <g className="story-fade" style={shown('typical')}>
         {KINDS.map(([kind, title], k) => (
@@ -265,7 +225,7 @@ export default function BreakPicture({ scene, yours }: { scene: Scene; yours: st
             key={`${grid}-${i}`} width={pitch - 2} height={pitch - 2} className={`story-square${on ? '' : ' is-gone'}`}
             style={{
               ...(on ? moved(edge + (i % 10) * pitch, gridTop + grid * (10 * pitch + apart) + Math.floor(i / 10) * pitch, '', i * 0.004) : moved(mx, my, 'scale(.4)')),
-              opacity: on ? 1 : 0, fill: on && dark ? DARK : TINT,
+              opacity: on ? 1 : 0, fill: on && dark ? DARK : SHADES[1],
             }}
           />
         );

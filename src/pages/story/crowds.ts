@@ -3,4 +3,4 @@
 import { FIRST, LOWEST, NOW, shareIn, timesIn } from './policeReform';
 import { crowd } from './shapes';
 
-export const CROWDS = [FIRST, LOWEST.year, NOW].map((year) => ({ year, times: timesIn(year), ...crowd(timesIn(year), Math.round((timesIn(year) * shareIn(year)) / 100), true) }));
+export const CROWDS = [FIRST, LOWEST.year, NOW].map((year) => ({ year, times: timesIn(year), ...crowd(timesIn(year), Math.round((timesIn(year) * shareIn(year)) / 100)) }));

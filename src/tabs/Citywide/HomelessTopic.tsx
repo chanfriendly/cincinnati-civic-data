@@ -12,7 +12,7 @@ const inYear = <T extends { year: number }>(rows: T[], year: number) => rows.fin
 function WhereTheyStayed() {
   const parts = [
     { label: 'Only in shelters', pct: stayed.pctShelterOnly, color: C.river },
-    { label: 'Both', pct: stayed.pctBoth, color: '#9fb7b9' },
+    { label: 'Both', pct: stayed.pctBoth, color: '#a9c5c7' },
     { label: 'Only outside', pct: stayed.pctOutsideOnly, color: C.brick },
   ];
   return (

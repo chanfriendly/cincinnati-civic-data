@@ -255,7 +255,7 @@ a[href^="tel:"] { white-space: nowrap; }
 .panel-table th { text-align: left; font-weight: 500; padding: 6px 10px 6px 0; }
 .panel-table td { text-align: right; padding: 6px 0; white-space: nowrap; }
 .panel-table tr { border-top: 1px solid var(--rule); }
-.panel-table .is-here { background: var(--river-light); font-weight: 700; }
+.panel-table .is-here { background: var(--gold-light); font-weight: 700; }
 .panel-table .is-here th { font-weight: 700; }
 .panel-table .is-city { color: var(--muted); font-style: italic; }
 @media (max-width: 560px) {
@@ -341,16 +341,23 @@ details > summary { cursor: pointer; }
 .home-map svg circle { fill-opacity: .82; stroke: var(--paper); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .home-map span { position: absolute; transform: translate(-50%, -50%); font-size: 13px; line-height: 1; font-weight: 600; white-space: nowrap; }
 .home-story svg :is(path, rect, circle) { fill: var(--river); }
-.home-story svg .is-rest { fill: #cfe0e0; }
+/* The pale half of a picture is the same in every story (SHADES[1] in story/drawing.tsx). */
+.home-story svg .is-rest { fill: #a9c5c7; }
 .home-story .story-crowd path { fill: none; }
 .home-story .story-land { fill: #ece5da; stroke: var(--paper); }
 .home-story .home-coins .story-land { stroke: #cfc5b6; stroke-width: .8px; }
 .home-story .home-coins .story-land.is-ours { fill: #cfe0e0; }
-.home-coins g path { stroke: #4d7a7e; stroke-width: .8px; }
-.home-story .home-coins g path { fill: #8fb0b3; }
-.home-story .home-coins g path.is-face { fill: #c3d7d8; }
-.home-story .home-coins .is-ours path { fill: #1f3f43; stroke: #a9c5c7; }
-.home-story .home-coins .is-ours path.is-face { fill: var(--river); }
+.home-story .story-land.is-told { fill: var(--river); }
+.home-apart p { position: absolute; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.home-apart p.is-left { transform: translateX(-100%); text-align: right; }
+@media (max-width: 520px) { .home-apart p:not(.is-left) { left: auto !important; right: 0; text-align: right; margin-top: -38px; } }
+.home-apart strong { display: block; font: 500 clamp(24px, 2.4vw, 32px)/1 Newsreader, Georgia, serif; letter-spacing: -.02em; }
+/* The same coins on the front page and in the tax break story. */
+:is(.home-story .home-coins g, .story-coin) path { fill: #8fb0b3; stroke: #4d7a7e; stroke-width: .8px; }
+:is(.home-story .home-coins g, .story-coin) path.is-face { fill: #c3d7d8; }
+:is(.home-story .home-coins .is-ours, .story-coin.is-ours) path { fill: #1f3f43; stroke: #a9c5c7; }
+:is(.home-story .home-coins .is-ours, .story-coin.is-ours) path.is-face { fill: var(--river); }
+.story-coin { pointer-events: none; }
 .home-story .home-map .home-ring { fill: none; stroke: var(--ink); stroke-width: 2px; }
 .home-wait { min-height: 1900px; }
 @media print, (min-width: 900px) {
@@ -858,7 +865,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 
 /* Neighborhoods in order, as bars */
 .rank .label { color: var(--muted); }
-.rank ol { margin-top: 10px; }
+.rank :is(ol, ul) { margin-top: 10px; }
 .rank li { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) auto; gap: 0 14px; align-items: center; min-height: 34px; font-size: 15px; }
 .rank li a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rank-bar { position: relative; height: 26px; }
@@ -1093,6 +1100,7 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 .story-land { fill: #e9e1d5; stroke: var(--limestone); stroke-width: 1.2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .story-place { fill: var(--paper); stroke: var(--ink); stroke-width: .9px; stroke-linejoin: round; }
 .is-two .story-place, .is-care .story-place { stroke: #9a8f82; }
+:is(.is-coins, .is-even) .story-place { stroke: #cfc5b6; }
 .story-place:hover { stroke: var(--ink); stroke-width: 2px; }
 /* A highway as road maps draw one: yellow with a dark edge, so it shows on pale and dark alike. */
 .story-road { pointer-events: none; }
@@ -1128,7 +1136,6 @@ main:has(> .band-paper:last-child, > * > .band-paper:last-child) + .site-footer 
 /* Trees on the heat map. Their lines are sized in the map's own units, so they grow with it. */
 .map-trees { pointer-events: none; }
 .map-trees path { fill: none; stroke-linecap: round; vector-effect: none !important; }
-.story-ring { fill: none; stroke: var(--ink); stroke-width: 1.3px; stroke-dasharray: 2 4; stroke-linecap: round; }
 .story-square { pointer-events: none; }
 .story-chosen { fill: none; stroke: var(--ink); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
 .story-line { fill: none; stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }

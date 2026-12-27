@@ -1,9 +1,7 @@
 /** The part of the front door that needs the data: the six stories, each with a picture of what it found. */
 
 import React from 'react';
-import Strip from '../components/v2/Strip';
 import { STORY, TOPICS, type Topic } from '../data/topics';
-import { fact } from '../facts/facts';
 import { count } from '../facts/words';
 import { dayOf } from '../utils/soql';
 import { EAST } from './story/breaks';
@@ -13,6 +11,7 @@ import { BANDS, CHEAPEST } from './story/companyHouses';
 import { ADDRESSES, LISTED_CASES, OTHER_CASES, PERIOD } from './story/evictionCases';
 import { COIN, EDGE, FACE, PILES } from './story/coins';
 import { SHADES, SHAPES } from './story/drawing';
+import { lifeOf } from './story/lives';
 import { NOW, SO_FAR } from './story/policeReform';
 import { CROWDS } from './story/crowds';
 import { blocksIn, houses } from './story/shapes';
@@ -95,6 +94,27 @@ function Cases() {
   );
 }
 
+const PAIR = ['avondale', 'hydepark'].map((key) => ({ ...lifeOf(key)!, at: SHAPES[key].mid }));
+
+/** Two neighborhoods on the city map, the miles between them, and how long people live in each. */
+function Apart() {
+  const [[ax, ay], [hx, hy]] = PAIR.map((p) => p.at);
+  return (
+    <>
+      <div className="home-map home-coins home-apart">
+        <svg viewBox="240 48 584 372" aria-hidden="true">
+          {Object.entries(SHAPES).map(([key, s]) => <path key={key} d={s.d} className={`story-land${PAIR.some((p) => p.key === key) ? ' is-told' : ''}`} />)}
+          <line x1={ax} y1={ay} x2={hx} y2={hy} />
+        </svg>
+        {PAIR.map((p, i) => (
+          <p key={p.key} style={{ left: `${((p.at[0] + (i ? 58 : -36) - 240) / 584) * 100}%`, top: `${((p.at[1] - (i ? 14 : 12) - 48) / 372) * 100}%` }} className={i ? undefined : 'is-left'}><strong>{p.years.toFixed(1)}</strong> {p.name}</p>
+        ))}
+      </div>
+      <p className="strip-caption">The middles of the two are three miles apart. 2010 through 2015.</p>
+    </>
+  );
+}
+
 const SPACE = 5, ACROSS = CROWDS.reduce((n, c) => n + 2 * c.r, SPACE * (CROWDS.length - 1)), TALLEST = 2 * CROWDS[0].r;
 
 /** A dot for each time police used force, in the three years the story starts with. The dark ones were on Black people. */
@@ -149,8 +169,8 @@ export default function HomeFacts() {
         <p className="lead">Here are six stories from the records to get you going.</p>
       </div>
       <div className="wrap home-stories">
-        <Teaser story={STORY} title="Life expectancy. Each mark is a neighborhood.">
-          <Strip fact={fact('life', 'avondale')!} also={fact('life', 'hydepark')!} />
+        <Teaser story={STORY} title="Life expectancy in two neighborhoods, in years">
+          <Apart />
         </Teaser>
         <Teaser story={story('breaks')} title="Where the tax breaks on houses and condos went">
           <Coins />

@@ -31,11 +31,30 @@
 
 ---
 
+## 27 December 2026 — What people in Avondale die of early, and pictures that match
+
+- **The life expectancy story now ends with causes.** From 2010 through 2025, 1,439 people died early in Avondale and 348 in Hyde Park, with about as many residents
+  under 75 in each (12,290 and 12,925, census survey 2016 to 2020). Cancer, heart disease and stroke are half of the difference. Homicide is 5% of Avondale's.
+  The counts are copied by hand into `src/pages/story/early.ts` from the Health Department's dashboard, by choosing a neighborhood on the page. Don't query the
+  data behind the dashboard: it's made from death certificates.
+- **We don't use the department's "excess years of life lost".** It adds up only the neighborhoods and years that did worse than the city. In a test where every
+  neighborhood had the same true rate, chance alone gave more than half of the total for most causes, and about 80% for infant deaths. So
+  its line that four causes make up half of the gap isn't on the site. Counts over 16 years hold up.
+- **Ages explain about 14% of it.** That is what the country's 2018 death rates by age give when applied to each neighborhood's residents.
+- **CDC PLACES can't explain a gap between two places.** It predicts smoking, blood pressure and doctor visits from who lives there. The Health Department's own
+  comparison of Avondale and Roselawn uses those figures. We use a regional survey and two studies that counted people here.
+- **"How sure are we?" moved up,** so the story settles that the gap is real before it asks why.
+- **The tax break story opens on the front page's coins.** The same 100 coins then move to where an equal share for every home would put them. The two sets of
+  circles are gone, with `breakCircles.ts`.
+- **The arrests in the police story are grouped too,** so nothing uses the shuffle any more and it's gone.
+- **The front page's life expectancy picture is a map,** like the story's opening. It was a line of 50 marks, too thin beside the others.
+- **One pale and one bar.** The pale half of every picture is `#a9c5c7` (it was four different ones). `Bars` in the citywide pages had its own look, with labels on top and
+  a gray track. It now looks like the bars everywhere else. Numbers on charts are in Public Sans; only the large ones are in Newsreader.
+
 ## 27 December 2026 — Coins on the map, and no search box up front
 
 - **The front page's tax break picture is 100 coins on the city map,** one for each 1% of the value, piled where the breaks went
-  (`src/pages/story/coins.ts`). The two sets of circles needed their captions. Coins are rounded so they add up to 100. The story itself still opens on
-  the circles.
+  (`src/pages/story/coins.ts`). The two sets of circles needed their captions. Coins are rounded so they add up to 100.
 - **The search box is off the front page.** The menu had hidden its Search button there, because of the box. It now shows on every page.
 - **The City page marks the six stories with the word "Story".** A star needs a key, and it reads as a rating.
 - **The heat page has three new parts** (`src/tabs/Climate/HeatHomes.tsx`): the 2020 map with 3.2°F added, incomes in the seven hottest neighborhoods, and
@@ -45,7 +64,7 @@
 - **The neighborhood you point at or choose is gold.** It was pale blue when you pointed and solid river when you chose. Orange was the first idea, but a muted
   orange is almost the same as the second-hottest shade on the heat maps, and the City's flag is red and navy. Maps colored by data keep the dark outline.
 - **The police story's opening dots are filled from the bottom.** Light and dark were mixed at random and were hard to look at. New colors didn't fix it: gold
-  and tan flickered as much. Grouping did, and it shows the share too. The arrests keep theirs mixed, because only a few are dark.
+  and tan flickered as much. Grouping did, and it shows the share too. The arrests followed a day later.
 - **Does income help people escape the heat?** Yes, by paying for central air. In the metro area 29% of households under $25,000 don't have it, and 4% of those at
   $100,000 or more. Among homes with central air, about as many got too hot at any income. Our line "People with more money have more ways to get out of the heat"
   was too broad, so it's gone.

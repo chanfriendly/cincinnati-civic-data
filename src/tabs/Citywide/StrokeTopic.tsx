@@ -95,7 +95,7 @@ function TrendLine() {
         {points.map(p => (
           <g key={p.label} textAnchor="middle">
             <circle cx={x(p.year)} cy={y(p.rate)} r={3.5} fill={C.river} />
-            <text className="serif" x={x(p.year)} y={y(p.rate) + 23} fontSize={15} fontWeight={500} fill={C.riverDeep}>
+            <text className="tnum" x={x(p.year)} y={y(p.rate) + 23} fontSize={15} fontWeight={500} fill={C.riverDeep}>
               {whole(p.rate)}
             </text>
             <text x={x(p.year)} y={height - 9} fontSize={labelSize} fill={C.muted}>{p.label}</text>

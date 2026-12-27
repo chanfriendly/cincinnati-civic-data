@@ -52,7 +52,7 @@ does it.
 
 - **Nothing is colored good or bad.** No red and green on crime, disability, income or anything else about people.
 - **Brick is rare.** If two things on a page are brick, one of them shouldn't be. Heat is the exception.
-- **A year the records don't finish** is drawn in pale river, `#9fb7b9`, and labeled with the last date they reach: "to Dec 8".
+- **A year the records don't finish** is drawn in pale river, `#a9c5c7`, and labeled with the last date they reach: "to Dec 8".
   Take that date from the data, not the calendar (`unfinished` in `Columns`).
 - **Color is never the only signal.** There is always a word, a position or a line as well.
 
@@ -247,6 +247,8 @@ before they turn into bars. An address is the same dark block in every scene.
   neighborhood. If a trip would suggest something the data doesn't say, fade instead. Eviction addresses only ever go to
   the middle of their neighborhood.
 - **Cover the words.** Each scene should still say its piece. A crowd of dots, a map or a calendar does. Columns in order don't.
+- **Light and dark dots are never mixed.** They shimmer. `crowd()` fills a crowd with the dark ones from the bottom.
+- **The front page shows a story's own opening picture.** Same marks, same colors. The pale half is always `SHADES[1]`.
 - **What can't travel grows.** `Bar` and `Column` start at zero, `Ride` carries the number on their end, and `story-draw`
   draws a line from left to right. Words that would be flown over come last, with `story-late`.
 - **Arrivals build, exits fade.** About a second for each scene. A longer one, like the houses, waits only when the reader comes

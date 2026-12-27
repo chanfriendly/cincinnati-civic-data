@@ -111,6 +111,8 @@ block, so it describes the right people even in small neighborhoods. Income, ren
   some places got so few breaks, because the records don't.
 - **The police reform story answers "partly".** Force fell by three quarters and the racial gap didn't close. The story says both, says
   what the City was doing in the years since, and never says why force fell or rose. Timothy Thomas is the only person it names.
+- **The life expectancy story ends with what may be behind the gap.** It counts early deaths by cause in two neighborhoods, then lists what research has found.
+  It gives no share to any reason, because nobody has measured one.
 - **The climate story ends with what to do.** It's the only story with that section so far. Each row says who recommends it, how far Cincinnati has
   gotten and who decides, because a list of good ideas alone gives a reader nothing to ask for at a meeting.
 - **The climate story checks a claim the City made.** In October 2026 the City said it had a low risk of tornadoes. FEMA's figures say otherwise,

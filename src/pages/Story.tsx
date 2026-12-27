@@ -1,10 +1,10 @@
 /**
- * The first story: how far apart life expectancy is across the city, what goes
- * with it, and how sure we are. How a story is told is in story/Telling.tsx.
+ * The first story: how far apart life expectancy is across the city, how sure we
+ * are, what goes with it, what people die of early, and what research says about why. How a story is told is in story/Telling.tsx.
  *
  * The widest gap in the data is 23 years, from Corryville to Mt. Adams. The story
  * doesn’t lead with it, because each of those figures rests on one census tract and
- * Corryville’s leaves out about half its residents. The chart in the last step marks both.
+ * Corryville’s leaves out about half its residents. The chart in “How sure are we?” marks both.
  */
 
 import { Out } from '../components/v2/Evidence';
@@ -13,8 +13,11 @@ import { NEIGHBORHOODS } from '../data/neighborhoods';
 import { STORY } from '../data/topics';
 import { decider } from '../facts/deciders';
 import { SOURCES } from '../facts/sources';
+import { count } from '../facts/words';
 import Picture, { type Scene } from './story/Picture';
+import LifeResearch from './story/LifeResearch';
 import Telling, { type Step } from './story/Telling';
+import { BY_AGE_ALONE, COPIED, DASHBOARD, EARLY, FROM, HOMICIDE, ILLNESS_SHARE, TO } from './story/early';
 import { CITY, HIGH_INCOME_YEARS, LIVES, LOW_INCOME_YEARS, THIRD, lifeOf } from './story/lives';
 import type { Route } from '../utils/route';
 
@@ -40,6 +43,14 @@ const STEPS: Step<Scene>[] = [
     ),
   },
   {
+    scene: 'sure', heading: 'How sure are we?',
+    says: (
+      <p>
+        Even at the closest ends of their ranges, Avondale and Hyde Park are nine years apart. That is far too much to be chance.
+      </p>
+    ),
+  },
+  {
     scene: 'care', heading: 'Is it how far people live from a hospital?',
     says: (
       <>
@@ -58,11 +69,21 @@ const STEPS: Step<Scene>[] = [
     ),
   },
   {
-    scene: 'sure', heading: 'How sure are we?',
+    scene: 'early', heading: 'Who dies early',
     says: (
-      <p>
-        Even at the closest ends of their ranges, Avondale and Hyde Park are nine years apart. That is far too much to be chance.
-      </p>
+      <>
+        <p>From {FROM} through {TO}, {count(EARLY.avondale)} people in Avondale died before their mid-70s. In Hyde Park, {count(EARLY.hydepark)} did. About the same number of people under 75 live in each.</p>
+        <p>Their ages explain little of it. At the country’s death rates, Avondale would have had about {Math.round((BY_AGE_ALONE - 1) * 100)}% more early deaths than Hyde Park. It had four times as many.</p>
+      </>
+    ),
+  },
+  {
+    scene: 'causes', heading: 'Mostly illness',
+    says: (
+      <>
+        <p>Cancer, heart disease and stroke make up {Math.round(ILLNESS_SHARE) === 50 ? 'half' : `${Math.round(ILLNESS_SHARE)}%`} of the difference. Homicide took {HOMICIDE} people in Avondale, about {Math.round((HOMICIDE / EARLY.avondale) * 100)}% of the early deaths there.</p>
+        <p>The younger someone dies, the more it lowers life expectancy. So overdoses and homicides weigh more than their counts suggest, and so do <a className="link" href="#citywide/infants">infant deaths</a>.</p>
+      </>
     ),
   },
 ];
@@ -83,6 +104,7 @@ export default function Story({ route }: { route?: Route }) {
       picture={(scene, nb) => <Picture scene={scene} yours={nb} />}
       asked={route?.parts[0]}
       measure="life"
+      after={<LifeResearch />}
       missing={(name) => `CDC has no life expectancy for ${name}. Too few people lived there to make a reliable one.`}
       next={(
         <>
@@ -104,7 +126,8 @@ export default function Story({ route }: { route?: Route }) {
         <>
           Sources: <Out href={life.url}>{life.name}</Out>, 2010 through 2015; the city’s figure is the average over every resident.{' '}
           <Out href="https://data.census.gov/table/ACSDT5Y2015.B19001?g=050XX00US39061$1400000">U.S. Census Bureau, American Community Survey</Out>, 2011 through 2015, for income.{' '}
-          <Out href={SOURCES.census2020.url}>2020 Census</Out> for race. City of Cincinnati for neighborhood lines. OpenStreetMap for hospitals.
+          <Out href={SOURCES.census2020.url}>2020 Census</Out> for race. City of Cincinnati for neighborhood lines. OpenStreetMap for hospitals.{' '}
+          <Out href={DASHBOARD}>Cincinnati Health Department</Out> for early deaths, copied in {COPIED}. The last three years aren’t final.
         </>
       )}
     />

@@ -16,7 +16,7 @@ import { count, list, pct } from '../../facts/words';
 import {
   BANDS, CASES, CITY_SHARE, FIFTY_OR_MORE, JUST_ONE, LARGEST, OF_100, PLACES, PURCHASES, RANKED, SIZES, shareIn, type Who,
 } from './companyHouses';
-import { Bar, CityShapes, Column, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, TINT, Tag, WHOLE, fit, moved, useBefore, useSize, type Point } from './drawing';
+import { Bar, CityShapes, Column, Frame, Key, NO_FIGURE, Ride, SHADES, SHAPES, STONE, Tag, WHOLE, fit, moved, useBefore, useSize, type Point } from './drawing';
 import { houses } from './shapes';
 
 export type Scene = 'hundred' | 'value' | 'cities' | 'map' | 'owners' | 'cases' | 'market' | 'check' | 'yours';
@@ -222,7 +222,7 @@ export default function CompanyPicture({ scene, yours }: { scene: Scene; yours: 
             key={i} d={houses(0, 1, pitch)} className={`story-piece${on ? '' : ' is-gone'}`}
             style={{
               ...(on ? moved(edge + (i % 10) * pitch, gridTop + Math.floor(i / 10) * pitch) : moved(x + place * each, y + (thick - each * 0.74) / 2, `scale(${(each / pitch).toFixed(3)})`)),
-              ...rest, opacity: on ? 1 : 0, fill: on || who === 'company' ? color : TINT, pointerEvents: 'none',
+              ...rest, opacity: on ? 1 : 0, fill: on || who === 'company' ? color : LIGHT, pointerEvents: 'none',
             }}
           />
         );

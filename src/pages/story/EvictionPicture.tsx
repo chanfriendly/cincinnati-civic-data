@@ -152,7 +152,7 @@ export default function EvictionPicture({ scene, yours }: { scene: Scene; yours:
         <g className="story-fade" style={shown('blocks', 'check')}>
           <defs>
             <pattern id="case-dot" x={field.dots} y={head} width={field.pitch} height={field.pitch} patternUnits="userSpaceOnUse">
-              <circle cx={field.pitch / 2} cy={field.pitch / 2} r={field.pitch * 0.34} fill={MIDDLE} />
+              <circle cx={field.pitch / 2} cy={field.pitch / 2} r={field.pitch * 0.34} fill={LIGHT} />
             </pattern>
           </defs>
           <text x={edge} y={small || low ? 28 : 34} className="story-big">{count(LISTED_CASES)}</text>

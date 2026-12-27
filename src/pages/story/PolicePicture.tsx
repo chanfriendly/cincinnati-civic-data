@@ -2,10 +2,10 @@
  * The picture beside the story of Cincinnati's police reform. Each scene should
  * say its piece with the words covered up.
  *
- * It opens on three crowds, a dot for each time police used force, filled from the
- * bottom with dark ones for the share that was on Black people: a big one, a small one, and one that has grown
- * back. The same crowds later stand for arrests, with force as the few dark dots
- * among them. In between, a column for each year stretches to show who force was
+ * It opens on three crowds, a dot for each time police used force: a big one, a
+ * small one, and one that has grown back. Dark dots, filled from the bottom, are
+ * the share that was on Black people. The same crowds later stand for arrests,
+ * and the few dark dots at the bottom are force. In between, a column for each year stretches to show who force was
  * used on, and the newest six move over to stand beside stops. The people police
  * killed are figures. The first 15 line up by year, take their places on the
  * timeline, and the rest join them near the end.
@@ -253,7 +253,7 @@ export default function PolicePicture({ scene, stopped }: { scene: Scene; stoppe
       </g>
 
       {/* Three crowds of force, and later three of arrests */}
-      {([['all', CROWDS, LIGHT, small ? 12 : 30], ['why', ARRESTED, '#c9bfb2', small ? 16 : 44]] as const).map(([when, list, pale, space]) => (
+      {([['all', CROWDS, LIGHT, small ? 12 : 30], ['why', ARRESTED, LIGHT, small ? 16 : 44]] as const).map(([when, list, pale, space]) => (
         <g key={when}>
           {spread(list, space).map(({ x, r, dot }, i) => (
             <g key={list[i].year} className="story-piece" style={{ ...moved(x, middle, `scale(${is(when) ? 1 : 0.7})`, is(when) ? i * 0.18 : 0), ...shown(when) }}>

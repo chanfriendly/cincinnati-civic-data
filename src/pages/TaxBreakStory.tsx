@@ -22,11 +22,11 @@ import { list, pct, roughly } from '../facts/words';
 import type { Route } from '../utils/route';
 import BreakPicture, { type Scene } from './story/BreakPicture';
 import Telling, { type Step } from './story/Telling';
-import { homesShare, valueShare } from './story/breakCircles';
 import {
   BIGGEST, BIGGEST_HIGH, CITY, CITY_RATE, EAST, EAST_FILLED_IN, EAST_HIGH, EAST_LOW, FEW, GREEN, LARGE_JOBS, LIFT, NONE, NO_VALUE, REST,
   TERMS, TYPICAL, inTier, tierOf, type Tier,
 } from './story/breaks';
+import { homesShare, valueShare } from './story/coins';
 
 const TOPIC = TOPICS.find((t) => t.id === 'breaks')!;
 const CITY_PAGE = 'https://www.cincinnati-oh.gov/dors/residential-tax-abatement/';
@@ -47,7 +47,7 @@ const lasts = (tier: Tier) => {
 
 const STEPS: Step<Scene>[] = [
   {
-    scene: 'value', heading: 'The same city, by tax breaks',
+    scene: 'even', heading: 'If every home got the same',
     says: (
       <>
         <p>If the breaks had been spread evenly over the city’s homes, a neighborhood’s share of them would match its share of the homes. The four on the east side got more than twice that. Hyde Park by itself has {pct(homesShare('hydepark'))} of the homes and got {pct(valueShare('hydepark'))} of the value.</p>
@@ -128,7 +128,7 @@ export default function TaxBreakStory({ route }: { route?: Route }) {
             <p className="fine">These are breaks people applied for from January 2012 through October 2023. A break’s value is the part of the property’s value that goes untaxed.</p>
           </>
         )}
-        steps={STEPS} first="groups" last="yours"
+        steps={STEPS} first="coins" last="yours"
         picture={(scene, nb) => <BreakPicture scene={scene} yours={nb} />}
         asked={route?.parts[1]}
         measure="breaks"
