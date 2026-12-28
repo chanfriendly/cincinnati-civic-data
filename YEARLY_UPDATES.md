@@ -5,7 +5,9 @@ what a person has to update. Work through it in three sittings, and change the "
 now" column as you go, so the next person can see what is due.
 
 A GitHub issue with the month's checklist opens on January 15, May 15 and October 15
-(`.github/workflows/yearly-reminder.yml`). It is built from the tables below, so keep their
+(`.github/workflows/yearly-reminder.yml`). The weekly Claude routine
+(`MAINTENANCE.md` §1) works through it the next Tuesday, opens one pull request, and says on the issue what is left
+for you: always the two Eviction Lab files in January. The checklist is built from the tables below, so keep their
 three columns and the month headings.
 
 After each sitting:

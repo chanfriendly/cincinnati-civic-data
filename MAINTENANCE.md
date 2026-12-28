@@ -28,13 +28,13 @@
 
 Three automated pieces keep the data current, and a fourth reminds you about the rest. Otherwise a
 person is needed only when something is held back, and even then the Claude routine does the work
-and leaves a pull request.
+and leaves a pull request. It works through the yearly lists too.
 
 | What | When | Does |
 |---|---|---|
 | **Refresh static data** (`.github/workflows/refresh-data.yml`) | 2nd of each month, 09:17 UTC | Rebuilds `public/data`, checks it, publishes routine changes to `main` by itself, holds anything unusual in a pull request |
 | **Check live City datasets** (`.github/workflows/check-live-sources.yml`) | Mondays, 13:41 UTC | Asks every City dataset the site reads live whether it still answers and still updates; opens a `dataset-down` issue if not |
-| **Claude routine** "Civic data: handle held updates" (a scheduled task in the owner's Claude account, run in a standing session) | Tuesdays, 14:37 Cincinnati time | If a held data pull request or a `dataset-down` issue is open, reviews it, does the fix on a branch and opens a pull request for the owner to merge. Otherwise stops at once |
+| **Claude routine** "Civic data: handle held updates" (a scheduled task in the owner's Claude account, run in a standing session) | Tuesdays, 14:37 Cincinnati time | Looks for a held data pull request, a monthly refresh that failed or stopped running, a `dataset-down` issue or a `yearly-update` issue. Does the work on a branch and opens a pull request for the owner to merge. Otherwise stops at once |
 | **Remind about yearly updates** (`.github/workflows/yearly-reminder.yml`) | January 15, May 15 and October 15 | Opens a `yearly-update` issue with that month's checklist from `YEARLY_UPDATES.md`, assigned to the repository owner |
 
 ### What the monthly refresh does
@@ -113,12 +113,18 @@ maintenance (scheduled)", which has this repository attached. (A task that start
 session each week was tried first: those sessions had no access to the repository.) The
 session:
 
-- stops at once if no `data-refresh` pull request and no `dataset-down` issue is open;
+- stops at once if there is no held data pull request, no failed or missing refresh, no `dataset-down` issue and
+  no `yearly-update` issue left to work on;
 - for a held data pull request: checks the flagged changes against this section, compares
   a few figures with their sources, comments with a verdict, and for a new data year makes the
   §4.2 changes on a branch and opens a pull request;
 - for a `dataset-down` issue: finds the replacement dataset and makes the §4.3 changes on a
   branch, then opens a pull request;
+- for a refresh that failed before it could open a pull request, or hasn't run in 35 days: reads the log, and fixes
+  our code or says which source is down;
+- for a `yearly-update` issue: works through that month's list in `YEARLY_UPDATES.md`, puts what it can finish in one
+  pull request with every old and new figure, and lists on the issue what only the owner can do (the two Eviction Lab
+  files, phone calls, pages that turn it away);
 - never merges and never pushes to `main`. The owner merges, so every code change gets one
   human look before it is public.
 

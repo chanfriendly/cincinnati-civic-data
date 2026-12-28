@@ -91,8 +91,9 @@ pull-request setting above.
   while the City's file has no usable records. It shows a notice when the file is more than 45 days old.
 
 ### Yearly (three sittings: January, May and October)
-- A GitHub issue opens on the 15th of each of those months with the checklist.
-- Work through **`YEARLY_UPDATES.md`**. It lists everything no script keeps current, what is on
+- A GitHub issue opens on the 15th of each of those months with the checklist. The weekly **Claude routine** works
+  through it, opens one pull request, and lists what only you can do.
+- Read that pull request against its sources, merge it, and do the rest from **`YEARLY_UPDATES.md`**. It lists everything no script keeps current, what is on
   the site now and how to update it.
 
 ---
