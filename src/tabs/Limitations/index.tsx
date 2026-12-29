@@ -271,6 +271,7 @@ export default function Limitations() {
           </Point>
           <Point title="No AI writes, scores or ranks anything while you use it.">
             <p>
+              Claude, an AI made by Anthropic, helped write the code and the text. The numbers come from the public files.
               Rankings and scores are fixed calculations, and each page explains its own. Earlier versions had AI summaries and
               a question box. We took them out in July 2026, because nobody was paid to check what they said.
             </p>

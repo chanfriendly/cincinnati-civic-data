@@ -8,7 +8,7 @@ The Cincinnati Civic Data Platform answers questions about Cincinnati from publi
 
 The data comes from the City of Cincinnati's open data portal, Hamilton County (CAGIS), and federal sources such as the Census Bureau, CDC, HUD, FEMA, EPA and USDA. Most City records are fetched live as you look. Census and other federal figures are saved in this repository and rebuilt by a monthly job (see [Data](#data)).
 
-The site is a static React app. It has no server of its own, no accounts and no analytics, and it does not use AI to generate any content.
+The site is a static React app. It has no server of its own, no accounts and no analytics. Claude, an AI made by Anthropic, helped write the code and the text. No AI runs while you use the site: every score and ranking is a fixed calculation, and the numbers come from the public files.
 
 **Live site:** [cincycivicdata.org](https://www.cincycivicdata.org)
 

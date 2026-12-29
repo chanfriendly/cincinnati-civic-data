@@ -7,10 +7,17 @@
 ## Current Status
 
 **Phase:** Live. The 2.0 redesign was merged on 25 December 2026
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-29
 **Active focus:** Site 2.0 (`docs/REDESIGN_2.0.md`). The launch audit's work was merged into `main` on 2026-12-04. Routine monthly refreshes publish themselves and unusual ones are held for review (MAINTENANCE.md §1); the 2 January 2027 run is the first to confirm the refresh works end to end. Licensed MIT (code) and CC BY 4.0 (text). The author is hands-off and looking for a new maintainer; the site says so. Hosting (Vercel) is interim.
 **Live site:** https://www.cincycivicdata.org (since 4 December 2026; also https://cincinnati-civic-data.vercel.app)
 **Build:** `npm run build` (tsc + Vite) passing
+
+---
+
+## 29 December 2026 — Saying that Claude helped
+
+- **The README said the site "does not use AI to generate any content".** That was wrong: Claude helped write the code and the text, and the commits say so.
+  The README and the About page now say it too. No AI runs while someone uses the site, and that hasn't changed.
 
 ---
 
